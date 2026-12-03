@@ -12,7 +12,7 @@ Formerly Rust Evolution. Named after Turkish rice pudding. The name is a joke; t
 
 **An experimental native programming language and universal software engineering platform.** One shared semantic core, less ceremony, explicit costs, and a long-term vision of multilingual development, migration and interoperability.
 
-[What works today](#current-implemented-core) · [Try the current compiler](#commands) · [The actual roadmap](#where-sütlaç-is-going) · [The kitchen](#the-kitchen-planned-ecosystem)
+[What works today](#current-implemented-core) · [Try the current compiler](#commands) · [Future CLI](#6-the-future-kitchen-cli-proposal-only-not-executable-today) · [The actual roadmap](#where-sütlaç-is-going) · [The kitchen](#the-kitchen-planned-ecosystem)
 
 > **Status:** experimental. The existing Rust-backed compiler works within its documented v0 subset. SÜTLAÇ is the new project identity; the new CLI, extension, international keyword packs and kitchen-branded tools are proposals, not shipped features.
 
@@ -319,18 +319,141 @@ print sum
 
 ## Commands
 
-From the existing Cargo workspace (the CLI is still `evo-cli`; do not use the fictional commands above):
+### 1. Get the current compiler running
+
+The kitchen has a new name, but the oven is still the existing Rust-backed `evo` executable. All commands in sections 1–5 use the current implementation. Run them from the repository root. Install Rust via rustup first; the repository pins Rust **1.98.0** with rustfmt and Clippy.
+
+```bash
+git clone https://github.com/Naveax/Sutlac.git
+cd Sutlac
+rustup show
+cargo build --locked -p evo-cli
+cargo run --locked -p evo-cli -- run examples/basic.evo
+```
+
+Expected program output: `2`. One plus one. The oven has passed its first culinary exam.
+
+### 2. Everyday cooking (current CLI)
+
+| Task | Command |
+| --- | --- |
+| Validate source | `cargo run -p evo-cli -- check examples/basic.evo` |
+| Execute | `cargo run -p evo-cli -- run examples/basic.evo` |
+| Inspect generated Rust | `cargo run -p evo-cli -- emit-rust examples/basic.evo` |
+| Check formatting without changes | `cargo run -p evo-cli -- fmt examples/basic.evo --check` |
+| Format in place | `cargo run -p evo-cli -- fmt examples/basic.evo` |
+| Build native executable | `cargo run -p evo-cli -- build examples/basic.evo` |
+| Run without native cache | `cargo run -p evo-cli -- run examples/basic.evo --no-cache` |
+| Build without native cache | `cargo run -p evo-cli -- build examples/basic.evo --no-cache` |
+
+The formatter modifies the selected file unless `--check` is used. The check command validates the frontend and Rust generation; it does not replace a native build or runtime tests. `emit-rust` prints to stdout.
+
+### 3. Bake a binary (Windows / Linux / macOS)
+
+Use an explicit output path to keep build artifacts out of the examples directory.
+
+**Windows PowerShell:**
+
+```powershell
+cargo run -p evo-cli -- build examples/basic.evo target/basic.exe
+.\target\basic.exe
+```
+
+**Linux / macOS:**
+
+```bash
+cargo run -p evo-cli -- build examples/basic.evo target/basic
+./target/basic
+```
+
+Add `--no-cache` after the output path for a cold native compilation. Without an explicit output path, the current CLI builds next to the source (`examples/basic.exe` on Windows, `examples/basic` on Unix-like systems).
+
+To invoke the already-built compiler directly after section 1:
+
+```powershell
+.\target\debug\evo.exe check examples/basic.evo
+```
+
+```bash
+./target/debug/evo check examples/basic.evo
+```
+
+### 4. Developer quality gates (current Cargo workspace)
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo build --workspace --release --locked
+```
+
+These validate the compiler workspace, not an arbitrary future Sütlaç application. Do not use a passing README or a fresh cinnamon delivery as proof of compiler correctness.
+
+### 5. Measure, don't market (current benchmark harness)
+
+```bash
+cargo run -p evo-bench -- run benchmarks/cases/arithmetic-smoke --report-only
+cargo run -p evo-bench -- run benchmarks/cases/generational-arena-v0
+```
+
+Optional report directory: `--out target/my-benchmark-report`. The strict mode reports PASS / FAIL / INCONCLUSIVE; `--report-only` is for collecting evidence, not a passing performance gate. See [Benchmarking](docs/BENCHMARKING.md). Use a controlled host for performance conclusions.
+
+### 6. The future kitchen CLI (proposal only, not executable today)
+
+The proposed unified ASCII entry point is `sutlac`. These are **design examples**, not supported commands, installers or release promises. The current `evo` executable, `.evo` files and Cargo crate names remain unchanged.
+
+| Future command | Planned tool | Intent |
+| --- | --- | --- |
+| `sutlac new demo` | Tepsi | Create a project. |
+| `sutlac check main.stc` | Fırın | Validate source. |
+| `sutlac run main.stc` | Fırın / Tepsi | Build and execute. |
+| `sutlac build main.stc` | Fırın / Tepsi | Generate a native artifact. |
+| `sutlac fmt main.stc` | Fırın / Hamur | Format source. |
+| `sutlac add <package>` | Kaşık | Resolve dependencies with explicit install consent. |
+| `sutlac migrate ./legacy --analyze-only` | Kazan | Inspect a project without modifying it. |
+| `sutlac optimize` | Tarçın | Inspect/apply explicitly selected optimizations. |
+| `sutlac debug main.stc` | Kepçe | Debug source-level execution. |
+| `sutlac test` | Elek | Run project tests. |
+| `sutlac verify` | Elek | Validate declared contracts. |
+| `sutlac cost` | Terazi | Report measurable costs. |
+| `sutlac ai` | Usta | Opt-in AI assistance, with independent validation. |
+| `sutlac deploy` | Tepsi | Explicit deployment. |
+| `sutlac studio` | Mutfak | Developer studio. |
+
+The intended command vocabulary uses English verbs for international compatibility. Turkish tool names remain the component identities; direct tool executables/aliases are not yet specified.
+
+**Proposed multilingual CLI:**
 
 ```text
-cargo run -p evo-cli -- check examples/basic.evo
-cargo run -p evo-cli -- emit-rust examples/basic.evo
-cargo run -p evo-cli -- run examples/basic.evo
-cargo run -p evo-cli -- run examples/basic.evo --no-cache
-cargo run -p evo-cli -- build examples/basic.evo
-cargo run -p evo-cli -- build examples/basic.evo --no-cache
-cargo run -p evo-cli -- build examples/basic.evo target/basic --no-cache
-cargo run -p evo-cli -- fmt examples/basic.evo
+sutlac check main.stc --lang tr
+sutlac check main.stc --lang en
+sutlac locale list
+sutlac fmt main.stc --to-locale tr --output preview.stc
 ```
+
+In this proposed interface `--lang` changes display language, not source semantics. Source conversion is explicit, and the preview must not overwrite the original. See [multilingual proposal #161](https://github.com/Naveax/Sutlac/pull/161). The exact syntax and permission model require implementation and conformance tests.
+
+**Proposed project recipe:**
+
+```text
+demo/
+├── sutlac.toml
+├── sutlac.lock
+├── src/main.stc
+└── tests/
+```
+
+### 7. Commands that exist exclusively in the README (satire)
+
+```text
+sutlac bake --extra-cinnamon
+sutlac debug --find-my-spoon
+sutlac optimize --make-it-delicious
+sutlac test --please-pass-this-time
+sutlac deploy --friday --absolutely-not
+```
+
+These are jokes. If they work, please verify which executable you actually installed.
 
 ### Fast edit-run cache
 
