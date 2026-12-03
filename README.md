@@ -10,11 +10,11 @@
 
 Formerly Rust Evolution. Named after Turkish rice pudding. The name is a joke; the engineering is not.
 
-**An experimental native programming language and universal software engineering platform.** One shared semantic core, less ceremony, explicit costs, and a long-term vision of multilingual development, migration and interoperability.
+**A new, independent native programming language and universal software engineering platform (in design).** One shared semantic core, less ceremony, explicit costs, and a long-term vision of multilingual development, migration and interoperability.
 
-[What works today](#current-implemented-core) · [Try the current compiler](#commands) · [Future CLI](#6-the-future-kitchen-cli-proposal-only-not-executable-today) · [The actual roadmap](#where-sütlaç-is-going) · [The kitchen](#the-kitchen-planned-ecosystem)
+[Independent compiler](#independent-compiler-architecture) · [Planned CLI](#commands) · [Legacy prototype](docs/SUTLAC_LEGACY_PROTOTYPE.md) · [The actual roadmap](#where-sütlaç-is-going) · [The kitchen](#the-kitchen-planned-ecosystem)
 
-> **Status:** experimental. The existing Rust-backed compiler works within its documented v0 subset. SÜTLAÇ is the new project identity; the new CLI, extension, international keyword packs and kitchen-branded tools are proposals, not shipped features.
+> **Status:** independent language and compiler design. Fırın will be a standalone compiler with SÜTLAÇ-owned semantics and native code generation, not a permanent Rust transpiler. The earlier Rust Evolution v0 prototype is preserved; the independent compiler and new toolchain are not yet implemented.
 
 ## What does SUTLAC stand for?
 
@@ -116,7 +116,7 @@ All jokes below are fictional stereotypes, not benchmark results. The project ac
 | Java | Please instantiate AbstractRicePuddingFactoryProvider. |
 | Go | If err != nil, return the pudding. |
 | Zig | You choose the allocator. You also do the dishes. |
-| SÜTLAÇ | Currently a small Rust-backed kitchen with a suspiciously ambitious menu. |
+| SÜTLAÇ | Building its own oven. The old one stays in the museum (and the test lab). |
 
 ### Kitchen engineering standards (satire)
 
@@ -190,9 +190,9 @@ $ sutlac bake main.stc --extra-cinnamon
 
 ## The serious part
 
-SÜTLAÇ (ASCII: SUTLAC) is the independent project identity of the experimental language previously known as Rust Evolution. The engineering foundation is the existing Rust-backed compiler, not a rewrite. The goal is Rust-class safety and native performance with lower ceremony, verifiable semantics and explicit costs.
+SÜTLAÇ (ASCII: SUTLAC) is a new standalone language design, with its own specification, compiler, intermediate representations and native compilation path. The previous Rust Evolution prototype provides historical evidence and a reference corpus; the new compiler is not merely a rebrand or a permanent Rust source generator. The goal is Rust-class safety and native performance with lower ceremony, verifiable semantics and explicit costs.
 
-The project is evolving toward a universal software engineering platform: one semantic core, multiple source presentations, incremental project migration, cross-ecosystem interoperability and AI-assisted tooling. These are research directions; the existing v0 implementation and tests are the authority for current behavior.
+The project targets a universal software engineering platform: one semantic core, multiple source presentations, incremental project migration, cross-ecosystem interoperability and AI-assisted tooling. These are design goals. The legacy v0 specification and tests remain authoritative for the old prototype only.
 
 ## North star
 
@@ -206,7 +206,7 @@ See [Omni Vision](docs/OMNI_VISION.md) and the [SÜTLAÇ design archive](docs/SU
 
 | Direction | Status / next milestone |
 | --- | --- |
-| Fırın / native compiler | Existing Rust codegen foundation; evolve toward a typed shared IR only with evidence. |
+| Fırın / native compiler | New independent compiler, own typed IR and native backend; host and backend selection pending research. |
 | Tarçın / performance | Existing differential benchmark contract; dedicated optimizer and additional backends are future work. |
 | Hamur / syntax families | Research: shared semantics across Sütlaç and familiar programming syntax styles, not automatic full compatibility. |
 | Human-language support | [Design proposal (PR #161)](https://github.com/Naveax/Sutlac/pull/161): English compatibility, Turkish opt-in first, then audited language packs. |
@@ -218,23 +218,27 @@ See [Omni Vision](docs/OMNI_VISION.md) and the [SÜTLAÇ design archive](docs/SU
 
 The proposed `.stc` extension, `sutlac.toml`, `sutlac.lock` and `sutlac` CLI are future naming/compatibility work. Existing `.evo` files and `evo-*` crates remain the actual working interfaces.
 
-### One semantic core, many forms
+## Independent compiler architecture
 
-Illustrative future architecture:
+Illustrative target architecture (not implemented):
 
 ```mermaid
 flowchart TD
   A[Sutlac syntax and localized keyword packs] --> B[Hamur / frontend]
   K[Future syntax adaptations] --> B
-  B --> C[Firin / shared typed semantics]
-  C --> D[Tarcin / explicit optimization]
-  D --> E[Rust backend]
-  D --> F[Future WASM / native / GPU backends]
+  B --> C[Firin / AST HIR and semantic analysis]
+  C --> M[Verified typed MIR]
+  M --> D[Tarcin / explicit optimization]
+  D --> E[Native codegen / object files / linker]
+  E --> N[Native executable or library]
+  D --> F[Future WASM and GPU backends]
   G[Kazan migration] --> B
   H[Kasik packages / Kopru interop] --> C
   I[Usta AI suggestions] --> B
   C --> J[Elek verification / Terazi evidence]
 ```
+
+Fırın's native path will not emit Rust source or require rustc/Cargo. Using an existing compiler backend or a host language for bootstrapping is compatible with independent semantics; the exact choices remain open. See [the independent compiler design and acceptance gates](docs/SUTLAC_INDEPENDENT_COMPILER.md).
 
 ### Human languages, not just programming languages
 
@@ -252,12 +256,12 @@ yaz add(10, 20)
 
 The current English grammar can express the equivalent calculation using `fn`, `int`, `return`, `end` and `print`. The localization goal is equivalent semantics, not a separate compiler per country.
 
-## Current compiler path
+## Legacy prototype compiler path
 
-Today the proven pipeline remains:
+The preserved Rust Evolution experiment uses this pipeline; it is not the target Fırın architecture:
 
 ```text
-SÜTLAÇ / legacy .evo source
+Legacy .evo source
   -> lexer
   -> parser
   -> semantic lowering
@@ -268,9 +272,9 @@ SÜTLAÇ / legacy .evo source
 
 There is no mandatory VM or standalone managed runtime.
 
-## Current implemented core
+## Legacy prototype implemented core
 
-The current accepted language includes, among other validated slices:
+The historical v0 implementation includes, among other documented validated slices:
 
 - integer, boolean and current literal/static string values;
 - bindings with first-definition vs reassignment analysis;
@@ -294,9 +298,9 @@ The current accepted language includes, among other validated slices:
 - verified local native artifact reuse for unchanged `evo build` inputs, also with explicit `--no-cache` bypass;
 - differential correctness/performance harness with raw/JSON/Markdown artifacts, LLVM comparison, binary-size comparison and exact executable parity evidence.
 
-The authoritative implemented language semantics are in `docs/LANGUAGE_SPEC_V0.md`. Build/run cache behavior is tooling, not language semantics; see `docs/FAST_EDIT_RUN_CACHE.md` and `docs/BUILD_CACHE.md`.
+The authoritative **legacy** implemented language semantics are in `docs/LANGUAGE_SPEC_V0.md`. A new standalone specification (Tarif) is required before claiming support in Fırın. Build/run cache behavior is tooling, not language semantics; see `docs/FAST_EDIT_RUN_CACHE.md` and `docs/BUILD_CACHE.md`.
 
-## Example
+## Legacy prototype example (runnable with evo)
 
 ```text
 fn step(x int) int
@@ -319,133 +323,72 @@ print sum
 
 ## Commands
 
-### 1. Get the current compiler running
+### Standalone SÜTLAÇ toolchain (planned)
 
-The kitchen has a new name, but the oven is still the existing Rust-backed `evo` executable. All commands in sections 1–5 use the current implementation. Run them from the repository root. Install Rust via rustup first; the repository pins Rust **1.98.0** with rustfmt and Clippy.
+The intended user workflow uses SÜTLAÇ itself, not Cargo or rustc. The following examples are **proposed syntax, not runnable today**. There is no independent compiler release yet.
 
-```bash
-git clone https://github.com/Naveax/Sutlac.git
-cd Sutlac
-rustup show
-cargo build -p evo-cli
-cargo run -p evo-cli -- run examples/basic.evo
+```text
+sutlac new hello
+cd hello
+sutlac check
+sutlac build --release
+sutlac run
+sutlac test
+sutlac fmt --check
 ```
 
-The first Cargo build resolves dependencies and creates a local lockfile if one is absent. The following developer commands using `--locked` assume that local lockfile already exists; on a clean checkout, run the build above first.
+### Fırın — the standalone compiler (planned)
 
-Expected program output: `2`. One plus one. The oven has passed its first culinary exam.
-
-### 2. Everyday cooking (current CLI)
-
-| Task | Command |
-| --- | --- |
-| Validate source | `cargo run -p evo-cli -- check examples/basic.evo` |
-| Execute | `cargo run -p evo-cli -- run examples/basic.evo` |
-| Inspect generated Rust | `cargo run -p evo-cli -- emit-rust examples/basic.evo` |
-| Check formatting without changes | `cargo run -p evo-cli -- fmt examples/basic.evo --check` |
-| Format in place | `cargo run -p evo-cli -- fmt examples/basic.evo` |
-| Build native executable | `cargo run -p evo-cli -- build examples/basic.evo` |
-| Run without native cache | `cargo run -p evo-cli -- run examples/basic.evo --no-cache` |
-| Build without native cache | `cargo run -p evo-cli -- build examples/basic.evo --no-cache` |
-
-The formatter modifies the selected file unless `--check` is used. The check command validates the frontend and Rust generation; it does not replace a native build or runtime tests. `emit-rust` prints to stdout.
-
-### 3. Bake a binary (Windows / Linux / macOS)
-
-Use an explicit output path to keep build artifacts out of the examples directory.
-
-**Windows PowerShell:**
-
-```powershell
-cargo run -p evo-cli -- build examples/basic.evo target/basic.exe
-.\target\basic.exe
+```text
+firin check src/main.stc
+firin build src/main.stc -o hello
+firin emit-ir src/main.stc
+firin emit-obj src/main.stc -o hello.o
 ```
 
-**Linux / macOS:**
+Fırın owns the compiler pipeline. SÜTLAÇ owns the language; a host implementation language does not define its semantics. The packaged native compiler must not require generating Rust or invoking rustc/Cargo.
 
-```bash
-cargo run -p evo-cli -- build examples/basic.evo target/basic
-./target/basic
-```
+### Kitchen toolchain commands (planned)
 
-Add `--no-cache` after the output path for a cold native compilation. Without an explicit output path, the current CLI builds next to the source (`examples/basic.exe` on Windows, `examples/basic` on Unix-like systems).
-
-To invoke the already-built compiler directly after section 1:
-
-```powershell
-.\target\debug\evo.exe check examples/basic.evo
-```
-
-```bash
-./target/debug/evo check examples/basic.evo
-```
-
-### 4. Developer quality gates (current Cargo workspace)
-
-```bash
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
-cargo build --workspace --release --locked
-```
-
-These validate the compiler workspace, not an arbitrary future Sütlaç application. Do not use a passing README or a fresh cinnamon delivery as proof of compiler correctness.
-
-### 5. Measure, don't market (current benchmark harness)
-
-```bash
-cargo run -p evo-bench -- run benchmarks/cases/arithmetic-smoke --report-only
-cargo run -p evo-bench -- run benchmarks/cases/generational-arena-v0
-```
-
-Optional report directory: `--out target/my-benchmark-report`. The strict mode reports PASS / FAIL / INCONCLUSIVE; `--report-only` is for collecting evidence, not a passing performance gate. See [Benchmarking](docs/BENCHMARKING.md). Use a controlled host for performance conclusions.
-
-### 6. The future kitchen CLI (proposal only, not executable today)
-
-The proposed unified ASCII entry point is `sutlac`. These are **design examples**, not supported commands, installers or release promises. The current `evo` executable, `.evo` files and Cargo crate names remain unchanged.
-
-| Future command | Planned tool | Intent |
+| Command | Planned component | Purpose |
 | --- | --- | --- |
-| `sutlac new demo` | Tepsi | Create a project. |
-| `sutlac check main.stc` | Fırın | Validate source. |
-| `sutlac run main.stc` | Fırın / Tepsi | Build and execute. |
-| `sutlac build main.stc` | Fırın / Tepsi | Generate a native artifact. |
-| `sutlac fmt main.stc` | Fırın / Hamur | Format source. |
-| `sutlac add <package>` | Kaşık | Resolve dependencies with explicit install consent. |
-| `sutlac migrate ./legacy --analyze-only` | Kazan | Inspect a project without modifying it. |
-| `sutlac optimize` | Tarçın | Inspect/apply explicitly selected optimizations. |
-| `sutlac debug main.stc` | Kepçe | Debug source-level execution. |
-| `sutlac test` | Elek | Run project tests. |
-| `sutlac verify` | Elek | Validate declared contracts. |
-| `sutlac cost` | Terazi | Report measurable costs. |
-| `sutlac ai` | Usta | Opt-in AI assistance, with independent validation. |
-| `sutlac deploy` | Tepsi | Explicit deployment. |
-| `sutlac studio` | Mutfak | Developer studio. |
+| `sutlac new demo` | Tepsi | New project |
+| `sutlac check` | Fırın | Semantic validation |
+| `sutlac build --release` | Fırın / Tepsi | Native artifact |
+| `sutlac run` | Fırın / Tepsi | Build and run |
+| `sutlac fmt` | Hamur / Fırın | Format |
+| `sutlac add <package>` | Kaşık | Dependency management |
+| `sutlac migrate ./legacy --analyze-only` | Kazan | Read-only migration analysis |
+| `sutlac optimize` | Tarçın | Explicit optimization |
+| `sutlac debug` | Kepçe | Debugging |
+| `sutlac test` / `sutlac verify` | Elek | Testing and verification |
+| `sutlac cost` | Terazi | Performance and cost reports |
+| `sutlac ai` | Usta | Verified AI-assisted development |
+| `sutlac deploy` | Tepsi | Explicit deployment |
+| `sutlac studio` | Mutfak | Developer studio |
 
-The intended command vocabulary uses English verbs for international compatibility. Turkish tool names remain the component identities; direct tool executables/aliases are not yet specified.
-
-**Proposed multilingual CLI:**
+Proposed locale commands (display locale is independent of source syntax):
 
 ```text
-sutlac check main.stc --lang tr
-sutlac check main.stc --lang en
+sutlac check --lang tr
+sutlac check --lang en
 sutlac locale list
-sutlac fmt main.stc --to-locale tr --output preview.stc
+sutlac fmt src/main.stc --to-locale tr --output preview.stc
 ```
 
-In this proposed interface `--lang` changes display language, not source semantics. Source conversion is explicit, and the preview must not overwrite the original. See [multilingual proposal #161](https://github.com/Naveax/Sutlac/pull/161). The exact syntax and permission model require implementation and conformance tests.
-
-**Proposed project recipe:**
+Proposed project structure:
 
 ```text
-demo/
+hello/
 ├── sutlac.toml
 ├── sutlac.lock
 ├── src/main.stc
 └── tests/
 ```
 
-### 7. Commands that exist exclusively in the README (satire)
+Exact CLI arguments, binary names, artifact formats and permissions are design candidates. See [independent compiler direction](docs/SUTLAC_INDEPENDENT_COMPILER.md).
+
+### Commands that exist exclusively in the README (satire)
 
 ```text
 sutlac bake --extra-cinnamon
@@ -455,25 +398,9 @@ sutlac test --please-pass-this-time
 sutlac deploy --friday --absolutely-not
 ```
 
-These are jokes. If they work, please verify which executable you actually installed.
+### Try the preserved legacy prototype today
 
-### Fast edit-run cache
-
-`evo run` validates the current source and generated Rust on every invocation, then reuses a verified native artifact when all compilation-relevant identity data still matches. A warm cache hit does not invoke rustc compilation.
-
-The cache uses deterministic per-user storage or the `EVO_CACHE_DIR` override. Exact identity files are verified in addition to the cache index; corrupt or incomplete entries fail closed to recompilation. `--no-cache` forces a cold compile path.
-
-See `docs/FAST_EDIT_RUN_CACHE.md` for locations, invalidation inputs, limits, safety boundaries, and the controlled Ubuntu turnaround evidence.
-
-### Verified build artifact cache
-
-`evo build` also keeps full frontend validation/lowering/codegen on every invocation. For an exact unchanged compilation identity, it may reuse a verified native artifact from the separate `build-cache-v0` tooling cache and copy it to the requested output path without invoking rustc compilation.
-
-The cache verifies exact Evolution source, exact generated Rust, compiler/configuration identity, completion state and a regular non-symlink native artifact. Corrupt/unavailable cache state fails closed to normal compilation. `--no-cache` bypasses lookup and publication.
-
-Historical accepted evidence, not a fresh measurement of the SÜTLAÇ branding revision: final PR #81 measured **17.177 ms** warm cached median on the controlled Ubuntu Enums v0 fixture versus the accepted #76 **96.986 ms** uncached warm baseline, with exact warm rustc compile count **0** and correctness **PASS**. Final PR CI #338 and post-merge main CI #339 were green on Ubuntu, Windows and macOS. Timing is supporting evidence; zero compilation plus correct output is the hard gate.
-
-See `docs/BUILD_CACHE.md` for cache layout, identity, failure behavior, limits and retained evidence.
+The old `evo` compiler is still available for experiments, tests and comparison. Its actual installation, Cargo commands, platform-specific executable paths, benchmark commands and historical cache evidence are preserved in the [legacy prototype guide](docs/SUTLAC_LEGACY_PROTOTYPE.md). Do not confuse it with the new independent compiler.
 
 ## Non-negotiable zero-cost runtime rule
 
@@ -552,7 +479,9 @@ SÜTLAÇ may study ideas from many languages and ecosystems, but syntax is not c
 - `AGENTS.md` — mandatory agent/continuation/CI contract
 - `docs/PROJECT_STATE.md` — verified current status
 - `docs/NEXT_ACTION.md` — exact continuation point
-- `docs/LANGUAGE_SPEC_V0.md` — implemented language
+- [Independent compiler direction](docs/SUTLAC_INDEPENDENT_COMPILER.md) — new language/compiler target and acceptance gates
+- [Legacy prototype commands](docs/SUTLAC_LEGACY_PROTOTYPE.md) — existing executable and historical evidence
+- `docs/LANGUAGE_SPEC_V0.md` — implemented legacy language
 - `docs/FAST_EDIT_RUN_CACHE.md` — verified `evo run` cache behavior and turnaround evidence
 - `docs/BUILD_CACHE.md` — verified unchanged-`evo build` artifact cache contract/evidence
 - [SÜTLAÇ conversation and design archive](docs/SUTLAC_CONVERSATION_ARCHIVE_2026-12-03.md) — current branding and long-term design proposals
