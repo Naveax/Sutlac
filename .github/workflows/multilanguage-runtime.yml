@@ -1,0 +1,57 @@
+name: Multilanguage runtime research v0
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/multilanguage/**'
+      - '.github/workflows/multilanguage-runtime.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify exact checkout
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
+      - name: Install pinned Rust
+        run: rustup toolchain install 1.98.0 --profile minimal
+      - name: Optional distro toolchains
+        run: |
+          sudo apt-get update || true
+          for pkg in nim ldc elixir; do
+            sudo apt-get install -y "$pkg" || echo "Unavailable: $pkg"
+          done
+      - name: Compare equivalent workloads
+        run: python3 benchmarks/multilanguage/run.py
+      - name: Preserve raw results and sources
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multilanguage-runtime-v0
+          path: |
+            target/multilanguage-runtime-v0/report.json
+            target/multilanguage-runtime-v0/**/*.evo
+            target/multilanguage-runtime-v0/**/*.rs
+            target/multilanguage-runtime-v0/**/*.cpp
+            target/multilanguage-runtime-v0/**/*.py
+            target/multilanguage-runtime-v0/**/*.go
+            target/multilanguage-runtime-v0/**/*.ts
+            target/multilanguage-runtime-v0/**/*.zig
+            target/multilanguage-runtime-v0/**/*.swift
+            target/multilanguage-runtime-v0/**/*.kt
+            target/multilanguage-runtime-v0/**/*.nim
+            target/multilanguage-runtime-v0/**/*.jl
+            target/multilanguage-runtime-v0/**/*.mojo
+            target/multilanguage-runtime-v0/**/*.v
+            target/multilanguage-runtime-v0/**/*.d
+            target/multilanguage-runtime-v0/**/*.cs
+            target/multilanguage-runtime-v0/**/*.exs
+          if-no-files-found: warn
