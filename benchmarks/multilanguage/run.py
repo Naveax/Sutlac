@@ -107,6 +107,25 @@ void main(){long n=readln().strip().to!long;long x=1;for(long i=0;i<n;i++){x=x*3
 "C#":("Program.cs",'''using System;
 class Program {static void Main(){long n=long.Parse(Console.ReadLine()!);long x=1;for(long i=0;i<n;i++){x=x*33+17;x=x-(x/1000003)*1000003;}Console.WriteLine(x);}}
 '''),
+"Carbon":("main.carbon",'''import Core library "io";
+import Cpp library "<cstdio>";
+fn Run() {
+    var n: i64 = 0;
+    var c: Cpp.int = Cpp.getchar();
+    while (c >= 48 and c <= 57) {
+        n = n * 10 + (c - 48) as i64;
+        c = Cpp.getchar();
+    }
+    var x: i64 = 1;
+    var i: i64 = 0;
+    while (i < n) {
+        x = x * 33 + 17;
+        x = x - (x / 1000003) * 1000003;
+        i = i + 1;
+    }
+    Core.Print(x);
+}
+'''),
 "Elixir":("main.exs",'''defmodule Bench do
   def loop(0,x), do: x
   def loop(n,x) do
@@ -142,6 +161,24 @@ def adapter(name, s, exe, folder):
         major=checked(["dotnet","--version"]).stdout.decode().split(".")[0]
         (folder/"main.csproj").write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{major}.0</TargetFramework></PropertyGroup></Project>')
         return ["dotnet"],["dotnet","--info"],["dotnet","build",str(folder/"main.csproj"),"-c","Release","-o",str(folder/"build"),"--nologo"],["dotnet",str(folder/"build/main.dll")]
+    if name=="Carbon":
+        # The measured loop and input handling are Carbon; only standard getchar is imported.
+        c=shutil.which("carbon")
+        if not c: return ["carbon"],["carbon","--version"],None,[]
+        wrapper=folder/"build_carbon.py"
+        wrapper.write_text("""import subprocess,sys
+c,src,out=sys.argv[1:]
+help_text=subprocess.run([c,"compile","--help"],capture_output=True,text=True,check=True).stdout
+if "--opt-level" in help_text:
+    opt=["--opt-level=3"]
+elif "-O" in help_text:
+    opt=["-O3"]
+else:
+    raise SystemExit("Carbon optimization flag not verified; refusing unoptimized comparison")
+subprocess.run([c,"compile",*opt,"--output="+out+".o",src],check=True)
+subprocess.run([c,"link","--output="+out,out+".o"],check=True)
+""")
+        return [c],[c,"--version"],[sys.executable,str(wrapper),c,p,e],[e]
     if name=="Elixir": return ["elixir"],["elixir","--version"],None,["elixir",p]
     raise ValueError(name)
 def provision():
@@ -173,6 +210,14 @@ def provision():
             ["curl","--fail","--location","--retry","2","--connect-timeout","15","--max-time","150","https://github.com/vlang/v/releases/download/0.4.12/v_linux.zip","-o",str(archive)],
             ["unzip","-q",str(archive),"-d",str(root)]],
             [root/"v"])
+    if not shutil.which("carbon"):
+        carbon_version="0.0.0-0.nightly.2026.12.01"
+        archive=root/("carbon_toolchain-"+carbon_version+".tar.gz")
+        release="https://github.com/carbon-language/carbon-lang/releases/download/v"+carbon_version+"/"
+        attempt("Carbon",[
+            ["curl","--fail","--location","--retry","2","--connect-timeout","15","--max-time","150",release+archive.name,"-o",str(archive)],
+            ["tar","-xzf",str(archive),"-C",str(root)]],
+            [root/("carbon_toolchain-"+carbon_version)/"bin"])
     return results
 
 def main():
@@ -212,7 +257,6 @@ def main():
         except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired) as exc:
             row.update(status="BUILD_OR_CORRECTNESS_FAIL",error=str(exc))
             print(f"{name}: {exc}",flush=True)
-    results["Carbon"]={"status":"NOT_IMPLEMENTED","reason":"Nightly native toolchain exists; equivalent stdin adapter and link/optimization contract are not yet validated."}
     (OUT/"report.json").write_text(json.dumps(report,indent=2))
     rng=random.Random(90210)
     for n in TIMED:
@@ -243,5 +287,5 @@ def main():
     for name,row in results.items():
         vals=[f"{row['summary'][str(n)]['median_ns']/1e6:.3f}" if row["status"]=="MEASURED" else "-" for n in TIMED]
         print(f"{name} | {row['status']} | {' | '.join(vals)} | {row['build_ns']/1e6:.3f}" if row.get("build_ns") is not None else f"{name} | {row['status']} | {' | '.join(vals)} | -")
-    if results["Sutlac"]["status"]!="MEASURED":raise SystemExit("Sutlac benchmark unavailable: no comparative acceptance")
+    if any(results[n]["status"]!="MEASURED" for n in ("Sutlac","Rust")):raise SystemExit("Sutlac/Rust benchmark unavailable: no comparative acceptance")
 if __name__=="__main__": main()
