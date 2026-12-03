@@ -327,9 +327,11 @@ The kitchen has a new name, but the oven is still the existing Rust-backed `evo`
 git clone https://github.com/Naveax/Sutlac.git
 cd Sutlac
 rustup show
-cargo build --locked -p evo-cli
-cargo run --locked -p evo-cli -- run examples/basic.evo
+cargo build -p evo-cli
+cargo run -p evo-cli -- run examples/basic.evo
 ```
+
+The first Cargo build resolves dependencies and creates a local lockfile if one is absent. The following developer commands using `--locked` assume that local lockfile already exists; on a clean checkout, run the build above first.
 
 Expected program output: `2`. One plus one. The oven has passed its first culinary exam.
 
