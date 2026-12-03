@@ -27,6 +27,7 @@ Use this file to avoid mixing current implementation, project state, roadmap, an
 ## Omni long-term architecture
 
 - `OMNI_VISION.md` — integrated full-stack north star based on the user-authored Omni update spec.
+- `SUTLAC_MULTILINGUAL_DESIGN.md` — proposed multilingual source keywords, Unicode security, localization and acceptance gates; not current syntax.
 - `COST_MODEL.md` — ZERO / EXPLICIT / MANAGED cost direction.
 - `PROFILE_MODEL.md` — Core vs Profile/Capability/Library/Runtime/Backend/Tooling model.
 
