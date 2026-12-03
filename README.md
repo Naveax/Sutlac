@@ -10,6 +10,12 @@
 
 Formerly Rust Evolution. Named after Turkish rice pudding. The name is a joke; the engineering is not.
 
+**An experimental native programming language and universal software engineering platform.** One shared semantic core, less ceremony, explicit costs, and a long-term vision of multilingual development, migration and interoperability.
+
+[What works today](#current-implemented-core) · [Try the current compiler](#commands) · [The actual roadmap](#where-sütlaç-is-going) · [The kitchen](#the-kitchen-planned-ecosystem)
+
+> **Status:** experimental. The existing Rust-backed compiler works within its documented v0 subset. SÜTLAÇ is the new project identity; the new CLI, extension, international keyword packs and kitchen-branded tools are proposals, not shipped features.
+
 ## What does SUTLAC stand for?
 
 Nobody agreed on one expansion, so we compiled several. Choose whichever matches your current level of compiler-induced suffering.
@@ -26,6 +32,12 @@ Nobody agreed on one expansion, so we compiled several. Choose whichever matches
 | **S**ource **U**nchanged, **T**ests **L**aunched, **A**nother **C**rash. | When CI has a personality. |
 | **S**till **U**sing **T**hose **L**anguages? **A**bsolutely **C**ringe. | Extremely unofficial marketing. |
 | **S**imply **U**ninstall **T**hose **L**anguages **A**nd **C**hill. | Do not actually do this. We need the other toolchains. |
+| **S**omehow **U**sing **T**wenty **L**ibraries **A**dded **C**omplexity. | Hello, dependency graphs. |
+| **S**tack **U**nderflow, **T**ears, **L**ogs, **A**nxiety, **C**innamon. | The debugging lifecycle. |
+| **S**uddenly **U**pdated **T**oolchain, **L**ost **A**ll **C**onfidence. | A perfectly ordinary Monday. |
+| **S**hip **U**ntested **T**hings? **L**egal **A**dvises **C**aution. | Absolutely not our release policy. |
+| **S**enior **U**ses **T**erminal, **L**aptop **A**chieves **C**ombustion. | Thermal throttling is not a backend. |
+| **S**oftware **U**nder **T**est, **L**unch **A**gain **C**ancelled. | CI eats first. |
 
 ### Türkçe (tr)
 
@@ -36,6 +48,10 @@ Nobody agreed on one expansion, so we compiled several. Choose whichever matches
 | **S**en **Ü**şen, **T**üm **L**ogları **A**raçlar **Ç**özsün. | Geliştirici deneyimi. |
 | **S**akın **Ü**zülme; **T**üm **L**anetler **A**ncak **Ç**alışınca biter. | Derleyiciyle barış görüşmeleri. |
 | **S**ürekli **Ü**retilen **T**uhaf **L**isanlara **A**rtık **Ç**özüm. | Vizyon belgesinin tatlı hali. |
+| **S**istemi **Ü**ç **T**estle **L**ansmana **A**lma, **Ç**öker. | Prod cuma günü de prod. |
+| **S**abah **Ü**retimde **T**elaş, **L**oglarda **A**ğlama **Ç**ığlıkları. | Nöbetçi mühendis sürümü. |
+| **S**ürüm **Ü**stüne **T**arçın, **L**oglara **A**yran **Ç**alkala. | Kesinlikle teknik tavsiye değildir. |
+| **S**en **Ü**zülme, **T**arçın **L**azım; **A**l **Ç**ayını. | Derleme devam ederken. |
 
 ### International dessert diplomacy
 
@@ -85,6 +101,46 @@ Translation: Compilation failed? Probably not enough cinnamon.
 
 These are proposed component identities from the [design archive](docs/SUTLAC_CONVERSATION_ARCHIVE_2026-12-03.md), not an inventory of shipped tools.
 
+## The totally unofficial programming language roast
+
+All jokes below are fictional stereotypes, not benchmark results. The project actively learns from these languages.
+
+| Language | Kitchen review |
+| --- | --- |
+| C | Here's a knife. The manual says be careful. |
+| C++ | Here's a kitchen, a knife, and 40 years of compatible knife handles. |
+| Rust | The borrow checker wants to know who owns the spoon. Fair question. |
+| Python | Beautiful recipe. Dinner is waiting for the native extension. |
+| JavaScript | The oven was a number yesterday. Today it is a string. |
+| TypeScript | The oven has a type. At runtime, someone still has to turn it on. |
+| Java | Please instantiate AbstractRicePuddingFactoryProvider. |
+| Go | If err != nil, return the pudding. |
+| Zig | You choose the allocator. You also do the dishes. |
+| SÜTLAÇ | Currently a small Rust-backed kitchen with a suspiciously ambitious menu. |
+
+### Kitchen engineering standards (satire)
+
+- **RFC** — Recipe For Cinnamon. Actual language RFCs still need semantic review.
+- **LTS** — Long-Term Sütlaç. A support policy, not a shelf-life claim.
+- **CI/CD** — Continuous Ingredients / Continuous Dessert. Actual CI must pass.
+- **RAM** — Rice Allocation Management. Real allocation costs remain explicit.
+- **GPU** — Grains Processing Unit. Actual GPU support is future work.
+- **FFI** — Foreign Food Interface. Actual foreign calls retain their ABI and safety boundaries.
+- **404** — Dessert not found. Check whether the test runner ate it.
+
+### Totally fictional release notes from the future
+
+```text
+v99.0.0-pudding.1
++ Added: a second spoon for parallel workloads.
++ Fixed: one developer thought cinnamon was a thread sanitizer.
++ Fixed: the oven now refuses to bake undefined behavior.
+- Removed: the assumption that "works on my machine" is a proof.
+! Known issue: the README compiles faster than the compiler.
+```
+
+No such release exists. Please do not file a bug about the missing spoon.
+
 ## Frequently unasked questions
 
 **Is Sütlaç faster than Rust?**  
@@ -108,6 +164,15 @@ The dessert is. The experimental language is not.
 **What is the release process?**  
 Preheat Fırın, check the tests, bake the binary, measure with Terazi. Never serve a failing build.
 
+**Can I use Sütlaç without cinnamon?**  
+Yes. Optimizations should be opt-in where appropriate, not mandatory seasoning.
+
+**Is this a replacement for every programming language?**  
+Not today, and never by marketing decree. We need working semantics, interoperability and evidence before claiming anything.
+
+**Can I open a pull request with an actual rice pudding recipe?**  
+Save it for dinner. The compiler needs tests more than it needs milk.
+
 ### Imaginary compiler output (satire, not actual commands or diagnostics)
 
 ```text
@@ -125,7 +190,9 @@ $ sutlac bake main.stc --extra-cinnamon
 
 ## The serious part
 
-Rust Evolution is an experimental language/platform project focused on making Rust-class safety and native performance available with substantially lower ceremony, while keeping hidden costs forbidden and engineering claims measurable.
+SÜTLAÇ (ASCII: SUTLAC) is the independent project identity of the experimental language previously known as Rust Evolution. The engineering foundation is the existing Rust-backed compiler, not a rewrite. The goal is Rust-class safety and native performance with lower ceremony, verifiable semantics and explicit costs.
+
+The project is evolving toward a universal software engineering platform: one semantic core, multiple source presentations, incremental project migration, cross-ecosystem interoperability and AI-assisted tooling. These are research directions; the existing v0 implementation and tests are the authority for current behavior.
 
 ## North star
 
@@ -133,14 +200,64 @@ Rust Evolution is an experimental language/platform project focused on making Ru
 
 Long term, the project aims to scale from scripting and applications down to systems, embedded/kernel/driver work and across to GPU/graphics, data/AI/scientific, distributed and verified domains through a small shared core plus capabilities/profiles, libraries, optional runtimes, backends and tooling.
 
-See `docs/OMNI_VISION.md` for the long-term architecture. It is a vision document, not a claim that all those domains are implemented today.
+See [Omni Vision](docs/OMNI_VISION.md) and the [SÜTLAÇ design archive](docs/SUTLAC_CONVERSATION_ARCHIVE_2026-12-03.md) for the long-term architecture.
+
+## Where SÜTLAÇ is going
+
+| Direction | Status / next milestone |
+| --- | --- |
+| Fırın / native compiler | Existing Rust codegen foundation; evolve toward a typed shared IR only with evidence. |
+| Tarçın / performance | Existing differential benchmark contract; dedicated optimizer and additional backends are future work. |
+| Hamur / syntax families | Research: shared semantics across Sütlaç and familiar programming syntax styles, not automatic full compatibility. |
+| Human-language support | [Design proposal (PR #161)](https://github.com/Naveax/Sutlac/pull/161): English compatibility, Turkish opt-in first, then audited language packs. |
+| Kazan / migration | Planned read-only project inventory, explicit conversion, dependency graph and independent behavior validation. |
+| Kaşık + Köprü / packages and interop | Planned versioned manifests, locks, ABI/runtime boundaries and adapters. |
+| Usta + Terazi / AI engineering | Planned structured diagnostics, verified edits and successful-task token/cost benchmarks. |
+| Pirinç, Süt, Kepçe, Mutfak | Planned standard library, optional runtime, debugger and developer studio. |
+| Ocak / domain backends | Future GPU, WASM and other target-specific work after semantic and safety gates. |
+
+The proposed `.stc` extension, `sutlac.toml`, `sutlac.lock` and `sutlac` CLI are future naming/compatibility work. Existing `.evo` files and `evo-*` crates remain the actual working interfaces.
+
+### One semantic core, many forms
+
+Illustrative future architecture:
+
+```mermaid
+flowchart TD
+  A[Sutlac syntax and localized keyword packs] --> B[Hamur / frontend]
+  K[Future syntax adaptations] --> B
+  B --> C[Firin / shared typed semantics]
+  C --> D[Tarcin / explicit optimization]
+  D --> E[Rust backend]
+  D --> F[Future WASM / native / GPU backends]
+  G[Kazan migration] --> B
+  H[Kasik packages / Kopru interop] --> C
+  I[Usta AI suggestions] --> B
+  C --> J[Elek verification / Terazi evidence]
+```
+
+### Human languages, not just programming languages
+
+English and Turkish are the initial proposed keyword locales. Further locales require versioned mappings, Unicode safety tests, deterministic parsing and source-span preservation. Display localization and source syntax are separate settings. Identifiers, strings and ABI names must not be silently translated.
+
+Illustrative Turkish source (not supported today):
+
+```text
+fonksiyon add(a tamsayi, b tamsayi) tamsayi
+    döndür a + b
+son
+
+yaz add(10, 20)
+```
+
+The current English grammar can express the equivalent calculation using `fn`, `int`, `return`, `end` and `print`. The localization goal is equivalent semantics, not a separate compiler per country.
 
 ## Current compiler path
 
 Today the proven pipeline remains:
 
 ```text
-Evolution source
+SÜTLAÇ / legacy .evo source
   -> lexer
   -> parser
   -> semantic lowering
@@ -166,6 +283,8 @@ The current accepted language includes, among other validated slices:
 - compact typed named functions with direct static calls, forward calls and recursion;
 - lexical block locals;
 - nominal Records v0 and Enums v0 with explicit by-value ownership;
+- bounded immutable references and explicit one-thread shared owners;
+- append-only sequences with checked lookup, and generational arenas with checked handles, as documented in the v0 spec;
 - source-native diagnostics, bounded recovery, move-origin notes and conservative spelling help;
 - formatter support;
 - generated-Rust source mapping;
@@ -200,7 +319,7 @@ print sum
 
 ## Commands
 
-From the workspace:
+From the existing Cargo workspace (the CLI is still `evo-cli`; do not use the fictional commands above):
 
 ```text
 cargo run -p evo-cli -- check examples/basic.evo
@@ -227,7 +346,7 @@ See `docs/FAST_EDIT_RUN_CACHE.md` for locations, invalidation inputs, limits, sa
 
 The cache verifies exact Evolution source, exact generated Rust, compiler/configuration identity, completion state and a regular non-symlink native artifact. Corrupt/unavailable cache state fails closed to normal compilation. `--no-cache` bypasses lookup and publication.
 
-The accepted final PR #81 evidence measured **17.177 ms** warm cached median on the controlled Ubuntu Enums v0 fixture versus the accepted #76 **96.986 ms** uncached warm baseline, with exact warm rustc compile count **0** and correctness **PASS**. Final PR CI #338 and post-merge main CI #339 were green on Ubuntu, Windows and macOS. Timing is supporting evidence; zero compilation plus correct output is the hard gate.
+Historical accepted evidence, not a fresh measurement of the SÜTLAÇ branding revision: final PR #81 measured **17.177 ms** warm cached median on the controlled Ubuntu Enums v0 fixture versus the accepted #76 **96.986 ms** uncached warm baseline, with exact warm rustc compile count **0** and correctness **PASS**. Final PR CI #338 and post-merge main CI #339 were green on Ubuntu, Windows and macOS. Timing is supporting evidence; zero compilation plus correct output is the hard gate.
 
 See `docs/BUILD_CACHE.md` for cache layout, identity, failure behavior, limits and retained evidence.
 
@@ -271,7 +390,7 @@ See `docs/PROFILE_MODEL.md`.
 
 GitHub is deliberately the durable memory layer.
 
-If a new assistant/session is asked to **“continue Rust Evolution”**, it should not require the entire chat history. Start with:
+If a new assistant/session is asked to **“continue SÜTLAÇ”** (formerly **“continue Rust Evolution”**), it should recover project context from GitHub rather than require the entire chat history. Start with:
 
 1. `AGENTS.md`
 2. `docs/PROJECT_STATE.md`
@@ -289,7 +408,7 @@ Volatile issue/PR/CI status is intentionally not hardcoded here beyond accepted 
 
 ## Research model
 
-Rust Evolution may study ideas from many languages and ecosystems, but syntax is not copied wholesale. Each serious idea should be evaluated through the research matrix in `research/languages/README.md` and classified as Core, Profile/Capability, Library, Optional Runtime, Backend or Tooling.
+SÜTLAÇ may study ideas from many languages and ecosystems, but syntax is not copied wholesale. Each serious idea should be evaluated through the research matrix in `research/languages/README.md` and classified as Core, Profile/Capability, Library, Optional Runtime, Backend or Tooling.
 
 ## Engineering principles
 
@@ -311,6 +430,8 @@ Rust Evolution may study ideas from many languages and ecosystems, but syntax is
 - `docs/LANGUAGE_SPEC_V0.md` — implemented language
 - `docs/FAST_EDIT_RUN_CACHE.md` — verified `evo run` cache behavior and turnaround evidence
 - `docs/BUILD_CACHE.md` — verified unchanged-`evo build` artifact cache contract/evidence
+- [SÜTLAÇ conversation and design archive](docs/SUTLAC_CONVERSATION_ARCHIVE_2026-12-03.md) — current branding and long-term design proposals
+- [Multilingual design proposal (PR #161)](https://github.com/Naveax/Sutlac/pull/161) — proposed source locales, Unicode policy and localization gates
 - `docs/OMNI_VISION.md` — long-term north star
 - `docs/DECISIONS.md` — durable architecture/language decisions
 - `docs/COST_MODEL.md` — explicit cost architecture
