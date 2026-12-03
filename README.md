@@ -1,4 +1,129 @@
-# Rust Evolution
+# SÜTLAÇ 🍚
+
+**SUTLAC — Stop Using Terrible Languages And Compilers.**
+
+> **One Core. Many Forms.**
+>
+> Less debugging. More dessert.
+>
+> Born in Türkiye. Baked for the world.
+
+Formerly Rust Evolution. Named after Turkish rice pudding. The name is a joke; the engineering is not.
+
+## What does SUTLAC stand for?
+
+Nobody agreed on one expansion, so we compiled several. Choose whichever matches your current level of compiler-induced suffering.
+
+### English (en)
+
+| SUTLAC | Recommended use |
+| --- | --- |
+| **S**top **U**sing **T**errible **L**anguages **A**nd **C**ompilers. | The unofficial official expansion. |
+| **S**till **U**sing **T**abs? **L**inters **A**re **C**rying. | For the whitespace wars. |
+| **S**top **U**sing **T**hat **L**ibrary. **A**dd **C**innamon. | Dependency management, allegedly. |
+| **S**eriously, **U**se **T**ests. **L**ogs **A**re **C**rying. | Every Friday deployment. |
+| **S**ix **U**pdates, **T**welve **L**ogs, **A**nother **C**rash. | The enterprise edition. |
+| **S**ource **U**nchanged, **T**ests **L**aunched, **A**nother **C**rash. | When CI has a personality. |
+| **S**till **U**sing **T**hose **L**anguages? **A**bsolutely **C**ringe. | Extremely unofficial marketing. |
+| **S**imply **U**ninstall **T**hose **L**anguages **A**nd **C**hill. | Do not actually do this. We need the other toolchains. |
+
+### Türkçe (tr)
+
+| SÜTLAÇ | Kullanım alanı |
+| --- | --- |
+| **S**abah **Ü**çte **T**estler, **L**ütfen **A**rtık **Ç**alışın. | Gece mesaisi. |
+| **S**ıkıldık **Ü**ç **T**ane **L**anet **A**racı **Ç**alıştırmaktan. | Araç zinciri tasarımı. |
+| **S**en **Ü**şen, **T**üm **L**ogları **A**raçlar **Ç**özsün. | Geliştirici deneyimi. |
+| **S**akın **Ü**zülme; **T**üm **L**anetler **A**ncak **Ç**alışınca biter. | Derleyiciyle barış görüşmeleri. |
+| **S**ürekli **Ü**retilen **T**uhaf **L**isanlara **A**rtık **Ç**özüm. | Vizyon belgesinin tatlı hali. |
+
+### International dessert diplomacy
+
+The following are playful localized backronyms, not a list of implemented compiler locales. Latin-script variants keep S-U-T-L-A-C (accented equivalents where appropriate).
+
+| Language | Local expansion | Rough English meaning |
+| --- | --- | --- |
+| Deutsch (de) | **S**echs **U**pdates, **T**ausend **L**ogs, **A**lles **C**haos. | Six updates, a thousand logs, everything is chaos. |
+| Français (fr) | **S**ix **U**sines, **T**rois **L**angages, **A**ucun **C**afé. | Six factories, three languages, no coffee. |
+| Español (es) | **S**eis **U**suarios, **T**res **L**enguajes, **A**bsoluto **C**aos. | Six users, three languages, absolute chaos. |
+| Italiano (it) | **S**e **U**si **T**ecnologie **L**ente, **A**mico, **C**ambia. | If you use slow technology, friend, change. |
+| Português (pt) | **S**empre **U**sando **T**ecnologia **L**enta? **A**migo, **C**hega. | Always using slow technology? Friend, enough. |
+| Nederlands (nl) | **S**teeds **U**pdates, **T**alloze **L**ogs, **A**ltijd **C**haos. | Constant updates, countless logs, always chaos. |
+
+For non-Latin writing systems, the joke is localized rather than forcing six unnatural Latin initials:
+
+| Language | Local slogan |
+| --- | --- |
+| 日本語 (ja) | コンパイルできない？シナモンが足りない。 |
+| 中文 (zh) | 编译失败？一定是肉桂放少了。 |
+| 한국어 (ko) | 컴파일 실패? 계피가 부족한가 봐요. |
+| العربية (ar) | فشلت عملية الترجمة البرمجية؟ ربما نسيت القرفة. |
+| Русский (ru) | Не компилируется? Значит, мало корицы. |
+
+Translation: Compilation failed? Probably not enough cinnamon.
+
+## The kitchen (planned ecosystem)
+
+| Ingredient / utensil | Engineering role | Kitchen translation |
+| --- | --- | --- |
+| Fırın (Oven) | Compiler | Bakes source into binaries. |
+| Kaşık (Spoon) | Package manager | Scoops up dependencies. |
+| Kazan (Cauldron) | Migration engine | Puts your legacy code in the pot. |
+| Tarçın (Cinnamon) | Optimizer | Adds flavor, not hidden allocations. |
+| Süt (Milk) | Optional runtime | Optional milk; mandatory correctness. |
+| Pirinç (Rice) | Standard library | The grains of the ecosystem. |
+| Kepçe (Ladle) | Debugger | Scoops bugs out of the pot. |
+| Usta (Master chef) | AI engineering | Writes recipes; tests still decide. |
+| Terazi (Scale) | Benchmarks and cost analysis | Measures performance, not vibes. |
+| Elek (Sieve) | Verification | Filters out questionable ingredients. |
+| Hamur (Dough) | Multi-syntax frontend | Different shapes, same semantics. |
+| Köprü (Bridge) | Interoperability | Connects kitchens without rewriting dinner. |
+| Tepsi (Tray) | Build and deployment | Carries the finished binaries. |
+| Ocak (Stove) | GPU computing | For workloads that need more heat. |
+| Tarif (Recipe) | Language specification | Read before adding random ingredients. |
+| Mutfak (Kitchen) | Developer studio | Where the mess happens. |
+
+These are proposed component identities from the [design archive](docs/SUTLAC_CONVERSATION_ARCHIVE_2026-12-03.md), not an inventory of shipped tools.
+
+## Frequently unasked questions
+
+**Is Sütlaç faster than Rust?**  
+Rice pudding has not passed the benchmark harness. Equivalent correctness first, controlled native performance second, dessert third.
+
+**Is the compiler memory-safe?**  
+That's an engineering acceptance criterion, not something cinnamon can certify.
+
+**Can I replace Python with Sütlaç?**  
+Not today. Kazan is a migration vision, not a magic cauldron.
+
+**Why is my build failing?**  
+Check the actual diagnostic before adding more cinnamon.
+
+**Does the runtime require milk?**  
+No mandatory VM, no mandatory GC, no mandatory dairy.
+
+**Is it production-ready?**  
+The dessert is. The experimental language is not.
+
+**What is the release process?**  
+Preheat Fırın, check the tests, bake the binary, measure with Terazi. Never serve a failing build.
+
+### Imaginary compiler output (satire, not actual commands or diagnostics)
+
+```text
+$ sutlac bake main.stc --extra-cinnamon
+[FIRIN] Preheating compiler...
+[KASIK] Dependency spoon ready.
+[TARCIN] Optimizing the flavor.
+[ELEK] Error: test failed. Dessert withheld.
+[USTA] Suggestion: fix the bug, not the benchmark.
+```
+
+> **May your builds be reproducible, your memory safe, and your Sütlaç warm.**
+
+---
+
+## The serious part
 
 Rust Evolution is an experimental language/platform project focused on making Rust-class safety and native performance available with substantially lower ceremony, while keeping hidden costs forbidden and engineering claims measurable.
 
