@@ -24,9 +24,19 @@ def version(cmd):
     return (p.stdout+p.stderr).decode(errors="replace").strip()[:4000]
 # Positive bounded integers; intermediates < 34 million; JS Number is exact here.
 sources={
-"Sutlac":("main.evo","n = input_int\nx = 1\nrepeat n\n    x = x * 33 + 17\n    x = x - (x / 1000003) * 1000003\nend\nprint x\n"),
+"Sutlac":("main.evo","n = input_int\nx = n - n + 1\nrepeat n\n    x = x * 33 + 17\n    x = x - (x / 1000003) * 1000003\nend\nprint x\n"),
 "Rust":("main.rs",'''use std::io;
 fn main(){let mut s=String::new();io::stdin().read_line(&mut s).unwrap();let n:i64=s.trim().parse().unwrap();let mut x:i64=1;for _ in 0..n{x=x*33+17;x=x-(x/1000003)*1000003;}println!("{x}");}
+'''),
+"C17 GCC i64":("main.c",'''#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+int main(void){int64_t n,x=1;if(scanf("%" SCNd64,&n)!=1)return 1;for(int64_t i=0;i<n;++i){x=x*33+17;x=x-(x/1000003)*1000003;}printf("%" PRId64 "\\n",x);return 0;}
+'''),
+"C17 GCC u32":("main.c",'''#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+int main(void){int64_t n;uint32_t x=1;if(scanf("%" SCNd64,&n)!=1)return 1;for(int64_t i=0;i<n;++i){x=(x*33u+17u)%1000003u;}printf("%" PRIu32 "\\n",x);return 0;}
 '''),
 "C++":("main.cpp",'''#include <iostream>
 #include <cstdint>
@@ -137,10 +147,20 @@ n=IO.read(:line)|>String.trim()|>String.to_integer()
 IO.puts(Bench.loop(n,1))
 ''')
 }
+sources["C17 Clang i64"]=sources["C17 GCC i64"]
+sources["C17 Clang u32"]=sources["C17 GCC u32"]
+sources["Sutlac baseline"]=sources["Sutlac"]
+
 def adapter(name, s, exe, folder):
     p=str(s); e=str(exe)
     if name=="Sutlac":
         return ["cargo","rustc"],["rustc","-Vv"],[str(ROOT/"target/release/evo"),"build",p,e,"--no-cache"],[e]
+    if name=="Sutlac baseline":
+        baseline=os.environ.get("SUTLAC_BASELINE_EVO","sutlac-baseline-unavailable")
+        return [baseline,"rustc"],["rustc","-Vv"],[baseline,"build",p,e,"--no-cache"],[e]
+    if name.startswith("C17 "):
+        compiler="gcc" if "GCC" in name else "clang"
+        return [compiler],[compiler,"--version"],[compiler,"-O3","-std=c17","-Wall","-Wextra","-Werror",p,"-o",e],[e]
     if name=="Rust": return ["rustc"],["rustc","-Vv"],["rustc","--edition=2024","-C","opt-level=3","-C","codegen-units=1",p,"-o",e],[e]
     if name=="C++": return ["g++"],["g++","--version"],["g++","-O3","-std=c++20",p,"-o",e],[e]
     if name=="Python": return ["python3"],["python3","--version"],None,["python3",p]
@@ -220,6 +240,34 @@ def provision():
             [root/("carbon_toolchain-"+carbon_version)/"bin"])
     return results
 
+def validate_optimization():
+    baseline=os.environ.get("SUTLAC_BASELINE_EVO")
+    if not baseline:
+        return {"status":"BASELINE_UNAVAILABLE"}
+    folder=OUT/"optimization-evidence"
+    folder.mkdir(exist_ok=True)
+    source=folder/"boundary.evo"
+    source.write_text("n = input_int\nx = input_int\nrepeat n\nx = x * 33 + 17\nx = x - (x / 1000003) * 1000003\nend\nprint x\n")
+    candidate=str(ROOT/"target/release/evo")
+    for label,compiler in (("baseline",baseline),("candidate",candidate)):
+        checked([compiler,"build",source,folder/label,"--no-cache"])
+        emitted=checked([compiler,"emit-rust",source]).stdout
+        generated=folder/(label+".rs")
+        generated.write_bytes(emitted)
+        checked(["rustc","--edition=2024","-C","opt-level=3","-C","codegen-units=1","--emit=asm,llvm-ir","--out-dir",folder,generated])
+    cases=[(n,x) for n in (-1,0,1,7,100) for x in (-9223372036854775808,-1000004,-1,0,1,1000002,1000003,2147483647,9223372036854775807)]
+    for n,x in cases:
+        data=f"{n}\n{x}\n".encode()
+        a=checked([folder/"baseline"],data=data)
+        b=checked([folder/"candidate"],data=data)
+        if (a.stdout,a.stderr)!=(b.stdout,b.stderr):
+            raise ValueError(f"optimization differential mismatch n={n} x={x}: {a.stdout!r} != {b.stdout!r}")
+    if b"__sutlac_opt_state" not in (folder/"candidate.rs").read_bytes():
+        raise ValueError("optimized code path missing")
+    if b"__sutlac_opt_state" in (folder/"baseline.rs").read_bytes():
+        raise ValueError("baseline contaminated")
+    return {"status":"PASS","cases":len(cases),"baseline_sha256":hashlib.sha256((folder/"baseline").read_bytes()).hexdigest(),"candidate_sha256":hashlib.sha256((folder/"candidate").read_bytes()).hexdigest()}
+
 def main():
     report={"sha":checked(["git","rev-parse","HEAD"]).stdout.decode().strip() if (ROOT/".git").exists() else None,
         "platform":platform.platform(),"cpu":platform.processor(),"cpu_info":pathlib.Path("/proc/cpuinfo").read_text().splitlines()[:30] if pathlib.Path("/proc/cpuinfo").exists() else [],
@@ -257,6 +305,11 @@ def main():
         except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired) as exc:
             row.update(status="BUILD_OR_CORRECTNESS_FAIL",error=str(exc))
             print(f"{name}: {exc}",flush=True)
+    try:
+        report["optimization_differential"]=validate_optimization()
+    except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired) as exc:
+        report["optimization_differential"]={"status":"FAIL","error":str(exc)}
+    print("Optimization differential:",json.dumps(report["optimization_differential"]),flush=True)
     (OUT/"report.json").write_text(json.dumps(report,indent=2))
     rng=random.Random(90210)
     for n in TIMED:
@@ -287,5 +340,12 @@ def main():
     for name,row in results.items():
         vals=[f"{row['summary'][str(n)]['median_ns']/1e6:.3f}" if row["status"]=="MEASURED" else "-" for n in TIMED]
         print(f"{name} | {row['status']} | {' | '.join(vals)} | {row['build_ns']/1e6:.3f}" if row.get("build_ns") is not None else f"{name} | {row['status']} | {' | '.join(vals)} | -")
-    if any(results[n]["status"]!="MEASURED" for n in ("Sutlac","Rust")):raise SystemExit("Sutlac/Rust benchmark unavailable: no comparative acceptance")
+    required=("Sutlac","Rust","Sutlac baseline","C17 GCC i64","C17 GCC u32","C17 Clang i64","C17 Clang u32")
+    if any(results[n]["status"]!="MEASURED" for n in required):raise SystemExit("Required C/Rust/Sutlac comparator unavailable")
+    if report["optimization_differential"]["status"]!="PASS":raise SystemExit("Optimization differential not accepted")
+    candidate=results["Sutlac"]["summary"]["10000000"]
+    baseline=results["Sutlac baseline"]["summary"]["10000000"]
+    c_rows={n:results[n]["summary"]["10000000"] for n in required if n.startswith("C17 ")}
+    fastest=min(c_rows,key=lambda n:c_rows[n]["median_ns"])
+    print(f"C research target: candidate/baseline={candidate['median_ns']/baseline['median_ns']:.6f}; candidate/{fastest}={candidate['median_ns']/c_rows[fastest]['median_ns']:.6f}; relative MAD candidate={candidate['relative_mad']:.6f}; fastest C={c_rows[fastest]['relative_mad']:.6f}")
 if __name__=="__main__": main()
