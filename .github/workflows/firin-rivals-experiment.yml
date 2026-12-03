@@ -1,0 +1,38 @@
+name: Firin rival benchmark experiment
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-rivals/**'
+      - '.github/workflows/firin-rivals-experiment.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-rivals-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify exact source and install Zig
+        env:
+          BENCH_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$BENCH_SHA"
+          rustc --version
+          dotnet --list-sdks
+          curl --fail --location --retry 2 --max-time 120 https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz -o "$RUNNER_TEMP/zig.tar.xz"
+          echo "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.14.1" >> "$GITHUB_PATH"
+      - name: Exact-output rival benchmark
+        env:
+          BENCH_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 experiments/firin-rivals/bench_hosted.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-rivals-results
+          path: firin-hosted-results.json
