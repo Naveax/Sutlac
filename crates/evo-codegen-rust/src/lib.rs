@@ -141,6 +141,69 @@ impl Generator {
         self.push_mapped_line("}\n".to_owned(), function.span);
     }
 
+    // Version only side-effect-free, two-assignment affine remainder loops.
+    // The guard proves the invariant before the first iteration; the matcher
+    // proves every intermediate fits both the original signed type and u32.
+    fn write_bounded_recurrence(
+        &mut self,
+        statement: &Stmt,
+        count: &Expr,
+        body: &[Stmt],
+        indent: usize,
+        recurrence: BoundedRecurrence<'_>,
+    ) {
+        let padding = "    ".repeat(indent);
+        let name = generated_identifier(recurrence.name);
+        let BoundedRecurrence {
+            multiplier,
+            increment,
+            modulus,
+            ..
+        } = recurrence;
+        self.push_mapped_line(format!("{padding}{{\n"), statement.span);
+        self.push_mapped_line(
+            format!(
+                "{padding}    let __sutlac_opt_count = {};\n",
+                render_expr(count)
+            ),
+            statement.span,
+        );
+        self.push_mapped_line(
+            format!("{padding}    if {name} >= 0 && {name} < {modulus} {{\n"),
+            statement.span,
+        );
+        self.push_mapped_line(
+            format!("{padding}        let mut __sutlac_opt_state = {name} as u32;\n"),
+            body[0].span,
+        );
+        self.push_mapped_line(
+            format!("{padding}        for _ in 0..__sutlac_opt_count {{\n"),
+            statement.span,
+        );
+        self.push_mapped_line(
+            format!(
+                "{padding}            __sutlac_opt_state = (__sutlac_opt_state * {multiplier}u32 + {increment}u32) % {modulus}u32;\n"
+            ),
+            body[1].span,
+        );
+        self.push_mapped_line(format!("{padding}        }}\n"), statement.span);
+        self.push_mapped_line(
+            format!("{padding}        {name} = __sutlac_opt_state as _;\n"),
+            body[1].span,
+        );
+        self.push_mapped_line(format!("{padding}    }} else {{\n"), statement.span);
+        self.push_mapped_line(
+            format!("{padding}        for _ in 0..__sutlac_opt_count {{\n"),
+            statement.span,
+        );
+        for inner in body {
+            self.write_statement(inner, indent + 3);
+        }
+        self.push_mapped_line(format!("{padding}        }}\n"), statement.span);
+        self.push_mapped_line(format!("{padding}    }}\n"), statement.span);
+        self.push_mapped_line(format!("{padding}}}\n"), statement.span);
+    }
+
     fn write_statement(&mut self, statement: &Stmt, indent: usize) {
         let padding = "    ".repeat(indent);
         match &statement.kind {
@@ -182,6 +245,10 @@ impl Generator {
                 );
             }
             StmtKind::Repeat { count, body } => {
+                if let Some(recurrence) = bounded_recurrence(body) {
+                    self.write_bounded_recurrence(statement, count, body, indent, recurrence);
+                    return;
+                }
                 self.push_mapped_line(
                     format!("{padding}for _ in 0..{} {{\n", render_expr(count)),
                     statement.span,
@@ -425,6 +492,87 @@ fn rust_record_handle_type(value_type: &RecordHandleType) -> String {
             format!("std::rc::Rc<{}>", generated_record_name(name))
         }
     }
+}
+
+struct BoundedRecurrence<'a> {
+    name: &'a str,
+    multiplier: i64,
+    increment: i64,
+    modulus: i64,
+}
+
+fn binary_parts(expr: &Expr, expected: BinaryOp) -> Option<(&Expr, &Expr)> {
+    if let ExprKind::Binary { left, op, right } = &expr.kind
+        && *op == expected
+    {
+        return Some((left, right));
+    }
+    None
+}
+
+fn literal(expr: &Expr) -> Option<i64> {
+    if let ExprKind::Integer(value) = &expr.kind {
+        Some(*value)
+    } else {
+        None
+    }
+}
+
+fn is_local(expr: &Expr, name: &str) -> bool {
+    matches!(&expr.kind, ExprKind::Local(local) if local == name)
+}
+
+fn bounded_recurrence(body: &[Stmt]) -> Option<BoundedRecurrence<'_>> {
+    let [first, second] = body else {
+        return None;
+    };
+    let StmtKind::Assign { name, expr } = &first.kind else {
+        return None;
+    };
+    let StmtKind::Assign {
+        name: second_name,
+        expr: second_expr,
+    } = &second.kind
+    else {
+        return None;
+    };
+    if name != second_name {
+        return None;
+    }
+    let (product, addition) = binary_parts(expr, BinaryOp::Add)?;
+    let (initial, factor) = binary_parts(product, BinaryOp::Multiply)?;
+    let (state, quotient_product) = binary_parts(second_expr, BinaryOp::Subtract)?;
+    let (quotient, divisor_again) = binary_parts(quotient_product, BinaryOp::Multiply)?;
+    let (dividend, divisor) = binary_parts(quotient, BinaryOp::Divide)?;
+    if !is_local(initial, name) || !is_local(state, name) || !is_local(dividend, name) {
+        return None;
+    }
+    let multiplier = literal(factor)?;
+    let increment = literal(addition)?;
+    let modulus = literal(divisor)?;
+    let max = i64::from(i32::MAX);
+    if !(0..=max).contains(&multiplier)
+        || !(0..=max).contains(&increment)
+        || !(1..=max).contains(&modulus)
+        || literal(divisor_again)? != modulus
+    {
+        return None;
+    }
+    // Nonnegative x < modulus is a loop invariant. The checked upper bound
+    // also prevents signed overflow even when Rust inferred an i32 local.
+    if (modulus - 1)
+        .checked_mul(multiplier)?
+        .checked_add(increment)?
+        > max
+    {
+        return None;
+    }
+    Some(BoundedRecurrence {
+        name,
+        multiplier,
+        increment,
+        modulus,
+    })
 }
 
 fn render_expr(expr: &Expr) -> String {
@@ -822,6 +970,30 @@ mod tests {
 
     fn mapped_source_line(generated: &GeneratedRust, line: usize) -> Option<usize> {
         generated.source_span_for_line(line).map(|span| span.line)
+    }
+
+    #[test]
+    fn bounded_affine_remainder_has_guard_and_original_fallback() {
+        let generated = compile_source(
+            "n = input_int\nx = input_int\nrepeat n\nx = x * 33 + 17\nx = x - (x / 1000003) * 1000003\nend\nprint x\n",
+        );
+        assert!(generated.contains("if __evo_x >= 0 && __evo_x < 1000003"));
+        assert!(generated.contains("(__sutlac_opt_state * 33u32 + 17u32) % 1000003u32"));
+        assert!(generated.contains("__evo_x = (__evo_x - ((__evo_x / 1000003) * 1000003));"));
+        assert!(generated.contains("let __sutlac_opt_count = __evo_n;"));
+    }
+
+    #[test]
+    fn bounded_affine_remainder_rejects_unproven_or_effectful_loops() {
+        for source in [
+            "x = 1\nrepeat 2\nx = x * 2147483647 + 17\nx = x - (x / 1000003) * 1000003\nend\nprint x\n",
+            "x = 1\nrepeat 2\nx = x * 33 + 17\nx = x - (x / 1000003) * 7\nend\nprint x\n",
+            "x = 1\nrepeat 2\nx = x * 33 + input_int\nx = x - (x / 1000003) * 1000003\nend\nprint x\n",
+            "x = 1\nrepeat 2\nx = x * 33 + 17\nprint x\nx = x - (x / 1000003) * 1000003\nend\nprint x\n",
+            "x = 1\nrepeat 2\nx = x * 33 + 17\nx = x - (x / 0) * 0\nend\nprint x\n",
+        ] {
+            assert!(!compile_source(source).contains("__sutlac_opt_state"));
+        }
     }
 
     #[test]

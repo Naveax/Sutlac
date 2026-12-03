@@ -41,6 +41,21 @@ jobs:
           test "$(printf '41\n' | "$RUNNER_TEMP/sutlac-preflight")" = 42
           printf 'RUSTUP_HOME=%s\nRUSTUP_TOOLCHAIN=%s\nRUSTC=%s\n' "$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" "$RUSTC_REAL" >> "$GITHUB_ENV"
           dirname "$RUSTC_REAL" >> "$GITHUB_PATH"
+      - name: Check out frozen R3 baseline
+        uses: actions/checkout@v5
+        with:
+          ref: b7d09a91b35c3a592e7cc367bc71c1e992387e3a
+          path: frozen-r3-baseline
+      - name: Build frozen baseline and verify candidate tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C frozen-r3-baseline rev-parse HEAD)" = b7d09a91b35c3a592e7cc367bc71c1e992387e3a
+          (cd frozen-r3-baseline && cargo generate-lockfile --offline && cargo build --release --offline --locked -p evo-cli)
+          echo "SUTLAC_BASELINE_EVO=$GITHUB_WORKSPACE/frozen-r3-baseline/target/release/evo" >> "$GITHUB_ENV"
+          cargo test --offline --locked -p evo-codegen-rust
+          gcc --version
+          clang --version
       - name: Optional distro toolchains
         run: |
           sudo apt-get update || true
@@ -73,5 +88,8 @@ jobs:
             target/multilanguage-runtime-v0/**/*.cs
             target/multilanguage-runtime-v0/**/*.exs
             target/multilanguage-runtime-v0/**/*.carbon
+            target/multilanguage-runtime-v0/**/*.c
+            target/multilanguage-runtime-v0/optimization-evidence/*.ll
+            target/multilanguage-runtime-v0/optimization-evidence/*.s
             !target/multilanguage-runtime-v0/toolchains/**
           if-no-files-found: warn
