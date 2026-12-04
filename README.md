@@ -14,7 +14,7 @@ Formerly Rust Evolution. Named after Turkish rice pudding. The name is a joke; t
 
 [Independent compiler](#independent-compiler-architecture) · [Planned CLI](#commands) · [Legacy prototype](docs/SUTLAC_LEGACY_PROTOTYPE.md) · [The actual roadmap](#where-sütlaç-is-going) · [The kitchen](#the-kitchen-planned-ecosystem)
 
-> **Status:** independent language and compiler design. Fırın will be a standalone compiler with SÜTLAÇ-owned semantics and native code generation, not a permanent Rust transpiler. The earlier Rust Evolution v0 prototype is preserved; the independent compiler and new toolchain are not yet implemented.
+> **Status:** independent language and compiler design. Fırın will be a standalone compiler with SÜTLAÇ-owned semantics and native code generation, not a permanent Rust transpiler. The earlier Rust Evolution v0 prototype is preserved. A bounded independent Fırın native experiment is working on Linux x86-64 in [draft PR #163](https://github.com/Naveax/Sutlac/pull/163); the full compiler and new toolchain are not yet implemented or released.
 
 ## What does SUTLAC stand for?
 
@@ -201,6 +201,10 @@ The project targets a universal software engineering platform: one semantic core
 Long term, the project aims to scale from scripting and applications down to systems, embedded/kernel/driver work and across to GPU/graphics, data/AI/scientific, distributed and verified domains through a small shared core plus capabilities/profiles, libraries, optional runtimes, backends and tooling.
 
 See [Omni Vision](docs/OMNI_VISION.md) and the [SÜTLAÇ design archive](docs/SUTLAC_CONVERSATION_ARCHIVE_2026-12-03.md) for the long-term architecture.
+
+## Independent compiler research status
+
+[PR #163](https://github.com/Naveax/Sutlac/pull/163) is the native Fırın lane, with typed stack IR, u64 arithmetic, bounded locals, loops, branches and direct ELF64 output. Its exploratory [hosted benchmark](https://github.com/Naveax/Sutlac/actions/runs/47128456375) passed exact-output checks against C, Rust, Zig and C#. Neither two workloads nor legacy Rust CI establish production readiness. [PR #164](https://github.com/Naveax/Sutlac/pull/164) and [PR #165](https://github.com/Naveax/Sutlac/pull/165) are separate legacy evo/Rust-codegen research; their timings are not Fırın timings.
 
 ## Where SÜTLAÇ is going
 

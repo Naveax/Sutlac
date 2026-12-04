@@ -1,3 +1,34 @@
+# SÜTLAÇ — NEXT ACTION
+
+Last repository inspection: **2026-12-04**. Revalidate exact live heads, PR states and CI before acting; this is not a claim that any branch has merged.
+
+## Primary lane — independent native Fırın
+
+- PR [#163](https://github.com/Naveax/Sutlac/pull/163), draft; branch `experiment/firin-native-seed`.
+- Inspected head before CI correction: `f0e4971a9424aad13ab253f0e748e9cd82846f0c`.
+- Native v1 source/benchmark evidence: `bf0a9c6b9e84d3034715c93b4c79a1fbc15a242d`.
+- Hosted rival benchmark [47128456375](https://github.com/Naveax/Sutlac/actions/runs/47128456375): SUCCESS at f0e4971; 64-bit output checks passed. Exploratory two-workload timings, not production acceptance.
+- General CI [47128456989](https://github.com/Naveax/Sutlac/actions/runs/47128456989): SUCCESS at f0e4971; legacy Rust workspace only.
+- Conformance correction head: `5feb1de263937cae3d84d07a4f71f5e9546b34b8`. Dedicated GCC/Clang seed and optimized/unoptimized v1 tests added; check natural exact-head workflow results before claiming acceptance. One-shot rival benchmark workflow retired without deleting historical evidence.
+
+**First next action:** inspect the exact native conformance workflow run(s) on the latest #163 head. Resolve only evidence-backed failures. Once green, review the typed stack IR, branch targets, register/spill and syscall boundaries, then specify a bounded native function/ABI slice and CFG verification; add differential and negative tests before widening the language. Do not replace the new compiler with generated Rust. Do not claim full ownership, self-hosting, Windows support or strict runtime parity yet.
+
+Remaining gates: verified independent semantic contract; functions/ABI; stronger CFG/type and memory safety verification; deterministic code generation; equivalent controlled benchmarks against C/Rust; PE/Mach-O/other targets only after individual acceptance. No manual duplicate CI dispatch.
+
+## Separate lanes
+
+- #162 README, independent architecture and project direction; #161 multilingual design (future native integration, not a production locale implementation).
+- #164 legacy evo multi-language benchmark at `b7d09a91b35c3a592e7cc367bc71c1e992387e3a` ([47140043037](https://github.com/Naveax/Sutlac/actions/runs/47140043037)); Carbon failed, 15/16 external languages measured.
+- #165 legacy Rust codegen optimization, stacked on frozen #164 at `2c0e2548925b3048801d8fb968b16a23899b1ce1` ([47142379500](https://github.com/Naveax/Sutlac/actions/runs/47142379500)); 45 boundary comparisons passed, candidate/fastest C ratio 1.004702, not independent Fırın or accepted C parity. Preserve frozen base and raw evidence.
+- Legacy P0 #159/#160 (Weak fields) and #157 (benchmark provenance), plus their existing issue gates, remain intact. Do not close or merge as part of native work.
+
+## Historical baseline
+
+At inspection main was `652ef5c634be0abb3f058e78738c15f501f5a64a` (CI [47117726098](https://github.com/Naveax/Sutlac/actions/runs/47117726098) SUCCESS). The September #144/#145 continuation is superseded as an active pointer; its original evidence remains below and in Git history. It is not a direction to restart that completed arena slice.
+
+<details>
+<summary>Archived legacy continuation (2026-09-18; not active)</summary>
+
 # Rust Evolution — NEXT ACTION
 
 Last verified update: **2026-09-18**
@@ -87,3 +118,6 @@ Keep distinct from #144:
 ## CI rule
 
 Never create duplicate active Actions for the same SHA/workflow/input. Failed historical SHAs remain evidence. A new SHA gets a new natural run; do not rerun an old failing SHA just to repaint history.
+
+
+</details>

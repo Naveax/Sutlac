@@ -1,7 +1,7 @@
 # SÜTLAÇ — Independent compiler direction
 
 Date: 2026-12-03  
-Status: **user-directed product goal; implementation architecture proposed, not implemented**.
+Status: **user-directed product goal; full implementation architecture proposed.** A bounded direct native Fırın research prototype exists on [PR #163](https://github.com/Naveax/Sutlac/pull/163); not a production compiler.
 
 ## Direction and authority
 
@@ -86,4 +86,4 @@ First implementation milestone: a tiny real native compiler for a bounded langua
 - No automatic execution of untrusted package build scripts or AI suggestions; source and compiler inputs are untrusted.
 - No mandatory host-language source generation or implicit managed runtime for native core.
 
-Next design action: N0 — review the new language semantic boundary and backend/host selection criteria; establish a minimal independent compiler specification and conformance corpus before creating implementation code.
+Next action: see [NEXT_ACTION](NEXT_ACTION.md) for the exact independent prototype head and conformance gates. Review the bounded typed IR and native codegen before expanding semantics/functions. Legacy #164/#165 benchmarks are not Fırın evidence.

@@ -1,21 +1,27 @@
 <!-- naveax-ci-execution-policy:v1 -->
 <!-- naveax-ci-execution-policy:v2 -->
-# Rust Evolution Agent / Continuation Contract
+# SÜTLAÇ Agent / Continuation Contract
 
 This policy is mandatory for every AI agent, automation, and coding assistant working in this repository.
 
-Repository: `Naveax/Rust-evolution`
+Repository: `Naveax/Sutlac` (formerly Rust Evolution)
 
 GitHub is the durable project memory. Do **not** depend on prior chat history.
 
-If a user says an equivalent of **“Rust Evolution'a devam et”** or **“continue Rust Evolution”**, recover context from this repository before changing code. Do not ask the user to reconstruct project history when GitHub is accessible.
+If a user asks to continue **SÜTLAÇ**, recover context from this repository before changing code. Requests explicitly about legacy Rust Evolution remain a separate lane. Do not ask the user to reconstruct project history when GitHub is accessible.
+
+## Active product direction — independent Fırın
+
+Read [independent compiler direction](docs/SUTLAC_INDEPENDENT_COMPILER.md) and the live continuation pointer before choosing work. SÜTLAÇ's new language/compiler owns its semantics, IR and native code generation. Do not implement new Fırın features in `crates/evo-codegen-rust` or describe `evo` / generated Rust / `rustc` timings as independent Fırın measurements. Legacy experiments remain valuable but must be named **Legacy Rust Evolution/evo**, with separate evidence and explicit authorization before redirecting native development to them. PR #163 is the native compiler lane; #164 and stacked #165 are legacy research, not Fırın. Never delete the legacy corpus or relax correctness/safety/performance gates.
+
+The old specification and D-002 remain authoritative for **legacy implementation behavior**, not the target backend of the new language. Preserve current P0 work; do not merge or close unrelated PRs as part of a native change. A green legacy CI is not Fırın conformance or a performance acceptance verdict.
 
 ## Mandatory read order for a new session
 
 1. `AGENTS.md`
 2. `docs/PROJECT_STATE.md`
 3. `docs/NEXT_ACTION.md`
-4. `docs/LANGUAGE_SPEC_V0.md`
+4. `docs/SUTLAC_INDEPENDENT_COMPILER.md` and the exact native PR/experiment specification; `docs/LANGUAGE_SPEC_V0.md` when working on the legacy implementation
 5. `docs/PERFORMANCE_CONTRACT.md` and `docs/BENCHMARKING.md`
 6. `docs/OMNI_VISION.md`
 7. `docs/DECISIONS.md`
@@ -27,7 +33,7 @@ If documents disagree, use this authority order:
 
 `tests + code on main` > `LANGUAGE_SPEC_V0` > current PR/CI evidence > `PROJECT_STATE/NEXT_ACTION` > `DECISIONS` > `ROADMAP` > `OMNI_VISION`.
 
-Vision never overrides implemented semantics.
+Vision never overrides implemented semantics. Scope the hierarchy to the compiler lane: legacy code/tests cannot establish independent Fırın behavior.
 
 ## Correctness / safety / runtime invariants
 
