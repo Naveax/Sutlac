@@ -1,0 +1,68 @@
+name: Firin v2 direct STC benchmark
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v2/**'
+      - 'benchmarks/firin-multilanguage/**'
+      - '.github/workflows/firin-v2-benchmark.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v2-benchmark-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify exact checkout and install Zig
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          rustc --version
+          gcc --version
+          curl --fail --location --retry 2 --max-time 120 https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz -o "$RUNNER_TEMP/zig.tar.xz"
+          echo "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.14.1" >> "$GITHUB_PATH"
+      - name: Optional distro toolchains
+        run: |
+          sudo apt-get update || true
+          for pkg in nim ldc elixir libgcc-11-dev; do
+            sudo apt-get install -y "$pkg" || echo "Unavailable: $pkg"
+          done
+      - name: Direct STC and equivalent rival workloads
+        run: python3 benchmarks/firin-multilanguage/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firin-v2-multilanguage
+          path: |
+            target/firin-multilanguage-v2/report.json
+            target/firin-multilanguage-v2/**/*.stc
+            target/firin-multilanguage-v2/**/*.c
+            target/firin-multilanguage-v2/**/*.rs
+            target/firin-multilanguage-v2/**/*.cpp
+            target/firin-multilanguage-v2/**/*.go
+            target/firin-multilanguage-v2/**/*.py
+            target/firin-multilanguage-v2/**/*.java
+            target/firin-multilanguage-v2/**/*.js
+            target/firin-multilanguage-v2/**/*.ts
+            target/firin-multilanguage-v2/**/*.zig
+            target/firin-multilanguage-v2/**/*.swift
+            target/firin-multilanguage-v2/**/*.kt
+            target/firin-multilanguage-v2/**/*.nim
+            target/firin-multilanguage-v2/**/*.jl
+            target/firin-multilanguage-v2/**/*.mojo
+            target/firin-multilanguage-v2/**/*.v
+            target/firin-multilanguage-v2/**/*.d
+            target/firin-multilanguage-v2/**/*.cs
+            target/firin-multilanguage-v2/**/*.exs
+            target/firin-multilanguage-v2/**/*.carbon
+          if-no-files-found: warn

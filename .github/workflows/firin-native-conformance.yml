@@ -1,0 +1,57 @@
+name: Firin native conformance
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-seed/**'
+      - 'experiments/firin-native-v1/**'
+      - 'experiments/firin-native-v2/**'
+      - '.github/workflows/firin-native-conformance.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/firin-native-seed/**'
+      - 'experiments/firin-native-v1/**'
+      - 'experiments/firin-native-v2/**'
+      - '.github/workflows/firin-native-conformance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-native-conformance-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  conformance:
+    name: Linux x86-64 / ${{ matrix.cc }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact checkout and host
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" --version
+          python3 --version
+      - name: Seed native conformance
+        run: python3 experiments/firin-native-seed/test_seed.py
+      - name: V1 native conformance optimized
+        run: python3 experiments/firin-native-v1/test_v1.py
+      - name: V1 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v1/test_v1.py
+      - name: V2 native conformance optimized
+        run: python3 experiments/firin-native-v2/test_v2.py
+      - name: V2 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v2/test_v2.py
