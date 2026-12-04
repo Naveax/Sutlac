@@ -295,6 +295,12 @@ Production validation before the final documentation/PR commit:
 - artifact `10457925773`, digest `sha256:4852ab5c61da6c0e2848efff148beaba9fd2dcbafa1dbe650627bb3c04667a39`;
 - the earlier independent-reference run `35119416363` is retained as failed evidence at ratio `1.001201306`; artifact inspection showed identical hot executable code despite symbol/source-location identity differences. The permanent fixture therefore keeps the independently authored implementation as a compile/structure control while using a direct-runtime parity lock for timed acceptance.
 
+## D-024 — Independent SÜTLAÇ product direction and evidence separation
+
+**Decision:** SÜTLAÇ's target compiler is Fırın, with its own semantics, IR and native output, without mandatory Rust source generation or rustc/Cargo invocation when compiling SÜTLAÇ programs. D-002 remains a historical/legacy Rust Evolution backend decision, not a constraint on the independent compiler. Host implementation language and backend choices remain subject to reviewed evidence.
+
+**Evidence scope:** Legacy `evo` results, including #164/#165, must be explicitly identified as legacy; they cannot be used as independent Fırın performance results. #163 is the independent research lane. Preserve the old source/corpus, separate CI, exact provenance, correctness-first and strict performance gates. See [independent compiler direction](SUTLAC_INDEPENDENT_COMPILER.md).
+
 ## Changing a decision
 
 A future change should record:

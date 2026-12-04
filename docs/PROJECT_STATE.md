@@ -1,4 +1,12 @@
-# Rust Evolution — Project State
+# SÜTLAÇ — Project State
+
+## Current direction and live inspection (2026-12-04)
+
+The user-directed primary product is the independent SÜTLAÇ compiler (Fırın). See [independent direction](SUTLAC_INDEPENDENT_COMPILER.md) and [NEXT_ACTION](NEXT_ACTION.md). At inspection, main `652ef5c634be0abb3f058e78738c15f501f5a64a` had green CI; PRs #161–165 remained open. Native PR #163 contains bounded direct Linux x86-64 ELF compilation and its own conformance workflow correction. Its exact-head acceptance is pending verification; neither general Rust CI nor the successful exploratory rival benchmark proves production readiness. #164/#165 measure/modify the legacy Rust backend, not Fırın. Carbon was not successfully measured.
+
+The following snapshot preserves the September legacy evidence verbatim. It is historical; its older main SHA, open PR #145, and execution order are not current. Actual legacy history includes the later merged #145 (arena), #155 (Weak edge) and #158 (provenance); verify live gates before legacy work.
+
+# Rust Evolution — Historical project state
 
 Last verified update: **2026-09-18**
 
