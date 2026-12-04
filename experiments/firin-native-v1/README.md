@@ -47,3 +47,9 @@ Two runtime-input-dependent workloads of 20,000,000 iterations, full 64-bit chec
 | Clang | conditional | 29.939 | 103.008 | 28.601 | 423 | 16032 |
 
 Conditional if-conversion reduces measured median runtime by ~3.61x (GCC host) and ~3.44x (Clang host) relative to no-opt; arithmetic differences are inconclusive. See `benchmark_gcc.json` and `benchmark_clang.json` for all raw timings, flags, checksums and source SHA-256 metadata. These results are exploratory, not proof of universal superiority or a production acceptance gate. Next: independent review, explicit ABI/function calls, broader typed IR/CFG verification, reference Rust measurements in an authorized environment, PE/Windows research after the core is sound.
+
+## Hosted evidence and ongoing conformance
+
+The separate cross-language benchmark ran at exact commit `f0e4971a9424aad13ab253f0e748e9cd82846f0c` in [run 47128456375](https://github.com/Naveax/Sutlac/actions/runs/47128456375), SUCCESS. This is independent Fırın evidence, unlike legacy evo/Rust-codegen PRs #164 and #165. Full output checks passed for Fırın, C, Rust, Zig and C# on the hosted workload; no universal parity claim. The completed one-shot benchmark workflow is retired; its scripts, source, original workflow history and artifact remain available at that commit. See [benchmark evidence comment](https://github.com/Naveax/Sutlac/pull/163#issuecomment-7381743495).
+
+The new `Firin native conformance` workflow tests the seed and v1 on Linux x86-64 with GCC and Clang; v1 runs with and without optimization. Exact-head checkout and compiler versions are recorded. This is a correctness gate only, not a production memory-safety proof or performance gate. New workflow acceptance must be checked on its own exact SHA.
