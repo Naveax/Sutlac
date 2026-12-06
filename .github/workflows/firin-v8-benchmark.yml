@@ -1,0 +1,36 @@
+name: Firin v8 typed ABI benchmark
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v8/**'
+      - '.github/workflows/firin-v8-benchmark.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v8-benchmark-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify exact source
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          rustc --version
+      - name: Same-host direct STC benchmarks
+        run: |
+          for case in nested early predicate; do
+            FIRIN_CASE="$case" python3 experiments/firin-native-v8/bench_v8.py
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v8-evidence
+          path: experiments/firin-native-v8/benchmark_*.json
+          if-no-files-found: error
