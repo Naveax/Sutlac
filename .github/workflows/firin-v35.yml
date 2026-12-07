@@ -1,0 +1,37 @@
+name: Firin v35 final correctness and performance evidence
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v35/**'
+      - '.github/workflows/firin-v35.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v35-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v35/final_bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v35-final-${{ matrix.cc }}
+          path: |
+            experiments/firin-native-v35/*_profile.json
+            experiments/firin-native-v35/final_report.json
+          if-no-files-found: error

@@ -1,0 +1,88 @@
+"""V35: same-runner final independent comparison, no performance claims by CI success alone."""
+import hashlib,json,math,os,pathlib,random,statistics,subprocess,sys,tempfile,time
+from fixtures import NAMES,fixture,argc
+R=pathlib.Path(__file__).resolve().parent
+sys.path.insert(0,str(R.parent/'firin-native-v34'))
+from profile_select import train,apply,pack,run,digest,host
+P=R.parent/'firin-native-v32'
+FLAGS=['-std=c17','-D_POSIX_C_SOURCE=200809L','-Wall','-Wextra','-Werror','-pedantic','-O2']
+def stats(v):
+    s=sorted(v);m=statistics.median(s)
+    return {'min':s[0],'median':m,'p95':s[math.ceil(.95*len(s))-1],'p99':s[math.ceil(.99*len(s))-1],'max':s[-1],'mad':statistics.median(abs(x-m) for x in s),'raw':v}
+def compile_one(cmd,exe,env):
+    exe.unlink(missing_ok=True);start=time.perf_counter_ns()
+    subprocess.run(cmd,check=True,capture_output=True,timeout=120,env=env)
+    return time.perf_counter_ns()-start
+def main():
+    os.sched_setaffinity(0,{min(os.sched_getaffinity(0))});rng=random.Random(35035)
+    versions={cc:subprocess.check_output([cc,'--version'],text=True).splitlines()[0] for cc in ('gcc','clang','g++','clang++','rustc')}
+    reports={};checks=0
+    with tempfile.TemporaryDirectory() as tmp:
+        p=pathlib.Path(tmp);firin=p/'firin';subprocess.run([os.environ.get('CC','gcc'),*FLAGS,P/'firin_v32.c','-o',firin],check=True)
+        identity={'compiler_sha256':digest(firin),'compiler_source_sha256':digest(P/'firin_v32.c'),'host':host()}
+        for case,name in enumerate(NAMES):
+            src=p/(name+'.stc');src.write_text(fixture(name))
+            def words(n):return [n]+[rng.getrandbits(64) for _ in range(argc(name))]
+            split={'train':[words(n) for n in (257,4096,12000)],'holdout':[words(n) for n in (17,7001,16000)]}
+            final=[words(n) for n in (0,1,2,127,20000,32749)]
+            assert len({pack(x) for x in split['train']+split['holdout']+final})==12
+            corpus=p/(name+'.json');corpus.write_text(json.dumps(split));prof=R/(name+'_profile.json')
+            t0=time.perf_counter_ns();profile=train(firin,src,corpus,prof,15,31);training_ns=time.perf_counter_ns()-t0
+            ref=p/(name+'-ref');subprocess.run([firin,src,'-o',ref,'--no-opt'],check=True)
+            approved=p/(name+'-applied');apply(firin,src,prof,approved)
+            timed={};ordinary={};meta={}
+            env=dict(os.environ,CASE=str(case))
+            for label,flags in [('Firin default',[]),('Firin tuned',profile['approved_flags']),('Firin no-opt',['--no-opt'])]:
+                ex=p/(name+label.replace(' ','_')+'-raw');out=p/(name+label.replace(' ','_')+'-ordinary')
+                base=[firin,src,'-o'];tc=[*base,ex,'--bench-kernel',*flags];oc=[*base,out,*flags]
+                compile_one(tc,ex,env);ct=[compile_one(oc,out,env) for _ in range(5)]
+                timed[label]=ex;ordinary[label]=out
+                meta[label]={'compile_ns':stats(ct),'bytes':out.stat().st_size,'sha256':digest(out),'command':[str(x) for x in oc]}
+            assert digest(ordinary['Firin tuned'])==digest(approved)
+            for cc in ('gcc','clang','g++','clang++','rustc'):
+                ex=p/(name+cc+'-raw');out=p/(name+cc+'-ordinary')
+                if cc=='rustc':
+                    base=[cc,'--edition=2021','-C','opt-level=3','-C','target-cpu=native',R/'reference.rs']
+                    tc=[*base,'-o',ex];oc=[*base,'--cfg','ordinary','-o',out]
+                else:
+                    base=[cc,'-O3','-march=native','-x','c++' if '++' in cc else 'c','-std=c++20' if '++' in cc else '-std=c17',f'-DCASE={case}',R/'reference.c']
+                    tc=[*base,'-o',ex];oc=[*base,'-DORDINARY','-o',out]
+                compile_one(tc,ex,env);ct=[compile_one(oc,out,env) for _ in range(5)]
+                timed[cc]=ex;ordinary[cc]=out
+                meta[cc]={'compile_ns':stats(ct),'bytes':out.stat().st_size,'sha256':digest(out),'command':[str(x) for x in oc]}
+            for x in final:
+                data=pack(x);expected=run(ref,data,False)
+                for label in timed:
+                    run(timed[label],data,True,expected)
+                    assert run(ordinary[label],data,False)==expected,(name,label,x)
+                    checks+=2
+            # no-opt remains an oracle; do not put its potentially very
+            # slow 4096*N loop in the repeated timing competition.
+            timing_labels=[k for k in timed if k!='Firin no-opt']
+            data=pack(final[-2]);expected=run(ref,data,False)
+            body={k:[] for k in timing_labels};process={k:[] for k in timing_labels}
+            for i in range(106):
+                order=timing_labels[:];rng.shuffle(order)
+                for k in order:
+                    ns=run(timed[k],data,True,expected)
+                    if i>=5:body[k].append(ns)
+            for i in range(36):
+                order=timing_labels[:];rng.shuffle(order)
+                for k in order:
+                    start=time.perf_counter_ns();got=run(ordinary[k],data,False);ns=time.perf_counter_ns()-start
+                    assert got==expected
+                    if i>=5:process[k].append(ns)
+            result={k:{**meta[k],'body_ns':stats(body[k]),'process_ns':stats(process[k])} for k in timing_labels}
+            result['Firin no-opt']=meta['Firin no-opt']
+            best=min(result[k]['body_ns']['median'] for k in ('gcc','clang','g++','clang++','rustc'))
+            default=result['Firin default']['body_ns']['median'];tuned=result['Firin tuned']['body_ns']['median']
+            ratio=tuned/max(1,best);guard=tuned<=default*1.05+50
+            row={'profile':profile['approved_mode'],'flags':profile['approved_flags'],'training_ns':training_ns,'profile_sha256':digest(prof),'final_inputs':final,'timed_input':final[-2],'checksum':expected.hex(),'rival_best_ns':best,'tuned_vs_best_ratio':ratio,'tuned_regression_guard':guard,'parity_within_5pct':ratio<=1.05,'results':result}
+            reports[name]=row
+            print('FINAL_CASE '+json.dumps({'name':name,'profile':row['profile'],'default_ns':default,'tuned_ns':tuned,'rival_best_ns':best,'parity':row['parity_within_5pct'],'guard':guard}),flush=True)
+    # Empty is calibration, not a performance workload.
+    work=[v for k,v in reports.items() if k!='empty']
+    report={'head':os.getenv('EXPECTED','local'),**identity,'versions':versions,'source_hashes':{x.name:digest(x) for x in (R/'reference.c',R/'reference.rs',R/'fixtures.py',R/'final_bench.py',R.parent/'firin-native-v34'/'profile_select.py')},'checks':checks,'body_samples':101,'process_samples':31,'compile_samples':5,'workloads':len(work),'parity_count':sum(v['parity_within_5pct'] for v in work),'profile_guard_count':sum(v['tuned_regression_guard'] for v in work),'performance_gate':'PASS' if all(v['parity_within_5pct'] and v['tuned_regression_guard'] for v in work) else 'NO-GO','method':'same pinned runner, disjoint train/holdout/final inputs; CLOCK_MONOTONIC_RAW body incl overhead, ordinary process wall incl launch and I/O, compile wall incl compiler launch, randomized order, no subtraction; C/C++/Rust use hand-equivalent closed forms, wrapper/call overhead differs; parity threshold is within 5% of fastest rival median; not a universal language ranking','cases':reports}
+    (R/'final_report.json').write_text(json.dumps(report,indent=2))
+    print('FINAL_REPORT '+json.dumps({k:v for k,v in report.items() if k!='cases'}),flush=True)
+if __name__=='__main__':main()
