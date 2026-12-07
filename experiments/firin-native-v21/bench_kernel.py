@@ -12,9 +12,10 @@ def main():
         prior=p/'firin20';subprocess.run(['gcc',*FLAGS,R.parent/'firin-native-v20'/'firin_v20.c','-o',prior],check=True)
         for case in ('array','array_state','empty','constant'):
             src=p/(case+'.stc')
-            src.write_text('let n=input64\nwrite64 n\nexit 0\n' if case=='empty' else (R.parent/'firin-native-v16'/(case+'.stc')).read_text())
             if case=='constant':
                 src.write_text('let n=input64\nlet a=13\nlet b=19\nlet i=0\nlet t=0\nwhile i<n\nset t=(t^((a*b+17)*(a+b+11)))*3+i\nset i=i+1\nend\nwrite64 t\nexit 0\n')
+            else:
+                src.write_text('let n=input64\nwrite64 n\nexit 0\n' if case=='empty' else (R.parent/'firin-native-v16'/(case+'.stc')).read_text())
             # Empty calibration has prefix==timer_end; it measures the clock pair plus bookkeeping.
             modes={'default':[],'no-const-fold':['--no-const-fold'],'no-dce':['--no-dce'],'no-virtual-array':['--no-virtual-array'],'no-init-fold':['--no-init-fold'],'no-compose':['--no-compose']}
             bins={};ref=p/'ref';ref.unlink(missing_ok=True)
