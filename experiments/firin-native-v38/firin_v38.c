@@ -1706,7 +1706,7 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
         }
         if(!function&&optimize&&compose_arrays&&d==0){size_t count=fold_initial_loop(i);if(count){i+=count-1;continue;}count=compose_loop(i,NULL);if(count){i+=count-1;continue;}}
         if(!function&&optimize&&vectorize&&d==0){size_t count=vector_loop(i);if(count){i+=count-1;continue;}}
-        if(d==0){size_t count=rotate_recurrence_loop(i);if(count){i+=count-1;continue;}}
+        if(!function&&d==0){size_t count=rotate_recurrence_loop(i);if(count){i+=count-1;continue;}}
         if(d==0){size_t count=pair_progression_loop(i);if(count){i+=count-1;continue;}}
         if(optimize&&d==0){size_t count=affine_loop(i);if(count){i+=count-1;continue;}}
         if(optimize && d==0 && diamond(i)){i+=12;continue;}
