@@ -1,0 +1,5 @@
+# Fırın v22 research candidate
+
+Exact V21 parent 06d211b45eb7f7c3cce022bb46b96c62833a2091. Bounded concrete evaluator of verified function IR, including conditional branches, loops, typed arithmetic and earlier-definition nested calls. All argument subtrees must be known and total. No effects are permitted. A runtime trap, unsupported operation or budget exhaustion leaves native call semantics intact. Per evaluation 4096 instructions, global compile budget 200000, verified acyclic call graph with depth limit. --no-const-call isolates independently of normal inlining; --no-const-fold disables the entire constant pass. Original IR/CFG remains unchanged. Unused function body pruning beyond the existing syntactic call closure is not claimed.
+
+Inherited V21 corpus and 312 new differential scenarios per mode, including zero-argument calls, bounded loops, modulo traps, unknown/effectful arguments and budget fallback. Kernel harness adds a repeated constant nested-call workload and V21 same-host baseline. Native acceptance and performance pending. Previous evidence untouched.
