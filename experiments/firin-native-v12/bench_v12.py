@@ -8,7 +8,12 @@ REF=R/('array_reference.c' if CASE=='array' else 'sum_reference.c' if CASE=='sum
 N=int(os.getenv('FIRIN_N','2000' if CASE=='array' else '20000000')); REPS=int(os.getenv('FIRIN_REPS','7'))
 FLAGS=['-std=c17','-D_POSIX_C_SOURCE=200809L','-Wall','-Wextra','-Werror','-pedantic','-O2']
 def run(cmd,data=None):
-    t=time.perf_counter_ns();p=subprocess.run([str(x) for x in cmd],input=data,capture_output=True,check=True,timeout=120);return (time.perf_counter_ns()-t)/1e6,p.stdout
+    t=time.perf_counter_ns()
+    p=subprocess.run([str(x) for x in cmd],input=data,capture_output=True,timeout=120)
+    elapsed=(time.perf_counter_ns()-t)/1e6
+    if p.returncode:
+        raise RuntimeError(f"command {cmd!r} exited {p.returncode}: {p.stderr.decode(errors='replace')}")
+    return elapsed,p.stdout
 
 def stats(xs):
     m=statistics.median(xs);return {'median_ms':m,'min_ms':min(xs),'max_ms':max(xs),'relative_mad':statistics.median(abs(x-m) for x in xs)/m,'raw_ms':xs}

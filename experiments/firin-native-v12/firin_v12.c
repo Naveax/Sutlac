@@ -116,7 +116,8 @@ static void array_declarations(void){
     while(kw("array")){
         if(narr==ARRAYMAX)fail("array count limit");
         char s[64];name(s);if(reserved(s)||find_function(s)>=0||find_array(s)>=0)fail("reserved or duplicate array");
-        if(!take("["))fail("expected [");ws();size_t count=0;
+        if(!take("[")){fail("expected [");}
+        ws();size_t count=0;
         if(!digit(src[pos]))fail("array length must be literal");
         while(digit(src[pos])){unsigned v=src[pos++]-'0';if(count>(ELEMENTMAX-v)/10)fail("array length limit");count=count*10+v;}
         if(!count||!take("]"))fail("invalid array length");
