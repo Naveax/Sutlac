@@ -1,0 +1,38 @@
+name: Firin strict fivefold runtime target
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-fivefold/**'
+      - '.github/workflows/firin-fivefold.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-fivefold-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-fivefold/test_policy.py
+          python3 experiments/firin-fivefold/final_bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-fivefold-final-${{ matrix.cc }}
+          path: |
+            experiments/firin-fivefold/*_profile.json
+            experiments/firin-fivefold/final_report.json
+          if-no-files-found: error
