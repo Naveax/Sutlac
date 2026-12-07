@@ -1,13 +1,13 @@
-name: Firin v12 bounded array benchmark
+name: Firin v13 SSE2 array benchmark
 on:
   pull_request:
     paths:
-      - 'experiments/firin-native-v12/**'
-      - '.github/workflows/firin-v12-benchmark.yml'
+      - 'experiments/firin-native-v13/**'
+      - '.github/workflows/firin-v13-benchmark.yml'
 permissions:
   contents: read
 concurrency:
-  group: firin-v12-benchmark-${{ github.event.pull_request.head.sha }}
+  group: firin-v13-benchmark-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: false
 jobs:
   compare:
@@ -27,11 +27,13 @@ jobs:
       - name: Same-host direct STC benchmarks
         run: |
           for case in nested early predicate width sum array; do
-            FIRIN_CASE="$case" python3 experiments/firin-native-v12/bench_v12.py
+            FIRIN_CASE="$case" python3 experiments/firin-native-v13/bench_v13.py
           done
-          FIRIN_CASE=array FIRIN_N=20000 python3 experiments/firin-native-v12/bench_v12.py
+          FIRIN_CASE=array FIRIN_N=20000 python3 experiments/firin-native-v13/bench_v13.py
       - uses: actions/upload-artifact@v4
         with:
-          name: firin-v12-evidence
-          path: experiments/firin-native-v12/benchmark_*.json
+          name: firin-v13-evidence
+          path: |
+            experiments/firin-native-v13/benchmark_*.json
+            experiments/firin-native-v13/disasm_*.txt
           if-no-files-found: error
