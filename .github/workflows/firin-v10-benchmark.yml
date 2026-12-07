@@ -1,13 +1,13 @@
-name: Firin v9 fixed-width native benchmark
+name: Firin v10 affine loop benchmark
 on:
   pull_request:
     paths:
-      - 'experiments/firin-native-v9/**'
-      - '.github/workflows/firin-v9-benchmark.yml'
+      - 'experiments/firin-native-v10/**'
+      - '.github/workflows/firin-v10-benchmark.yml'
 permissions:
   contents: read
 concurrency:
-  group: firin-v9-benchmark-${{ github.event.pull_request.head.sha }}
+  group: firin-v10-benchmark-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: false
 jobs:
   compare:
@@ -27,10 +27,11 @@ jobs:
       - name: Same-host direct STC benchmarks
         run: |
           for case in nested early predicate width; do
-            FIRIN_CASE="$case" python3 experiments/firin-native-v9/bench_v9.py
+            FIRIN_CASE="$case" python3 experiments/firin-native-v10/bench_v10.py
           done
+          FIRIN_CASE=width FIRIN_N=200000000 python3 experiments/firin-native-v10/bench_v10.py
       - uses: actions/upload-artifact@v4
         with:
-          name: firin-v9-evidence
-          path: experiments/firin-native-v9/benchmark_*.json
+          name: firin-v10-evidence
+          path: experiments/firin-native-v10/benchmark_*.json
           if-no-files-found: error
