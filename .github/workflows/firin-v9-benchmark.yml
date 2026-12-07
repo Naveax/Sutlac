@@ -1,13 +1,13 @@
-name: Firin v8 typed ABI benchmark
+name: Firin v9 fixed-width native benchmark
 on:
   pull_request:
     paths:
-      - 'experiments/firin-native-v8/**'
-      - '.github/workflows/firin-v8-benchmark.yml'
+      - 'experiments/firin-native-v9/**'
+      - '.github/workflows/firin-v9-benchmark.yml'
 permissions:
   contents: read
 concurrency:
-  group: firin-v8-benchmark-${{ github.event.pull_request.head.sha }}
+  group: firin-v9-benchmark-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: false
 jobs:
   compare:
@@ -19,18 +19,18 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Verify exact source
+      - name: Exact checkout
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(uname -m)" = x86_64
           rustc --version
       - name: Same-host direct STC benchmarks
         run: |
-          for case in nested early predicate; do
-            FIRIN_CASE="$case" python3 experiments/firin-native-v8/bench_v8.py
+          for case in nested early predicate width; do
+            FIRIN_CASE="$case" python3 experiments/firin-native-v9/bench_v9.py
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: firin-v8-evidence
-          path: experiments/firin-native-v8/benchmark_*.json
+          name: firin-v9-evidence
+          path: experiments/firin-native-v9/benchmark_*.json
           if-no-files-found: error
