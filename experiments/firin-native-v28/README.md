@@ -1,0 +1,3 @@
+# Fırın v28 strength reduction
+
+Exact V27 parent 2bb17902deb1dc20c125ef4cee0bb2606b45e63d. Wrapping u64 arithmetic at already-evaluated stack locations: multiply by zero/one/-1, power-of-two shifts, 3/5/9 LEA, sign-extended imm8/imm32 encodings, and fused known RHS subtree immediate arithmetic. No source effects removed, modulo zero still traps; unknown or unsupported operands retain V27 code. --no-strength isolates this pass. Existing loop matchers retain priority. Deep spills and narrow types retain original contracts. 362 additional differential cases per native mode, inherited V24 corpus. Six workload raw-clock/TSC ablations with 201 samples. No performance claim pending CI.
