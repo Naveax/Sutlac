@@ -338,7 +338,8 @@ static void ssa_block(unsigned b,const Ins *body,const enum Type *types,size_t v
             inputs[count++]=env[x.arg];type=types[x.arg];push=1;break;
         case STORE:
             inputs[count++]=stack[--d];type=types[x.arg];
-            if(sv[inputs[0]].type!=type)fail("SSA store type");break;
+            if(sv[inputs[0]].type!=type){fail("SSA store type");}
+            break;
         case ADD:case SUB:case MUL:case XOR:case MOD:case LT:case EQ:case NE:
             inputs[1]=stack[--d];inputs[0]=stack[--d];count=2;
             if(sv[inputs[0]].type!=sv[inputs[1]].type)fail("SSA binary type");
@@ -384,7 +385,8 @@ static void ssa_body(const Ins *body,size_t count,size_t vars,size_t argc,const 
         Ins x=body[sb[b].last-1];
         if(x.op==JMP||x.op==JZ)ssa_edge(b,sl[x.arg]);
         if(x.op!=JMP&&x.op!=RET&&x.op!=EXIT&&x.op!=END_BODY){
-            if(b+1>=sc)fail("SSA fallthrough");ssa_edge(b,b+1);
+            if(b+1>=sc){fail("SSA fallthrough");}
+            ssa_edge(b,b+1);
         }
     }
     unsigned tail=1;sq[0]=0;sb[0].reachable=1;
