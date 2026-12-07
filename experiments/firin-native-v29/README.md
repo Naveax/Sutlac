@@ -1,0 +1,3 @@
+# Fırın v29 conservative LICM
+
+Exact V28 parent c86ded4cce1263d423dee9ae23059b2cdb148e53. Main-only hoist of one runtime-dependent, pure u64 LOAD/LOAD/binary expression into a spare register after declarations, before the loop/body; timer includes hoist. Require a loop backedge, globally immutable operands, free local register after literal pool, no arrays or calls. No MOD, READ, trap, or effect speculation; no CFG rewrite. Zero-trip safe because operation is total. --no-licm isolates. 167 new differential cases, inherited V28 suite. Seven raw/TSC paired workloads, 201 samples, new runtime-invariant benchmark. Native and speed acceptance pending; this is not general LICM.
