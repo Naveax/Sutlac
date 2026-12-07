@@ -1,0 +1,62 @@
+name: Firin v21 candidate validation
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v21/**'
+      - '.github/workflows/firin-v21-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v21-candidate-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        mode: [default, no-inline, no-opt]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" --version
+          case "${{ matrix.mode }}" in
+            no-inline) export FIRIN_NO_INLINE=1;;
+            no-opt) export FIRIN_NO_OPT=1;;
+          esac
+          python3 experiments/firin-native-v21/test_v21.py
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          for case in nested early predicate width sum array array_state; do
+            FIRIN_CASE="$case" python3 experiments/firin-native-v21/bench_v21.py
+          done
+          FIRIN_CASE=array FIRIN_N=20000 python3 experiments/firin-native-v21/bench_v21.py
+          FIRIN_CASE=array_state FIRIN_N=20000 python3 experiments/firin-native-v21/bench_v21.py
+          python3 experiments/firin-native-v21/bench_kernel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v21-evidence
+          path: |
+            experiments/firin-native-v21/benchmark_*.json
+            experiments/firin-native-v21/disasm_*.txt
+            experiments/firin-native-v21/kernel_report.json
+          if-no-files-found: error
