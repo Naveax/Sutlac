@@ -1,0 +1,2 @@
+# V26 rival evidence
+Six workloads; Fırın V24 versus GCC, Clang, G++, Clang++, rustc with -O3 native (plus Fırın isolated register/memory switches). Same binary inputs and checksums, 101 pinned shuffled samples, body timing with CLOCK_MONOTONIC_RAW, empty baseline. Reference array state uses hand-equivalent closed form, so algorithmic equivalence is not identical implementation. C/C++ share source, and timer/call overhead differs; no universal language ranking. Pending CI.

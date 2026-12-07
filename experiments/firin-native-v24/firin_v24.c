@@ -893,7 +893,7 @@ static void cs_square(void){
         mov(0,6);multiply_reg(0,6);cs_save(0,NEXT+CA);
         cs_load(0,CB);cs_scaled_reg(CB,6);cs_save(0,NEXT+CB);
         cs_load(0,CC);cs_scaled_reg(CC,6);cs_scaled_reg(CB,11);cs_save(0,NEXT+CC);
-        mov(0,7);multiply_reg(0,6);cs_save(0,NEXT+CD);
+        mov(0,7);multiply_reg(0,6);rr(0x01,0,7);cs_save(0,NEXT+CD);
         cs_load(0,CE);rr(0x01,0,0);cs_scaled_reg(CB,7);cs_save(0,NEXT+CE);
         cs_load(0,CF);rr(0x01,0,0);cs_scaled_reg(CC,7);cs_scaled_reg(CE,11);cs_save(0,NEXT+CF);
         mov(0,11);rr(0x01,0,0);cs_save(0,NEXT+CL);

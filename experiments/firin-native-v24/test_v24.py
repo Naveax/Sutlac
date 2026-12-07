@@ -32,6 +32,11 @@ def main():
                 assert (q.returncode,q.stdout,q.stderr)==expected,(s,mode,q,expected)
             if smaller and '--no-opt' not in flags:assert sizes[0]<sizes[1],(s,sizes)
             count+=1
+        # Exact failure from previous hosted V24 candidate: missing +CD in square.
+        for rounds in (0,1,2,3,4,7,8,16,31,64):
+            s=(R.parent/'firin-native-v16'/'array.stc').read_text()
+            total=sum(transform(3,1,0,0,rounds,j*3+rounds)[1] for j in range(4096))
+            check(s,[rounds],[total],smaller=True)
         for k in range(160):
             length=rng.choice([1,2,7,31,32,33,65,4096]);bound=rng.randrange(1,length+1)
             start=rng.randrange(8);end=rng.randrange(16)

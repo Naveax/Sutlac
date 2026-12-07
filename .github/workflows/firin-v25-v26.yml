@@ -1,0 +1,54 @@
+name: Firin v25-v26 interaction and rival evidence
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v25/**'
+      - 'experiments/firin-native-v26/**'
+      - '.github/workflows/firin-v25-v26.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v25-v26-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  interactions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v25/test_interactions.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v25-interactions-${{ matrix.cc }}
+          path: experiments/firin-native-v25/interaction_report.json
+          if-no-files-found: error
+  rivals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v26/bench_rivals.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v26-rivals
+          path: experiments/firin-native-v26/rivals_report.json
+          if-no-files-found: error
