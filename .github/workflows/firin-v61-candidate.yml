@@ -1,0 +1,35 @@
+name: Firin v61 SSA analysis foundation
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v61/**'
+      - '.github/workflows/firin-v61-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v61-candidate-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        mode: [default, no-inline, no-opt]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          case "${{ matrix.mode }}" in
+            no-inline) export FIRIN_NO_INLINE=1;;
+            no-opt) export FIRIN_NO_OPT=1;;
+          esac
+          python3 experiments/firin-native-v61/test_v61.py
