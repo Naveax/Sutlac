@@ -1,0 +1,5 @@
+# Fırın v34 bounded combination autotuning
+
+Exact V33 parent 0539b587ee4c4287252a471e711a79345f318a77. Unchanged V32 compiler. 128 subsets of seven core passes, plus three extra single toggles and 24 extra pairs, total 155 distinct flag combinations. Deduplicate identical timed executables by SHA-256, measure each unique binary on disjoint training inputs, select only with >=5% and >=50 ns median gain plus per-input regression guard. Held-out split independently requires the same gain and guard; otherwise select default without retuning. Ordinary output validated on held-out inputs and bound by SHA-256. Apply checks source, compiler, local host, approved flags and ordinary binary digest, stages before publishing without overwrite. Unsigned profile is local research evidence, not a security attestation. No global-optimum claim: three extra passes are not exhaustively combined with all core subsets.
+
+Seven workloads, 1085 candidate compiles per GCC/Clang job, 15 training and 31 holdout samples per input, 3 warmups, pinned CPU. Policy tests include synthetic winning combination and regression rejection. Native acceptance pending.
