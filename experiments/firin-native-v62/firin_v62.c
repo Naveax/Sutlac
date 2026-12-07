@@ -319,7 +319,7 @@ typedef struct {unsigned block,next,edge;} LiveUse;
 typedef struct {unsigned from,next;} LivePred;
 static LiveUse lu[LIVE_USE_MAX];
 static LivePred lp[2*(IMAX+1)+1];
-static unsigned lu_head[SSA_MAX],lp_head[IMAX+1],live_in[IMAX+1],live_out[IMAX+1];
+static unsigned lu_head[SSA_MAX],lp_head[IMAX+1],ssa_live_in[IMAX+1],ssa_live_out[IMAX+1];
 static unsigned live_queue[IMAX+1],live_in_count[IMAX+1],live_out_count[IMAX+1];
 static unsigned lu_count,lp_count,live_pairs;
 static void live_use(unsigned id,unsigned block,unsigned edge){
@@ -328,7 +328,7 @@ static void live_use(unsigned id,unsigned block,unsigned edge){
     unsigned k=++lu_count;lu[k]=(LiveUse){block,lu_head[id],edge};lu_head[id]=k;
 }
 static void live_mark(unsigned id,unsigned b,unsigned out){
-    unsigned *mark=out?live_out:live_in;
+    unsigned *mark=out?ssa_live_out:ssa_live_in;
     if(mark[b]==id)return;
     mark[b]=id;
     if(++live_pairs>LIVE_PAIR_MAX)fail("liveness report limit");
@@ -336,11 +336,11 @@ static void live_mark(unsigned id,unsigned b,unsigned out){
     fprintf(stderr,"{\"kind\":\"live\",\"value\":%u,\"block\":%u,\"side\":\"%s\"}\n",id,b,out?"out":"in");
 }
 static void live_seed(unsigned id,unsigned b,unsigned *tail){
-    if(b==sv[id].block||live_in[b]==id)return;
+    if(b==sv[id].block||ssa_live_in[b]==id)return;
     live_mark(id,b,0);live_queue[(*tail)++]=b;
 }
 static void live_report(void){
-    memset(lp_head,0,sizeof(lp_head));memset(live_in,0,sizeof(live_in));memset(live_out,0,sizeof(live_out));
+    memset(lp_head,0,sizeof(lp_head));memset(ssa_live_in,0,sizeof(ssa_live_in));memset(ssa_live_out,0,sizeof(ssa_live_out));
     memset(live_in_count,0,sizeof(live_in_count));memset(live_out_count,0,sizeof(live_out_count));
     lp_count=live_pairs=0;
     for(unsigned b=0;b<sc;b++)if(sb[b].reachable){
