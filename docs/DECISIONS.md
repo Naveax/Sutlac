@@ -304,3 +304,8 @@ A future change should record:
 3. correctness/safety/cost implications;
 4. migration impact;
 5. benchmark/CI evidence where applicable.
+
+
+## 2026-12-07 — SÜTLAÇ public documentation and separate native research gate
+
+Retain multilingual kitchen satire as satire; README describes actual legacy main and exact draft native research evidence separately. V46 is the latest verified research snapshot, not a production release. Fivefold runtime goal is per-workload and not yet achieved; compiler timing excludes profile training. Keep existing legacy semantics and parity contract separate. No experimental source or workflows are merged by this documentation update. See [FIRIN_EVIDENCE.md](FIRIN_EVIDENCE.md).

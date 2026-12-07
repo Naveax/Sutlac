@@ -1,3 +1,15 @@
+# SÜTLAÇ — Project State
+
+Last verified evidence: **2026-12-07**.
+
+- Repository: `Naveax/Sutlac`; main is the legacy Rust Evolution implementation plus updated documentation. Prior main code baseline `652ef5c634be0abb3f058e78738c15f501f5a64a`, [CI 47117726098](https://github.com/Naveax/Sutlac/actions/runs/47117726098) SUCCESS. The documentation commit needs its own natural validation if triggered.
+- Independent Fırın lane: [draft PR #192](https://github.com/Naveax/Sutlac/pull/192), branch `experiment/firin-v46`, exact `ce08371e7b18bc21137bc6c880f0a218ef1c8687`. Dedicated [47870256328](https://github.com/Naveax/Sutlac/actions/runs/47870256328) SUCCESS (6/6 native + benchmark), general [47870256098](https://github.com/Naveax/Sutlac/actions/runs/47870256098) SUCCESS.
+- V45 repair accepted in dedicated CI; its separate general CI had a cancelled macOS job. Historical failures retained. See [Fırın evidence](FIRIN_EVIDENCE.md).
+- Strict 5x runtime gate remains NO-GO; V41 compile 20/20, body 0/60, process 0/60. V46 rival test pending.
+- Next proposed V47 superoptimizer research; no native experiment merged to main. Read NEXT_ACTION and live CI before further work.
+
+## Historical legacy handoff (2026-09-18 snapshot, not current HEAD)
+
 # Rust Evolution — Project State
 
 Last verified update: **2026-09-18**

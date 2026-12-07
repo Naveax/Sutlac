@@ -1,3 +1,18 @@
+# SÜTLAÇ — NEXT ACTION
+
+Last verified evidence: **2026-12-07**.
+
+## Active native research continuation
+
+- PR [#192](https://github.com/Naveax/Sutlac/pull/192), draft; `experiment/firin-v46`, exact `ce08371e7b18bc21137bc6c880f0a218ef1c8687`.
+- Dedicated run [47870256328](https://github.com/Naveax/Sutlac/actions/runs/47870256328) SUCCESS, 6 native + benchmark; general [47870256098](https://github.com/Naveax/Sutlac/actions/runs/47870256098) SUCCESS. Do not rerun these accepted jobs.
+- V45 repair exact `9cb5ec388947fc57ecfae1cf6f5b7dcf96ee03c0` dedicated [47869950282](https://github.com/Naveax/Sutlac/actions/runs/47869950282) SUCCESS; general CI macOS cancelled, not a claim of full green on that SHA.
+- First next action: verify live main/PR/diff/status, then develop a focused V47 bounded superoptimizer candidate from accepted V46; retain inherited tests and compare paired benchmark against V46. No duplicate active CI for the same SHA/workflow/input.
+- Remaining gates: independent native correctness and exact-SHA evidence; fivefold body/process per workload (NO-GO at last independent test); no merging the research stack merely to update README. V47–V50 remain planned.
+- [Evidence ledger](FIRIN_EVIDENCE.md) is the factual snapshot. Legacy work is a separate lane; historical pointer below is retained, not an instruction to restart old jobs.
+
+## Historical legacy continuation (2026-09-18 snapshot)
+
 # Rust Evolution — NEXT ACTION
 
 Last verified update: **2026-09-18**
