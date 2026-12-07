@@ -29,9 +29,11 @@ def main():
                 exe=p/(name+label.replace(' ','_'));bins[label]=exe;commands[label]=[firin,src,'-o',exe,'--bench-kernel',*opts]
             for cc in ('gcc','clang','g++','clang++'):
                 exe=p/(name+cc);bins[cc]=exe
-                commands[cc]=[cc,*flags,'-x','c++' if '++' in cc else 'c','-std=c++20' if '++' in cc else 'c17',f'-DCASE={case}',R/'reference.c','-o',exe]
+                commands[cc]=[cc,*flags,'-x','c++' if '++' in cc else 'c','-std=c++20' if '++' in cc else '-std=c17',f'-DCASE={case}',R/'reference.c','-o',exe]
             exe=p/(name+'rust');bins['rustc']=exe;commands['rustc']=['rustc','--edition=2021','-C','opt-level=3','-C','target-cpu=native',R/'reference.rs','-o',exe]
             for label,cmd in commands.items():
+                if label in ('gcc','clang','g++','clang++'):
+                    assert '-std='+('c++20' if '++' in label else 'c17') in cmd
                 subprocess.run(cmd,check=True,env=dict(os.environ,CASE=str(case)),timeout=120)
             for n in (0,1,2,17,20000):
                 payload=data(case,n);expected=subprocess.check_output([ref],input=payload,timeout=10)
