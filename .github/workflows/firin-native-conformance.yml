@@ -19,6 +19,7 @@ on:
       - 'experiments/firin-native-v14/**'
       - 'experiments/firin-native-v15/**'
       - 'experiments/firin-native-v16/**'
+      - 'experiments/firin-native-v17/**'
       - '.github/workflows/firin-native-conformance.yml'
   push:
     branches: [main]
@@ -40,6 +41,7 @@ on:
       - 'experiments/firin-native-v14/**'
       - 'experiments/firin-native-v15/**'
       - 'experiments/firin-native-v16/**'
+      - 'experiments/firin-native-v17/**'
       - '.github/workflows/firin-native-conformance.yml'
 permissions:
   contents: read
@@ -69,6 +71,16 @@ jobs:
           test "$(uname -m)" = x86_64
           "$CC" --version
           python3 --version
+      - name: V17 native conformance optimized
+        run: python3 experiments/firin-native-v17/test_v17.py
+      - name: V17 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v17/test_v17.py
+      - name: V17 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v17/test_v17.py
       - name: V16 native conformance optimized
         run: python3 experiments/firin-native-v16/test_v16.py
       - name: V16 native conformance without inlining

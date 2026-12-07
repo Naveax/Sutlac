@@ -1,0 +1,5 @@
+# Fırın v17 (research only)
+
+V16 exact baseline: 7297075b44cd68bee528691f708223b445096f4e. The seven-coefficient affine pass now factors the accumulated contribution into gamma * sum(old elements) + bound * delta, in wrapping u64 arithmetic. If a conservative suffix scan proves no future observation of the array (including no backward branch into or before the collapsed region), final stores can be omitted; when gamma is zero the whole materialization scan is skipped. Live arrays preserve exact final state; zero-trip behavior, trapping fallback and counters remain unchanged. Functions cannot access main arrays.
+
+--no-reduce restores the V16 materialization path. --no-compose and --no-opt remain independent controls. Historical V16 files remain unchanged. Tests execute the inherited V16 suite with the new compiler plus 130 new differential scenarios, including observable suffixes, outer backedges and a later out-of-bounds trap. Benchmark compares V15, V16, V17, isolated passes and equivalent C/Rust baselines in fresh processes; startup is included, not a kernel-only measurement. No production or performance acceptance before exact-head evidence.
