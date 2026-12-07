@@ -1,0 +1,3 @@
+# Fırın V45 dependent arithmetic recurrence candidate
+
+Accepted V44 parent 0c4e4bdba1f9f32cca1e2c6a2fd32882eee2dd37. Main-only exact u64 recurrence t=(t^key)*literal+i; i++. Keys are literal, proven constant subtree, invariant local or existing LICM result. Four ordered updates, independent counter LEAs, direct state register, fused power-of-two multiply/add LEA, zero multiplier closed form. Strict CFG, distinct state/counter/bound, zero-trip and unsigned wrap. --no-dependency-loop isolates; --no-strength disables. 400 independent oracle cases with inherited V44 suite. Eleven paired raw/TSC workloads, 201 samples. No native or speed acceptance claim pending CI, no claim of general recurrence elimination. Fivefold goal unchanged.
