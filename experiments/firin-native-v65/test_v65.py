@@ -18,7 +18,7 @@ def tree(rng,depth):
         return (x+y if op=='+' else x-y if op=='-' else x*y if op=='*' else x^y)&MASK
     return '('+a+op+b+')',calc
 def fixture(expr,repeat=1):
-    return ''.join('let '+x+'=input64\n' for x in 'abcdefgh')+'let t=0\n'+('set t=t^('+expr+')\n'*repeat)+'write64 t\nexit 0\n'
+    return ''.join('let '+x+'=input64\n' for x in 'abcdefgh')+'let t=0\n'+(('set t=t^('+expr+')\n')*repeat)+'write64 t\nexit 0\n'
 def main():
     test_v64.main()
     rng=random.Random(65065)
@@ -31,7 +31,8 @@ def main():
             src.write_text(source);bins=[]
             for j,opts in enumerate((['--ssa-native'],['--ssa-schedule','--ssa-schedule-stats'],['--no-opt'])):
                 ex=p/f'case{j}';ex.unlink(missing_ok=True)
-                q=subprocess.run([c,src,'-o',ex,*mode,*opts,*extra],capture_output=True,check=True)
+                q=subprocess.run([c,src,'-o',ex,*mode,*opts,*extra],capture_output=True)
+                assert q.returncode==0,(q.stderr,source)
                 if j==1 and '--no-opt' not in mode:
                     m=re.search(rb'SSA_SCHEDULE moved=(\d+) baseline_slots=(\d+) candidate_slots=(\d+) accepted_slots=(\d+)',q.stderr)
                     assert m,q.stderr

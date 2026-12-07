@@ -15,7 +15,8 @@ def main():
                 for label,opts in [('legacy',[]),('ssa',['--ssa-native']),('scheduled',['--ssa-schedule','--ssa-schedule-stats'])]:
                     for timed in (False,True):
                         ex=p/(label+str(timed));ex.unlink(missing_ok=True)
-                        q=subprocess.run([c,src,'-o',ex,*opts,*(['--bench-kernel'] if timed else [])],capture_output=True,check=True)
+                        q=subprocess.run([c,src,'-o',ex,*opts,*(['--bench-kernel'] if timed else [])],capture_output=True)
+                        assert q.returncode==0,(q.stderr,src.read_text())
                         if label=='scheduled' and timed:schedule=q.stderr.decode().strip()
                         bins[label,timed]=ex
                         if not timed:sizes[label]=ex.stat().st_size
