@@ -1,0 +1,3 @@
+# Fırın v31 bounded local instruction scheduling
+
+Exact V30 parent 394c4e478554c89fddf1fc0a71bed8155448f5ea. Schedule two independent pure u64 binary subtrees before combining and storing, reusing the destination as left accumulator if disjoint from all source operands. Emit both operand copies before arithmetic to expose independent work; avoid an extra final move. Strict pattern, no effects, no traps, no aliasing; existing loop, CSE, LICM and constant passes retain priority. --no-schedule isolates. 264 new differential cases, inherited V30 suite, 9 paired raw/TSC workloads with 201 samples. Native and performance acceptance pending. This is local scheduling, not a general instruction dependency DAG scheduler.
