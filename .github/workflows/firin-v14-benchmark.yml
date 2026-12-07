@@ -1,13 +1,13 @@
-name: Firin v13 SSE2 array benchmark
+name: Firin v14 AVX2 dispatch benchmark
 on:
   pull_request:
     paths:
-      - 'experiments/firin-native-v13/**'
-      - '.github/workflows/firin-v13-benchmark.yml'
+      - 'experiments/firin-native-v14/**'
+      - '.github/workflows/firin-v14-benchmark.yml'
 permissions:
   contents: read
 concurrency:
-  group: firin-v13-benchmark-${{ github.event.pull_request.head.sha }}
+  group: firin-v14-benchmark-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: false
 jobs:
   compare:
@@ -27,13 +27,13 @@ jobs:
       - name: Same-host direct STC benchmarks
         run: |
           for case in nested early predicate width sum array; do
-            FIRIN_CASE="$case" python3 experiments/firin-native-v13/bench_v13.py
+            FIRIN_CASE="$case" python3 experiments/firin-native-v14/bench_v14.py
           done
-          FIRIN_CASE=array FIRIN_N=20000 python3 experiments/firin-native-v13/bench_v13.py
+          FIRIN_CASE=array FIRIN_N=20000 python3 experiments/firin-native-v14/bench_v14.py
       - uses: actions/upload-artifact@v4
         with:
-          name: firin-v13-evidence
+          name: firin-v14-evidence
           path: |
-            experiments/firin-native-v13/benchmark_*.json
-            experiments/firin-native-v13/disasm_*.txt
+            experiments/firin-native-v14/benchmark_*.json
+            experiments/firin-native-v14/disasm_*.txt
           if-no-files-found: error
