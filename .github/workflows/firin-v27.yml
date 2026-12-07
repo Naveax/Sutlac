@@ -1,0 +1,35 @@
+name: Firin v27 TSC timing validation
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v27/**'
+      - '.github/workflows/firin-v27.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v27-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  tsc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v27/bench_tsc.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v27-tsc-${{ matrix.cc }}
+          path: experiments/firin-native-v27/tsc_report.json
+          if-no-files-found: error
