@@ -13,18 +13,19 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         p=pathlib.Path(tmp);c=p/'firin'
         subprocess.run([os.environ.get('CC','gcc'),*FLAGS,R/'firin_v45.c','-o',c],check=True)
-        for case in ('empty','array','array_state','register','constant','constant_call','invariant','repeated','scheduled','super45','super81'):
+        for case in ('empty','array','array_state','register','constant','constant_call','invariant','repeated','scheduled','super45','super81','dep0','dep1','dep2','dep4','dep8'):
             src=p/(case+'.stc')
             if case=='empty':src.write_text('let n=input64\nwrite64 n\nexit 0\n')
             elif case=='register':src.write_text('let n=input64\nlet a=input64\nlet b=input64\nlet i=0\nlet t=0\nwhile i<n\nset t=t+a\nset t=t^b\nset a=a+b\nset b=a-b\nset i=i+1\nend\nwrite64 t\nexit 0\n')
             elif case in ('super45','super81'):src.write_text('let n=input64\nlet a=input64\nlet i=0\nlet t=7\nwhile i<n\nset t=(t^a)*'+case[5:]+'+i\nset i=i+1\nend\nwrite64 t\nexit 0\n')
+            elif case.startswith('dep'):src.write_text('let n=input64\nlet a=input64\nlet i=0\nlet t=7\nwhile i<n\nset t=(t^a)*'+case[3:]+'+i\nset i=i+1\nend\nwrite64 t\nexit 0\n')
             elif case=='scheduled':src.write_text('let n=input64\nlet a=input64\nlet b=input64\nlet c=input64\nlet d=input64\nlet i=0\nlet t=0\nlet s=0\nwhile i<n\nset t=(a*b)+(c*d)\nset s=s^t\nset a=a+1\nset c=c+1\nset i=i+1\nend\nwrite64 s\nexit 0\n')
             elif case=='repeated':src.write_text('let n=input64\nlet a=input64\nlet b=input64\nlet i=0\nlet t=0\nwhile i<n\nset t=(a*b)+((a*b)^t)\nset a=a+1\nset i=i+1\nend\nwrite64 t\nexit 0\n')
             elif case=='invariant':src.write_text('let n=input64\nlet a=input64\nlet b=input64\nlet i=0\nlet t=0\nwhile i<n\nset t=(t^(a*b))*3+i\nset i=i+1\nend\nwrite64 t\nexit 0\n')
             elif case=='constant':src.write_text('let n=input64\nlet a=13\nlet b=19\nlet i=0\nlet t=0\nwhile i<n\nset t=(t^((a*b+17)*(a+b+11)))*3+i\nset i=i+1\nend\nwrite64 t\nexit 0\n')
             elif case=='constant_call':src.write_text('fn f(a,b)\nreturn (a*7+b)%997\nend\nfn g(a,b)\nreturn f(a,b)*3+5\nend\nlet n=input64\nlet i=0\nlet t=0\nwhile i<n\nset t=(t^g(123,456))*3+i\nset i=i+1\nend\nwrite64 t\nexit 0\n')
             else:src.write_text((R.parent/'firin-native-v16'/(case+'.stc')).read_text())
-            data=lambda n:struct.pack('<QQ',n,13) if case in ('super45','super81') else struct.pack('<QQQQQ',n,7,9,11,13) if case=='scheduled' else struct.pack('<QQQ',n,7,9) if case in ('register','invariant','repeated') else struct.pack('<Q',n)
+            data=lambda n:struct.pack('<QQ',n,13) if case in ('super45','super81') or case.startswith('dep') else struct.pack('<QQQQQ',n,7,9,11,13) if case=='scheduled' else struct.pack('<QQQ',n,7,9) if case in ('register','invariant','repeated') else struct.pack('<Q',n)
             ref=p/(case+'-ref');subprocess.run([c,src,'-o',ref,'--no-opt'],check=True)
             bins={}
             for mode,opts in [('raw',['--bench-kernel']),('tsc',['--bench-tsc']),('tsc-no-opt',['--bench-tsc','--no-opt']),('raw-no-dependency-loop',['--bench-kernel','--no-dependency-loop']),('tsc-no-dependency-loop',['--bench-tsc','--no-dependency-loop']),('raw-no-pair-avx2',['--bench-kernel','--no-pair-avx2']),('tsc-no-pair-avx2',['--bench-tsc','--no-pair-avx2']),('raw-no-pair-simd',['--bench-kernel','--no-pair-simd']),('tsc-no-pair-simd',['--bench-tsc','--no-pair-simd'])]:

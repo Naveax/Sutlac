@@ -40,7 +40,7 @@ def main():
             body=f'while i<n\nset t=(t^({expr}))*{m}+i\nset i=i+1\nend\n'
             tt=t
             for i in range(start,end):tt=((tt^key)*m+i)&MASK
-            check(base+body+suffix,[end,a,b,start,t],[tt,max(start,end),end],True)
+            check(base+body+suffix,[end,a,b,start,t],[tt,max(start,end),end],m in (0,1,2,4,8))
         for j in range(16):
             n=j;a=13;b=19;t=7
             base='let n=input64\nlet a=input64\nlet b=input64\nlet i=0\nlet t=input64\n'

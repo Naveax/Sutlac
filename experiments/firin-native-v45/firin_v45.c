@@ -1900,7 +1900,10 @@ static size_t dependency_recurrence(size_t start){
        !match_ir(&p,end,MUL,U64)||!match_ir(&p,end,LOAD,idx)||
        !match_ir(&p,end,ADD,U64)||!match_ir(&p,end,STORE,t)||
        !pair_increment(&p,end,idx)||!match_ir(&p,end,JMP,start)||p!=end)return 0;
-    if(!(short_imm(m)||(m&&!(m&(m-1)))))return 0;
+    /* Reject non-fusible multipliers. V45 initial hosted evidence showed
+     * regressions on 3/45/81 and masked inherited superoptimizer ablation.
+     * Keep their accepted V44 lowering byte-for-byte. */
+    if(m!=0&&m!=1&&m!=2&&m!=4&&m!=8)return 0;
     for(size_t j=0;j<ni;j++)
         if((ir[j].op==JZ||ir[j].op==JMP)&&ir[j].arg>start&&ir[j].arg<end)return 0;
     unsigned ic=locals[idx],nb=locals[lim],tr=locals[t];
