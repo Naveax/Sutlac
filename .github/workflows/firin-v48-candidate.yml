@@ -1,0 +1,55 @@
+name: Firin v48 destination register chain lowering
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v48/**'
+      - '.github/workflows/firin-v48-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v48-candidate-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        mode: [default, no-inline, no-opt]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" --version
+          case "${{ matrix.mode }}" in
+            no-inline) export FIRIN_NO_INLINE=1;;
+            no-opt) export FIRIN_NO_OPT=1;;
+          esac
+          python3 experiments/firin-native-v48/test_v48.py
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v48/bench_tsc.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v48-evidence
+          path: |
+            experiments/firin-native-v48/tsc_report.json
+          if-no-files-found: error
