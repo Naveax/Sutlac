@@ -1,0 +1,3 @@
+# GF(2) PCLMUL Barrett reduction research
+
+Parent bdfbcb8f864868d2b00e1186ca0c13437ef59329, independent of V92. For the proved Krylov modulus x^64+0x013ed4a358913201, reciprocal is x^64+0x013fd0cd417496dc. Exact 128-bit reduction uses two carry-less products plus final masked correction. Modular multiply uses three PCLMUL instructions in the algorithm. Runtime CPUID gate, scalar fallback (forced-path tests), no AVX requirement. Benchmarks compare same-host 32KiB, scalar 512B/8B, direct loop and hardware 512B/8B kernels. CPUID outside batch loop; actual compiler lowering remains open; fixed polynomial only. No 5x claim.
