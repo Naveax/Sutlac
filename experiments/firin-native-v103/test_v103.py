@@ -58,6 +58,6 @@ def main():
                 data=struct.pack('<5Q',n,3,7,11,9);a,b=[subprocess.run([x],input=data,capture_output=True,timeout=5) for x in (ref,ex)]
                 assert (a.returncode,a.stdout,a.stderr)==(b.returncode,b.stdout,b.stderr);checks+=1
         for name in ('cfg_backedge','cfg_loop','fib_compact','coupled_compact'):
-            text=fixture(name);a,_=compile_one(text,'old',[],old);b,_=compile_one(text,'new',[]);assert a.read_bytes()==b.read_bytes(),name
+            text=fixture(name);a,_=compile_one(text,'old_default',[],old);b,_=compile_one(text,'new',[]);assert a.read_bytes()==b.read_bytes(),name
         print('V103_NATIVE_REPORT',checks,'paired inputs PASS compiled',compiled,'groups',groups,'fused',fused,flush=True)
 if __name__=='__main__':main()
