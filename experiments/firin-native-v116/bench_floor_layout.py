@@ -31,8 +31,12 @@ def main():
             tag='original' if alignment is None else f'align{alignment}'
             src=p/(tag+'.c');src.write_text(variant(source,alignment))
             exe=p/(tag+'-cc')
-            subprocess.run([os.getenv('CC','cc'),*FLAGS,src,'-o',exe],check=True,capture_output=True,timeout=120)
+            q=subprocess.run([os.getenv('CC','cc'),*FLAGS,'-I',str(R),src,'-o',exe],capture_output=True,timeout=120)
+            assert q.returncode==0,(tag,q.stderr.decode(errors='replace'))
             compilers[tag]=exe;compiler_meta[tag]={'source_sha256':digest(src),'compiler_sha256':digest(exe),'euclid_alignment':alignment}
+        baseline=p/'baseline-cc'
+        q=subprocess.run([os.getenv('CC','cc'),*FLAGS,source_path,'-o',baseline],capture_output=True,timeout=120)
+        assert q.returncode==0,q.stderr.decode(errors='replace')
         for record in records:
             data=bytes.fromhex(record['input']);v=struct.unpack('<5Q',data);assert v[0]==int(record['n'])
             want=pack((expected(v[0],0,*v[1:],0,0)[-1],))
@@ -52,6 +56,12 @@ def main():
                             align=compiler_meta[tag]['euclid_alignment']
                             assert align is None or euclid%64==align,(label,locations)
                             meta[label]={'bit_offset':bit,'euclid_offset':euclid,'tail_offset':tail,'euclid_mod64':euclid%64,'timed_sha256':digest(ex)}
+                    if tag=='original':
+                        for out,timed in ((ex,True),(ordinary,False)):
+                            control=p/'control';control.unlink(missing_ok=True)
+                            q=subprocess.run([baseline,src,'-o',control,*flags,*(['--bench-kernel'] if timed else [])],capture_output=True,timeout=60)
+                            assert q.returncode==0,q.stderr
+                            assert out.read_bytes()==control.read_bytes(),(label,'diagnostic logging altered emitted bytes',timed)
                     assert run(ordinary,data,False)==want,(label,record)
                     run(ex,data,True,want);bins[label]=ex
                     meta[label]['ordinary_sha256']=digest(ordinary)
