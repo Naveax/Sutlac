@@ -1,0 +1,61 @@
+name: Firin v90 independent five-rival acceptance
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v90/**'
+      - '.github/workflows/firin-v90-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v90-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        shard: [0, 1, 2, 3, 4, 5]
+    env:
+      CC: ${{ matrix.cc }}
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 6
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v90/test_manifest.py
+          python3 experiments/firin-native-v90/test_reference_math.py
+          python3 experiments/firin-native-v90/final_bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v90-final-${{ matrix.cc }}-${{ matrix.shard }}
+          path: experiments/firin-native-v90/final_report.json
+          if-no-files-found: error
+  aggregate:
+    needs: final
+    runs-on: ubuntu-24.04
+    env:
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: firin-v90-final-*
+          path: collected
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v90/aggregate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v90-aggregate
+          path: experiments/firin-native-v90/aggregate_report.json
+          if-no-files-found: error
