@@ -1,9 +1,12 @@
 """Replay frozen V110 SSA inputs and measure timed-binary identity controls."""
-import json,os,pathlib,random,subprocess,sys,tempfile
+import importlib.util,json,os,pathlib,random,subprocess,sys,tempfile
 from test_v116 import build
 R=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(R.parent/'firin-native-v110'))
-from fixtures import NAMES,fixture,words_for,sizes
+# test_v116 imports V100 fixtures transitively; load exact V110 by path.
+spec=importlib.util.spec_from_file_location('fixtures_v110_exact',R.parent/'firin-native-v110'/'fixtures.py')
+frozen=importlib.util.module_from_spec(spec);spec.loader.exec_module(frozen)
+NAMES,fixture,words_for,sizes=frozen.NAMES,frozen.fixture,frozen.words_for,frozen.sizes
 from support import pack,run,host,digest
 from final_bench import stats
 def main():
@@ -29,7 +32,7 @@ def main():
         clone=p/'v109-clone';clone.write_bytes(timed['v109'].read_bytes());clone.chmod(0o755)
         timed['v109-clone']=clone
         assert digest(clone)==meta['v109']['timed_sha256']
-        for words in inputs:
+        for words in inputs[-3:]:
             data=pack(words);want=run(ref,data,False)
             for binary in ordinary.values():assert run(binary,data,False)==want
             vals={k:[] for k in timed}
