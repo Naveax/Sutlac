@@ -14,7 +14,7 @@ def main():
     inputs=[(n,0,rng.getrandbits(64)) for n in counts]
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'cc';build(cc);src=p/'case.stc'
-        modes={'v109':['--auto-v109'],'v111':['--gf2-window-v111=4'],'v112':['--gf2-pclmul-v112'],'v113':['--gf2-adaptive-v113'],'v114':['--gf2-general-v114'],'v115':['--gf2-cache-v115'],'near':['--gf2-near-v116']}
+        modes={'v109':['--auto-v109'],'v111':['--gf2-window-v111=4'],'v112':['--gf2-pclmul-v112'],'v113':['--gf2-adaptive-v113'],'v114':['--gf2-general-v114'],'v115':['--gf2-cache-v115'],'near':['--gf2-near-v116'],'shared':['--gf2-near-shared-v116'],'cmov':['--gf2-near-cmov-v116'],'window':['--gf2-near-window-v116']}
         for copies in (1,2,8):
             src.write_text(source(copies,multi=False));bins={};meta={}
             for name,flags in modes.items():
