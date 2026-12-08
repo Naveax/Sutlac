@@ -40,7 +40,7 @@ def main():
             for label,compiler,flags in [('ref',old,['--no-opt']),('old',old,['--adaptive-v106']),('new',cc,['--adaptive-v106','--startup-v107','--startup-v107-stats']),('default_old',old,[]),('default_new',cc,[]),('disabled',cc,['--startup-v107','--no-opt'])]:
                 ex,log=comp(compiler,label,flags);bins.append(ex)
                 if label=='new':
-                    good=not name.startswith('fallback')
+                    good=not name.startswith('fallback') and name!='many'
                     assert (b'accepted=1' in log)==good,(name,log)
                     if good:
                         m=re.search(rb'frame=(\d+) reads=(\d+) writes=(\d+) dynamic=(\d+) folded=(\d+) literals=(\d+) code=(\d+)',log)
@@ -49,6 +49,7 @@ def main():
                         assert ex.stat().st_size==176+c
                         accepted+=1;frames+=bool(f);literal_count+=l
                         if name=='literals':assert l==2 and w==3
+            if name=='many':assert bins[1].read_bytes()==bins[2].read_bytes(),name
             assert bins[3].read_bytes()==bins[4].read_bytes()
             assert bins[0].read_bytes()==bins[5].read_bytes()
             values=[[0]*argc,[MASK]*argc,[1]*argc]+[[rng.getrandbits(64) for _ in range(argc)] for _ in range(64)] if argc else [[]]

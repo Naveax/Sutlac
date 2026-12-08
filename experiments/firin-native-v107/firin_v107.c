@@ -5912,7 +5912,7 @@ static void v99_policy(void){
  * No libc, ELF metadata change, batching, retry, or timer shortcut.
  * RDX count and RSI pointer survive syscalls; expression registers
  * RAX/RCX/RDI/R11 do not span any syscall. */
-typedef struct {unsigned io,reads,writes,dynamic,folds;} V107Plan;
+typedef struct {unsigned io,reads,writes,dynamic,folds,arithmetic;} V107Plan;
 static int v107_plan(V107Plan *p){
     if(!startup_v107||!optimize||!direct_regs||!io_fast||!const_fold||
        !strength_reduce||!dead_stores||bench_kernel||narr||nfunc||ni>512||
@@ -5929,7 +5929,7 @@ static int v107_plan(V107Plan *p){
             if(d)return 0;
             st[d++]=(MicroValue){0,0};p->reads++;p->io++;
         }else if(direct_binary(x)){
-            if(d<2)return 0;
+            if(d<2||++p->arithmetic>8)return 0;
             MicroValue b=st[--d],*a=&st[d-1];
             if(a->known&&b.known){
                 uint64_t v=a->value;
@@ -5957,6 +5957,18 @@ static int v107_generate(void){
     if(!v107_plan(&plan)){
         if(startup_v107_stats)fprintf(stderr,"V107_START accepted=0\n");
         return 0;
+    }
+    /* Keep the established mathematical portfolio ahead of micro
+     * lowering for an eligible eight-operation polynomial. */
+    if(auto_v89&&plan.arithmetic>=8){
+        int old_block=poly_block,old_probe=poly_probe;
+        poly_block=1;poly_probe=1;
+        size_t candidate=polynomial_block(prefix);
+        poly_block=old_block;poly_probe=old_probe;
+        if(candidate){
+            if(startup_v107_stats)fprintf(stderr,"V107_START accepted=0 reason=polynomial\n");
+            return 0;
+        }
     }
     unsigned frame=plan.reads||plan.dynamic,d=0,unique=0,fixes=0;
     uint64_t literals[512];unsigned literal_ids[512];size_t literal_sites[512],literal_offsets[512];
