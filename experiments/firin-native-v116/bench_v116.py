@@ -39,7 +39,7 @@ def div_model(v):
             if z<m:break
             n,y=divmod(z,m);odd_total+=1;m,x=x,m
     rounded={}
-    for block in (8,16):
+    for block in (8,16,32):
         r=count&(block-1)
         adj=count-r if r<=block//2 else count+block-r
         bits=min(64,((adj&-adj)*(stride&-stride)).bit_length()-1)
@@ -53,7 +53,10 @@ def div_model(v):
                 if z<m:break
                 n,y=divmod(z,m);divisions+=1;m,x=x,m
         rounded[str(block)]={'skipped_bits':bits,'divisions':divisions,'endpoint_terms':abs(adj-count)}
-    return {'floor_path':True,'rounded':rounded,'period_odd_skipped_bits':odd_skip,'period_odd_divisions':odd_total,'legacy':total,'q1_a':total-qa,'q1_ab':total-qa-qb,
+    adaptive={str(k): (rounded['32'] if adj%(1<<k)==0 else {'skipped_bits':0,'divisions':total,'endpoint_terms':0}) for k in (8,12)}
+    signed_stride=min(stride,(-stride)&MASK)
+    cost12=adaptive['12'] if signed_stride<=65535 or rounded['32']['skipped_bits']==64 else {'skipped_bits':0,'divisions':total,'endpoint_terms':0}
+    return {'floor_path':True,'cost12':cost12,'adaptive':adaptive,'rounded':rounded,'period_odd_skipped_bits':odd_skip,'period_odd_divisions':odd_total,'legacy':total,'q1_a':total-qa,'q1_ab':total-qa-qb,
             'removed_a':qa,'removed_b':qb,'period_skipped_bits':skip,'period_divisions':total-skipped}
 def entry_offset(binary):
     data=binary.read_bytes()
@@ -82,7 +85,7 @@ def main():
         for name in ('largegold','large22','largeneg','scheduled','scheduled_zero','scheduled_one','scheduled_negative','scheduled_pow2','scheduled_negpow2'):
             src.write_text(fixture(name));bins={};commands={};meta={}
             modes=[('v80',80,['--auto-math']),('v89',89,['--auto-v89']),('v99',99,['--auto-v99']),('v109',109,['--auto-v109']),('v116',116,['--auto-v109','--floor-v116','--floor-v116-stats'])]
-            for suffix in ('reduce','shrd','branchless','branchless-reduce','q1-a','q1-ab','period','period-odd','period8','period16'):
+            for suffix in ('reduce','shrd','branchless','branchless-reduce','q1-a','q1-ab','period','period-odd','period8','period16','period-adapt8','period-adapt12','period-cost12'):
                 modes.append((suffix,116,['--auto-v109','--floor-v116-'+suffix,'--floor-v116-stats']))
             modes.append(('legacy',116,['--auto-v109']))
             for label,v,flags in modes:
