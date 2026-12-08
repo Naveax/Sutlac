@@ -1,0 +1,139 @@
+{
+  "head": "8cae0d8b850d56e4cb7aad89368a571b9c16f4f5",
+  "fields": [
+    "bootstrap",
+    "cpu",
+    "artifact_id",
+    "artifact_sha256",
+    "baseline",
+    "baseline_median_ns",
+    "candidate_median_ns"
+  ],
+  "rows": [
+    {
+      "case": "largegold",
+      "n": "1048576",
+      "input": "00001000000000008b28fcd5f0f22b64ef4a479a1707f2cee844ec53e1b43a92263103e5a17245cf",
+      "historical": [
+        [
+          "clang",
+          "AMD EPYC 7763 64-Core Processor",
+          16170429176,
+          "e0549109f1227a3c267bf6ab3453f1591d9e4005e6940c55d8df9f9f474cc5c8",
+          "V89",
+          8375,
+          9007
+        ],
+        [
+          "gcc",
+          "INTEL(R) XEON(R) PLATINUM 8573C",
+          16171356920,
+          "1ec3249db61eb8711baf67327f89ca011d5d57dbd20d525a7e8d64bcbd3f841a",
+          "V80",
+          15371,
+          16229
+        ],
+        [
+          "gcc",
+          "INTEL(R) XEON(R) PLATINUM 8573C",
+          16171356920,
+          "1ec3249db61eb8711baf67327f89ca011d5d57dbd20d525a7e8d64bcbd3f841a",
+          "V89",
+          14666,
+          16229
+        ],
+        [
+          "gcc",
+          "INTEL(R) XEON(R) PLATINUM 8573C",
+          16171356920,
+          "1ec3249db61eb8711baf67327f89ca011d5d57dbd20d525a7e8d64bcbd3f841a",
+          "V99",
+          15193,
+          16229
+        ]
+      ]
+    },
+    {
+      "case": "large22",
+      "n": "16777216",
+      "input": "0000000100000000ab65911522c886b407966d0ab15b38a24bae17bd9d570a7e0f6a92f54ea4c75d",
+      "historical": [
+        [
+          "gcc",
+          "Intel(R) Xeon(R) 6973P-C",
+          16169809946,
+          "c5ee17e3689e1b61f4ebadd8efa804e472fa3c990f14bc458b88a92d96d346e9",
+          "V89",
+          1889,
+          2041
+        ]
+      ]
+    },
+    {
+      "case": "largegold",
+      "n": "16777216",
+      "input": "0000000100000000dc1e8c98c209398bb18bbb72ccf9cea0f675bc7ed2fc90dd64f08e0ced7f68fd",
+      "historical": [
+        [
+          "gcc",
+          "INTEL(R) XEON(R) PLATINUM 8573C",
+          16171356920,
+          "1ec3249db61eb8711baf67327f89ca011d5d57dbd20d525a7e8d64bcbd3f841a",
+          "V89",
+          16518,
+          17777
+        ]
+      ]
+    },
+    {
+      "case": "ssa_mem_128",
+      "n": "127",
+      "input": "7f000000000000000b000000000000000600000000000000ab9fb703edf19b8a23734076da9c718b563f3e57843dc537853712de1ff730c35dbbabfe4bd666f7",
+      "historical": [
+        [
+          "clang",
+          "AMD EPYC 9V45 96-Core Processor",
+          16172036369,
+          "f3f270b069ab7eda45737b11055fb5581468779b857f8d7d3a8ba13f53a759dc",
+          "V89",
+          491,
+          591
+        ],
+        [
+          "clang",
+          "AMD EPYC 9V45 96-Core Processor",
+          16172036369,
+          "f3f270b069ab7eda45737b11055fb5581468779b857f8d7d3a8ba13f53a759dc",
+          "V99",
+          491,
+          591
+        ]
+      ]
+    },
+    {
+      "case": "ssa_mem_128",
+      "n": "32749",
+      "input": "ed7f00000000000002000000000000000600000000000000da01e65488228d0cb78f71f0981e6d1696d806a0fd428a983c8da1f97b3c7115e191bc763d83d1d9",
+      "historical": [
+        [
+          "clang",
+          "AMD EPYC 9V45 96-Core Processor",
+          16172036369,
+          "f3f270b069ab7eda45737b11055fb5581468779b857f8d7d3a8ba13f53a759dc",
+          "V89",
+          570,
+          1042
+        ],
+        [
+          "clang",
+          "AMD EPYC 9V45 96-Core Processor",
+          16172036369,
+          "f3f270b069ab7eda45737b11055fb5581468779b857f8d7d3a8ba13f53a759dc",
+          "V99",
+          621,
+          1042
+        ]
+      ]
+    }
+  ]
+}
