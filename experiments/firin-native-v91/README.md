@@ -1,0 +1,3 @@
+# Fırın V91 register allocator candidate
+
+Parent e21c6f3bfac152c4400ea4f77e46f951eb3c353f. Opt-in --alloc-v91 only, no default changes. Expands native straight-line SSA from 5 to 8 safe physical registers (R10, R15, RBX); entry CPUID before values, syscall and timer clobbers excluded. Rematerialize literal SSA values, donate dying operands only at binary definitions, reuse spill slots across disjoint intervals. Distance/use-count spill heuristic, not measured optimal. Whole-value spills remain; no global CFG allocator. Compare ordinary, raw timer and TSC correctness across inherited modes; random effects and short-read error tests, same-host performance with raw samples. V90 is unchanged. Not independent five-rival acceptance.
