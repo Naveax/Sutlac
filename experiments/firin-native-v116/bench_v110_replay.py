@@ -20,7 +20,7 @@ def main():
             name=record['case'];data=bytes.fromhex(record['input'])
             assert struct.unpack_from('<Q',data)[0]==int(record['n'])
             src=p/'case.stc';src.write_text(fixture(name))
-            modes={'v80':(80,['--auto-math']),'v89':(89,['--auto-v89']),'v99':(99,['--auto-v99']),'v109':(109,['--auto-v109']),'legacy':(116,['--auto-v109']),'adapt8':(116,['--auto-v109','--floor-v116-period-adapt8']),'adapt12':(116,['--auto-v109','--floor-v116-period-adapt12'])}
+            modes={'v80':(80,['--auto-math']),'v89':(89,['--auto-v89']),'v99':(99,['--auto-v99']),'v109':(109,['--auto-v109']),'legacy':(116,['--auto-v109']),'adapt8':(116,['--auto-v109','--floor-v116-period-adapt8']),'adapt12':(116,['--auto-v109','--floor-v116-period-adapt12']),'cost12':(116,['--auto-v109','--floor-v116-period-cost12'])}
             ref=p/'ref';ref.unlink(missing_ok=True)
             compile_one([ccs[109],src,'-o',ref,'--no-opt'],ref,dict(os.environ))
             expected=run(ref,data,False)
@@ -59,6 +59,6 @@ def main():
             row={**record,'source_sha256':digest(src),'checksum':expected.hex(),'meta':meta,'blocks':blocks,'stats':{k:stats(v) for k,v in raw.items()},'comparison':comparisons}
             rows.append(row)
             print('V110_REPLAY',json.dumps({'case':name,'n':record['n'],'p50':med,'aa_blocks':aa,'timed_hashes':{k:v['timed_sha256'] for k,v in meta.items()},'comparisons':comparisons}),flush=True)
-    report={'head':os.getenv('EXPECTED','local'),'historical_head':frozen['head'],'bootstrap':os.getenv('CC','cc'),'host':host(),'compiler_hashes':compiler_hashes,'samples_per_mode':160,'training_ns':0,'rows':rows,'acceptance':'diagnostic only; no historical host identity claim'}
+    report={'head':os.getenv('EXPECTED','local'),'historical_head':frozen['head'],'bootstrap':os.getenv('CC','cc'),'host':host(),'compiler_hashes':compiler_hashes,'samples_per_mode':5*4*len(labels),'training_ns':0,'rows':rows,'acceptance':'diagnostic only; no historical host identity claim'}
     (R/'v110_replay_report.json').write_text(json.dumps(report,indent=2))
 if __name__=='__main__':main()
