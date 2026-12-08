@@ -1,0 +1,47 @@
+# FIRIN 5× recovery queue — V118+
+ 
+Frozen acceptance: V117 exact cae583b7216b4210c0716eecb9272040c42815c2, run 48089319859, verified aggregate artifact 16214292557. All five rivals GCC, Clang, G++, Clang++, rustc; unchanged inputs, semantics, timing boundaries and optimization flags. Main remains frozen. No benchmark training, hard-coded input answers, removal of failed workloads, target relaxation, or substitution of diagnostic metrics for acceptance. A CI success is not a performance PASS.
+
+## Acceptance debt ledger
+
+| Family/metric | PASS / total | Remaining |
+|---|---:|---:|
+| Classical compile | 258 / 258 | 0 |
+| GF2 compile | 30 / 30 | 0 |
+| Classical body | 4 / 774 | 770 |
+| GF2 body | 0 / 30 | 30 |
+| Native process | 0 / 804 | 804 |
+| Python subprocess wall | 0 / 804 | 804 |
+| Total | 292 / 2700 | 2408 |
+
+Exactly 5x means 5*T_firin <= min(T_rivals) for each individual frozen row and metric, not averages. Keep every old path and explicit disable flag. Opt-in until independently accepted. Prior measurements are historical evidence; do not retrofit new results into them.
+
+## Execution queue
+
+Each lane requires: exact frozen inputs, independent oracle including wrap/traps/observable state, actual disassembly, unmodified baseline + five independent rivals, balanced same-host raw samples, compile/native/body/process costs, fallback and byte identity for unrelated/disabled paths, explicit status. Use small correctness-first targeted workflows before a whole-suite gate. Parallel lanes may proceed when CI is active; never duplicate the same SHA/workflow/input. The schedule labels are work-package identifiers, not release dates or promises.
+
+| ID | Priority | Workload coverage | Candidate mechanisms | Specific exit/next decision |
+|---|---|---|---|---|
+| R01 V118 | P0 | simd_add_127/512/2048/4096 | prove affine array producer + reduction, eliminate materialization, triangular sum modulo 2^64 | new implementation in PR; 24 ADD and 24 XOR control rows over two bootstraps; correct index/accumulator/bounds; 4096 target example 48.4 ns |
+| R02 V119 | P0 | simd_xor_127/512/2048/4096 | reuse exact floor parity for affine sequence, direct SIMD-generated values for small n, signed/lowbit guards | beat physical baseline; 4096 target example 51.4 ns; preserve full u64 wrap, live locals and OOB |
+| R03 V120 | P0 | dual_same, dual_adjacent, dual_different | producer-consumer fusion, no materialization, shared i^2, preserve unequal index stride and two separate reduction counts; SIMD register accumulation | 2048 example target 178.2 ns; 1023 target 138.2 ns; compare against already-fused C/Rust references |
+| R04 V121 | P0 | array, array_state, cell_add/sub/xor/mul, reuse2/4/8, ssa_mem_1/8/32/128 | symbolic affine/polynomial/constant arrays, store-to-load forwarding, alias guards, virtual keys, memory effects analysis | verify mutated/escaped aliases, bounds, traps, and register pressure; physical memory fallback |
+| R05 V122 | P0 | GF2 all 15 frozen exponents x 2 bootstraps | GFNI matrix factorization in registers, PCLMUL/VPCLMUL with cached exact CPU guards; avoid large table memory traffic | no CPUID in hot loop where possible, feature-masked fallback, zero and max exponent, 32749 target 292.4 ns on historical Clang runner |
+| R06 V123 | P0 | GF2 sparse/dense/wide/fused | minimal addition chains, complement modulo proven period, polynomial window and dependency-chain reduction | compare group/sparse, field and all older options; keep matrix4/2/hybrid as research (not promoted) |
+| R07 V124 | P0 | mod_const_3/5/6/7/9/10/257/65537, mod_runtime_one/mask/small/wide | reciprocal and magic reductions, bounded finite-state transitions with counter phase, Barrett where valid | modulo zero trap exact, wrapping addition before modulo; no unsafe assumption of periodicity |
+| R08 V125 | P0 | fib_compact, coupled_compact, affine_sum/cancel/bias/multi, register, repeated, invariant | affine/matrix jump, exponentiation decomposition, finite-state and recurrence specialization, verified fallback for nonlinear state | all arbitrary u64 inputs and zero/huge counts, no assumptions on secret/unknown runtime data |
+| R09 V126 | P0 | dep*, lea*, super45/81, chain3/6/12, odd*, hash*, parallel*, constant, constant_call | bounded bit-vector equivalence rewrites, strength reduction, arithmetic factorization, algebraic recurrence proofs; no generic cryptographic hash shortcuts | verify all rewrite laws; use ISA cost not instruction count alone |
+| R10 V127 | P0 | ssa_dag_*, ssa_seq_*, identity_factor/square/cross/mutation, cfg_loop/backedge, ipa_projection | SSA value numbering, dead-store and liveness, affine summaries, equality saturation with budgets, register allocation and scheduling | exact branch effects and trap behavior, preserve compile 5x |
+| R11 V128 | P0 | scheduled*, large22, largegold, largeneg | exact floor parity, adaptive cost based on count/stride, reverse/exact ablations; isolate historical Adapt12 guard failures | all previous 504 floor rows and exact regression replay; reject unproven cost selector |
+| R12 V129 | P0 | native process 804 + Python subprocess 804 | isolate kernel launch floor, syscall batching only where semantics permit, stack/page touch elimination, minimal ELF, syscall/clock diagnosis | original posix_spawn+waitpid and subprocess boundaries unchanged; if floor exceeds target, record evidenced blocker; no fictitious PASS |
+| R13 V130 | P0 | all 804 body rows, 288 compile rows | unified opt-in cost dispatcher; combine proven engines, no hidden training; test pairwise interaction | whole-suite independent profile frozen before execution; all 2700 criteria and guard regressions |
+| R14 continuous | P1 | empty control and all tiny workloads | measure independent minimal no-op and clock floor, symmetric TSC/vDSO diagnostic (not scored acceptance), quantify shared measurement overhead | separate instrumented diagnostic from original acceptance, no subtraction or cherry-picking |
+| R15 continuous | P1 | compile all | preserve compile advantage with pass budgets, shared proofs, deterministic caching within a compiler invocation | >=5x on every original compile case and stable no-opt outputs |
+
+## Workflow and decision rules
+
+1. Start with exact current main/branch/PR/diff/issue and active workflows. Do not modify main or merge. Mark only verified changes DONE; every lane is otherwise OPEN or EXPERIMENTAL.
+2. First complete R01 native and frozen comparison. Use its exact results to design R02/R03. While waiting, independent R14 or analysis is allowed; avoid triggering the same costly suite twice.
+3. Keep old candidate flags. A failed hypothesis is retained, not forced as default. No fixed per-benchmark filename, hidden workload ID, fixture-specific answer, or recorded-input tuning.
+4. In each report, give exact SHA, raw logs/artifacts, acceptance debt by metric and workload family, blockers and next independent task.
+5. At final acceptance, run the original frozen suite against all rivals unchanged and strict aggregate validator. If shared OS or timer floor makes a row unattainable, retain NO-GO and report the evidence; a diagnostic or alternative interface cannot replace that row.
