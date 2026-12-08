@@ -17,8 +17,9 @@ def portfolio():
                 text=source(8,mult,7,zero).replace('write64 b\nwrite64 i\n','')
                 src.write_text(text);bins={};meta={}
                 for label,flags in [('scalar',['--chain-v103']),('full',['--power-v104']),('compressed',['--compress-v105']),('adaptive',['--adaptive-v106','--adaptive-v106-stats'])]:
-                    ex=p/label
-                    q=subprocess.run([cc,src,'-o',ex,*flags,'--bench-kernel'],capture_output=True,check=True)
+                    ex=p/label;ex.unlink(missing_ok=True)
+                    q=subprocess.run([cc,src,'-o',ex,*flags,'--bench-kernel'],capture_output=True)
+                    assert q.returncode==0,(mult,zero,label,q.stderr)
                     bins[label]=ex;meta[label]={'bytes':ex.stat().st_size,'stats':q.stderr.decode().strip()}
                 for n in (1,127,32749,1<<40,MASK):
                     v=(n,3,rng.getrandbits(64),rng.getrandbits(64),0)
