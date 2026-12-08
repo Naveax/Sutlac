@@ -4124,7 +4124,8 @@ static void v95_rewrite(void){
             unsigned l=x.l>=V95_SYNTH_BASE?ids[x.l-V95_SYNTH_BASE]:x.l;
             unsigned r=x.r>=V95_SYNTH_BASE?ids[x.r-V95_SYNTH_BASE]:x.r;
             native_ssa[at]=(NativeSSA){id,l,r};sv[id].type=U64;
-            if(l)identity_uses[l]++;if(r)identity_uses[r]++;
+            if(l)identity_uses[l]++;
+            if(r)identity_uses[r]++;
             native_ops[at]=x.op;native_imms[at]=x.op==ICON?x.imm:U64;
             native_known[id]=x.op==ICON;if(x.op==ICON)native_literal[id]=x.imm;
         }
