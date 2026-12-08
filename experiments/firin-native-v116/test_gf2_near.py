@@ -6,7 +6,7 @@ sys.path.insert(0,str(R.parent/'firin-native-v115'))
 from test_v115 import source,powers,expected
 def main():
     mode=os.getenv('GF2_NEAR_MODE','--gf2-near-v116')
-    assert mode in ('--gf2-near-v116','--gf2-near-shared-v116','--gf2-near-cmov-v116','--gf2-near-window-v116','--gf2-near-compact4-v116','--gf2-near-compact4-window-v116','--gf2-near-compact8-v116')
+    assert mode in ('--gf2-near-v116','--gf2-near-shared-v116','--gf2-near-cmov-v116','--gf2-near-window-v116','--gf2-near-compact4-v116','--gf2-near-compact4-window-v116','--gf2-near-compact8-v116','--gf2-near-unroll4-v116','--gf2-near-unroll8-v116')
     table_bytes=3584 if 'compact8' in mode else 7168 if 'compact4' in mode else 28672
     rng=random.Random(116600);pows=powers();checks=equal=0
     with tempfile.TemporaryDirectory() as t:
@@ -27,7 +27,7 @@ def main():
             ns.update(rng.getrandbits(64) for _ in range(64))
             # Cover every signed offset at every supported exponent for
             # the new compressed table, including all correction lengths.
-            if copies==1 and 'compact' in mode:
+            if copies==1 and ('compact' in mode or 'unroll' in mode):
                 ns.update((1<<k)+d for k in range(8,64) for d in range(-32,32))
             for n in sorted(ns):
                 for i in (0,1,n):
