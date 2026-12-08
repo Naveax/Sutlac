@@ -2,6 +2,9 @@ name: Firin v116 near power GF2 candidate
 on:
   pull_request:
     paths:
+      - 'experiments/firin-native-v116/firin_v116.c'
+      - 'experiments/firin-native-v116/frozen_v110_gf2_inputs.json'
+      - 'experiments/firin-native-v116/test_v116.py'
       - 'experiments/firin-native-v116/test_gf2_near.py'
       - 'experiments/firin-native-v116/test_gf2_fuse.py'
       - 'experiments/firin-native-v116/bench_gf2_near.py'
