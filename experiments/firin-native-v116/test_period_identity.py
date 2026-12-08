@@ -17,7 +17,7 @@ def odd_prediction(n,a,b,width):
         else:
             n-=1
             correction=(b+n*a)&mask
-    if n==0 or n==1<<width:
+    if n==0:
         return width,correction
     bits,want=prediction(n,a,width)
     return bits,(want^correction)&((1<<bits)-1)
