@@ -2,8 +2,8 @@ name: Firin v117 aggregate validator selftest
 on:
   pull_request:
     paths:
-      - 'experiments/firin-native-v117/aggregate.py'
-      - 'experiments/firin-native-v117/test_aggregate.py'
+      - 'tools/firin-v117-aggregate/aggregate.py'
+      - 'tools/firin-v117-aggregate/test_aggregate.py'
       - '.github/workflows/firin-v117-aggregate.yml'
 permissions:
   contents: read
@@ -22,4 +22,4 @@ jobs:
           EXPECTED: ${{ github.event.pull_request.head.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
-          python3 experiments/firin-native-v117/test_aggregate.py
+          python3 tools/firin-v117-aggregate/test_aggregate.py
