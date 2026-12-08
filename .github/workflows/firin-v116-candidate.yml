@@ -46,11 +46,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v116/repro_ssa_v110.py
           python3 experiments/firin-native-v116/bench_v116.py
       - uses: actions/upload-artifact@v4
         with:
           name: firin-v116-raw-${{ matrix.cc }}
           path: |
+            experiments/firin-native-v116/ssa_v110_replay.json
             experiments/firin-native-v116/bench_report.json
             experiments/firin-native-v116/disasm_*.json
           if-no-files-found: error
