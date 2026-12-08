@@ -32,7 +32,7 @@ jobs:
           for mode in --gf2-fuse-v116 --gf2-fuse-wide-v116; do
             GF2_FUSE_MODE="$mode" python3 experiments/firin-native-v116/test_gf2_fuse.py || exit 1
           done
-          for mode in --gf2-near-v116 --gf2-near-shared-v116 --gf2-near-cmov-v116 --gf2-near-window-v116 --gf2-near-compact4-v116 --gf2-near-compact4-window-v116 --gf2-near-compact8-v116 --gf2-near-unroll4-v116 --gf2-near-unroll8-v116; do
+          for mode in --gf2-near-v116 --gf2-near-shared-v116 --gf2-near-cmov-v116 --gf2-near-window-v116 --gf2-near-compact4-v116 --gf2-near-compact4-window-v116 --gf2-near-compact8-v116 --gf2-near-unroll4-v116 --gf2-near-unroll8-v116 --gf2-field4-v116 --gf2-field8-v116 --gf2-field8-mask-v116; do
             GF2_NEAR_MODE="$mode" python3 experiments/firin-native-v116/test_gf2_near.py || exit 1
           done
   benchmark:
