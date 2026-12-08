@@ -1,0 +1,35 @@
+name: Firin v116 floor layout ablation
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v116/bench_floor_layout.py'
+      - '.github/workflows/firin-v116-floor-layout.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v116-floor-layout-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  ablation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v116/bench_floor_layout.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v116-floor-layout-${{ matrix.cc }}
+          path: experiments/firin-native-v116/floor_layout_report.json
+          if-no-files-found: error
