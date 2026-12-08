@@ -32,7 +32,7 @@ def source():
     'write64 i\nwrite64 a\nwrite64 b\nwrite64 c\nwrite64 d\nwrite64 t\nwrite64 s\nexit 0\n')
 def main():
     mode=os.getenv('FLOOR_MODE','--floor-v116')
-    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab','--floor-v116-period','--floor-v116-period-odd')
+    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab','--floor-v116-period','--floor-v116-period-odd','--floor-v116-period8','--floor-v116-period16')
     rng=random.Random(116116);checks=compiled=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'firin';old=p/'oldcc';build(cc);build(old,115);src=p/'case.stc'
@@ -61,7 +61,8 @@ def main():
             # lowbit products crossing 2^64, count parity, and live locals.
             forced,log=comp(source(),'forced',['--auto-v109','--no-pair-closed',mode,'--floor-v116-stats'])
             assert b'V116_REPORT sites=1' in log,log
-            for count in (1048576,1048577,1048578,1048580,1<<32,1<<63,MASK-1,MASK)+((1048579,1048583,(1<<32)-1,(1<<32)+1,(1<<63)-1,(1<<63)+1,MASK-2) if mode.endswith('-odd') else ()):
+            extra=tuple(1048576+j for j in range(2,16))+tuple(MASK-j for j in range(1,16)) if mode.endswith(('period8','period16')) else ()
+            for count in extra+(1048576,1048577,1048578,1048580,1<<32,1<<63,MASK-1,MASK)+((1048579,1048583,(1<<32)-1,(1<<32)+1,(1<<63)-1,(1<<63)+1,MASK-2) if mode.endswith(('-odd','period8','period16')) else ()):
                 for stride in (0,1,2,3,22,MASK,1<<20,1<<31,1<<32,1<<43,1<<62,1<<63,3<<62):
                     a,b,c,t,s=(rng.getrandbits(64) for _ in range(5));d=(stride-b)&MASK
                     v=(count,a,b,c,d,0,t,s);want=pack(expected(*[v[j] for j in (0,5,1,2,3,4,6,7)]))

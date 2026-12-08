@@ -2436,7 +2436,7 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
     cmp_imm(2,1048576);size_t small=near_cond(0x82);
     mov(tr,2);small_imm(tr,5,1);multiply_reg(tr,1);rr(0x01,tr,0);
     stackmem(0x89,0,0);stackmem(0x89,1,8);stackmem(0x89,2,16);
-    if(v116_floor==8||v116_floor==9){
+    if(v116_floor>=8){
         /* For count even, let k=v2(count), v=v2(stride).
          * Modulo 2^(v+k), each reachable residue occurs an odd
          * number of times. XOR is zero for k>=2, and lowbit(stride)
@@ -2444,7 +2444,28 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
          * Start at bit v+k; if it exceeds bit 63, no work remains.
          * Use only baseline x86-64 instructions; no ISA dispatch. */
         size_t odd=0;
-        if(v116_floor==9){
+        if(v116_floor==10||v116_floor==11){
+            /* Round to the nearest multiple of 8 or 16; at most 4
+             * or 8 endpoint corrections. Original tr and counters
+             * stay live. The adjusted full u64 ring has XOR zero. */
+            unsigned block=v116_floor==10?8:16;
+            mov(11,2);small_imm(11,4,block-1);
+            rr(0x85,11,11);size_t exact=near_cond(0x84);
+            cmp_imm(11,block/2);size_t remove=near_cond(0x86);
+            constant(0,block);rr(0x29,0,11);mov(11,0);
+            mov(6,2);multiply_reg(6,1);stackmem(0x03,6,0);
+            size_t add_loop=n;
+            rr(0x31,sr,6);rr(0x01,6,1);small_imm(2,0,1);
+            small_imm(11,5,1);size_t add_again=near_cond(0x85);patch_near(add_again,add_loop);
+            OP(0xe9);size_t adjusted=n;imm(0,4);
+            patch_near(remove,n);mov(6,tr);
+            size_t remove_loop=n;
+            rr(0x31,sr,6);rr(0x29,6,1);small_imm(2,5,1);
+            small_imm(11,5,1);size_t remove_again=near_cond(0x85);patch_near(remove_again,remove_loop);
+            patch_near(adjusted,n);
+            rr(0x85,2,2);jump(0x84,end);
+            stackmem(0x89,2,16);patch_near(exact,n);
+        }else if(v116_floor==9){
             /* Odd count: remove its last term if n=1 mod 4, or
              * append the next term if n=3 mod 4. XOR is its own
              * inverse. Keep source locals and original final t intact.
@@ -6606,7 +6627,7 @@ static uint64_t pair_threshold(const char *s,uint64_t minimum){
     return v;
 }
 int main(int argc,char **argv){
-    if(argc<4||strcmp(argv[2],"-o")){fprintf(stderr,"usage: firin-v116 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2|--no-compose|--no-reduce|--no-init-fold|--no-virtual-array|--no-dce|--no-const-fold|--no-const-call|--no-reg-direct|--no-mem-opt|--bench-kernel|--bench-tsc|--no-strength|--no-licm|--no-cse|--no-schedule|--no-super|--no-stream-live|--no-pair-loop|--no-rotate-loop|--no-repeated-loop|--no-pair-simd|--no-pair-avx2|--no-pair-avx512|--pair-sse2-min=N|--pair-avx2-min=N|--pair-avx512-min=N|--no-dependency-loop|--no-pair-closed|--no-super-lea|--no-register-chain|--no-array-reuse|--no-recurrence-window|--no-recurrence-even|--no-odd-affine|--no-pair-floor|--no-hash-loop|--no-io-fast|--mul-policy=legacy|--mul-policy=shift|--mul-policy=imul|--no-regression-fix|--dump-ssa|--dump-liveness|--dump-allocation|--ssa-native|--ssa-schedule|--ssa-schedule-stats|--ssa-memory|--no-ssa-forward|--ssa-memory-stats|--no-invariant-cell|--no-dynamic-reduce-simd|--super-parallel|--small-state|--magic-rem|--runtime-rem|--range-rem|--affine-fusion|--ssa-reuse|--ssa-reuse-stats|--ssa-identity|--ssa-identity-stats|--ssa-cost=generic|--ssa-cost=intel|--ssa-cost=amd|--ssa-cost-stats|--auto-math|--auto-target=generic|--auto-target=intel|--auto-target=amd|--auto-math-stats|--affine-power|--ssa-virtual|--ssa-virtual-stats|--virtual-stable|--virtual-stable-stats|--auto-safe|--auto-safe-stats|--poly-block|--poly-stats|--matrix-jump|--matrix-budget|--matrix-compact|--auto-v89|--auto-v89-stats|--alloc-v91|--alloc-v91-stats|--sched-v92|--sched-v92-stats|--simd-v93|--simd-v93-stats|--fuse-v94|--fuse-v94-stats|--super-v95|--super-v95-stats|--cfg-v96|--cfg-v96-stats|--ipa-v97|--ipa-v97-stats|--eq-v98|--eq-v98-stats|--auto-v99|--auto-v99-stats|--recurrence-v101|--recurrence-v101-stats|--phase-v102|--phase-v102-stats|--chain-v103|--chain-v103-stats|--power-v104|--power-v104-stats|--compress-v105|--compress-v105-stats|--adaptive-v106|--adaptive-v106-stats|--startup-v107|--startup-v107-stats|--gf2-v108|--gf2-v108-stats|--auto-v109|--auto-v109-stats|--gf2-window-v111=2|--gf2-window-v111=4|--gf2-window-v111-stats|--gf2-pclmul-v112|--gf2-pclmul-v112-mask|--gf2-pclmul-v112-stats|--gf2-adaptive-v113|--gf2-adaptive-v113-stats|--gf2-general-v114|--gf2-general-v114-stats|--gf2-cache-v115|--gf2-cache-v115-mask|--gf2-cache-v115-stats|--floor-v116|--floor-v116-reduce|--floor-v116-shrd|--floor-v116-branchless|--floor-v116-branchless-reduce|--floor-v116-q1-a|--floor-v116-q1-ab|--floor-v116-period|--floor-v116-period-odd|--floor-v116-stats|--v93-sse2-min=N|--v93-avx2-min=N|--v93-avx512-min=N|--cost-profile=PATH|--matrix-stats|--micro-start|--micro-stats|--bench-ssa-tsc]...\n");return 1;}
+    if(argc<4||strcmp(argv[2],"-o")){fprintf(stderr,"usage: firin-v116 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2|--no-compose|--no-reduce|--no-init-fold|--no-virtual-array|--no-dce|--no-const-fold|--no-const-call|--no-reg-direct|--no-mem-opt|--bench-kernel|--bench-tsc|--no-strength|--no-licm|--no-cse|--no-schedule|--no-super|--no-stream-live|--no-pair-loop|--no-rotate-loop|--no-repeated-loop|--no-pair-simd|--no-pair-avx2|--no-pair-avx512|--pair-sse2-min=N|--pair-avx2-min=N|--pair-avx512-min=N|--no-dependency-loop|--no-pair-closed|--no-super-lea|--no-register-chain|--no-array-reuse|--no-recurrence-window|--no-recurrence-even|--no-odd-affine|--no-pair-floor|--no-hash-loop|--no-io-fast|--mul-policy=legacy|--mul-policy=shift|--mul-policy=imul|--no-regression-fix|--dump-ssa|--dump-liveness|--dump-allocation|--ssa-native|--ssa-schedule|--ssa-schedule-stats|--ssa-memory|--no-ssa-forward|--ssa-memory-stats|--no-invariant-cell|--no-dynamic-reduce-simd|--super-parallel|--small-state|--magic-rem|--runtime-rem|--range-rem|--affine-fusion|--ssa-reuse|--ssa-reuse-stats|--ssa-identity|--ssa-identity-stats|--ssa-cost=generic|--ssa-cost=intel|--ssa-cost=amd|--ssa-cost-stats|--auto-math|--auto-target=generic|--auto-target=intel|--auto-target=amd|--auto-math-stats|--affine-power|--ssa-virtual|--ssa-virtual-stats|--virtual-stable|--virtual-stable-stats|--auto-safe|--auto-safe-stats|--poly-block|--poly-stats|--matrix-jump|--matrix-budget|--matrix-compact|--auto-v89|--auto-v89-stats|--alloc-v91|--alloc-v91-stats|--sched-v92|--sched-v92-stats|--simd-v93|--simd-v93-stats|--fuse-v94|--fuse-v94-stats|--super-v95|--super-v95-stats|--cfg-v96|--cfg-v96-stats|--ipa-v97|--ipa-v97-stats|--eq-v98|--eq-v98-stats|--auto-v99|--auto-v99-stats|--recurrence-v101|--recurrence-v101-stats|--phase-v102|--phase-v102-stats|--chain-v103|--chain-v103-stats|--power-v104|--power-v104-stats|--compress-v105|--compress-v105-stats|--adaptive-v106|--adaptive-v106-stats|--startup-v107|--startup-v107-stats|--gf2-v108|--gf2-v108-stats|--auto-v109|--auto-v109-stats|--gf2-window-v111=2|--gf2-window-v111=4|--gf2-window-v111-stats|--gf2-pclmul-v112|--gf2-pclmul-v112-mask|--gf2-pclmul-v112-stats|--gf2-adaptive-v113|--gf2-adaptive-v113-stats|--gf2-general-v114|--gf2-general-v114-stats|--gf2-cache-v115|--gf2-cache-v115-mask|--gf2-cache-v115-stats|--floor-v116|--floor-v116-reduce|--floor-v116-shrd|--floor-v116-branchless|--floor-v116-branchless-reduce|--floor-v116-q1-a|--floor-v116-q1-ab|--floor-v116-period|--floor-v116-period-odd|--floor-v116-period8|--floor-v116-period16|--floor-v116-stats|--v93-sse2-min=N|--v93-avx2-min=N|--v93-avx512-min=N|--cost-profile=PATH|--matrix-stats|--micro-start|--micro-stats|--bench-ssa-tsc]...\n");return 1;}
     for(int j=4;j<argc;j++){
         if(!strcmp(argv[j],"--no-opt"))optimize=0;
         else if(!strcmp(argv[j],"--no-inline"))inline_calls=0;
@@ -6754,6 +6775,8 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[j],"--floor-v116-q1-ab"))v116_floor=7;
         else if(!strcmp(argv[j],"--floor-v116-period"))v116_floor=8;
         else if(!strcmp(argv[j],"--floor-v116-period-odd"))v116_floor=9;
+        else if(!strcmp(argv[j],"--floor-v116-period8"))v116_floor=10;
+        else if(!strcmp(argv[j],"--floor-v116-period16"))v116_floor=11;
         else if(!strcmp(argv[j],"--floor-v116-stats"))v116_stats=1;
         else if(!strncmp(argv[j],"--v93-sse2-min=",15))v93_sse_min=pair_threshold(argv[j]+15,2);
         else if(!strncmp(argv[j],"--v93-avx2-min=",15))v93_avx_min=pair_threshold(argv[j]+15,4);

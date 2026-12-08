@@ -21,8 +21,18 @@ def odd_prediction(n,a,b,width):
         return width,correction
     bits,want=prediction(n,a,width)
     return bits,(want^correction)&((1<<bits)-1)
+def rounded_prediction(n,a,b,width,block):
+    mask=(1<<width)-1
+    residue=n&(block-1)
+    adjusted=n-residue if residue<=block//2 else n+block-residue
+    correction=0
+    for i in range(min(n,adjusted),max(n,adjusted)):
+        correction^=(b+i*a)&mask
+    if not adjusted:return width,correction
+    bits,want=prediction(adjusted,a,width)
+    return bits,(want^correction)&((1<<bits)-1)
 def main():
-    exhaustive=wide=odd_exhaustive=odd_wide=0
+    exhaustive=wide=odd_exhaustive=odd_wide=rounded=rounded_wide=0
     for width in range(1,7):
         modulus=1<<width;mask=modulus-1
         for a in range(modulus):
@@ -36,6 +46,10 @@ def main():
                     bits,want=odd_prediction(n,a,b,width)
                     assert xor&((1<<bits)-1)==want,(width,n,a,b,xor,bits,want)
                     odd_exhaustive+=1
+                    for block in (8,16):
+                        bits,want=rounded_prediction(n,a,b,width,block)
+                        assert xor&((1<<bits)-1)==want,(width,n,a,b,block,bits,want)
+                        rounded+=1
     rng=random.Random(116300)
     for _ in range(8192):
         n=(rng.getrandbits(64)|1)<<rng.randrange(64)&((1<<64)-1)
@@ -57,6 +71,15 @@ def main():
         exact=sum((floors(n,1<<j,a,b)&1)<<j for j in range(bits))
         assert exact==want,(n,a,b,bits,want,exact)
         odd_wide+=1
+    for i in range(8192):
+        n=(rng.getrandbits(64) if i%2 else ((1<<64)-1-i%16))
+        a=rng.getrandbits(64);b=rng.getrandbits(64)
+        for block in (8,16):
+            bits,want=rounded_prediction(n,a,b,64,block)
+            exact=sum((floors(n,1<<j,a,b)&1)<<j for j in range(bits))
+            assert exact==want,(n,a,b,block,bits,want,exact)
+            rounded_wide+=1
+    print('ROUNDED_PERIOD_IDENTITY_REPORT',rounded,rounded_wide,'PASS',flush=True)
     print('ODD_PERIOD_IDENTITY_REPORT',odd_exhaustive,odd_wide,'PASS',flush=True)
     print('PERIOD_IDENTITY_REPORT',exhaustive,wide,'PASS',flush=True)
 if __name__=='__main__':main()

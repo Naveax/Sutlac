@@ -38,7 +38,22 @@ def div_model(v):
             z=x*n+y
             if z<m:break
             n,y=divmod(z,m);odd_total+=1;m,x=x,m
-    return {'floor_path':True,'period_odd_skipped_bits':odd_skip,'period_odd_divisions':odd_total,'legacy':total,'q1_a':total-qa,'q1_ab':total-qa-qb,
+    rounded={}
+    for block in (8,16):
+        r=count&(block-1)
+        adj=count-r if r<=block//2 else count+block-r
+        bits=min(64,((adj&-adj)*(stride&-stride)).bit_length()-1)
+        divisions=0
+        for j in range(bits,64):
+            n,m,x,y=adj,1<<j,stride,first
+            while True:
+                if x>=m:x%=m;divisions+=1
+                if y>=m:y%=m;divisions+=1
+                z=x*n+y
+                if z<m:break
+                n,y=divmod(z,m);divisions+=1;m,x=x,m
+        rounded[str(block)]={'skipped_bits':bits,'divisions':divisions,'endpoint_terms':abs(adj-count)}
+    return {'floor_path':True,'rounded':rounded,'period_odd_skipped_bits':odd_skip,'period_odd_divisions':odd_total,'legacy':total,'q1_a':total-qa,'q1_ab':total-qa-qb,
             'removed_a':qa,'removed_b':qb,'period_skipped_bits':skip,'period_divisions':total-skipped}
 def entry_offset(binary):
     data=binary.read_bytes()
@@ -57,6 +72,9 @@ def main():
     odd=json.loads((R/'frozen_odd_floor_inputs.json').read_text())
     assert len(odd)==54 and all(int(row['n'])&1 for row in odd)
     frozen['v116.4-odd']=odd
+    rounded=json.loads((R/'frozen_rounded_floor_inputs.json').read_text())
+    assert len(rounded)==72
+    frozen['v116.5-rounded']=rounded
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);binscc={v:p/f'cc{v}' for v in (80,89,99,109,116)}
         for v,cc in binscc.items():build(cc,v)
@@ -64,7 +82,7 @@ def main():
         for name in ('largegold','large22','largeneg','scheduled','scheduled_zero','scheduled_one','scheduled_negative','scheduled_pow2','scheduled_negpow2'):
             src.write_text(fixture(name));bins={};commands={};meta={}
             modes=[('v80',80,['--auto-math']),('v89',89,['--auto-v89']),('v99',99,['--auto-v99']),('v109',109,['--auto-v109']),('v116',116,['--auto-v109','--floor-v116','--floor-v116-stats'])]
-            for suffix in ('reduce','shrd','branchless','branchless-reduce','q1-a','q1-ab','period','period-odd'):
+            for suffix in ('reduce','shrd','branchless','branchless-reduce','q1-a','q1-ab','period','period-odd','period8','period16'):
                 modes.append((suffix,116,['--auto-v109','--floor-v116-'+suffix,'--floor-v116-stats']))
             modes.append(('legacy',116,['--auto-v109']))
             for label,v,flags in modes:
@@ -82,7 +100,7 @@ def main():
             (R/('disasm_'+name+'.json')).write_text(json.dumps(disassembly))
             for dataset,records in frozen.items():
               cases=[row for row in records if row['case']==name]
-              assert len(cases)==(6 if dataset=='v116.4-odd' else 7)
+              assert len(cases)=={'v116':7,'v116.1':7,'v116.4-odd':6,'v116.5-rounded':8}[dataset]
               for record in cases:
                 data=bytes.fromhex(record['input']);v=struct.unpack('<5Q',data);n=v[0]
                 assert str(n)==record['n']
