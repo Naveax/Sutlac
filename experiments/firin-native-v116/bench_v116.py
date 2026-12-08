@@ -5,6 +5,36 @@ R=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(R.parent/'firin-native-v110'))
 from final_bench import stats,compile_one
 from support import run,host,digest
+def div_model(v):
+    """Algorithmic division counts, NOT hardware counters or timings."""
+    count,a,b,c,d=v
+    stride=(b+d)&MASK;first=(a*b+c*d)&MASK
+    power=lambda x:x!=0 and (x&(x-1))==0
+    if count<1048576 or stride==0 or power(stride) or power((-stride)&MASK):
+        return {'floor_path':False,'legacy':0,'q1_a':0,'q1_ab':0}
+    total=qa=qb=0
+    for j in range(64):
+        n,m,x,y=count,1<<j,stride,first
+        while True:
+            if x>=m:
+                q,x=divmod(x,m);total+=1;qa+=q==1
+            if y>=m:
+                q,y=divmod(y,m);total+=1;qb+=q==1
+            z=x*n+y
+            if z<m:break
+            n,y=divmod(z,m);total+=1;m,x=x,m
+    return {'floor_path':True,'legacy':total,'q1_a':total-qa,'q1_ab':total-qa-qb,
+            'removed_a':qa,'removed_b':qb}
+def entry_offset(binary):
+    data=binary.read_bytes()
+    assert data[:6]==b'\x7fELF\x02\x01'
+    entry,phoff=struct.unpack_from('<QQ',data,24)
+    entsize,count=struct.unpack_from('<HH',data,54)
+    for i in range(count):
+        typ,flags,offset,addr,_,filesz,_,_=struct.unpack_from('<II6Q',data,phoff+i*entsize)
+        if typ==1 and flags&1 and addr<=entry<addr+filesz:
+            return offset+entry-addr,offset+filesz
+    raise ValueError('entry is not in executable file-backed PT_LOAD')
 def main():
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))});rng=random.Random(116117);rows=[]
     frozen=json.loads((R/'frozen_floor_inputs.json').read_text())
@@ -29,7 +59,8 @@ def main():
             assert bins['legacy'].read_bytes()==bins['v109'].read_bytes(), name
             disassembly={}
             for k in bins:
-                disassembly[k]=subprocess.check_output(['objdump','-D','-b','binary','-m','i386:x86-64',str(bins[k])],text=True)
+                start,stop=entry_offset(bins[k])
+                disassembly[k]=subprocess.check_output(['objdump','-D','-b','binary','-m','i386:x86-64',f'--start-address={start}',f'--stop-address={stop}',str(bins[k])],text=True)
             (R/('disasm_'+name+'.json')).write_text(json.dumps(disassembly))
             for dataset,records in frozen.items():
               cases=[row for row in records if row['case']==name]
@@ -44,7 +75,7 @@ def main():
                     for k in order:
                         ns=run(bins[k],data,True,want)
                         if j>=5:vals[k].append(ns)
-                row={'dataset':dataset,'case':name,'n':str(n),'input':data.hex(),'p50':{k:statistics.median(v) for k,v in vals.items()},'meta':meta,'raw':vals,'summary':{k:stats(v) for k,v in vals.items()}}
+                row={'dataset':dataset,'case':name,'n':str(n),'input':data.hex(),'p50':{k:statistics.median(v) for k,v in vals.items()},'division_model':div_model(v),'meta':meta,'raw':vals,'summary':{k:stats(v) for k,v in vals.items()}}
                 rows.append(row);print('V116_BENCH',json.dumps({k:v for k,v in row.items() if k not in ('raw','meta','summary')}),flush=True)
     (R/'bench_report.json').write_text(json.dumps({'head':os.getenv('EXPECTED','local'),'host':host(),'rows':rows,'regressions':{k:[{'dataset':row['dataset'],'case':row['case'],'n':row['n'],'ratio':row['p50'][k]/row['p50']['v109']} for row in rows if row['p50'][k]>1.1*row['p50']['v109']] for k in rows[0]['p50']}},indent=2))
 if __name__=='__main__':main()
