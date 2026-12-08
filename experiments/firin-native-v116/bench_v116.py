@@ -12,9 +12,11 @@ def div_model(v):
     power=lambda x:x!=0 and (x&(x-1))==0
     if count<1048576 or stride==0 or power(stride) or power((-stride)&MASK):
         return {'floor_path':False,'legacy':0,'q1_a':0,'q1_ab':0}
-    total=qa=qb=0
+    total=qa=qb=skipped=0
+    skip=min(64,((count&-count)*(stride&-stride)).bit_length()-1) if count%2==0 else 0
     for j in range(64):
         n,m,x,y=count,1<<j,stride,first
+        before=total
         while True:
             if x>=m:
                 q,x=divmod(x,m);total+=1;qa+=q==1
@@ -23,8 +25,9 @@ def div_model(v):
             z=x*n+y
             if z<m:break
             n,y=divmod(z,m);total+=1;m,x=x,m
+        if j<skip:skipped+=total-before
     return {'floor_path':True,'legacy':total,'q1_a':total-qa,'q1_ab':total-qa-qb,
-            'removed_a':qa,'removed_b':qb}
+            'removed_a':qa,'removed_b':qb,'period_skipped_bits':skip,'period_divisions':total-skipped}
 def entry_offset(binary):
     data=binary.read_bytes()
     assert data[:6]==b'\x7fELF\x02\x01'
@@ -46,7 +49,7 @@ def main():
         for name in ('largegold','large22','largeneg','scheduled','scheduled_zero','scheduled_one','scheduled_negative','scheduled_pow2','scheduled_negpow2'):
             src.write_text(fixture(name));bins={};commands={};meta={}
             modes=[('v80',80,['--auto-math']),('v89',89,['--auto-v89']),('v99',99,['--auto-v99']),('v109',109,['--auto-v109']),('v116',116,['--auto-v109','--floor-v116','--floor-v116-stats'])]
-            for suffix in ('reduce','shrd','branchless','branchless-reduce','q1-a','q1-ab'):
+            for suffix in ('reduce','shrd','branchless','branchless-reduce','q1-a','q1-ab','period'):
                 modes.append((suffix,116,['--auto-v109','--floor-v116-'+suffix,'--floor-v116-stats']))
             modes.append(('legacy',116,['--auto-v109']))
             for label,v,flags in modes:
