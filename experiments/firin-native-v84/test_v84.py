@@ -62,7 +62,7 @@ def main():
                 assert base.read_bytes()!=poly.read_bytes();changed+=1
                 for n,a,b in [(0,0,0),(MASK,MASK,MASK),(1<<63,MASK,1),*[tuple(rng.getrandbits(64) for _ in range(3)) for _ in range(64)]]:
                     check([base,no,poly],struct.pack('<3Q',n,a,b),0,struct.pack('<Q',oracle(kind,count,n,a,b)))
-        for expr in ('t*n*a*b','(t+n)^a','(n%7)*0','input64*0+n'):
+        for expr in ('n*a*b','(t+n)^a','(n%7)*0','input64*0+n'):
             source=BASE+('set t='+expr+'\n')*32+'write64 t\nexit 0\n'
             base,_=compile_one(source,'base',[]);poly,raw=compile_one(source,'poly',['--poly-block','--poly-stats'])
             assert not raw and base.read_bytes()==poly.read_bytes(),expr
