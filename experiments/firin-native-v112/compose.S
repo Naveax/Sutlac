@@ -1,0 +1,50 @@
+.intel_syntax noprefix
+.text
+.global v112_compose
+v112_compose:
+    mov esi,1
+.Louter:
+    bsf rcx,rdx
+    mov r11,[rdi+rcx*8]
+    movq xmm0,rsi
+    movq xmm1,r11
+    pclmulqdq xmm0,xmm1,0
+    movq rax,xmm0
+    movdqa xmm3,xmm0
+    psrldq xmm3,8
+    movq rcx,xmm3
+    mov rsi,rcx
+    shr rsi,63
+    shld rcx,rax,1
+    movq xmm1,rcx
+    movabs rax,0x013fd0cd417496dc
+    movq xmm2,rax
+    pclmulqdq xmm1,xmm2,0
+    psrldq xmm1,8
+    movq r11,xmm1
+    xor r11,rcx
+    neg rsi
+    and rsi,rax
+    xor r11,rsi
+    shr r11,1
+    movq rax,xmm3
+    shr rax,63
+    shl rax,63
+    or r11,rax
+    movq xmm1,r11
+    movabs rax,0x013ed4a358913201
+    movq xmm2,rax
+    pclmulqdq xmm1,xmm2,0
+    pxor xmm0,xmm1
+    movq rsi,xmm0
+    psrldq xmm0,8
+    movq rcx,xmm0
+    xor rcx,r11
+    and ecx,1
+    neg rcx
+    and rcx,rax
+    xor rsi,rcx
+    lea rcx,[rdx-1]
+    and rdx,rcx
+    jne .Louter
+    mov rax,rsi
