@@ -27,7 +27,9 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(uname -m)" = x86_64
-          python3 experiments/firin-native-v116/test_v116.py
+          for mode in --floor-v116 --floor-v116-reduce --floor-v116-shrd --floor-v116-branchless --floor-v116-branchless-reduce; do
+            FLOOR_MODE="$mode" python3 experiments/firin-native-v116/test_v116.py || exit 1
+          done
   benchmark:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -48,5 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: firin-v116-raw-${{ matrix.cc }}
-          path: experiments/firin-native-v116/bench_report.json
+          path: |
+            experiments/firin-native-v116/bench_report.json
+            experiments/firin-native-v116/disasm_*.json
           if-no-files-found: error
