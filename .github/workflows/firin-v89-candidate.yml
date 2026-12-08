@@ -1,0 +1,54 @@
+name: Firin v89 automatic portfolio and compact recurrence
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v89/**'
+      - '.github/workflows/firin-v89-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v89-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v88/calibrate.py
+          python3 experiments/firin-native-v89/test_gf2_native.py
+          python3 experiments/firin-native-v89/test_v89.py
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v89/bench_v89.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v89-raw-${{ matrix.cc }}
+          path: experiments/firin-native-v89/bench_report.json
+          if-no-files-found: error
