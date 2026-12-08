@@ -4631,7 +4631,7 @@ static size_t v108_loop(size_t start){
         back=near_cond(0x85);patch_near(back,loop);inv_done=v89_skip();
         patch_near(inv_large,n);
         if(near_mode&&(!window||near_mode==4)&&(near_mode>=2||!v116_gf2_sites)&&
-           (v116_gf2_table_at||n+V116_GF2_NEAR_BYTES+8192<CMAX)){
+           (v116_gf2_table_at||n+V116_GF2_NEAR_BYTES+(near_mode==1?4096:8192)<CMAX)){
             /* RDX > 256. BSR gives floor(log2(n)); choose lower
              * power for offsets 0..31, upper for -32..-1. */
             OP(0x48,0x0f,0xbd,0xca);
