@@ -25,8 +25,8 @@ def main():
         p=pathlib.Path(t);cc=p/'cc';build(cc);src=p/'case.stc'
         start=time.perf_counter_ns();forward,inverse=matrices();cp,rp=references(p,forward,inverse);generation_ns=time.perf_counter_ns()-start
         reference_hashes={'c':digest(cp),'rust':digest(rp)}
-        modes={'v109':['--auto-v109'],'v111':['--gf2-window-v111=4'],'v112':['--gf2-pclmul-v112'],'v113':['--gf2-adaptive-v113'],'v114':['--gf2-general-v114'],'v115':['--gf2-cache-v115'],'near':['--gf2-near-v116'],'shared':['--gf2-near-shared-v116'],'cmov':['--gf2-near-cmov-v116'],'window':['--gf2-near-window-v116'],'compact4':['--gf2-near-compact4-v116'],'compact4-window':['--gf2-near-compact4-window-v116'],'compact8':['--gf2-near-compact8-v116']}
-        for copies in (1,2,8):
+        modes={'v109':['--auto-v109'],'v111':['--gf2-window-v111=4'],'v112':['--gf2-pclmul-v112'],'v113':['--gf2-adaptive-v113'],'v114':['--gf2-general-v114'],'v115':['--gf2-cache-v115'],'near':['--gf2-near-v116'],'shared':['--gf2-near-shared-v116'],'cmov':['--gf2-near-cmov-v116'],'window':['--gf2-near-window-v116'],'compact4':['--gf2-near-compact4-v116'],'compact4-window':['--gf2-near-compact4-window-v116'],'compact8':['--gf2-near-compact8-v116'],'fused':['--gf2-fuse-v116']}
+        for copies in (1,2,4,8):
             src.write_text(source(copies,multi=False));bins={};meta={}
             for name,flags in modes.items():
                 ex=p/name
