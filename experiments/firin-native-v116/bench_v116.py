@@ -87,6 +87,8 @@ def main():
             modes=[('v80',80,['--auto-math']),('v89',89,['--auto-v89']),('v99',99,['--auto-v99']),('v109',109,['--auto-v109']),('v116',116,['--auto-v109','--floor-v116','--floor-v116-stats'])]
             for suffix in ('reduce','shrd','branchless','branchless-reduce','q1-a','q1-ab','period','period-odd','period8','period16','period-adapt8','period-adapt12','period-cost12'):
                 modes.append((suffix,116,['--auto-v109','--floor-v116-'+suffix,'--floor-v116-stats']))
+            for suffix in ('reverse','reverse-exact12','exact12'):
+                modes.append((suffix,116,['--auto-v109','--floor-v117-'+suffix,'--floor-v116-stats']))
             modes.append(('legacy',116,['--auto-v109']))
             for label,v,flags in modes:
                 ex=p/label;bins[label]=ex;commands[label]=[binscc[v],src,'-o',ex,*flags,'--bench-kernel']
