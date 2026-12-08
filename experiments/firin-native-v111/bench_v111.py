@@ -19,7 +19,7 @@ def main():
             elif label=='rustc':
                 base=[label,'--edition=2021','-C','opt-level=3','-C','target-cpu=native',rp,'-o',ex]
             else:
-                base=[label,'-O3','-march=native','-x','c++' if '++' in label else 'c','-std=c++20' if '++' in label else 'c17',cp,'-o',ex]
+                base=[label,'-O3','-march=native','-x','c++' if '++' in label else 'c','-std=c++20' if '++' in label else '-std=c17',cp,'-o',ex]
             commands[label]=base;bins[label]=ex
         ct={k:[] for k in bins}
         for _ in range(5):
