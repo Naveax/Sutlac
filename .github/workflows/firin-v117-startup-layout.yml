@@ -1,0 +1,58 @@
+name: Firin v117 native startup layout and artifact verification
+on:
+  pull_request:
+    paths:
+      - 'tools/firin-v117-startup/**'
+      - '.github/workflows/firin-v117-startup-layout.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: firin-v117-startup-layout-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 tools/firin-v117-startup/bench_layout.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v117-startup-layout-${{ matrix.cc }}
+          path: tools/firin-v117-startup/startup_layout_report.json
+          if-no-files-found: error
+  historical-aggregate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: Naveax/Sutlac
+          run-id: 48089319859
+          path: /tmp/v117-artifacts
+          pattern: v117-*
+          merge-multiple: false
+      - run: |
+          python3 tools/firin-v117-aggregate/aggregate.py --head cae583b7216b4210c0716eecb9272040c42815c2 --input /tmp/v117-artifacts --output /tmp/v117-aggregate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v117-historical-aggregate
+          path: /tmp/v117-aggregate.json
+          if-no-files-found: error
