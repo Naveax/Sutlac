@@ -32,7 +32,7 @@ def source():
     'write64 i\nwrite64 a\nwrite64 b\nwrite64 c\nwrite64 d\nwrite64 t\nwrite64 s\nexit 0\n')
 def main():
     mode=os.getenv('FLOOR_MODE','--floor-v116')
-    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce')
+    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab')
     rng=random.Random(116116);checks=compiled=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'firin';old=p/'oldcc';build(cc);build(old,115);src=p/'case.stc'
