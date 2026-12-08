@@ -56,7 +56,7 @@ def main():
                         q=subprocess.run([binary],input=data,capture_output=True,timeout=8)
                         assert (q.returncode,q.stdout,q.stderr)==(0,want,b''),(v,binary,q,want)
                     checks+=1
-        if mode in ('--floor-v116-period','--floor-v116-period-odd'):
+        if mode in ('--floor-v116-period','--floor-v116-period-odd','--floor-v116-period8','--floor-v116-period16'):
             # Force floor path even for zero/power-of-two stride; test
             # lowbit products crossing 2^64, count parity, and live locals.
             forced,log=comp(source(),'forced',['--auto-v109','--no-pair-closed',mode,'--floor-v116-stats'])
@@ -78,5 +78,6 @@ def main():
             for flags in (['--no-opt'],['--no-pair-floor']):
                 a,_=comp(text,'old_disabled',flags,old);b,log=comp(text,'new_disabled',[*flags,mode,'--floor-v116-stats'])
                 assert b'V116_REPORT sites=0' in log and a.read_bytes()==b.read_bytes();equal+=1
+        if mode.endswith(('period8','period16')):assert checks==928+13*(29+15),(mode,checks)
         print('V116_NATIVE_REPORT',mode,checks,'paired inputs PASS compiled',compiled,'byte_equal',equal,flush=True)
 if __name__=='__main__':main()
