@@ -27,7 +27,7 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(uname -m)" = x86_64
-          for mode in --floor-v116 --floor-v116-reduce --floor-v116-shrd --floor-v116-branchless --floor-v116-branchless-reduce; do
+          for mode in --floor-v116 --floor-v116-reduce --floor-v116-shrd --floor-v116-branchless --floor-v116-branchless-reduce --floor-v116-q1-a --floor-v116-q1-ab; do
             FLOOR_MODE="$mode" python3 experiments/firin-native-v116/test_v116.py || exit 1
           done
   benchmark:
@@ -46,11 +46,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v116/repro_ssa_v110.py
           python3 experiments/firin-native-v116/bench_v116.py
       - uses: actions/upload-artifact@v4
         with:
           name: firin-v116-raw-${{ matrix.cc }}
           path: |
+            experiments/firin-native-v116/ssa_v110_replay.json
             experiments/firin-native-v116/bench_report.json
             experiments/firin-native-v116/disasm_*.json
           if-no-files-found: error
