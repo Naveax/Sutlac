@@ -6,7 +6,7 @@ sys.path.insert(0,str(R.parent/'firin-native-v115'))
 from test_v115 import source,powers,expected
 def main():
     mode=os.getenv('GF2_FUSE_MODE','--gf2-fuse-v116')
-    assert mode in ('--gf2-fuse-v116','--gf2-fuse-wide-v116')
+    assert mode in ('--gf2-fuse-v116','--gf2-fuse-wide-v116','--gf2-fuse-group-v116','--gf2-fuse-sparse-v116')
     rng=random.Random(116800);pows=powers();checks=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'cc';old=p/'old';build(cc);build(old,115);src=p/'case.stc'
@@ -21,8 +21,13 @@ def main():
             assert f'GF2_FUSE groups={int(copies>1)} removed={min(copies,8)-1}'.encode() in log,log
             ns=[0,1,2,31,32,255,256,257,32749,32768,1<<20,1<<63,MASK-1,MASK,0x5555555555555555]
             ns.extend(rng.getrandbits(64) for _ in range(64))
-            if mode=='--gf2-fuse-wide-v116':
-                assert f'V116_GF2_NEAR sites={2 if copies==9 else 1} bytes=28672'.encode() in log,log
+            if mode!='--gf2-fuse-v116':
+                sites=int(copies>1) if mode=='--gf2-fuse-group-v116' else (2 if copies==9 else 1)
+                assert f'V116_GF2_NEAR sites={sites} bytes={28672 if sites else 0}'.encode() in log,log
+                if mode=='--gf2-fuse-group-v116' and copies==1:
+                    baseline,_=comp(cc,'single-baseline',['--auto-v109'])
+                    assert ex.read_bytes()==baseline.read_bytes(),'group-only single loop changed'
+                    equal+=1
                 if copies in (1,8):
                     # Exercise all correction residues, both edges, fused
                     # offsets outside the old band, and every exponent band.
