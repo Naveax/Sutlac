@@ -1,0 +1,32 @@
+name: Firin v116 rounded period forced boundary
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/firin-v116-rounded-boundary.yml'
+      - 'experiments/firin-native-v116/test_v116.py'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v116-rounded-boundary-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  forced-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          for mode in --floor-v116-period8 --floor-v116-period16; do
+            FLOOR_MODE="$mode" python3 experiments/firin-native-v116/test_v116.py || exit 1
+          done
