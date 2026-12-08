@@ -32,7 +32,7 @@ def source():
     'write64 i\nwrite64 a\nwrite64 b\nwrite64 c\nwrite64 d\nwrite64 t\nwrite64 s\nexit 0\n')
 def main():
     mode=os.getenv('FLOOR_MODE','--floor-v116')
-    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab','--floor-v116-period','--floor-v116-period-odd','--floor-v116-period8','--floor-v116-period16','--floor-v116-period-adapt8','--floor-v116-period-adapt12')
+    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab','--floor-v116-period','--floor-v116-period-odd','--floor-v116-period8','--floor-v116-period16','--floor-v116-period-adapt8','--floor-v116-period-adapt12','--floor-v116-period-cost12')
     rng=random.Random(116116);checks=compiled=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'firin';old=p/'oldcc';build(cc);build(old,115);src=p/'case.stc'
@@ -62,7 +62,7 @@ def main():
             forced,log=comp(source(),'forced',['--auto-v109','--no-pair-closed',mode,'--floor-v116-stats'])
             assert b'V116_REPORT sites=1' in log,log
             extra=tuple(1048576+j for j in range(2,16))+tuple(MASK-j for j in range(1,16)) if mode.endswith(('period8','period16')) else ()
-            if '-adapt' in mode:extra=tuple(1048576+j for j in range(1,34))+tuple(1048832+j for j in (-17,-16,-15,-1,0,1,15,16,17))+tuple(MASK-j for j in range(33))
+            if ('-adapt' in mode or '-cost' in mode):extra=tuple(1048576+j for j in range(1,34))+tuple(1048832+j for j in (-17,-16,-15,-1,0,1,15,16,17))+tuple(MASK-j for j in range(33))
             for count in extra+(1048576,1048577,1048578,1048580,1<<32,1<<63,MASK-1,MASK)+((1048579,1048583,(1<<32)-1,(1<<32)+1,(1<<63)-1,(1<<63)+1,MASK-2) if mode.endswith(('-odd','period8','period16')) else ()):
                 for stride in (0,1,2,3,22,MASK,1<<20,1<<31,1<<32,1<<43,1<<62,1<<63,3<<62):
                     a,b,c,t,s=(rng.getrandbits(64) for _ in range(5));d=(stride-b)&MASK
@@ -79,6 +79,6 @@ def main():
             for flags in (['--no-opt'],['--no-pair-floor']):
                 a,_=comp(text,'old_disabled',flags,old);b,log=comp(text,'new_disabled',[*flags,mode,'--floor-v116-stats'])
                 assert b'V116_REPORT sites=0' in log and a.read_bytes()==b.read_bytes();equal+=1
-        if '-adapt' in mode:assert checks==928+13*(75+8),(mode,checks)
+        if ('-adapt' in mode or '-cost' in mode):assert checks==928+13*(75+8),(mode,checks)
         print('V116_NATIVE_REPORT',mode,checks,'paired inputs PASS compiled',compiled,'byte_equal',equal,flush=True)
 if __name__=='__main__':main()
