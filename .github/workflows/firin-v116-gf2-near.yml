@@ -28,7 +28,7 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(uname -m)" = x86_64
-          for mode in --gf2-near-v116 --gf2-near-shared-v116 --gf2-near-cmov-v116 --gf2-near-window-v116; do
+          for mode in --gf2-near-v116 --gf2-near-shared-v116 --gf2-near-cmov-v116 --gf2-near-window-v116 --gf2-near-compact4-v116 --gf2-near-compact4-window-v116 --gf2-near-compact8-v116; do
             GF2_NEAR_MODE="$mode" python3 experiments/firin-native-v116/test_gf2_near.py || exit 1
           done
   benchmark:
