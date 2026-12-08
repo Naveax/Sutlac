@@ -4,7 +4,9 @@ R=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(R.parent/'firin-native-v109'))
 from test_v109 import FLAGS,fixture,words_for,MASK
 def build(path,version=116):
-    src=R.parent/f'firin-native-v{version}'/f'firin_v{version}.c'
+    # V110's V80 baseline was the exact V79 compiler with --auto-math.
+    source_version=79 if version==80 else version
+    src=R.parent/f'firin-native-v{source_version}'/f'firin_v{source_version}.c'
     subprocess.run([os.getenv('CC','cc'),*FLAGS,src,'-o',path],check=True)
 def pack(v):return struct.pack('<'+'Q'*len(v),*v)
 def floors(n,m,a,b):
