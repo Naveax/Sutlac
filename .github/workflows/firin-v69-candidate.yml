@@ -1,0 +1,58 @@
+name: Firin v69 bounded parallel LEA superoptimizer
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v69/**'
+      - '.github/workflows/firin-v69-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v69-candidate-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        mode: [default, no-inline, no-opt]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          case "${{ matrix.mode }}" in
+            no-inline) export FIRIN_NO_INLINE=1;;
+            no-opt) export FIRIN_NO_OPT=1;;
+          esac
+          python3 experiments/firin-native-v69/test_v69.py
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v69/bench_parallel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v69-parallel-${{ matrix.cc }}
+          path: experiments/firin-native-v69/parallel_report.json
+          if-no-files-found: error
