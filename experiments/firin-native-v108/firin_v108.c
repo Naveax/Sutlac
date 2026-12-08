@@ -1808,6 +1808,9 @@ static void plan_constants(void){
         case ICON:case BCON:v.v=x.arg;v.known=1;st[d++]=v;break;
         case LOAD:v.v=fact[x.arg].v;v.known=fact[x.arg].known;st[d++]=v;break;
         case READ:st[d++]=v;break;
+        case SHL64:case SHR64:
+            a=st[d-1];if(a.known)a.v=x.op==SHL64?a.v<<x.arg:a.v>>x.arg;
+            st[d-1]=a;note_const(a,j);break;
         case CAST:
             a=st[d-1];a.v&=fold_mask((enum Type)x.arg);st[d-1]=a;note_const(a,j);break;
         case ADD:case SUB:case MUL:case XOR:case MOD:case LT:case EQ:case NE:

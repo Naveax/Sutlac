@@ -1,4 +1,4 @@
-"""V108 direct/native polynomial vs scalar C and matrix oracle, same-host."""
+"""V108 native polynomial vs unoptimized source baseline and matrix oracle, same-host."""
 import json,os,pathlib,random,statistics,subprocess,tempfile,time
 from test_v108 import build,source,powers,oracle,pack,MASK,FLAGS
 R=pathlib.Path(__file__).resolve().parent
