@@ -20,7 +20,7 @@ for name,module in list(sys.modules.items()):
     if name.startswith('test_') and hasattr(module,'build'):module.build=build
 def fixture(expr,count):
     # Inputs change each statement, avoiding trivial CSE across the whole workload.
-    return BASE+('set t=t+('+expr+')\nset a=a+1\n'*count)+'write64 t\nexit 0\n'
+    return BASE+(('set t=t+('+expr+')\nset a=a+1\n')*count)+'write64 t\nexit 0\n'
 def oracle(calc,count,a,b,c):
     t=0
     for _ in range(count):t=(t+calc(a,b,c))&MASK;a=(a+1)&MASK
