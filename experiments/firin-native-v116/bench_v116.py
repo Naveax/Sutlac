@@ -53,7 +53,7 @@ def div_model(v):
                 if z<m:break
                 n,y=divmod(z,m);divisions+=1;m,x=x,m
         rounded[str(block)]={'skipped_bits':bits,'divisions':divisions,'endpoint_terms':abs(adj-count)}
-    adaptive={str(k): (rounded['32'] if rounded['32']['skipped_bits']-(stride&-stride).bit_length()+1>=k else {'skipped_bits':0,'divisions':total,'endpoint_terms':0}) for k in (8,12)}
+    adaptive={str(k): (rounded['32'] if adj%(1<<k)==0 else {'skipped_bits':0,'divisions':total,'endpoint_terms':0}) for k in (8,12)}
     return {'floor_path':True,'adaptive':adaptive,'rounded':rounded,'period_odd_skipped_bits':odd_skip,'period_odd_divisions':odd_total,'legacy':total,'q1_a':total-qa,'q1_ab':total-qa-qb,
             'removed_a':qa,'removed_b':qb,'period_skipped_bits':skip,'period_divisions':total-skipped}
 def entry_offset(binary):
