@@ -31,6 +31,8 @@ def source():
     'while i<n\nset t=(a*b)+(c*d)\nset s=s^t\nset a=a+1\nset c=c+1\nset i=i+1\nend\n'
     'write64 i\nwrite64 a\nwrite64 b\nwrite64 c\nwrite64 d\nwrite64 t\nwrite64 s\nexit 0\n')
 def main():
+    mode=os.getenv('FLOOR_MODE','--floor-v116')
+    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce')
     rng=random.Random(116116);checks=compiled=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'firin';old=p/'oldcc';build(cc);build(old,115);src=p/'case.stc'
@@ -42,7 +44,7 @@ def main():
             return ex,q.stderr
         text=source()
         oldbin,_=comp(text,'old',['--auto-v109'],old)
-        ex,log=comp(text,'new',['--auto-v109','--floor-v116','--floor-v116-stats'])
+        ex,log=comp(text,'new',['--auto-v109',mode,'--floor-v116-stats'])
         assert b'V116_REPORT sites=1' in log,log
         direct,_=comp(text,'direct',['--no-opt'],old)
         for n in (0,1,2,127,1048575,1048576,1048577,4194304,16777216,1<<32,1<<63,MASK):
@@ -61,7 +63,7 @@ def main():
             for flags in ([],['--auto-v109'],['--no-opt'],['--no-pair-floor']):
                 a,_=comp(text,'old_equal',flags,old);b,_=comp(text,'new_equal',flags);assert a.read_bytes()==b.read_bytes();equal+=1
             for flags in (['--no-opt'],['--no-pair-floor']):
-                a,_=comp(text,'old_disabled',flags,old);b,log=comp(text,'new_disabled',[*flags,'--floor-v116','--floor-v116-stats'])
+                a,_=comp(text,'old_disabled',flags,old);b,log=comp(text,'new_disabled',[*flags,mode,'--floor-v116-stats'])
                 assert b'V116_REPORT sites=0' in log and a.read_bytes()==b.read_bytes();equal+=1
-        print('V116_NATIVE_REPORT',checks,'paired inputs PASS compiled',compiled,'byte_equal',equal,flush=True)
+        print('V116_NATIVE_REPORT',mode,checks,'paired inputs PASS compiled',compiled,'byte_equal',equal,flush=True)
 if __name__=='__main__':main()
