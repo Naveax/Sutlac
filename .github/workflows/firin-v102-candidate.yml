@@ -1,0 +1,52 @@
+name: Firin v102 phase stabilization candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v102/**'
+      - '.github/workflows/firin-v102-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v102-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v102/test_v102.py
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v102/bench_v102.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v102-raw-${{ matrix.cc }}
+          path: experiments/firin-native-v102/bench_report.json
+          if-no-files-found: error
