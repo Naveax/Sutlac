@@ -44,14 +44,14 @@ def main():
             src.write_text(source);bins=[]
             base=['--ssa-memory'] if mem else []
             for j,target in enumerate(TARGETS):
-                ex=p/f'cost{j}';opts=[*base,'--ssa-cost='+target,'--ssa-cost-stats']
+                ex=p/f'cost{j}';ex.unlink(missing_ok=True);opts=[*base,'--ssa-cost='+target,'--ssa-cost-stats']
                 q=subprocess.run([c,src,'-o',ex,*opts],capture_output=True)
                 assert q.returncode==0,(q.stderr,name)
                 k=parse(q.stderr,target);selected.add(k)
-                again=p/'again'
+                again=p/'again';again.unlink(missing_ok=True)
                 qq=subprocess.run([c,src,'-o',again,*opts],capture_output=True)
-                assert qq.returncode==0 and qq.stderr==q.stderr and again.read_bytes()==ex.read_bytes()
-                explicit=p/'explicit'
+                assert qq.returncode==0 and qq.stderr==q.stderr and again.read_bytes()==ex.read_bytes(),(name,target,qq.returncode,qq.stderr,q.stderr)
+                explicit=p/'explicit';explicit.unlink(missing_ok=True)
                 flags=[['--ssa-native'],['--ssa-reuse'],['--ssa-identity']][k//2]+(['--ssa-schedule'] if k%2 else [])
                 # Identity/reuse explicit paths have their own spill rejection,
                 # so compare behavior, not necessarily bytes.
@@ -76,7 +76,7 @@ def main():
         # No cost diagnostics when native backend cannot handle the operation.
         src.write_text('let a=input64\nlet t=a%7\nwrite64 t\nexit 0\n')
         for target in TARGETS:
-            ex=p/'fallback';q=subprocess.run([c,src,'-o',ex,'--ssa-cost='+target,'--ssa-cost-stats'],capture_output=True)
+            ex=p/'fallback';ex.unlink(missing_ok=True);q=subprocess.run([c,src,'-o',ex,'--ssa-cost='+target,'--ssa-cost-stats'],capture_output=True)
             assert q.returncode==0 and not q.stderr
             q=subprocess.run([ex],input=struct.pack('<Q',19),capture_output=True,timeout=5)
             assert (q.returncode,q.stdout,q.stderr)==(0,struct.pack('<Q',5),b'')
