@@ -1,0 +1,34 @@
+"""Independent low-bit period identity verification, including u64 overflow."""
+import random
+from test_v116 import floors
+def prediction(n,a,width):
+    if n&1:return 0,0
+    if not a:return width,0
+    k=(n&-n).bit_length()-1
+    v=(a&-a).bit_length()-1
+    return min(width,k+v),(1<<v if k==1 else 0)
+def main():
+    exhaustive=wide=0
+    for width in range(1,7):
+        modulus=1<<width;mask=modulus-1
+        for a in range(modulus):
+            for b in range(modulus):
+                xor=0
+                for n in range(1,modulus+1):
+                    xor^=(b+(n-1)*a)&mask
+                    bits,want=prediction(n,a,width)
+                    assert xor&((1<<bits)-1)==want,(width,n,a,b,xor,bits,want)
+                    exhaustive+=1
+    rng=random.Random(116300)
+    for _ in range(8192):
+        n=(rng.getrandbits(64)|1)<<rng.randrange(64)&((1<<64)-1)
+        if not n:n=1
+        a=(rng.getrandbits(64)|1)<<rng.randrange(64)&((1<<64)-1)
+        if rng.randrange(16)==0:a=0
+        b=rng.getrandbits(64)
+        bits,want=prediction(n,a,64)
+        exact=sum((floors(n,1<<j,a,b)&1)<<j for j in range(bits))
+        assert exact==want,(n,a,b,bits,want,exact)
+        wide+=1
+    print('PERIOD_IDENTITY_REPORT',exhaustive,wide,'PASS',flush=True)
+if __name__=='__main__':main()

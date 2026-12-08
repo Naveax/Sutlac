@@ -27,7 +27,8 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(uname -m)" = x86_64
-          for mode in --floor-v116 --floor-v116-reduce --floor-v116-shrd --floor-v116-branchless --floor-v116-branchless-reduce --floor-v116-q1-a --floor-v116-q1-ab; do
+          python3 experiments/firin-native-v116/test_period_identity.py
+          for mode in --floor-v116 --floor-v116-reduce --floor-v116-shrd --floor-v116-branchless --floor-v116-branchless-reduce --floor-v116-q1-a --floor-v116-q1-ab --floor-v116-period; do
             FLOOR_MODE="$mode" python3 experiments/firin-native-v116/test_v116.py || exit 1
           done
   benchmark:

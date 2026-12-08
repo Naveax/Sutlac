@@ -32,7 +32,7 @@ def source():
     'write64 i\nwrite64 a\nwrite64 b\nwrite64 c\nwrite64 d\nwrite64 t\nwrite64 s\nexit 0\n')
 def main():
     mode=os.getenv('FLOOR_MODE','--floor-v116')
-    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab')
+    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab','--floor-v116-period')
     rng=random.Random(116116);checks=compiled=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'firin';old=p/'oldcc';build(cc);build(old,115);src=p/'case.stc'
@@ -55,6 +55,18 @@ def main():
                     for binary in (oldbin,ex,*([direct] if max(0,n-i)<=127 else [])):
                         q=subprocess.run([binary],input=data,capture_output=True,timeout=8)
                         assert (q.returncode,q.stdout,q.stderr)==(0,want,b''),(v,binary,q,want)
+                    checks+=1
+        if mode=='--floor-v116-period':
+            # Force floor path even for zero/power-of-two stride; test
+            # lowbit products crossing 2^64, count parity, and live locals.
+            forced,log=comp(source(),'forced',['--auto-v109','--no-pair-closed',mode,'--floor-v116-stats'])
+            assert b'V116_REPORT sites=1' in log,log
+            for count in (1048576,1048577,1048578,1048580,1<<32,1<<63,MASK-1,MASK):
+                for stride in (0,1,2,3,22,MASK,1<<20,1<<31,1<<32,1<<43,1<<62,1<<63,3<<62):
+                    a,b,c,t,s=(rng.getrandbits(64) for _ in range(5));d=(stride-b)&MASK
+                    v=(count,a,b,c,d,0,t,s);want=pack(expected(*[v[j] for j in (0,5,1,2,3,4,6,7)]))
+                    q=subprocess.run([forced],input=pack(v),capture_output=True,timeout=8)
+                    assert (q.returncode,q.stdout,q.stderr)==(0,want,b''),(v,q,want)
                     checks+=1
         for k in range(64):
             q=subprocess.run([ex],input=b'x'*k,capture_output=True,timeout=5);assert (q.returncode,q.stdout,q.stderr)==(74,b'',b'');checks+=1
