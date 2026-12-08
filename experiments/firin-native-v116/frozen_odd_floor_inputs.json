@@ -1,0 +1,272 @@
+[
+  {
+    "case": "largegold",
+    "n": "1048577",
+    "input": "0100100000000000fe9b30ee76a39f4bf1842eb460193fcbf2e2c14e93f6bd7324f71bcb5860f8d2"
+  },
+  {
+    "case": "largegold",
+    "n": "2097151",
+    "input": "ffff1f0000000000fe9b30ee76a39f4bf1842eb460193fcbf2e2c14e93f6bd7324f71bcb5860f8d2"
+  },
+  {
+    "case": "largegold",
+    "n": "4194305",
+    "input": "0100400000000000fe9b30ee76a39f4bf1842eb460193fcbf2e2c14e93f6bd7324f71bcb5860f8d2"
+  },
+  {
+    "case": "largegold",
+    "n": "16777215",
+    "input": "ffffff0000000000fe9b30ee76a39f4bf1842eb460193fcbf2e2c14e93f6bd7324f71bcb5860f8d2"
+  },
+  {
+    "case": "largegold",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7ffe9b30ee76a39f4bf1842eb460193fcbf2e2c14e93f6bd7324f71bcb5860f8d2"
+  },
+  {
+    "case": "largegold",
+    "n": "18446744073709551615",
+    "input": "fffffffffffffffffe9b30ee76a39f4bf1842eb460193fcbf2e2c14e93f6bd7324f71bcb5860f8d2"
+  },
+  {
+    "case": "large22",
+    "n": "1048577",
+    "input": "01001000000000003572c4f0610afe27ee0ae24b97462cf9f1da4b45aa12897528f51db468b9d306"
+  },
+  {
+    "case": "large22",
+    "n": "2097151",
+    "input": "ffff1f00000000003572c4f0610afe27ee0ae24b97462cf9f1da4b45aa12897528f51db468b9d306"
+  },
+  {
+    "case": "large22",
+    "n": "4194305",
+    "input": "01004000000000003572c4f0610afe27ee0ae24b97462cf9f1da4b45aa12897528f51db468b9d306"
+  },
+  {
+    "case": "large22",
+    "n": "16777215",
+    "input": "ffffff00000000003572c4f0610afe27ee0ae24b97462cf9f1da4b45aa12897528f51db468b9d306"
+  },
+  {
+    "case": "large22",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7f3572c4f0610afe27ee0ae24b97462cf9f1da4b45aa12897528f51db468b9d306"
+  },
+  {
+    "case": "large22",
+    "n": "18446744073709551615",
+    "input": "ffffffffffffffff3572c4f0610afe27ee0ae24b97462cf9f1da4b45aa12897528f51db468b9d306"
+  },
+  {
+    "case": "largeneg",
+    "n": "1048577",
+    "input": "0100100000000000ae3e8fb63bd43d283ac23c5fd0529504a115718a31bc27e6c33dc3a02fad6afb"
+  },
+  {
+    "case": "largeneg",
+    "n": "2097151",
+    "input": "ffff1f0000000000ae3e8fb63bd43d283ac23c5fd0529504a115718a31bc27e6c33dc3a02fad6afb"
+  },
+  {
+    "case": "largeneg",
+    "n": "4194305",
+    "input": "0100400000000000ae3e8fb63bd43d283ac23c5fd0529504a115718a31bc27e6c33dc3a02fad6afb"
+  },
+  {
+    "case": "largeneg",
+    "n": "16777215",
+    "input": "ffffff0000000000ae3e8fb63bd43d283ac23c5fd0529504a115718a31bc27e6c33dc3a02fad6afb"
+  },
+  {
+    "case": "largeneg",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7fae3e8fb63bd43d283ac23c5fd0529504a115718a31bc27e6c33dc3a02fad6afb"
+  },
+  {
+    "case": "largeneg",
+    "n": "18446744073709551615",
+    "input": "ffffffffffffffffae3e8fb63bd43d283ac23c5fd0529504a115718a31bc27e6c33dc3a02fad6afb"
+  },
+  {
+    "case": "scheduled",
+    "n": "1048577",
+    "input": "0100100000000000036eb3603830b253d1a733bc87836c4714d52ad3e5f5c09eb91c031b4f5276ff"
+  },
+  {
+    "case": "scheduled",
+    "n": "2097151",
+    "input": "ffff1f0000000000036eb3603830b253d1a733bc87836c4714d52ad3e5f5c09eb91c031b4f5276ff"
+  },
+  {
+    "case": "scheduled",
+    "n": "4194305",
+    "input": "0100400000000000036eb3603830b253d1a733bc87836c4714d52ad3e5f5c09eb91c031b4f5276ff"
+  },
+  {
+    "case": "scheduled",
+    "n": "16777215",
+    "input": "ffffff0000000000036eb3603830b253d1a733bc87836c4714d52ad3e5f5c09eb91c031b4f5276ff"
+  },
+  {
+    "case": "scheduled",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7f036eb3603830b253d1a733bc87836c4714d52ad3e5f5c09eb91c031b4f5276ff"
+  },
+  {
+    "case": "scheduled",
+    "n": "18446744073709551615",
+    "input": "ffffffffffffffff036eb3603830b253d1a733bc87836c4714d52ad3e5f5c09eb91c031b4f5276ff"
+  },
+  {
+    "case": "scheduled_zero",
+    "n": "1048577",
+    "input": "0100100000000000068f634a2859ac486b8f90bb560afb8e5ac861ea6871922895706f44a9f50471"
+  },
+  {
+    "case": "scheduled_zero",
+    "n": "2097151",
+    "input": "ffff1f0000000000068f634a2859ac486b8f90bb560afb8e5ac861ea6871922895706f44a9f50471"
+  },
+  {
+    "case": "scheduled_zero",
+    "n": "4194305",
+    "input": "0100400000000000068f634a2859ac486b8f90bb560afb8e5ac861ea6871922895706f44a9f50471"
+  },
+  {
+    "case": "scheduled_zero",
+    "n": "16777215",
+    "input": "ffffff0000000000068f634a2859ac486b8f90bb560afb8e5ac861ea6871922895706f44a9f50471"
+  },
+  {
+    "case": "scheduled_zero",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7f068f634a2859ac486b8f90bb560afb8e5ac861ea6871922895706f44a9f50471"
+  },
+  {
+    "case": "scheduled_zero",
+    "n": "18446744073709551615",
+    "input": "ffffffffffffffff068f634a2859ac486b8f90bb560afb8e5ac861ea6871922895706f44a9f50471"
+  },
+  {
+    "case": "scheduled_one",
+    "n": "1048577",
+    "input": "0100100000000000cf5f5cbbfaeb50c0c58997ad5fd28444361be40b1cb676d23c766852a02d7bbb"
+  },
+  {
+    "case": "scheduled_one",
+    "n": "2097151",
+    "input": "ffff1f0000000000cf5f5cbbfaeb50c0c58997ad5fd28444361be40b1cb676d23c766852a02d7bbb"
+  },
+  {
+    "case": "scheduled_one",
+    "n": "4194305",
+    "input": "0100400000000000cf5f5cbbfaeb50c0c58997ad5fd28444361be40b1cb676d23c766852a02d7bbb"
+  },
+  {
+    "case": "scheduled_one",
+    "n": "16777215",
+    "input": "ffffff0000000000cf5f5cbbfaeb50c0c58997ad5fd28444361be40b1cb676d23c766852a02d7bbb"
+  },
+  {
+    "case": "scheduled_one",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7fcf5f5cbbfaeb50c0c58997ad5fd28444361be40b1cb676d23c766852a02d7bbb"
+  },
+  {
+    "case": "scheduled_one",
+    "n": "18446744073709551615",
+    "input": "ffffffffffffffffcf5f5cbbfaeb50c0c58997ad5fd28444361be40b1cb676d23c766852a02d7bbb"
+  },
+  {
+    "case": "scheduled_negative",
+    "n": "1048577",
+    "input": "01001000000000001454bbc5de9f73e82a676ad05e2c3c62ce1423cac840f929d598952fa1d3c39d"
+  },
+  {
+    "case": "scheduled_negative",
+    "n": "2097151",
+    "input": "ffff1f00000000001454bbc5de9f73e82a676ad05e2c3c62ce1423cac840f929d598952fa1d3c39d"
+  },
+  {
+    "case": "scheduled_negative",
+    "n": "4194305",
+    "input": "01004000000000001454bbc5de9f73e82a676ad05e2c3c62ce1423cac840f929d598952fa1d3c39d"
+  },
+  {
+    "case": "scheduled_negative",
+    "n": "16777215",
+    "input": "ffffff00000000001454bbc5de9f73e82a676ad05e2c3c62ce1423cac840f929d598952fa1d3c39d"
+  },
+  {
+    "case": "scheduled_negative",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7f1454bbc5de9f73e82a676ad05e2c3c62ce1423cac840f929d598952fa1d3c39d"
+  },
+  {
+    "case": "scheduled_negative",
+    "n": "18446744073709551615",
+    "input": "ffffffffffffffff1454bbc5de9f73e82a676ad05e2c3c62ce1423cac840f929d598952fa1d3c39d"
+  },
+  {
+    "case": "scheduled_pow2",
+    "n": "1048577",
+    "input": "010010000000000005d33ded436a6e4819a6c77d93bc5e19e58758ed833a328ce75a38826c43a1e6"
+  },
+  {
+    "case": "scheduled_pow2",
+    "n": "2097151",
+    "input": "ffff1f000000000005d33ded436a6e4819a6c77d93bc5e19e58758ed833a328ce75a38826c43a1e6"
+  },
+  {
+    "case": "scheduled_pow2",
+    "n": "4194305",
+    "input": "010040000000000005d33ded436a6e4819a6c77d93bc5e19e58758ed833a328ce75a38826c43a1e6"
+  },
+  {
+    "case": "scheduled_pow2",
+    "n": "16777215",
+    "input": "ffffff000000000005d33ded436a6e4819a6c77d93bc5e19e58758ed833a328ce75a38826c43a1e6"
+  },
+  {
+    "case": "scheduled_pow2",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7f05d33ded436a6e4819a6c77d93bc5e19e58758ed833a328ce75a38826c43a1e6"
+  },
+  {
+    "case": "scheduled_pow2",
+    "n": "18446744073709551615",
+    "input": "ffffffffffffffff05d33ded436a6e4819a6c77d93bc5e19e58758ed833a328ce75a38826c43a1e6"
+  },
+  {
+    "case": "scheduled_negpow2",
+    "n": "1048577",
+    "input": "0100100000000000fee65d421108fed4272fbf32764ace4f8472903ccdbfc238d9cf40cd89b531b0"
+  },
+  {
+    "case": "scheduled_negpow2",
+    "n": "2097151",
+    "input": "ffff1f0000000000fee65d421108fed4272fbf32764ace4f8472903ccdbfc238d9cf40cd89b531b0"
+  },
+  {
+    "case": "scheduled_negpow2",
+    "n": "4194305",
+    "input": "0100400000000000fee65d421108fed4272fbf32764ace4f8472903ccdbfc238d9cf40cd89b531b0"
+  },
+  {
+    "case": "scheduled_negpow2",
+    "n": "16777215",
+    "input": "ffffff0000000000fee65d421108fed4272fbf32764ace4f8472903ccdbfc238d9cf40cd89b531b0"
+  },
+  {
+    "case": "scheduled_negpow2",
+    "n": "9223372036854775807",
+    "input": "ffffffffffffff7ffee65d421108fed4272fbf32764ace4f8472903ccdbfc238d9cf40cd89b531b0"
+  },
+  {
+    "case": "scheduled_negpow2",
+    "n": "18446744073709551615",
+    "input": "fffffffffffffffffee65d421108fed4272fbf32764ace4f8472903ccdbfc238d9cf40cd89b531b0"
+  }
+]

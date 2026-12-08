@@ -7,8 +7,22 @@ def prediction(n,a,width):
     k=(n&-n).bit_length()-1
     v=(a&-a).bit_length()-1
     return min(width,k+v),(1<<v if k==1 else 0)
+def odd_prediction(n,a,b,width):
+    mask=(1<<width)-1
+    correction=0
+    if n&1:
+        if n&2:
+            correction=(b+n*a)&mask
+            n+=1
+        else:
+            n-=1
+            correction=(b+n*a)&mask
+    if n==0:
+        return width,correction
+    bits,want=prediction(n,a,width)
+    return bits,(want^correction)&((1<<bits)-1)
 def main():
-    exhaustive=wide=0
+    exhaustive=wide=odd_exhaustive=odd_wide=0
     for width in range(1,7):
         modulus=1<<width;mask=modulus-1
         for a in range(modulus):
@@ -19,6 +33,9 @@ def main():
                     bits,want=prediction(n,a,width)
                     assert xor&((1<<bits)-1)==want,(width,n,a,b,xor,bits,want)
                     exhaustive+=1
+                    bits,want=odd_prediction(n,a,b,width)
+                    assert xor&((1<<bits)-1)==want,(width,n,a,b,xor,bits,want)
+                    odd_exhaustive+=1
     rng=random.Random(116300)
     for _ in range(8192):
         n=(rng.getrandbits(64)|1)<<rng.randrange(64)&((1<<64)-1)
@@ -30,5 +47,16 @@ def main():
         exact=sum((floors(n,1<<j,a,b)&1)<<j for j in range(bits))
         assert exact==want,(n,a,b,bits,want,exact)
         wide+=1
+    for i in range(8192):
+        k=rng.randrange(2,65)
+        center=(rng.getrandbits(64-k)<<k)|(1<<k if k<64 else 0)
+        n=(center+(-1 if i&1 else 1))&((1<<64)-1)
+        a=(rng.getrandbits(64)<<rng.randrange(64))&((1<<64)-1)
+        b=rng.getrandbits(64)
+        bits,want=odd_prediction(n,a,b,64)
+        exact=sum((floors(n,1<<j,a,b)&1)<<j for j in range(bits))
+        assert exact==want,(n,a,b,bits,want,exact)
+        odd_wide+=1
+    print('ODD_PERIOD_IDENTITY_REPORT',odd_exhaustive,odd_wide,'PASS',flush=True)
     print('PERIOD_IDENTITY_REPORT',exhaustive,wide,'PASS',flush=True)
 if __name__=='__main__':main()
