@@ -4589,13 +4589,13 @@ static size_t v115_match(size_t start,uint64_t *out_idx,uint64_t *out_lim,uint64
 }
 /* Near-power exact residues T^(2^k+d), k=8..63, d=-32..31.
  * One immutable table per translation unit; no training or seed dependence. */
-static void v116_gf2_near_table(unsigned stride){
+static void v116_gf2_near_table(unsigned stride,unsigned radius){
     uint64_t inv=(UINT64_C(1)<<63)|(V108_RED>>1),back=1,p=2;
-    for(unsigned j=0;j<32;j++)back=v108_mul(back,inv);
+    for(unsigned j=0;j<radius;j++)back=v108_mul(back,inv);
     for(unsigned j=0;j<64;j++){
         if(j>=8){
             uint64_t q=v108_mul(p,back);
-            for(unsigned d=0;d<64;d++){if(d%stride==0)imm(q,8);q=v108_mul(q,2);}
+            for(unsigned d=0;d<2*radius;d++){if(d%stride==0)imm(q,8);q=v108_mul(q,2);}
         }
         p=v108_mul(p,p);
     }
@@ -4634,10 +4634,12 @@ static size_t v108_loop(size_t start){
     unsigned copies=1;
     if(eligible&&v116_gf2_fuse&&!near_mode){
         copies=v116_gf2_chain(start,&end,idx,lim,state);
-        if(copies>1){near_mode=3;v116_gf2_groups++;v116_gf2_fused+=copies-1;}
+        if(copies>1){near_mode=v116_gf2_fuse==2?10:3;v116_gf2_groups++;v116_gf2_fused+=copies-1;}
+        else if(v116_gf2_fuse==2)near_mode=10;
     }
-    unsigned near_stride=near_mode==7?8u:(near_mode==5||near_mode==6)?4u:1u;
-    unsigned near_bytes=V116_GF2_NEAR_BYTES/near_stride;
+    unsigned near_stride=(near_mode==7||near_mode==10)?8u:(near_mode==5||near_mode==6)?4u:1u;
+    unsigned near_radius=near_mode==10?256u:32u;
+    unsigned near_bytes=56u*(2*near_radius/near_stride)*8u;
     int near_window=near_mode==4||near_mode==6;
     int adaptive=v109_active&&(v113_adaptive||near_window)&&!v111_window&&!v112_pclmul;
     unsigned window=adaptive?4u:(v109_active?v111_window:0);
@@ -4682,17 +4684,17 @@ static size_t v108_loop(size_t start){
             OP(0x48,0x0f,0xbd,0xca);
             constant(0,1);OP(0x48,0xd3,0xe0);
             mov(11,2);rr(0x29,11,0);
-            cmp_imm(11,31);size_t index=near_cond(0x86);
-            rr(0x29,0,11);cmp_imm(0,32);size_t fallback=near_cond(0x87);
+            cmp_imm(11,near_radius-1);size_t index=near_cond(0x86);
+            rr(0x29,0,11);cmp_imm(0,near_radius);size_t fallback=near_cond(0x87);
             cmp_imm(1,63);size_t overflow=near_cond(0x84);
             small_imm(1,0,1);OP(0x48,0xf7,0xd8);mov(11,0);
             patch_near(index,n);
-            small_imm(11,0,32);
+            small_imm(11,0,near_radius);
             /* Factor T^(2^k+d) into a stored stride-aligned residue
              * and 0..stride-1 forward steps. Signed d was biased by
              * 32, which is divisible by every supported stride. */
             if(near_stride>1){mov(2,11);small_imm(2,4,near_stride-1);v108_shift(11,near_stride==4?2:3,1);}
-            small_imm(1,5,8);v108_shift(1,near_stride==1?6:near_stride==4?4:3,0);rr(0x01,1,11);
+            small_imm(1,5,8);v108_shift(1,near_mode==10||near_stride==1?6:near_stride==4?4:3,0);rr(0x01,1,11);
             OP(0x48,0x8d,0x3d);near_addr=n;imm(0,4);
             OP(0x48,0x8d,0x3c,0xcf); /* lea rdi,[rdi+rcx*8] */
             if(near_stride>1){
@@ -4778,7 +4780,7 @@ static size_t v108_loop(size_t start){
     patch_near(fwd_addr,n);if(window)v111_table(f,window);else for(unsigned j=0;j<64;j++){imm(f,8);f=v108_mul(f,f);}
     patch_near(inv_addr,n);if(window)v111_table(b,window);else for(unsigned j=0;j<64;j++){imm(b,8);b=v108_mul(b,b);}
     if(near_addr){
-        if(!v116_gf2_table_at){v116_gf2_table_at=n;v116_gf2_near_table(near_stride);table_bytes+=near_bytes;}
+        if(!v116_gf2_table_at){v116_gf2_table_at=n;v116_gf2_near_table(near_stride,near_radius);table_bytes+=near_bytes;}
         patch_near(near_addr,v116_gf2_table_at);
     }
     patch_near(skip_data,n);
@@ -6742,7 +6744,7 @@ static uint64_t pair_threshold(const char *s,uint64_t minimum){
     return v;
 }
 int main(int argc,char **argv){
-    if(argc<4||strcmp(argv[2],"-o")){fprintf(stderr,"usage: firin-v116 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2|--no-compose|--no-reduce|--no-init-fold|--no-virtual-array|--no-dce|--no-const-fold|--no-const-call|--no-reg-direct|--no-mem-opt|--bench-kernel|--bench-tsc|--no-strength|--no-licm|--no-cse|--no-schedule|--no-super|--no-stream-live|--no-pair-loop|--no-rotate-loop|--no-repeated-loop|--no-pair-simd|--no-pair-avx2|--no-pair-avx512|--pair-sse2-min=N|--pair-avx2-min=N|--pair-avx512-min=N|--no-dependency-loop|--no-pair-closed|--no-super-lea|--no-register-chain|--no-array-reuse|--no-recurrence-window|--no-recurrence-even|--no-odd-affine|--no-pair-floor|--no-hash-loop|--no-io-fast|--mul-policy=legacy|--mul-policy=shift|--mul-policy=imul|--no-regression-fix|--dump-ssa|--dump-liveness|--dump-allocation|--ssa-native|--ssa-schedule|--ssa-schedule-stats|--ssa-memory|--no-ssa-forward|--ssa-memory-stats|--no-invariant-cell|--no-dynamic-reduce-simd|--super-parallel|--small-state|--magic-rem|--runtime-rem|--range-rem|--affine-fusion|--ssa-reuse|--ssa-reuse-stats|--ssa-identity|--ssa-identity-stats|--ssa-cost=generic|--ssa-cost=intel|--ssa-cost=amd|--ssa-cost-stats|--auto-math|--auto-target=generic|--auto-target=intel|--auto-target=amd|--auto-math-stats|--affine-power|--ssa-virtual|--ssa-virtual-stats|--virtual-stable|--virtual-stable-stats|--auto-safe|--auto-safe-stats|--poly-block|--poly-stats|--matrix-jump|--matrix-budget|--matrix-compact|--auto-v89|--auto-v89-stats|--alloc-v91|--alloc-v91-stats|--sched-v92|--sched-v92-stats|--simd-v93|--simd-v93-stats|--fuse-v94|--fuse-v94-stats|--super-v95|--super-v95-stats|--cfg-v96|--cfg-v96-stats|--ipa-v97|--ipa-v97-stats|--eq-v98|--eq-v98-stats|--auto-v99|--auto-v99-stats|--recurrence-v101|--recurrence-v101-stats|--phase-v102|--phase-v102-stats|--chain-v103|--chain-v103-stats|--power-v104|--power-v104-stats|--compress-v105|--compress-v105-stats|--adaptive-v106|--adaptive-v106-stats|--startup-v107|--startup-v107-stats|--gf2-v108|--gf2-v108-stats|--auto-v109|--auto-v109-stats|--gf2-window-v111=2|--gf2-window-v111=4|--gf2-window-v111-stats|--gf2-pclmul-v112|--gf2-pclmul-v112-mask|--gf2-pclmul-v112-stats|--gf2-adaptive-v113|--gf2-adaptive-v113-stats|--gf2-general-v114|--gf2-general-v114-stats|--gf2-cache-v115|--gf2-cache-v115-mask|--gf2-cache-v115-stats|--gf2-near-v116|--gf2-near-shared-v116|--gf2-near-cmov-v116|--gf2-near-window-v116|--gf2-near-compact4-v116|--gf2-near-compact4-window-v116|--gf2-near-compact8-v116|--gf2-near-unroll4-v116|--gf2-near-unroll8-v116|--gf2-near-v116-stats|--gf2-fuse-v116|--gf2-fuse-v116-stats|--floor-v116|--floor-v116-reduce|--floor-v116-shrd|--floor-v116-branchless|--floor-v116-branchless-reduce|--floor-v116-q1-a|--floor-v116-q1-ab|--floor-v116-period|--floor-v116-period-odd|--floor-v116-period8|--floor-v116-period16|--floor-v116-stats|--v93-sse2-min=N|--v93-avx2-min=N|--v93-avx512-min=N|--cost-profile=PATH|--matrix-stats|--micro-start|--micro-stats|--bench-ssa-tsc]...\n");return 1;}
+    if(argc<4||strcmp(argv[2],"-o")){fprintf(stderr,"usage: firin-v116 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2|--no-compose|--no-reduce|--no-init-fold|--no-virtual-array|--no-dce|--no-const-fold|--no-const-call|--no-reg-direct|--no-mem-opt|--bench-kernel|--bench-tsc|--no-strength|--no-licm|--no-cse|--no-schedule|--no-super|--no-stream-live|--no-pair-loop|--no-rotate-loop|--no-repeated-loop|--no-pair-simd|--no-pair-avx2|--no-pair-avx512|--pair-sse2-min=N|--pair-avx2-min=N|--pair-avx512-min=N|--no-dependency-loop|--no-pair-closed|--no-super-lea|--no-register-chain|--no-array-reuse|--no-recurrence-window|--no-recurrence-even|--no-odd-affine|--no-pair-floor|--no-hash-loop|--no-io-fast|--mul-policy=legacy|--mul-policy=shift|--mul-policy=imul|--no-regression-fix|--dump-ssa|--dump-liveness|--dump-allocation|--ssa-native|--ssa-schedule|--ssa-schedule-stats|--ssa-memory|--no-ssa-forward|--ssa-memory-stats|--no-invariant-cell|--no-dynamic-reduce-simd|--super-parallel|--small-state|--magic-rem|--runtime-rem|--range-rem|--affine-fusion|--ssa-reuse|--ssa-reuse-stats|--ssa-identity|--ssa-identity-stats|--ssa-cost=generic|--ssa-cost=intel|--ssa-cost=amd|--ssa-cost-stats|--auto-math|--auto-target=generic|--auto-target=intel|--auto-target=amd|--auto-math-stats|--affine-power|--ssa-virtual|--ssa-virtual-stats|--virtual-stable|--virtual-stable-stats|--auto-safe|--auto-safe-stats|--poly-block|--poly-stats|--matrix-jump|--matrix-budget|--matrix-compact|--auto-v89|--auto-v89-stats|--alloc-v91|--alloc-v91-stats|--sched-v92|--sched-v92-stats|--simd-v93|--simd-v93-stats|--fuse-v94|--fuse-v94-stats|--super-v95|--super-v95-stats|--cfg-v96|--cfg-v96-stats|--ipa-v97|--ipa-v97-stats|--eq-v98|--eq-v98-stats|--auto-v99|--auto-v99-stats|--recurrence-v101|--recurrence-v101-stats|--phase-v102|--phase-v102-stats|--chain-v103|--chain-v103-stats|--power-v104|--power-v104-stats|--compress-v105|--compress-v105-stats|--adaptive-v106|--adaptive-v106-stats|--startup-v107|--startup-v107-stats|--gf2-v108|--gf2-v108-stats|--auto-v109|--auto-v109-stats|--gf2-window-v111=2|--gf2-window-v111=4|--gf2-window-v111-stats|--gf2-pclmul-v112|--gf2-pclmul-v112-mask|--gf2-pclmul-v112-stats|--gf2-adaptive-v113|--gf2-adaptive-v113-stats|--gf2-general-v114|--gf2-general-v114-stats|--gf2-cache-v115|--gf2-cache-v115-mask|--gf2-cache-v115-stats|--gf2-near-v116|--gf2-near-shared-v116|--gf2-near-cmov-v116|--gf2-near-window-v116|--gf2-near-compact4-v116|--gf2-near-compact4-window-v116|--gf2-near-compact8-v116|--gf2-near-unroll4-v116|--gf2-near-unroll8-v116|--gf2-near-v116-stats|--gf2-fuse-v116|--gf2-fuse-wide-v116|--gf2-fuse-v116-stats|--floor-v116|--floor-v116-reduce|--floor-v116-shrd|--floor-v116-branchless|--floor-v116-branchless-reduce|--floor-v116-q1-a|--floor-v116-q1-ab|--floor-v116-period|--floor-v116-period-odd|--floor-v116-period8|--floor-v116-period16|--floor-v116-stats|--v93-sse2-min=N|--v93-avx2-min=N|--v93-avx512-min=N|--cost-profile=PATH|--matrix-stats|--micro-start|--micro-stats|--bench-ssa-tsc]...\n");return 1;}
     for(int j=4;j<argc;j++){
         if(!strcmp(argv[j],"--no-opt"))optimize=0;
         else if(!strcmp(argv[j],"--no-inline"))inline_calls=0;
@@ -6890,6 +6892,7 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[j],"--gf2-near-unroll4-v116")){v116_gf2_near=8;auto_v109=1;}
         else if(!strcmp(argv[j],"--gf2-near-unroll8-v116")){v116_gf2_near=9;auto_v109=1;}
         else if(!strcmp(argv[j],"--gf2-fuse-v116")){v116_gf2_fuse=1;auto_v109=1;}
+        else if(!strcmp(argv[j],"--gf2-fuse-wide-v116")){v116_gf2_fuse=2;auto_v109=1;}
         else if(!strcmp(argv[j],"--gf2-fuse-v116-stats"))v116_gf2_fuse_stats=1;
         else if(!strcmp(argv[j],"--gf2-near-v116-stats"))v116_gf2_stats=1;
         else if(!strcmp(argv[j],"--gf2-cache-v115-stats"))v115_stats=1;
