@@ -1,0 +1,53 @@
+name: Firin v97 interprocedural affine summary candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v97/**'
+      - '.github/workflows/firin-v97-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v97-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v88/calibrate.py
+          python3 experiments/firin-native-v97/test_v97.py
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v97/bench_v97.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v97-raw-${{ matrix.cc }}
+          path: experiments/firin-native-v97/bench_report.json
+          if-no-files-found: error
