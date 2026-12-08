@@ -2452,15 +2452,44 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
          * for k==1. Stride zero also gives zero for even count.
          * Start at bit v+k; if it exceeds bit 63, no work remains.
          * Use only baseline x86-64 instructions; no ISA dispatch. */
-        size_t odd=0;
-        if(v116_floor==10||v116_floor==11){
+        size_t odd=0,stride_guard=0;
+        if(v116_floor>=10){
             /* Round to the nearest multiple of 8 or 16; at most 4
              * or 8 endpoint corrections. Original tr and counters
              * stay live. The adjusted full u64 ring has XOR zero. */
-            unsigned block=v116_floor==10?8:16;
+            unsigned block=v116_floor==10?8:v116_floor==11?16:32;
+            size_t legacy_guard=0,exact,remove;
+            if(v116_floor>=12){
+                /* There is exactly one multiple of 32 within 16
+                 * terms (two on ties). Pick it; accept only if the
+                 * adjusted count is divisible by 2^8 (or 2^12).
+                 * Unsigned wrap to zero denotes full-ring XOR. */
+                mov(11,2);small_imm(11,4,31);
+                mov(0,2);rr(0x29,0,11);
+                cmp_imm(11,16);size_t lower=near_cond(0x86);
+                small_imm(0,0,32);patch_near(lower,n);
+                rex(0,0);emit(0xf7);emit(0xc0);imm(v116_floor==12?255:4095,4);
+                legacy_guard=near_cond(0x85);
+                if(v116_floor>=14){
+                    /* Bounded-stride cost guard: a large modulus
+                     * may retain many Euclidean divisions even after
+                     * skipping low planes. Accept small signed stride
+                     * or a complete elimination of all 64 planes.
+                     * Original first/stride/count are still intact. */
+                    rr(0x85,0,0);size_t wrap=near_cond(0x84);
+                    mov(6,0);OP(0x48,0xf7,0xde);rr(0x21,6,0);
+                    mov(11,1);OP(0x49,0xf7,0xdb);rr(0x21,11,1);
+                    mov(0,6);OP(0x49,0xf7,0xe3); /* mul r11; clobbers RDX */
+                    stackmem(0x8b,2,16);
+                    rr(0x85,0,0);size_t all_bits=near_cond(0x84);
+                    mov(6,1);cmp_imm(6,65535);size_t small_pos=near_cond(0x86);
+                    OP(0x48,0xf7,0xde);cmp_imm(6,65535);stride_guard=near_cond(0x87);
+                    patch_near(wrap,n);patch_near(all_bits,n);patch_near(small_pos,n);
+                }
+            }
             mov(11,2);small_imm(11,4,block-1);
-            rr(0x85,11,11);size_t exact=near_cond(0x84);
-            cmp_imm(11,block/2);size_t remove=near_cond(0x86);
+            rr(0x85,11,11);exact=near_cond(0x84);
+            cmp_imm(11,block/2);remove=near_cond(0x86);
             constant(0,block);rr(0x29,0,11);mov(11,0);
             mov(6,2);multiply_reg(6,1);stackmem(0x03,6,0);
             size_t add_loop=n;
@@ -2474,6 +2503,11 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
             patch_near(adjusted,n);
             rr(0x85,2,2);jump(0x84,end);
             stackmem(0x89,2,16);patch_near(exact,n);
+            if(v116_floor>=12){
+                /* Reject before any mutation, using the original
+                 * Euclidean bit-plane path with m=1. */
+                odd=legacy_guard;
+            }
         }else if(v116_floor==9){
             /* Odd count: remove its last term if n=1 mod 4, or
              * append the next term if n=3 mod 4. XOR is its own
@@ -2496,9 +2530,9 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
         patch_near(not_two,n);
         OP(0x48,0xf7,0xe6); /* product of powers of two */
         rr(0x85,0,0);jump(0x84,end); /* zero iff overflow or stride=0 */
-        if(v116_floor==8){
+        if(v116_floor==8||v116_floor>=12){
             OP(0xe9);size_t start_ready=n;imm(0,4);
-            patch_near(odd,n);constant(0,1);
+            patch_near(odd,n);if(stride_guard)patch_near(stride_guard,n);constant(0,1);
             patch_near(start_ready,n);
         }
     }else constant(0,1);
@@ -6836,7 +6870,7 @@ static uint64_t pair_threshold(const char *s,uint64_t minimum){
     return v;
 }
 int main(int argc,char **argv){
-    if(argc<4||strcmp(argv[2],"-o")){fprintf(stderr,"usage: firin-v116 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2|--no-compose|--no-reduce|--no-init-fold|--no-virtual-array|--no-dce|--no-const-fold|--no-const-call|--no-reg-direct|--no-mem-opt|--bench-kernel|--bench-tsc|--no-strength|--no-licm|--no-cse|--no-schedule|--no-super|--no-stream-live|--no-pair-loop|--no-rotate-loop|--no-repeated-loop|--no-pair-simd|--no-pair-avx2|--no-pair-avx512|--pair-sse2-min=N|--pair-avx2-min=N|--pair-avx512-min=N|--no-dependency-loop|--no-pair-closed|--no-super-lea|--no-register-chain|--no-array-reuse|--no-recurrence-window|--no-recurrence-even|--no-odd-affine|--no-pair-floor|--no-hash-loop|--no-io-fast|--mul-policy=legacy|--mul-policy=shift|--mul-policy=imul|--no-regression-fix|--dump-ssa|--dump-liveness|--dump-allocation|--ssa-native|--ssa-schedule|--ssa-schedule-stats|--ssa-memory|--no-ssa-forward|--ssa-memory-stats|--no-invariant-cell|--no-dynamic-reduce-simd|--super-parallel|--small-state|--magic-rem|--runtime-rem|--range-rem|--affine-fusion|--ssa-reuse|--ssa-reuse-stats|--ssa-identity|--ssa-identity-stats|--ssa-cost=generic|--ssa-cost=intel|--ssa-cost=amd|--ssa-cost-stats|--auto-math|--auto-target=generic|--auto-target=intel|--auto-target=amd|--auto-math-stats|--affine-power|--ssa-virtual|--ssa-virtual-stats|--virtual-stable|--virtual-stable-stats|--auto-safe|--auto-safe-stats|--poly-block|--poly-stats|--matrix-jump|--matrix-budget|--matrix-compact|--auto-v89|--auto-v89-stats|--alloc-v91|--alloc-v91-stats|--sched-v92|--sched-v92-stats|--simd-v93|--simd-v93-stats|--fuse-v94|--fuse-v94-stats|--super-v95|--super-v95-stats|--cfg-v96|--cfg-v96-stats|--ipa-v97|--ipa-v97-stats|--eq-v98|--eq-v98-stats|--auto-v99|--auto-v99-stats|--recurrence-v101|--recurrence-v101-stats|--phase-v102|--phase-v102-stats|--chain-v103|--chain-v103-stats|--power-v104|--power-v104-stats|--compress-v105|--compress-v105-stats|--adaptive-v106|--adaptive-v106-stats|--startup-v107|--startup-v107-stats|--gf2-v108|--gf2-v108-stats|--auto-v109|--auto-v109-stats|--gf2-window-v111=2|--gf2-window-v111=4|--gf2-window-v111-stats|--gf2-pclmul-v112|--gf2-pclmul-v112-mask|--gf2-pclmul-v112-stats|--gf2-adaptive-v113|--gf2-adaptive-v113-stats|--gf2-general-v114|--gf2-general-v114-stats|--gf2-cache-v115|--gf2-cache-v115-mask|--gf2-cache-v115-stats|--gf2-near-v116|--gf2-near-shared-v116|--gf2-near-cmov-v116|--gf2-near-window-v116|--gf2-near-compact4-v116|--gf2-near-compact4-window-v116|--gf2-near-compact8-v116|--gf2-near-unroll4-v116|--gf2-near-unroll8-v116|--gf2-field4-v116|--gf2-field8-v116|--gf2-field8-mask-v116|--gf2-field-v116-stats|--gf2-near-v116-stats|--gf2-fuse-v116|--gf2-fuse-wide-v116|--gf2-fuse-group-v116|--gf2-fuse-sparse-v116|--gf2-fuse-v116-stats|--floor-v116|--floor-v116-reduce|--floor-v116-shrd|--floor-v116-branchless|--floor-v116-branchless-reduce|--floor-v116-q1-a|--floor-v116-q1-ab|--floor-v116-period|--floor-v116-period-odd|--floor-v116-period8|--floor-v116-period16|--floor-v116-stats|--v93-sse2-min=N|--v93-avx2-min=N|--v93-avx512-min=N|--cost-profile=PATH|--matrix-stats|--micro-start|--micro-stats|--bench-ssa-tsc]...\n");return 1;}
+    if(argc<4||strcmp(argv[2],"-o")){fprintf(stderr,"usage: firin-v116 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2|--no-compose|--no-reduce|--no-init-fold|--no-virtual-array|--no-dce|--no-const-fold|--no-const-call|--no-reg-direct|--no-mem-opt|--bench-kernel|--bench-tsc|--no-strength|--no-licm|--no-cse|--no-schedule|--no-super|--no-stream-live|--no-pair-loop|--no-rotate-loop|--no-repeated-loop|--no-pair-simd|--no-pair-avx2|--no-pair-avx512|--pair-sse2-min=N|--pair-avx2-min=N|--pair-avx512-min=N|--no-dependency-loop|--no-pair-closed|--no-super-lea|--no-register-chain|--no-array-reuse|--no-recurrence-window|--no-recurrence-even|--no-odd-affine|--no-pair-floor|--no-hash-loop|--no-io-fast|--mul-policy=legacy|--mul-policy=shift|--mul-policy=imul|--no-regression-fix|--dump-ssa|--dump-liveness|--dump-allocation|--ssa-native|--ssa-schedule|--ssa-schedule-stats|--ssa-memory|--no-ssa-forward|--ssa-memory-stats|--no-invariant-cell|--no-dynamic-reduce-simd|--super-parallel|--small-state|--magic-rem|--runtime-rem|--range-rem|--affine-fusion|--ssa-reuse|--ssa-reuse-stats|--ssa-identity|--ssa-identity-stats|--ssa-cost=generic|--ssa-cost=intel|--ssa-cost=amd|--ssa-cost-stats|--auto-math|--auto-target=generic|--auto-target=intel|--auto-target=amd|--auto-math-stats|--affine-power|--ssa-virtual|--ssa-virtual-stats|--virtual-stable|--virtual-stable-stats|--auto-safe|--auto-safe-stats|--poly-block|--poly-stats|--matrix-jump|--matrix-budget|--matrix-compact|--auto-v89|--auto-v89-stats|--alloc-v91|--alloc-v91-stats|--sched-v92|--sched-v92-stats|--simd-v93|--simd-v93-stats|--fuse-v94|--fuse-v94-stats|--super-v95|--super-v95-stats|--cfg-v96|--cfg-v96-stats|--ipa-v97|--ipa-v97-stats|--eq-v98|--eq-v98-stats|--auto-v99|--auto-v99-stats|--recurrence-v101|--recurrence-v101-stats|--phase-v102|--phase-v102-stats|--chain-v103|--chain-v103-stats|--power-v104|--power-v104-stats|--compress-v105|--compress-v105-stats|--adaptive-v106|--adaptive-v106-stats|--startup-v107|--startup-v107-stats|--gf2-v108|--gf2-v108-stats|--auto-v109|--auto-v109-stats|--gf2-window-v111=2|--gf2-window-v111=4|--gf2-window-v111-stats|--gf2-pclmul-v112|--gf2-pclmul-v112-mask|--gf2-pclmul-v112-stats|--gf2-adaptive-v113|--gf2-adaptive-v113-stats|--gf2-general-v114|--gf2-general-v114-stats|--gf2-cache-v115|--gf2-cache-v115-mask|--gf2-cache-v115-stats|--gf2-near-v116|--gf2-near-shared-v116|--gf2-near-cmov-v116|--gf2-near-window-v116|--gf2-near-compact4-v116|--gf2-near-compact4-window-v116|--gf2-near-compact8-v116|--gf2-near-unroll4-v116|--gf2-near-unroll8-v116|--gf2-field4-v116|--gf2-field8-v116|--gf2-field8-mask-v116|--gf2-field-v116-stats|--gf2-near-v116-stats|--gf2-fuse-v116|--gf2-fuse-wide-v116|--gf2-fuse-group-v116|--gf2-fuse-sparse-v116|--gf2-fuse-v116-stats|--floor-v116|--floor-v116-reduce|--floor-v116-shrd|--floor-v116-branchless|--floor-v116-branchless-reduce|--floor-v116-q1-a|--floor-v116-q1-ab|--floor-v116-period|--floor-v116-period-odd|--floor-v116-period8|--floor-v116-period16|--floor-v116-period-adapt8|--floor-v116-period-adapt12|--floor-v116-period-cost12|--floor-v116-stats|--v93-sse2-min=N|--v93-avx2-min=N|--v93-avx512-min=N|--cost-profile=PATH|--matrix-stats|--micro-start|--micro-stats|--bench-ssa-tsc]...\n");return 1;}
     for(int j=4;j<argc;j++){
         if(!strcmp(argv[j],"--no-opt"))optimize=0;
         else if(!strcmp(argv[j],"--no-inline"))inline_calls=0;
@@ -7005,6 +7039,9 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[j],"--floor-v116-period-odd"))v116_floor=9;
         else if(!strcmp(argv[j],"--floor-v116-period8"))v116_floor=10;
         else if(!strcmp(argv[j],"--floor-v116-period16"))v116_floor=11;
+        else if(!strcmp(argv[j],"--floor-v116-period-adapt8"))v116_floor=12;
+        else if(!strcmp(argv[j],"--floor-v116-period-adapt12"))v116_floor=13;
+        else if(!strcmp(argv[j],"--floor-v116-period-cost12"))v116_floor=14;
         else if(!strcmp(argv[j],"--floor-v116-stats"))v116_stats=1;
         else if(!strncmp(argv[j],"--v93-sse2-min=",15))v93_sse_min=pair_threshold(argv[j]+15,2);
         else if(!strncmp(argv[j],"--v93-avx2-min=",15))v93_avx_min=pair_threshold(argv[j]+15,4);

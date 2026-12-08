@@ -1,0 +1,39 @@
+name: Firin v116 combined flag isolation
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v116/firin_v116.c'
+      - 'experiments/firin-native-v116/test_combined.py'
+      - 'experiments/firin-native-v116/test_v116.py'
+      - 'experiments/firin-native-v116/frozen_v110_regressions.json'
+      - 'experiments/firin-native-v116/frozen_v110_gf2_inputs.json'
+      - '.github/workflows/firin-v116-combined.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v116-combined-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  combined:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v116/test_combined.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v116-combined-${{ matrix.cc }}
+          path: experiments/firin-native-v116/combined_report.json
+          if-no-files-found: error
