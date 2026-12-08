@@ -5,6 +5,8 @@ R=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(R.parent/'firin-native-v115'))
 from test_v115 import source,powers,expected
 def main():
+    mode=os.getenv('GF2_NEAR_MODE','--gf2-near-v116')
+    assert mode in ('--gf2-near-v116','--gf2-near-shared-v116','--gf2-near-cmov-v116','--gf2-near-window-v116')
     rng=random.Random(116600);pows=powers();checks=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'cc';old=p/'old';build(cc);build(old,115);src=p/'case.stc'
@@ -15,8 +17,8 @@ def main():
             return ex,q.stderr
         for copies in (1,2,8):
             src.write_text(source(copies))
-            ex,log=comp(cc,'new',['--gf2-near-v116','--gf2-near-v116-stats'])
-            assert b'V116_GF2_NEAR sites=1 bytes=28672' in log,log
+            ex,log=comp(cc,'new',[mode,'--gf2-near-v116-stats'])
+            assert f'V116_GF2_NEAR sites={1 if mode=="--gf2-near-v116" else copies} bytes=28672'.encode() in log,log
             ns={0,1,255,256,257,32749,MASK,0x5555555555555555}
             for k in range(8,64):
                 for d in (-33,-32,-31,-19,-1,0,1,31,32,33):
@@ -32,7 +34,7 @@ def main():
                 a,_=comp(old,'oldbin',flags);b,_=comp(cc,'newbin',flags)
                 assert a.read_bytes()==b.read_bytes(),flags;equal+=1
             for flags in (['--gf2-v108'],['--gf2-window-v111=4'],['--gf2-pclmul-v112'],['--gf2-adaptive-v113'],['--gf2-general-v114'],['--gf2-cache-v115'],['--no-opt']):
-                a,_=comp(old,'oldbin',flags);b,log=comp(cc,'newbin',[*flags,'--gf2-near-v116','--gf2-near-v116-stats'])
+                a,_=comp(old,'oldbin',flags);b,log=comp(cc,'newbin',[*flags,mode,'--gf2-near-v116-stats'])
                 assert b'V116_GF2_NEAR sites=0 bytes=0' in log and a.read_bytes()==b.read_bytes(),(flags,log);equal+=1
-        print('GF2_NEAR_NATIVE',checks,'PASS',equal,'byte_equal',flush=True)
+        print('GF2_NEAR_NATIVE',mode,checks,'PASS',equal,'byte_equal',flush=True)
 if __name__=='__main__':main()
