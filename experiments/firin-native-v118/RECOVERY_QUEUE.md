@@ -303,3 +303,7 @@ R11 48287928421 queued; no new CI. Shared SSA value/interval/order tables and 24
 ## B01.4d1 inliner scratch migration
 
 V128 run 48287928421 in progress; native GCC/Clang success, benchmark jobs active. No duplicate CI. Three static arrays removed; checked count-sized target/remap and budget-sized output, explicit sentinel and bounds. Exact local header tested against reconstructed parent and independent interpreter: GCC/Clang normal and ASan/UBSan 1001 each, 4004 total. 20 parent native cases/bootstrap prepared, unexecuted (local git DNS failure). Hashes in ROADMAP.md. Remaining legacy tables, IMAX, CMAX and frozen ledger 292/2700 unchanged. Main/V130/MANTI untouched.
+
+## B01.4d2 legacy scratch and OCAK scope restoration
+
+V128 run 48287928421 active; native jobs succeeded, benchmarks active. No duplicate CI. 11 legacy analysis tables migrated, three fixed IMAX tables remain. Local allocation helper GCC/Clang normal and sanitizers 32820 total PASS, exact blobs in ROADMAP.md. Full integration pending. User restored GPU/OCAK/MANTI-like research scope; MANTI main read-only checked at 522bb434146078b46ee9204aef446e18d68475ee, not modified/imported. OCAK G01 GF(2) SUTLAC kernel and Python oracle added, 612 reference-model vectors PASS, actual FIRIN/GPU unverified. Canonical ledger 292/2700 unchanged.

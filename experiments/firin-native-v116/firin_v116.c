@@ -21,6 +21,7 @@ typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
 #include "../firin-bootstrap-b01/cfg_workspace.h"
 #include "../firin-bootstrap-b01/ssa_workspace.h"
 #include "../firin-bootstrap-b01/workspace_group.h"
+#include "../firin-bootstrap-b01/legacy_workspace.h"
 static unsigned char *src, *code, elf[HDR];
 static size_t code_capacity;
 static char names[VMAX][64];
@@ -103,7 +104,7 @@ static size_t planned_array, planned_end;
 static const unsigned locals[VMAX]={8,9,10,12,13,14,15,3,5};
 static const unsigned scratch[]={0,1,2,6,7};
 static uint64_t pooled[VMAX]; static size_t np;
-static uint64_t mod_bound[IMAX];
+static FirinLegacyWorkspace legacy;
 static void fail(const char *s){fprintf(stderr,"FIRIN-V46: byte %zu: %s\n",pos,s);exit(1);}
 static void ws(void){while(src[pos]==' '||src[pos]=='\t'||src[pos]=='\r')pos++;}
 static int alpha(unsigned c){return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||c=='_';}
@@ -928,7 +929,7 @@ static void prove_bounds(void){
         }
         if(!ok||stores<2)continue;
         for(size_t i=7;i<ni;i++)if(ir[i].op==STORE&&ir[i].arg==v&&ir[i-1].op==MOD&&ir[i-2].op==ICON&&ir[i-2].arg==modulus){
-            mod_bound[i-2]=(modulus-1)*ir[i-6].arg+ir[i-4].arg+1; /* zero denotes absent */
+            legacy.mod_bound[i-2]=(modulus-1)*ir[i-6].arg+ir[i-4].arg+1; /* zero denotes absent */
         }
     }
 }
@@ -1194,9 +1195,8 @@ static size_t affine_loop(size_t i){
 /* Main-only fixed-size arrays. Elements live above the private ABI frame.
  * No references or aliases can escape. Bounds checks occur after index
  * evaluation (and value evaluation for stores). A failed access exits 76. */
-static unsigned char proven_index[IMAX];
 static void prove_array_indices(void){
-    memset(proven_index,0,sizeof(proven_index));
+    memset(legacy.proven_index,0,legacy.count*sizeof(*legacy.proven_index));
     if(!optimize||!narr)return;
     for(size_t i=prefix;i+4<ni;i++){
         if(ir[i].op!=LOAD||ir[i+1].op!=ICON||ir[i+2].op!=LT||ir[i+3].op!=JZ)continue;
@@ -1215,8 +1215,8 @@ static void prove_array_indices(void){
              * derived from it. The verifier bounds and types this stack. */
             switch(op.op){
             case LOAD:case ICON:case BCON:case READ:exact[d++]=(op.op==LOAD&&op.arg==v);break;
-            case ALOAD:if(exact[d-1]&&limit<=arrays[op.arg].length)proven_index[k]=1;exact[d-1]=0;break;
-            case ASTORE:if(exact[0]&&limit<=arrays[op.arg].length)proven_index[k]=1;d=0;break;
+            case ALOAD:if(exact[d-1]&&limit<=arrays[op.arg].length)legacy.proven_index[k]=1;exact[d-1]=0;break;
+            case ASTORE:if(exact[0]&&limit<=arrays[op.arg].length)legacy.proven_index[k]=1;d=0;break;
             case CAST:case SHL64:case SHR64:exact[d-1]=0;break;
             case ADD:case SUB:case MUL:case XOR:case MOD:case LT:case EQ:case NE:--d;exact[d-1]=0;break;
             case CALL:d-=funcs[op.arg].argc;exact[d++]=0;break;
@@ -1727,24 +1727,22 @@ static size_t fold_initial_loop(size_t start){
  * STORE can be omitted only with its entire total, effect-free RHS.
  * Declarations stay intact for initialization and other pass contracts.
  * This is emission-only: no IR rewriting, no changed branch topology. */
-static unsigned live_in[IMAX],live_out[IMAX];
-static size_t dead_span[IMAX];
 static void plan_dead_stores(void){
-    memset(dead_span,0,sizeof(dead_span));
+    memset(legacy.dead_span,0,legacy.count*sizeof(*legacy.dead_span));
     if(!optimize||!dead_stores)return;
-    memset(live_in,0,sizeof(live_in));memset(live_out,0,sizeof(live_out));
+    memset(legacy.live_in,0,legacy.count*sizeof(*legacy.live_in));memset(legacy.live_out,0,legacy.count*sizeof(*legacy.live_out));
     int changed=1;
     for(unsigned pass=0;changed&&pass<128;pass++){
         changed=0;
         for(size_t k=ni;k-->0;){
             Ins x=ir[k];unsigned out=0;
-            if(x.op==JMP||x.op==JZ)out|=live_in[x.arg];
-            if(x.op!=JMP&&x.op!=RET&&x.op!=EXIT&&x.op!=END_BODY&&k+1<ni)out|=live_in[k+1];
+            if(x.op==JMP||x.op==JZ)out|=legacy.live_in[x.arg];
+            if(x.op!=JMP&&x.op!=RET&&x.op!=EXIT&&x.op!=END_BODY&&k+1<ni)out|=legacy.live_in[k+1];
             unsigned in=out;
             if(x.op==STORE)in&=~(1u<<x.arg);
             if(x.op==LOAD)in|=1u<<x.arg;
-            if(in!=live_in[k]||out!=live_out[k])changed=1;
-            live_in[k]=in;live_out[k]=out;
+            if(in!=legacy.live_in[k]||out!=legacy.live_out[k])changed=1;
+            legacy.live_in[k]=in;legacy.live_out[k]=out;
         }
     }
     if(changed)return; /* fail closed if the bounded analysis did not settle */
@@ -1753,7 +1751,7 @@ static void plan_dead_stores(void){
     for(size_t k=prefix;k<ni;k++){
         Ins x=ir[k];
         if(x.op==STORE){
-            if(pure_rhs&&start<k&&!(live_out[k]&(1u<<x.arg)))dead_span[start]=k-start+1;
+            if(pure_rhs&&start<k&&!(legacy.live_out[k]&(1u<<x.arg)))legacy.dead_span[start]=k-start+1;
             start=k+1;pure_rhs=1;
         }else if(x.op==JZ||x.op==JMP||x.op==RET||x.op==EXIT||x.op==WRITE||x.op==ASTORE||x.op==END_BODY){
             start=k+1;pure_rhs=1;
@@ -1763,7 +1761,7 @@ static void plan_dead_stores(void){
      * reject any skipped span containing an incoming interior edge. */
     for(size_t k=0;k<ni;k++)if(ir[k].op==JZ||ir[k].op==JMP){
         size_t t=ir[k].arg;
-        for(size_t j=t;j>prefix;){--j;if(dead_span[j]&&j+dead_span[j]>t)dead_span[j]=0;}
+        for(size_t j=t;j>prefix;){--j;if(legacy.dead_span[j]&&j+legacy.dead_span[j]>t)legacy.dead_span[j]=0;}
     }
 }
 /* Research-only measurement ABI: append elapsed nanoseconds to the
@@ -1826,8 +1824,6 @@ static void plan_timer(void){
  * Effectful or trapping nodes cannot become known; nonzero constant MOD
  * is total and may fold. All arithmetic is unsigned and width-normalized. */
 typedef struct {uint64_t v;size_t first;int known;} ConstValue;
-static size_t const_span[IMAX];
-static uint64_t const_value[IMAX];
 static uint64_t fold_mask(enum Type t){
     return t==U8?UINT64_C(255):t==U16?UINT64_C(65535):t==U32?UINT32_MAX:UINT64_MAX;
 }
@@ -1882,10 +1878,10 @@ static int eval_const_call(size_t f,const uint64_t *args,uint64_t *result,unsign
     return 0;
 }
 static void note_const(ConstValue v,size_t end){
-    if(v.known&&v.first<end){const_span[v.first]=end-v.first+1;const_value[v.first]=v.v;}
+    if(v.known&&v.first<end){legacy.const_span[v.first]=end-v.first+1;legacy.const_value[v.first]=v.v;}
 }
 static void plan_constants(void){
-    memset(const_span,0,sizeof(const_span));
+    memset(legacy.const_span,0,legacy.count*sizeof(*legacy.const_span));
     if(!optimize||!const_fold)return;
     unsigned mutable=0;ConstValue fact[VMAX]={{0}},st[SMAX];size_t d=0;
     for(size_t j=prefix;j<ni;j++)if(ir[j].op==STORE)mutable|=1u<<ir[j].arg;
@@ -1930,7 +1926,7 @@ static void plan_constants(void){
             if(const_calls&&known&&eval_const_call(x.arg,args,&v.v,&budget,0)){
                 v.known=1;
                 /* Also handle zero-argument CALL: its span is one instruction. */
-                const_span[v.first]=j-v.first+1;const_value[v.first]=v.v;
+                legacy.const_span[v.first]=j-v.first+1;legacy.const_value[v.first]=v.v;
             }
             d-=argc;st[d++]=v;break;
         }
@@ -2224,7 +2220,6 @@ static int strength_imm(unsigned reg,Ins op,uint64_t v){
  * register is disjoint from stack scratch and literal pool. No arrays
  * or calls in main; zero-trip hoisting is safe because arithmetic is
  * total and has no effect. Other shapes retain V28 unchanged. */
-static unsigned char hoist_at[IMAX];
 static size_t hoist_first;
 static unsigned hoist_reg;
 static int hoist_active;
@@ -2234,7 +2229,7 @@ static int invariant_match(size_t a,size_t b){
         ir[a+2].op==ir[b+2].op&&ir[a+2].arg==ir[b+2].arg;
 }
 static void plan_hoist(int function){
-    hoist_active=0;memset(hoist_at,0,sizeof(hoist_at));
+    hoist_active=0;memset(legacy.hoist_at,0,legacy.count*sizeof(*legacy.hoist_at));
     if(function||!optimize||!hoist_invariants||narr||nv+np>=VMAX)return;
     unsigned mutable=0;size_t loop_end=0;
     for(size_t j=0;j<ni;j++){
@@ -2245,7 +2240,7 @@ static void plan_hoist(int function){
      * a backward JMP to a body boundary at or before the expression. */
     for(size_t j=prefix;j+2<ni;j++){
         if(ir[j].op!=LOAD||ir[j+1].op!=LOAD||!direct_binary(ir[j+2])||
-           const_span[j]||(mutable&(1u<<ir[j].arg))||(mutable&(1u<<ir[j+1].arg)))continue;
+           legacy.const_span[j]||(mutable&(1u<<ir[j].arg))||(mutable&(1u<<ir[j+1].arg)))continue;
         if(j>=loop_end){
             loop_end=0;
             for(size_t k=j+3;k<ni;k++)
@@ -2258,7 +2253,7 @@ static void plan_hoist(int function){
     /* Every use after the single declaration boundary is dominated by
      * the initialization. Only match the same ordered operand pair. */
     for(size_t j=prefix;j+2<ni;j++)
-        if(invariant_match(j,hoist_first))hoist_at[j]=1;
+        if(invariant_match(j,hoist_first))legacy.hoist_at[j]=1;
 }
 static void emit_hoist(void){
     mov(hoist_reg,locals[ir[hoist_first].arg]);
@@ -2269,12 +2264,10 @@ static void emit_hoist(void){
  * across stores or CFG edges. Main-only, no array/call/READ/MOD in
  * selected expression, spare register distinct from LICM and pool.
  * Entry offsets point at the cache initialization, including loop edges. */
-static size_t cse_first[IMAX];
-static unsigned char cse_at[IMAX];
 static unsigned cse_reg;
 static int cse_pair(size_t j,size_t end){
     return j+2<end&&ir[j].op==LOAD&&ir[j+1].op==LOAD&&direct_binary(ir[j+2])&&
-           !const_span[j]&&!hoist_at[j];
+           !legacy.const_span[j]&&!legacy.hoist_at[j];
 }
 static int cse_same(size_t a,size_t b){
     if(ir[a+2].op!=ir[b+2].op||ir[a+2].arg!=ir[b+2].arg)return 0;
@@ -2290,14 +2283,14 @@ static void plan_cse_statement(size_t start,size_t end){
         for(size_t k=j;k+2<end;k++)
             if(cse_pair(k,end)&&cse_same(j,k))count++;
         if(count<2)continue;
-        cse_first[start]=j+1;
+        legacy.cse_first[start]=j+1;
         for(size_t k=j;k+2<end;k++)
-            if(cse_pair(k,end)&&cse_same(j,k))cse_at[k]=1;
+            if(cse_pair(k,end)&&cse_same(j,k))legacy.cse_at[k]=1;
         return;
     }
 }
 static void plan_cse(int function){
-    memset(cse_first,0,sizeof(cse_first));memset(cse_at,0,sizeof(cse_at));
+    memset(legacy.cse_first,0,legacy.count*sizeof(*legacy.cse_first));memset(legacy.cse_at,0,legacy.count*sizeof(*legacy.cse_at));
     size_t slot=nv+np+(hoist_active?1:0);
     if(function||!optimize||!common_expr||slot>=VMAX||narr)return;
     cse_reg=locals[slot];
@@ -2330,7 +2323,7 @@ static size_t schedule_pair(size_t i){
     size_t dst=b[7].arg;
     if(dst==b[0].arg||dst==b[1].arg||dst==b[3].arg||dst==b[4].arg)return 0;
     for(size_t j=i;j<i+8;j++)
-        if(const_span[j]||hoist_at[j]||cse_at[j]||cse_first[j])return 0;
+        if(legacy.const_span[j]||legacy.hoist_at[j]||legacy.cse_at[j]||legacy.cse_first[j])return 0;
     unsigned out=locals[dst];
     mov(out,locals[b[0].arg]);mov(0,locals[b[3].arg]);
     pure_reg(b[2],out,locals[b[1].arg]);pure_reg(b[5],0,locals[b[4].arg]);
@@ -3032,8 +3025,8 @@ static size_t dependency_recurrence(size_t start){
     if(!read_ir(&p,end,LOAD,&t)||t==idx||t==lim)return 0;
     if(local_types[idx]!=U64||local_types[lim]!=U64||local_types[t]!=U64)return 0;
     if(p>=end)return 0;
-    if(const_span[p]&&const_span[p]<=end-p){key=const_value[p];p+=const_span[p];}
-    else if(hoist_at[p]&&hoist_active&&p+3<=end){key_kind=1;key_reg=hoist_reg;p+=3;}
+    if(legacy.const_span[p]&&legacy.const_span[p]<=end-p){key=legacy.const_value[p];p+=legacy.const_span[p];}
+    else if(legacy.hoist_at[p]&&hoist_active&&p+3<=end){key_kind=1;key_reg=hoist_reg;p+=3;}
     else if(ir[p].op==ICON){key=ir[p++].arg;}
     else if(ir[p].op==LOAD){
         uint64_t v=ir[p++].arg;
@@ -3132,7 +3125,7 @@ static size_t register_assignment_chain(size_t start){
     size_t dst=ir[p].arg;
     for(size_t j=start+1;j<p;j+=2)if(ir[j].arg==dst)return 0;
     for(size_t j=start;j<=p;j++)
-        if(const_span[j]||hoist_at[j]||cse_at[j]||cse_first[j]||dead_span[j])return 0;
+        if(legacy.const_span[j]||legacy.hoist_at[j]||legacy.cse_at[j]||legacy.cse_first[j]||legacy.dead_span[j])return 0;
     for(size_t j=0;j<ni;j++)
         if((ir[j].op==JZ||ir[j].op==JMP)&&ir[j].arg>start&&ir[j].arg<=p)return 0;
     unsigned out=locals[dst];
@@ -3161,14 +3154,14 @@ static size_t array_read_chain(size_t start){
     }
     if(terms<2||p>=ni||ir[p].op!=STORE||ir[p].arg!=ir[start].arg)return 0;
     for(size_t j=start;j<=p;j++)
-        if(const_span[j]||hoist_at[j]||cse_at[j]||cse_first[j]||dead_span[j])return 0;
+        if(legacy.const_span[j]||legacy.hoist_at[j]||legacy.cse_at[j]||legacy.cse_first[j]||legacy.dead_span[j])return 0;
     for(size_t j=0;j<ni;j++)
         if((ir[j].op==JZ||ir[j].op==JMP)&&ir[j].arg>start&&ir[j].arg<=p)return 0;
     unsigned out=locals[ir[start].arg];
     if(ix.op==ICON)stackmem(0x8b,11,arrays[a].offset+ix.arg*8);
     else{
         unsigned index=locals[ix.arg];
-        if(!proven_index[start+2])array_guard(index,a);
+        if(!legacy.proven_index[start+2])array_guard(index,a);
         arraymem(0x8b,11,index,a);
     }
     for(size_t j=start+3;j<p;j+=3)pure_reg(ir[j],out,11);
@@ -3842,11 +3835,10 @@ static size_t runtime_remainder_loop(size_t start){
  */
 enum { FUSION_LIMIT=96 };
 typedef struct {uint64_t coeff[VMAX],bias;unsigned mask;} Fusion;
-static unsigned char fusion_entry[IMAX];
 static void plan_fusion(void){
     if(!affine_fusion||!optimize)return;
-    memset(fusion_entry,0,sizeof(fusion_entry));
-    for(size_t j=0;j<ni;j++)if(ir[j].op==JZ||ir[j].op==JMP)fusion_entry[ir[j].arg]=1;
+    memset(legacy.fusion_entry,0,legacy.count*sizeof(*legacy.fusion_entry));
+    for(size_t j=0;j<ni;j++)if(ir[j].op==JZ||ir[j].op==JMP)legacy.fusion_entry[ir[j].arg]=1;
 }
 static int fusion_binary(Fusion *a,const Fusion *b,enum Op op){
     if(op==MUL&&a->mask&&b->mask)return 0;
@@ -3865,7 +3857,7 @@ static size_t affine_fusion_expr(size_t start){
     if(!optimize||!affine_fusion||!strength_reduce||!direct_regs||start<prefix)return 0;
     Fusion st[FUSION_LIMIT];size_t d=0,p=start,ops=0;
     for(;p<ni&&p-start<FUSION_LIMIT;p++){
-        if(p!=start&&(fusion_entry[p]||(bench_kernel&&p==timer_end)))return 0;
+        if(p!=start&&(legacy.fusion_entry[p]||(bench_kernel&&p==timer_end)))return 0;
         Ins x=ir[p];
         if(x.op==STORE||x.op==WRITE)break;
         if(x.op==ICON){st[d]=(Fusion){{0},x.arg,0};d++;continue;}
@@ -3877,7 +3869,7 @@ static size_t affine_fusion_expr(size_t start){
         d--;ops++;
     }
     if(p>=ni||p-start==FUSION_LIMIT||d!=1||!ops||
-       (ir[p].op!=STORE&&ir[p].op!=WRITE)||const_span[start]>=p-start)return 0;
+       (ir[p].op!=STORE&&ir[p].op!=WRITE)||legacy.const_span[start]>=p-start)return 0;
     Fusion *v=&st[0];unsigned mask=v->mask;
     if(mask&&(mask&(mask-1)))return 0;
     size_t j=0;uint64_t a=0,b=v->bias;
@@ -5681,7 +5673,9 @@ static int v127_preflight(void){
         if(j+1>=ni-2||ir[j].op!=LOAD||ir[j+1].op!=WRITE)return 0;
     return (ni-2-end)%2==0;
 }
-static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeof(mod_bound));
+static void generate_body(int function){
+    if(!ni||ni>IMAX||!firin_legacy_begin(&legacy,ni))fail("legacy workspace allocation failed");
+    size_t d=0;nf=0;memset(legacy.mod_bound,0,legacy.count*sizeof(*legacy.mod_bound));
     if(!function){prove_bounds();prove_array_indices();}
     plan_dead_stores();plan_constants();plan_hoist(function);plan_cse(function);plan_fusion();matrix_emitted=0;
     emit_pool();
@@ -5697,15 +5691,15 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
         if(!function&&d==0){size_t count=v114_loop(i);if(count){i+=count-1;continue;}}
         if(!function&&d==0){size_t count=v127_parity_emit(i);if(count){i+=count-1;continue;}}
         if(!function&&d==0){size_t count=polynomial_block(i);if(count){i+=count-1;continue;}}
-        if(d==0&&dead_span[i]){i+=dead_span[i]-1;continue;}
+        if(d==0&&legacy.dead_span[i]){i+=legacy.dead_span[i]-1;continue;}
         /* Only verified adjacent READ/STORE or LOAD/WRITE, empty stack.
          * Keep timer boundaries and all existing constant plans intact. */
         if(!function&&optimize&&io_fast&&!bench_kernel&&d==0&&i+1<ni){
             Ins y=ir[i+1];
-            if(x.op==READ&&y.op==STORE&&local_types[y.arg]==U64&&!dead_span[i+1]){
+            if(x.op==READ&&y.op==STORE&&local_types[y.arg]==U64&&!legacy.dead_span[i+1]){
                 syscall_io(0,0);stackmem(0x8b,locals[y.arg],520);i++;continue;
             }
-            if(x.op==LOAD&&y.op==WRITE&&!const_span[i]){
+            if(x.op==LOAD&&y.op==WRITE&&!legacy.const_span[i]){
                 stackmem(0x89,locals[x.arg],520);syscall_io(1,0);i++;continue;
             }
         }
@@ -5716,7 +5710,7 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
             if(x.op==ICON&&x.arg<arrays[a].length){
                 stackmem(0x8b,11,arrays[a].offset+x.arg*8);put(d++,11);i++;continue;
             }
-            if(x.op==LOAD){unsigned index=locals[x.arg];if(!proven_index[i+1])array_guard(index,a);
+            if(x.op==LOAD){unsigned index=locals[x.arg];if(!legacy.proven_index[i+1])array_guard(index,a);
                 arraymem(0x8b,11,index,a);put(d++,11);i++;continue;}
         }
         if(!function&&optimize&&compose_arrays&&d==0){size_t count=fold_initial_loop(i);if(count){i+=count-1;continue;}count=compose_loop(i,NULL);if(count){i+=count-1;continue;}}
@@ -5742,22 +5736,22 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
         if(d==0){size_t count=schedule_pair(i);if(count){i+=count-1;continue;}}
         if(d==0){size_t count=register_assignment_chain(i);if(count){i+=count-1;continue;}}
         if(!function&&d==0){size_t count=array_read_chain(i);if(count){i+=count-1;continue;}}
-        if(d==0&&cse_first[i])emit_cse(cse_first[i]-1);
-        if(cse_at[i]){
+        if(d==0&&legacy.cse_first[i])emit_cse(legacy.cse_first[i]-1);
+        if(legacy.cse_at[i]){
             if(d>0&&i+3<ni&&direct_binary(ir[i+3])){
                 direct_rhs(d-1,cse_reg,ir[i+3]);i+=3;continue;
             }
             put(d++,cse_reg);i+=2;continue;
         }
-        if(hoist_active&&hoist_at[i]){
+        if(hoist_active&&legacy.hoist_at[i]){
             if(d>0&&i+3<ni&&direct_binary(ir[i+3])){
                 direct_rhs(d-1,hoist_reg,ir[i+3]);i+=3;continue;
             }
             put(d++,hoist_reg);i+=2;continue;
         }
         if(optimize&&strength_reduce&&d>0){
-            size_t span=const_span[i]?const_span[i]:x.op==ICON?1:0;
-            uint64_t v=const_span[i]?const_value[i]:x.arg;
+            size_t span=legacy.const_span[i]?legacy.const_span[i]:x.op==ICON?1:0;
+            uint64_t v=legacy.const_span[i]?legacy.const_value[i]:x.arg;
             if(span&&i+span<ni&&direct_binary(ir[i+span])){
                 /* Avoid emitting even a spill reload unless the immediate
                  * is representable by a supported operation. */
@@ -5774,10 +5768,10 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
                 }
             }
         }
-        if(const_span[i]){
+        if(legacy.const_span[i]){
             /* A verified expression subtree has no interior branch target. */
-            if(d<5)literal_to(scratch[d],const_value[i]);else{literal_to(11,const_value[i]);put(d,11);}
-            d++;i+=const_span[i]-1;continue;
+            if(d<5)literal_to(scratch[d],legacy.const_value[i]);else{literal_to(11,legacy.const_value[i]);put(d,11);}
+            d++;i+=legacy.const_span[i]-1;continue;
         }
         if(optimize && d==0 && i+3<ni && x.op==LOAD && ir[i+1].op==ICON && ir[i+1].arg<=INT32_MAX && ir[i+3].op==STORE && ir[i+3].arg==x.arg){
             enum Op op=ir[i+2].op;
@@ -5797,7 +5791,7 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
         }
         if(optimize && d>0 && x.op==ICON && i+1<ni){
             enum Op op=ir[i+1].op;
-            if(op==MOD&&ir[i+1].arg==U64){if(!mod_bound[i]||!bounded_remainder(d-1,x.arg,mod_bound[i]-1))remainder_constant(d-1,x.arg);i++;continue;}
+            if(op==MOD&&ir[i+1].arg==U64){if(!legacy.mod_bound[i]||!bounded_remainder(d-1,x.arg,legacy.mod_bound[i]-1))remainder_constant(d-1,x.arg);i++;continue;}
             if(ir[i+1].arg==U64&&x.arg<=INT32_MAX&&(op==ADD||op==SUB||op==XOR||op==MUL)){
                 unsigned reg=get(d-1,11);
                 if(op==MUL){rex(reg,reg);emit(0x69);emit(0xc0|((reg&7)<<3)|(reg&7));}
@@ -5815,8 +5809,8 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
         case CALL:d-=funcs[x.arg].argc;emit_call(x.arg,d);d++;break;
         case SHL64:case SHR64:r=get(d-1,11);v108_shift(r,(unsigned)x.arg,x.op==SHR64);put(d-1,r);break;
         case CAST:if(narrow_type((enum Type)x.arg)){r=get(d-1,11);normalize(r,(enum Type)x.arg);put(d-1,r);}break;
-        case ALOAD:mov(11,get(d-1,11));if(!proven_index[i])array_guard(11,x.arg);arraymem(0x8b,11,11,x.arg);put(d-1,11);break;
-        case ASTORE:if(!proven_index[i])array_guard(0,x.arg);arraymem(0x89,1,0,x.arg);d=0;break;
+        case ALOAD:mov(11,get(d-1,11));if(!legacy.proven_index[i])array_guard(11,x.arg);arraymem(0x8b,11,11,x.arg);put(d-1,11);break;
+        case ASTORE:if(!legacy.proven_index[i])array_guard(0,x.arg);arraymem(0x89,1,0,x.arg);d=0;break;
         case MOD:d-=2;emit_remainder(d);d++;break;
         case LOAD:put(d++,locals[x.arg]);break;
         case STORE:mov(locals[x.arg],get(--d,11));break;
@@ -5845,6 +5839,7 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
         }
     }
     offsets[ni]=n;for(size_t i=0;i<nf;i++){if(fixes[i].target>ni)fail("branch fixup target");patch_near(fixes[i].at,offsets[fixes[i].target]);}
+    firin_legacy_end(&legacy);
 }
 /* Direct-call closure after IR inlining. Include all syntactic CALLs
  * (even unreachable ones), so no emitted call can target omitted code. */

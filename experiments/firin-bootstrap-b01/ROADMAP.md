@@ -1,7 +1,7 @@
-# CPU-only self-hosting lane
+# Self-hosting and unified CPU/GPU research
 
 User-approved direction: SÜTLAÇ must build its own FIRIN compiler. GPU/OCAK
-excluded; MANTI is separate. Do not modify MANTI, main, or the frozen V117
+included again as of 2026-12-09; MANTI remains a separate read-only research reference. Do not modify MANTI, main, or the frozen V117
 performance ledger. V128/V129/V130 remain on their existing research lanes.
 B01 starts from e33cbd57bbe1148706eb1c00cd0e5e4a1c319b5c, not a production acceptance.
 
@@ -62,3 +62,7 @@ SSA graph, reach/work queues, leader table, liveness use/predecessor/pressure ta
 ## B01.4d1 dynamic inliner scratch
 
 Removed three static IMAX-sized inliner arrays. Per-body scratch output capacity min(IMAX, count+INLINE_BUDGET); target/remap capacity count+1. Checked remap sentinel, branch/argument/output bounds and transactional publication; no change to original inlining budget. Actual local test of exact inline_workspace.h with reconstructed parent algorithm and independent interpreter: GCC/Clang normal and ASan/UBSan 1001 cases each, 4004 total (1000 seeded generated IR programs and exact 8192-instruction case). Git blobs inline_workspace.h 3af7e67e31f6ccf88aaa7b55ae950e818c375f7c, test_inline_workspace.c 163933c9f5ef71c4a23f38d0ba33acee0f1ccaef, workspace_group.h c3b24aaba031cef2aefd9045435481cd457d35c7. Full native integration unavailable locally (GitHub DNS failure); 20 parent cases/compiler prepared. Remaining legacy arrays and IMAX unchanged. V128 run 48287928421 native clang 148247454633 and gcc 148247455408 successful; benchmark jobs 148249753507/148249753892 active at inspection. No new performance acceptance.
+
+## B01.4d2 legacy optimizer storage and OCAK return
+
+11 legacy IR-indexed analysis arrays moved to per-body transactional storage with actual ni count. Remaining three static IMAX arrays: call/branch fixups and offsets. Local helper normal and ASan/UBSan GCC/Clang: 8205 each, 32820 checks total. Header blob 2c55fda74c06d273e1fd25143580b00fab177cdc, test 2306e1d416be14a80046755788b02be26dc91f17. Full integration unexecuted; 20 parent differential cases per bootstrap prepared. OCAK G01 SUTLAC GF(2) kernel added, reference models 612 vectors agree, native and GPU UNVERIFIED. See experiments/ocak-g01/ROADMAP.md. Existing frozen CPU ledger 292/2700 unchanged.
