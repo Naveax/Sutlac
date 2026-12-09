@@ -1,0 +1,103 @@
+name: Firin v130 independent preacceptance
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v130/**'
+      - '.github/workflows/firin-v130-preaccept.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v130-preaccept-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  classical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        shard: [0, 1, 2, 3, 4, 5]
+    env:
+      CC: ${{ matrix.cc }}
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 6
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v130/verify_pins.py
+          python3 experiments/firin-native-v130/final_bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v130-classical-${{ matrix.cc }}-${{ matrix.shard }}
+          path: experiments/firin-native-v130/final_report.json
+          if-no-files-found: error
+  gf2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v130/verify_pins.py
+          python3 experiments/firin-native-v130/gf2_bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v130-gf2-${{ matrix.cc }}
+          path: experiments/firin-native-v130/gf2_report.json
+          if-no-files-found: error
+  interaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v130/test_interaction.py
+  aggregate:
+    needs: [classical, gf2, interaction]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v130-*
+          path: /tmp/v130-artifacts
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v130/verify_pins.py
+          python3 tools/firin-v130-aggregate/aggregate.py --head "$EXPECTED" --input /tmp/v130-artifacts --output /tmp/v130-aggregate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v130-independent-aggregate
+          path: /tmp/v130-aggregate.json
+          if-no-files-found: error
