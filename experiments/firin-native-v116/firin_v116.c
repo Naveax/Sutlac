@@ -34,7 +34,13 @@
 #if FIRIN_ARRAY_LIMIT < 4 || FIRIN_ARRAY_LIMIT > 16
 #error "FIRIN_ARRAY_LIMIT must be in 4..16"
 #endif
-enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=FIRIN_FUNCTION_LIMIT, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=FIRIN_ARRAY_LIMIT, ELEMENTMAX=4096, ARRAY_TOTAL_LIMIT=ARRAYMAX*ELEMENTMAX };
+#ifndef FIRIN_LOCAL_LIMIT
+#define FIRIN_LOCAL_LIMIT 9
+#endif
+#if FIRIN_LOCAL_LIMIT < 9 || FIRIN_LOCAL_LIMIT > 31
+#error "FIRIN_LOCAL_LIMIT must be in 9..31"
+#endif
+enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=FIRIN_LOCAL_LIMIT, SMAX=64, FMAX=FIRIN_FUNCTION_LIMIT, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=FIRIN_ARRAY_LIMIT, ELEMENTMAX=4096, ARRAY_TOTAL_LIMIT=ARRAYMAX*ELEMENTMAX };
 enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ, WRITE, EXIT, CALL, RET, END_BODY, BCON, CAST, ALOAD, ASTORE, SHL64, SHR64 };
 enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
@@ -7640,7 +7646,9 @@ static int v107_generate(void){
     if(startup_v107_stats)fprintf(stderr,"V107_START accepted=1 frame=%u reads=%u writes=%u dynamic=%u folded=%u literals=%u code=%zu\n",frame?8u:0u,plan.reads,plan.writes,plan.dynamic,plan.folds,unique,n);
     return 1;
 }
+#include "../firin-bootstrap-b01/stack_locals.h"
 static void generate(void){
+    if(FIRIN_LOCAL_LIMIT>9){generate_stack_module();return;}
     /* Before policy changes ssa_native, recognize only a whole pure parity
      * body. Leave explicit SSA and all unmatched programs untouched. */
     int parity_body=v127_preflight();
@@ -7726,6 +7734,7 @@ static uint64_t pair_threshold(const char *s,uint64_t minimum){
 }
 int main(int argc,char **argv){
     if(argc<4||strcmp(argv[2],"-o")){fprintf(stderr,"usage: firin-v116 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2|--no-compose|--no-reduce|--no-init-fold|--no-virtual-array|--no-dce|--no-const-fold|--no-const-call|--no-reg-direct|--no-mem-opt|--bench-kernel|--bench-tsc|--no-strength|--no-licm|--no-cse|--no-schedule|--no-super|--no-stream-live|--no-pair-loop|--no-rotate-loop|--no-repeated-loop|--no-pair-simd|--no-pair-avx2|--no-pair-avx512|--pair-sse2-min=N|--pair-avx2-min=N|--pair-avx512-min=N|--no-dependency-loop|--no-pair-closed|--no-super-lea|--no-register-chain|--no-array-reuse|--no-recurrence-window|--no-recurrence-even|--no-odd-affine|--no-pair-floor|--no-hash-loop|--no-io-fast|--mul-policy=legacy|--mul-policy=shift|--mul-policy=imul|--no-regression-fix|--dump-ssa|--dump-liveness|--dump-allocation|--ssa-native|--ssa-schedule|--ssa-schedule-stats|--ssa-memory|--no-ssa-forward|--ssa-memory-stats|--no-invariant-cell|--no-dynamic-reduce-simd|--super-parallel|--small-state|--magic-rem|--runtime-rem|--range-rem|--affine-fusion|--ssa-reuse|--ssa-reuse-stats|--ssa-identity|--ssa-identity-stats|--ssa-cost=generic|--ssa-cost=intel|--ssa-cost=amd|--ssa-cost-stats|--auto-math|--auto-target=generic|--auto-target=intel|--auto-target=amd|--auto-math-stats|--affine-power|--ssa-virtual|--ssa-virtual-stats|--virtual-stable|--virtual-stable-stats|--auto-safe|--auto-safe-stats|--poly-block|--poly-stats|--matrix-jump|--matrix-budget|--matrix-compact|--auto-v89|--auto-v89-stats|--alloc-v91|--alloc-v91-stats|--sched-v92|--sched-v92-stats|--simd-v93|--simd-v93-stats|--fuse-v94|--fuse-v94-stats|--super-v95|--super-v95-stats|--cfg-v96|--cfg-v96-stats|--ipa-v97|--ipa-v97-stats|--eq-v98|--eq-v98-stats|--auto-v99|--auto-v99-stats|--recurrence-v101|--recurrence-v101-stats|--phase-v102|--phase-v102-stats|--chain-v103|--chain-v103-stats|--power-v104|--power-v104-stats|--compress-v105|--compress-v105-stats|--adaptive-v106|--adaptive-v106-stats|--startup-v107|--startup-v107-stats|--gf2-v108|--gf2-v108-stats|--auto-v109|--auto-v109-stats|--affine-array-v118|--affine-array-v118-stats|--gf2-window-v111=2|--gf2-window-v111=4|--gf2-window-v111-stats|--gf2-pclmul-v112|--gf2-pclmul-v112-mask|--gf2-pclmul-v112-stats|--gf2-adaptive-v113|--gf2-adaptive-v113-stats|--gf2-general-v114|--gf2-general-v114-stats|--gf2-cache-v115|--gf2-cache-v115-mask|--gf2-cache-v115-stats|--gf2-near-v116|--gf2-near-shared-v116|--gf2-near-cmov-v116|--gf2-near-window-v116|--gf2-near-compact4-v116|--gf2-near-compact4-window-v116|--gf2-near-compact8-v116|--gf2-near-unroll4-v116|--gf2-near-unroll8-v116|--gf2-field4-v116|--gf2-field8-v116|--gf2-field8-mask-v116|--gf2-field-v116-stats|--gf2-near-v116-stats|--gf2-fuse-v116|--gf2-fuse-wide-v116|--gf2-fuse-group-v116|--gf2-fuse-sparse-v116|--gf2-fuse-v116-stats|--floor-v116|--floor-v116-reduce|--floor-v116-shrd|--floor-v116-branchless|--floor-v116-branchless-reduce|--floor-v116-q1-a|--floor-v116-q1-ab|--floor-v116-period|--floor-v116-period-odd|--floor-v116-period8|--floor-v116-period16|--floor-v116-period-adapt8|--floor-v116-period-adapt12|--floor-v116-period-cost12|--floor-v117-reverse|--floor-v117-reverse-exact12|--floor-v117-exact12|--floor-v116-stats|--v93-sse2-min=N|--v93-avx2-min=N|--v93-avx512-min=N|--cost-profile=PATH|--matrix-stats|--micro-start|--micro-stats|--bench-ssa-tsc]...\n");return 1;}
+    if(FIRIN_LOCAL_LIMIT>9&&(argc!=5||strcmp(argv[4],"--no-opt")))fail("wide locals require --no-opt only");
     for(int j=4;j<argc;j++){
         if(!strcmp(argv[j],"--no-opt"))optimize=0;
         else if(!strcmp(argv[j],"--no-inline"))inline_calls=0;

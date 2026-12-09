@@ -331,3 +331,11 @@ Exact 4f804f26d1d9a4b62d7239fb37308a1308d023b4, run 48302610841 terminal SUCCESS
 ## B01.6b array storage candidate
 
 Dynamic array registry and native per-identity memory/virtual tables. Default four arrays; opt-in 16, each 4096 elements; explicit total bound 16384 default or 65536 opt-in. The original code bounded each array, not all arrays together at 4096. No language-visible heap, no change to nine locals/four parameters. Native parity, bounds and disjointness gate prepared: 75 builds / 310 executions / 8 rejects per compiler, not yet run. Only SUTLAC active, MANTI/OCAK/GPU deferred. Ledger 292/2700 unchanged.
+
+## B01.6b hosted acceptance
+
+Exact a342b5a3e365d4cc6b9cd4d1ec0a273ea36f9a8e, run 48303334771 SUCCESS. GCC 148301136522 and Clang 148301136938 each report 75 builds / 310 executions / 8 rejects PASS; 928 V116 paired inputs PASS; FULL_SELFHOST NOT_RUN. No performance credit.
+
+## B01.6c wide stack-local candidate
+
+Opt-in FIRIN_LOCAL_LIMIT=31; default 9 unchanged. Isolated scalar stack emitter, explicit --no-opt only; logical locals separate from physical register bank, distinct main array and callee frames, checked calls and branches. Prepared 23 builds / 98 actual ELF executions / 4 rejects per compiler, not yet executed. No optimized wide path, general heap or expanded argument ABI. SUTLAC only, frozen 292/2700 unchanged.
