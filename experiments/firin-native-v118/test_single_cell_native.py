@@ -45,13 +45,13 @@ def main():
                             for n,i in ((0,0),(1,0),(7,2),(2,7),(16,0),(0,MASK)):
                                 v,t=rng.getrandbits(64),rng.getrandbits(64)
                                 args=(n,w,k,v,i,t)
-                                assert status(new,pack(args))==status(old,pack(args))==expected(length,op,same,*args),args
+                                assert status(new,pack(list(args)))==status(old,pack(list(args)))==expected(length,op,same,*args),args
                                 checks+=1
                     # Huge counts are checked against independent modular formula,
                     # not the intentionally linear no-opt interpreter.
                     for v in (0,1,2,MASK,1<<63):
                         args=(MASK,0,0,v,0,7)
-                        assert status(new,pack(args))==expected(length,op,same,*args),args
+                        assert status(new,pack(list(args)))==expected(length,op,same,*args),args
                         checks+=1
                     for k in range(48):
                         assert status(new,b'x'*k)==status(old,b'x'*k)==(74,b'',b'')
