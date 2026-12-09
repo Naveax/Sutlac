@@ -7687,7 +7687,7 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[j],"--floor-v116-period8"))v116_floor=10;
         else if(!strcmp(argv[j],"--floor-v116-period16"))v116_floor=11;
         else if(!strcmp(argv[j],"--floor-v116-period-adapt8"))v116_floor=12;
-        else if(!strcmp(argv[j],"--floor-v116-period-adapt12"))v116_floor=13;
+        else if(!strcmp(argv[j],"--floor-v116-period-adapt12")){v116_floor=13;v128_floor_mask=0;}
         else if(!strcmp(argv[j],"--floor-v116-period-adapt12-mask128")){v116_floor=13;v128_floor_mask=1;}
         else if(!strcmp(argv[j],"--floor-v116-period-cost12"))v116_floor=14;
         else if(!strcmp(argv[j],"--floor-v117-reverse"))v116_floor=15;

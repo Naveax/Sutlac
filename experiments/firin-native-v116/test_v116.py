@@ -81,5 +81,15 @@ def main():
                 a,_=comp(text,'old_disabled',flags,old);b,log=comp(text,'new_disabled',[*flags,mode,'--floor-v116-stats'])
                 assert b'V116_REPORT sites=0' in log and a.read_bytes()==b.read_bytes();equal+=1
         if ('-adapt' in mode or '-cost' in mode):assert checks==928+13*(75+8),(mode,checks)
+        if mode=='--floor-v116-period-adapt12-mask128':
+            text=fixture('largegold')
+            oldmode='--floor-v116-period-adapt12'
+            for flags in (['--auto-v109'],['--auto-v109','--bench-kernel']):
+                a,_=comp(text,'mask128_single',[*flags,mode])
+                b,_=comp(text,'mask128_last',[*flags,oldmode,mode])
+                assert a.read_bytes()==b.read_bytes();equal+=1
+                a,_=comp(text,'adapt12_single',[*flags,oldmode])
+                b,_=comp(text,'adapt12_last',[*flags,mode,oldmode])
+                assert a.read_bytes()==b.read_bytes();equal+=1
         print('V116_NATIVE_REPORT',mode,checks,'paired inputs PASS compiled',compiled,'byte_equal',equal,flush=True)
 if __name__=='__main__':main()
