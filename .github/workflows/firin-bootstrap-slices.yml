@@ -34,3 +34,6 @@ jobs:
           "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-slices
           python3 experiments/firin-selfhost-seed/test_bootstrap_slices.py /tmp/firin-slices
           python3 experiments/firin-selfhost-seed/test_typed_stack.py /tmp/firin-slices
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-wide
+          python3 experiments/firin-bootstrap-b01/test_stack_locals.py /tmp/firin-slices /tmp/firin-wide
+          python3 experiments/firin-selfhost-seed/test_wide_cache_and_emitter.py /tmp/firin-slices /tmp/firin-wide
