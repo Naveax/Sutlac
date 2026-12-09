@@ -557,3 +557,48 @@ acceptance. A tar artifact preserves mode bits. Python remains a test
 and initial seed/build orchestration tool; standalone native integrated
 driver, full language parity, ownership, production and frozen 5x
 remain open.
+
+Twentieth slice accepted: af2fc23d6fa570cb96bf2c696875c26955d2cd96,
+run 48328827680 GCC/Clang SUCCESS. Each of twelve mode/configuration
+pairs: three pinned rebuilds, 29 CLI native programs, 12 rejects,
+exclusive output race PASS. Each of four compiler configurations:
+36 holdout programs, 216 inputs, 648 native executions. Artifacts
+GCC 16295244579 (tar SHA256 84f0f11a3f58f29144504838bf352477e820e2f9663320ea04ef968e98ded143)
+Clang 16296024901 (tar SHA256 eeb3b09a57fdc208c8bb36afe479e39e45b6a37f5eb32f5815bb2f70c8ff7e0c).
+Same-host diagnostic, GCC normal, Xeon 6975P-C:
+Stage0 scalar/live/selfhost ELF 1269/1136/1256 bytes;
+runtime median 1373430/1366057/1621615 ns; compile median
+1030873/1002376/20808615 ns. Full CLI wall includes verification,
+framing, separate processes and publication. Not frozen 5x acceptance.
+
+## Twenty-first slice candidate: register homes and modulo fusion
+
+emit_bootstrap_registers.stc is an opt-in successor to the pinned
+emitter. After independent IR validation, count main-body LOAD,
+declaration and STORE references per local, assign up to three
+highest-score locals (minimum two references, deterministic lower-ID
+tie break) to r13..r15. Distinct fixed homes, no live-range aliasing.
+Only main uses these registers; generated function bodies never touch
+them, r12 remains the array arena base, Linux syscalls preserve them.
+Initialization prefix and branch restrictions remain unchanged.
+LOAD and STORE retain eight-byte padded slots, stack expressions
+unchanged. No general CFG allocator, register spilling, or function
+register allocation claimed.
+
+For an adjacent literal right operand of validated unsigned remainder
+that is a nonzero power of two <= 2^31, omit the constant push and
+replace the guarded DIV path with AND qword [rsp], imm32 (divisor-1).
+The mask is nonnegative and sign extension is exact. LHS evaluation
+and earlier effects stay in order. Neither the literal nor remainder
+can be a valid branch entry (nonempty incoming stack). Update size
+and subsequent offsets in the sizing pass. Zero, dynamic and other
+divisors retain original guarded path and exit 75 semantics.
+
+test_bootstrap_registers.py builds the candidate via accepted Stage3
+and Stage0, uses the candidate to rebuild itself twice, compares
+binary equality and independently validates native behavior, exact
+encoding reductions, actual register opcodes, malformed branch
+targets, call custody and randomized holdout. Two 100000-iteration
+same-module diagnostics, 31 raw process-wall samples per emitter.
+Existing recovery bundle, pins and all historical paths are retained.
+No new production or frozen rival performance claim.
