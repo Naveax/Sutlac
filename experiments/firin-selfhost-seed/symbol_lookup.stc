@@ -1,0 +1,75 @@
+array key[64]
+let n=input64
+let k=input64
+let i=0
+let j=0
+let len=0
+let c=0
+let same=0
+let found=18446744073709551615
+let err=0
+if 4096<n
+set err=65
+end
+if k==0
+set err=65
+end
+if 64<k
+set err=65
+end
+if err==0
+while j<k
+set c=input64
+if 255<c
+set err=65
+end
+set key[j]=c
+set j=j+1
+end
+end
+while i<n
+if err==0
+set len=input64
+if len==0
+set err=65
+end
+if 64<len
+set err=65
+end
+if err==0
+set same=0
+if len==k
+set same=1
+end
+set j=0
+while j<len
+set c=input64
+if 255<c
+set err=65
+end
+if same==1
+if key[j]!=c
+set same=0
+end
+end
+set j=j+1
+end
+if same==1
+if found!=18446744073709551615
+set err=65
+else
+set found=i
+end
+end
+end
+end
+if err!=0
+set i=n
+else
+set i=i+1
+end
+end
+if err==0
+write64 found
+end
+exit err
