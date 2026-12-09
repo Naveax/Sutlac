@@ -202,3 +202,22 @@ Data zeroed on release and allocation. Explicit framing; no transaction
 rollback across commands. Independent interval oracle (no shared bitmap).
 This remains a fixed-capacity arena, not OS heap or static ownership.
 Frozen five-rival acceptance unchanged.
+
+Seventh slice accepted: exact 163f270c64a5fc9214cf734735fee9357b8449ba,
+run 48315490003 both GCC/Clang SUCCESS. Normal and sanitized compiler
+each: 36 ABI builds, 474 cases, 5 rejects; each wide mode 53 arena
+streams, 11861 operations, 12 rejects. Compile-time invalid ABI build
+guard also passed. No general heap or static ownership acceptance.
+
+## Eighth slice candidate: expression pipeline
+
+Actual SUTLAC programs form lexer_ascii.stc -> parse_expression_tokens.stc
+-> emit_postfix_elf.stc -> native Linux ELF. Lexer output is framed by
+EOF, parser receives successful token stream only and emits count plus
+(opcode,operand) pairs. Grammar supports unsigned decimal u64, grouping,
+left-associative +,-,*,^ (precedence * then +/- then ^); no unary, division,
+variables, calls or statements yet. Checked source positions and bounds.
+Emitter independently verifies stack depth and opcodes before publication,
+emits actual mov/push/pop/arithmetic instructions and a checked stdout
+write. Framing/launching files remain external. Independent Python AST
+oracle and malformed/boundary tests. Not general compiler self-hosting.
