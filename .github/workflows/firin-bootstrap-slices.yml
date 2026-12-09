@@ -67,6 +67,8 @@ jobs:
           "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=8 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-fsource
           python3 experiments/firin-selfhost-seed/test_function_source.py /tmp/firin-fsource
           python3 experiments/firin-selfhost-seed/test_control_module.py /tmp/firin-fsource
+          python3 experiments/firin-selfhost-seed/test_control_module.py /tmp/firin-fsource emit_control_module_peephole
+          python3 experiments/firin-selfhost-seed/test_module_peephole.py /tmp/firin-fsource
       - name: Sanitized actual wide-local compiler
         shell: bash
         run: |
@@ -89,3 +91,5 @@ jobs:
           "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=8 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-fsource-san
           python3 experiments/firin-selfhost-seed/test_function_source.py /tmp/firin-fsource-san
           python3 experiments/firin-selfhost-seed/test_control_module.py /tmp/firin-fsource-san
+          python3 experiments/firin-selfhost-seed/test_control_module.py /tmp/firin-fsource-san emit_control_module_peephole
+          python3 experiments/firin-selfhost-seed/test_module_peephole.py /tmp/firin-fsource-san
