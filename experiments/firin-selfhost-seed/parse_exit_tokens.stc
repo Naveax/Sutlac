@@ -1,0 +1,69 @@
+let k=input64
+let pos=input64
+let len=input64
+let v=input64
+let err=0
+let result=0
+let endpos=0
+if k!=1
+set err=65
+end
+if len!=4
+set err=65
+end
+if v!=1702390132
+set err=65
+end
+if 4092<pos
+set err=65
+end
+if err==0
+set endpos=pos+4
+set k=input64
+set pos=input64
+set len=input64
+set v=input64
+if k!=2
+set err=65
+end
+if pos<endpos
+set err=65
+end
+if len==0
+set err=65
+end
+if 4096<pos
+set err=65
+else
+if 4096-pos<len
+set err=65
+end
+end
+if err==0
+set result=v
+set endpos=pos+len
+set k=input64
+set pos=input64
+set len=input64
+set v=input64
+if k!=0
+set err=65
+end
+if len!=0
+set err=65
+end
+if v!=0
+set err=65
+end
+if pos<endpos
+set err=65
+end
+if 4096<pos
+set err=65
+end
+end
+end
+if err==0
+write64 result
+end
+exit err
