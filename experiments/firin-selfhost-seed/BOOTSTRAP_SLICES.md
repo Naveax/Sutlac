@@ -640,3 +640,47 @@ holdout programs, self-rebuild equality and same-host 31-sample
 diagnostics for divisors 3, 1009 and 2147483647. No new public
 compiler bundle or pin change. Full compiler acceptance requires
 the exact hosted CI. No five-rival acceptance claim.
+
+Twenty-second slice accepted: f41f741db871d4aa5401150541de24d7bb581770,
+run 48331593859 GCC/Clang SUCCESS normal and sanitized compiler.
+Each of four configurations: 118 divisors, 5068 paired native
+cases, 39 holdout programs, 4 malformed rejects. Reciprocal emitter
+22464 bytes, Stage2/3 SHA256
+ebe1e3c9af14ff8a7dcf32fb940120cc0094faf9cebc7ef27b94ab8994f76ddf.
+Normal GCC median ns (registers -> reciprocal):
+d=3 1189985 -> 997455; d=1009 1297206 -> 1046409;
+d=2147483647 1236165 -> 1019779.
+Normal Clang: 1543941 -> 1285732; 1528997 -> 1294509;
+1526680 -> 1280518. ELF 1160 -> 1176 bytes.
+Internal same-host diagnostic, not frozen five-rival acceptance.
+
+## Twenty-third slice candidate: per-function callee register homes
+
+emit_bootstrap_callee_registers.stc is derived from the already
+accepted main-register emitter (not dependent on the reciprocal
+candidate). Score each verified body separately, assign up to three
+distinct mutable local homes to r13..r15, keep immutable parameters
+at their existing stack positions. Each function pushes precisely
+the selected callee registers after its private frame allocation,
+and returns by popping the result to rax, restoring saved registers
+in reverse order, then leave/ret. No extra save instructions when
+no home is assigned. Main requires no caller preservation.
+r12 continues to hold the array arena. No live-range aliasing or
+caller-saved scratch-register allocation claimed.
+
+Select homes only after body validation; adjust all offsets in that
+body for the extra prologue and account for epilogue size before
+sizing the next body. Existing same-body branch target constraints,
+declaration prefix, private parameter ABI and final return rules
+stay unchanged. Prior power-of-two modulo fusion stays enabled.
+Reciprocal and callee-home paths remain independent until combined
+verification is available.
+
+test_bootstrap_callee_registers.py checks zero through three saved
+homes, actual native push/pop encodings, nested calls and preserved
+caller values, loops, branches, break/continue, array and modulo
+coexistence, 65 randomized nested-loop programs with five independent
+inputs each, malformed IR and exact self-rebuild. Diagnostic runtime
+compares the same module and same host with 31 raw samples per
+emitter. A speedup is not assumed. No general CFG register allocator
+or production/frozen performance acceptance claim.
