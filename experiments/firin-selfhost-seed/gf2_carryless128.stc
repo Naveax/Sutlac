@@ -1,0 +1,19 @@
+let a=input64
+let b=input64
+let hi=0
+let lo=0
+let rlo=0
+let rhi=0
+set lo=a
+while b!=0
+if b%2==1
+set rlo=rlo^lo
+set rhi=rhi^hi
+end
+set hi=shl64(hi,1)^shr64(lo,63)
+set lo=shl64(lo,1)
+set b=shr64(b,1)
+end
+write64 rlo
+write64 rhi
+exit 0
