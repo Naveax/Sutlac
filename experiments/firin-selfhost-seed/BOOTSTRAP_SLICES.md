@@ -484,3 +484,39 @@ tokens, five identifiers longer than eight bytes; emit_array_module
 one shift builtin use. Source, token/IR capacity and exact identifier
 handling, modulo and shifts must be addressed for compiler component
 rebuilds. No full self-host claim.
+
+Eighteenth slice accepted: exact 424f2cc65509e2d08c44396ed1d962aa57aaa864,
+run 48326286351 GCC/Clang SUCCESS normal and sanitized compiler.
+Each of three modes: 91 native array programs, 36 rejects; 344
+component bootstrap oracle cases, 9 lexer rejects. Repeated lexer
+3720 bytes and SHA256 c509f6f21a1684b4c081ea2935194693d7d1f184eaec177e3933bbe63620441d
+in all configurations. Parser and emitter rebuilds NOT_RUN.
+
+## Nineteenth slice candidate: expanded three-component bootstrap
+
+FIRIN_ELEMENT_LIMIT defaults to 4096, experimental 8192 requires
+wide locals. Old array and optimizer policy retained. New isolated
+lexer_bootstrap accepts 16384 source bytes and 16-byte ASCII names.
+Short identifier value encoding is unchanged; long identifiers use
+a per-source intern ID with bit 63 set, assigned only after exact
+equality of both packed eight-byte segments. No prefix or hash
+collision. This token protocol requires a successful lexer and
+cannot be used to compare identifiers across source streams.
+
+parse_bootstrap_module and emit_bootstrap_module support 8192 token
+capacity (including EOF), at most 8191 IR operations, 16 arrays of
+1..8192 words, existing local/function/stack and control-flow
+invariants. Modulo opcode 24 uses unsigned div with exit 75 on zero.
+Literal shift opcodes 25/26 accept 0..63, main only, no dynamic count.
+Parser validates complete literal shift syntax and emitter validates
+opcode, body and operand independently. Native 64-bit shift matches
+wrapping unsigned semantics. Existing parser/emitter remain unchanged.
+
+test_full_bootstrap_slice.py compiles all three components with
+Stage0, builds Stage2 from Stage1, builds Stage3 with Stage2, compares
+all three Stage2/Stage3 binaries, tests valid sources against
+independent Python lex/result oracles and verifies malformed IR/source
+rejection. Candidate only until exact hosted results. Python still
+orchestrates framed component processes. No complete historical
+language, standalone integrated driver, generalized ownership,
+production or independent frozen five-rival acceptance claim.
