@@ -82,3 +82,11 @@ Exact head 1aa07f84e162f47b79c29c32f4750d50fab7fdf3, run 48301930957, GCC job 14
 ## B01.6a function registry candidate
 
 Dynamic checked function registry; function identities remain numeric and parser borrows a record only inside one definition. Post-parse template, IPA summary and call-closure tables allocated by actual function count (minimum one zeroed sentinel). New opt-in FIRIN_FUNCTION_LIMIT range 16..64; default 16, AMAX/VMAX/CMAX/IMAX defaults unchanged. Function capacity gate includes 90 builds, 396 real program executions, 6 negative cases per compiler; no execution claimed before exact CI. Full B01.6 remains open for variable/argument/array/frame constraints. GPU/OCAK/MANTI deferred. Frozen 292/2700 independent acceptance unchanged.
+
+## B01.6a hosted acceptance (scoped)
+
+Exact 4f804f26d1d9a4b62d7239fb37308a1308d023b4, run 48302610841 terminal SUCCESS. Raw GCC 148298592113 and Clang 148298592541 each 90 builds / 396 executions / 6 rejects PASS, V116 928 paired inputs PASS, FULL_SELFHOST NOT_RUN. Opt-in 64 functions accepted in tested matrix. No new performance acceptance.
+
+## B01.6b array storage candidate
+
+Dynamic array registry and native per-identity memory/virtual tables. Default four arrays; opt-in 16, each 4096 elements; explicit total bound 16384 default or 65536 opt-in. The original code bounded each array, not all arrays together at 4096. No language-visible heap, no change to nine locals/four parameters. Native parity, bounds and disjointness gate prepared: 75 builds / 310 executions / 8 rejects per compiler, not yet run. Only SUTLAC active, MANTI/OCAK/GPU deferred. Ledger 292/2700 unchanged.

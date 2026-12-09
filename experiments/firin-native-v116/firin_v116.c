@@ -28,7 +28,13 @@
 #if FIRIN_FUNCTION_LIMIT < 16 || FIRIN_FUNCTION_LIMIT > 64
 #error "FIRIN_FUNCTION_LIMIT must be in 16..64"
 #endif
-enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=FIRIN_FUNCTION_LIMIT, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
+#ifndef FIRIN_ARRAY_LIMIT
+#define FIRIN_ARRAY_LIMIT 4
+#endif
+#if FIRIN_ARRAY_LIMIT < 4 || FIRIN_ARRAY_LIMIT > 16
+#error "FIRIN_ARRAY_LIMIT must be in 4..16"
+#endif
+enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=FIRIN_FUNCTION_LIMIT, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=FIRIN_ARRAY_LIMIT, ELEMENTMAX=4096, ARRAY_TOTAL_LIMIT=ARRAYMAX*ELEMENTMAX };
 enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ, WRITE, EXIT, CALL, RET, END_BODY, BCON, CAST, ALOAD, ASTORE, SHL64, SHR64 };
 enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
@@ -42,8 +48,9 @@ static unsigned char *src, *code, elf[HDR];
 static size_t code_capacity;
 static char names[VMAX][64];
 static enum Type local_types[VMAX];
-static struct {char name[64];size_t length,offset;} arrays[ARRAYMAX];
-static size_t narr, elements;
+typedef struct {char name[64];size_t length,offset;} FirinArray;
+static FirinArray *arrays;
+static size_t narr,elements,array_capacity;
 static int find_array(const char *s){for(size_t i=0;i<narr;i++)if(!strcmp(s,arrays[i].name))return (int)i;return -1;}
 static Ins *main_ir, *ir;
 static size_t main_ir_capacity;
@@ -250,6 +257,14 @@ static void array_declarations(void){
         if(!digit(src[pos]))fail("array length must be literal");
         while(digit(src[pos])){unsigned v=src[pos++]-'0';if(count>(ELEMENTMAX-v)/10)fail("array length limit");count=count*10+v;}
         if(!count||!take("]"))fail("invalid array length");
+        if(count>ARRAY_TOTAL_LIMIT-elements)fail("aggregate array element limit");
+        void *grown;size_t capacity;
+        enum FirinBufferResult r=firin_buffer_reserve(arrays,array_capacity,narr+1,
+                                                       ARRAYMAX,sizeof(*arrays),&grown,&capacity);
+        if(r==FIRIN_BUFFER_OOM)fail("array allocation failed");
+        if(r!=FIRIN_BUFFER_OK)fail("array count limit");
+        arrays=grown;array_capacity=capacity;
+        arrays[narr]=(FirinArray){0};
         strcpy(arrays[narr].name,s);arrays[narr].length=count;arrays[narr++].offset=FRAME+elements*8;elements+=count;
         eol();blanks();
     }
@@ -5948,7 +5963,7 @@ static uint64_t *native_imms;
  * No memory operation is moved across any other effect. */
 enum { MEM_FACTS=32 };
 typedef struct {unsigned index,value;} MemFact;
-static MemFact mem_fact[ARRAYMAX][MEM_FACTS];
+static MemFact (*mem_fact)[MEM_FACTS];
 static unsigned char *native_known;
 static uint64_t *native_literal;
 static unsigned mem_removed,mem_stores,mem_loads;
@@ -5961,7 +5976,7 @@ static unsigned mem_removed,mem_stores,mem_loads;
  * rejects the entire speculative plan before code emission. */
 typedef struct {unsigned key,value,stamp,checked,cached;} VirtualKey;
 typedef struct {unsigned index,other,guard,select;} VirtualAccess;
-static VirtualKey virtual_keys[ARRAYMAX][2];
+static VirtualKey (*virtual_keys)[2];
 static VirtualAccess *virtual_access;
 static int virtual_try,virtual_active;
 static unsigned virtual_loads,virtual_stores,virtual_guards,virtual_selects,virtual_forwarded,virtual_stable_skips;
@@ -6521,9 +6536,9 @@ static unsigned native_build_plan(int reuse){
     native_workspace_begin();
     unsigned env[VMAX]={0},st[SMAX],d=0;sn=0;
     memset(native_ssa,0,native_capacity*sizeof(*native_ssa));
-    memset(native_known,0,native_capacity*sizeof(*native_known));memset(mem_fact,0,sizeof(mem_fact));
+    memset(native_known,0,native_capacity*sizeof(*native_known));memset(mem_fact,0,(narr?narr:1)*sizeof(*mem_fact));
     mem_removed=mem_stores=mem_loads=0;
-    memset(virtual_keys,0,sizeof(virtual_keys));memset(virtual_access,0,native_capacity*sizeof(*virtual_access));
+    memset(virtual_keys,0,(narr?narr:1)*sizeof(*virtual_keys));memset(virtual_access,0,native_capacity*sizeof(*virtual_access));
     virtual_loads=virtual_stores=virtual_guards=virtual_selects=virtual_forwarded=virtual_stable_skips=0;
     memset(reuse_cache,0,sizeof(reuse_cache));reuse_hits=reuse_cancel=reuse_dead=0;
     identity_factor=identity_square=identity_cross=0;
@@ -6877,6 +6892,7 @@ static void native_workspace_end(void){
     free(v92_seen);v92_seen=NULL;
     free(v92_pos);v92_pos=NULL;
     free(v92_region);v92_region=NULL;
+    free(mem_fact);mem_fact=NULL;free(virtual_keys);virtual_keys=NULL;
     if(native_capacity)shared_values_end();
     native_capacity=0;
 }
@@ -6912,7 +6928,9 @@ static void native_workspace_begin(void){
         {capacity,sizeof(*v92_ready),NULL},
         {capacity,sizeof(*v92_seen),NULL},
         {capacity,sizeof(*v92_pos),NULL},
-        {capacity,sizeof(*v92_region),NULL}
+        {capacity,sizeof(*v92_region),NULL},
+        {narr?narr:1,sizeof(*mem_fact),NULL},
+        {narr?narr:1,sizeof(*virtual_keys),NULL}
     };
     if(!firin_group_allocate(slots,sizeof(slots)/sizeof(*slots))){
         shared_values_end();fail("native workspace allocation failed");
@@ -6941,6 +6959,7 @@ static void native_workspace_begin(void){
     v92_seen=slots[21].data;
     v92_pos=slots[22].data;
     v92_region=slots[23].data;
+    mem_fact=slots[24].data;virtual_keys=slots[25].data;
     native_capacity=capacity;
 }
 static int native_ssa_generate(void){
@@ -7937,5 +7956,5 @@ int main(int argc,char **argv){
         v108_enabled=gf2_v108&&optimize&&direct_regs&&strength_reduce;
         optimize=0; /* isolate new shift IR from legacy optimizers */
     }v99_policy();v97_summarize();if(v97_rewritten)verify();inline_ir();verify();v96_cfg();if(dump_ssa)ssa_dump_all();generate();free(calls);calls=NULL;ncalls=call_capacity=0;native_workspace_end();if(v121_cell_stats)fprintf(stderr,"V121_CELL sites=%u\n",v121_cell_sites);if(v120_dual_stats)fprintf(stderr,"V120_DUAL sites=%u\n",v120_dual_sites);if(v119_xor_stats)fprintf(stderr,"V119_XOR sites=%u\n",v119_xor_sites);if(v119_xor_stats&&v119_xor_sse2)fprintf(stderr,"V119_XOR_SSE2 sites=%u\n",v119_xor_sse2_sites);if(v118_affine_stats)fprintf(stderr,"V118_AFFINE sites=%u virtual=%u\n",v118_affine_sites,v118_affine_sites?1u:0u);if(v129_entry_stack_stats)fprintf(stderr,"V129_ENTRY_STACK sites=%u\n",v129_entry_stack_sites);if(v127_ssa_parity_stats)fprintf(stderr,"V127_SSA_PARITY sites=%u removed=%u\n",v127_ssa_sites,v127_ssa_removed);if(v126_xor_phase_stats)fprintf(stderr,"V126_XOR_PHASE sites=%u\n",v126_xor_phase_sites);if(v125_cayley_stats)fprintf(stderr,"V125_CAYLEY sites=%u\n",v125_cayley_sites);if(v124_mod_cycle_stats)fprintf(stderr,"V124_MOD_CYCLE sites=%u\n",v124_mod_cycle_sites);if(v123_signed_stats)fprintf(stderr,"V123_SIGNED sites=%u\n",v123_signed_sites);if(v116_field_stats)fprintf(stderr,"GF2_FIELD sites=%u table_bytes=%u masked=%d\n",v116_field_sites,v116_field_sites?(v116_gf2_near>=14?544u:v116_gf2_near==11?4096u:32768u):0u,v116_field_sites&&(v116_gf2_near==13||v116_gf2_near==15));if(v116_gf2_fuse_stats)fprintf(stderr,"GF2_FUSE groups=%u removed=%u\n",v116_gf2_groups,v116_gf2_fused);if(v116_gf2_stats)fprintf(stderr,"V116_GF2_NEAR sites=%u bytes=%u\n",v116_gf2_sites,v116_gf2_sites?V116_GF2_NEAR_BYTES/(v116_gf2_near==7?8u:(v116_gf2_near==5||v116_gf2_near==6)?4u:1u):0u);if(v116_stats)fprintf(stderr,"V116_REPORT sites=%u\n",v116_sites);if(v115_stats)fprintf(stderr,"V115_REPORT active=%d sites=%u slot_bytes=%u masked=%d\n",v115_active,v115_sites,v115_active?8u:0u,v115_active?v115_mask:0);if(v114_stats)fprintf(stderr,"V114_REPORT loops=%u bytes=%u proofs=%u min_degree=%u max_degree=%u\n",v114_loops,v114_bytes,v114_proofs,v114_loops?v114_min_degree:0,v114_max_degree);if(v113_stats)fprintf(stderr,"V113_REPORT selectors=%u budget_fallback=%u window_bytes=%u\n",v113_selectors,v113_budget_fallback,v111_bytes);if(v112_stats)fprintf(stderr,"V112_REPORT paths=%u bytes=%u masked=%d threshold=8\n",v112_paths,v112_code_bytes,v112_mask);if(v111_stats)fprintf(stderr,"V111_REPORT width=%u tables=%u bytes=%u\n",v111_window,v111_tables,v111_bytes);if(auto_v109_stats)fprintf(stderr,"V109_REPORT active=%d explicit=%d shift=%d gf2_loops=%u sparse_selectors=%u affine_loops=%u phase_loops=%u chains=%u direct=%u scalar=%u table=%u\n",v109_active,v109_explicit,v108_shift_seen,v108_loops,v109_gf2_sparse,v101_loops,v102_phases,v103_groups,v106_direct,v106_scalar,v106_table);if(gf2_v108_stats)fprintf(stderr,"V108_GF2 loops=%u table_bytes=%u emitted_bytes=%u shift_ir=%d\n",v108_loops,v108_table_bytes,v108_emitted,v108_shift_seen);if(adaptive_v106_stats)fprintf(stderr,"V106_REPORT direct=%u scalar=%u table=%u bytes=%u rejected=%u\n",v106_direct,v106_scalar,v106_table,v106_bytes,v106_rejected);if(compress_v105_stats)fprintf(stderr,"V105_REPORT tables=%u bytes=%u old_bytes=%u even=%u fallback=%u\n",v105_tables,v105_bytes,v105_old_bytes,v105_even,v105_fallback);if(power_v104_stats)fprintf(stderr,"V104_REPORT tables=%u table_bytes=%u zero_bias=%u\n",v104_tables,v104_table_bytes,v104_zero_bias);if(chain_v103_stats)fprintf(stderr,"V103_REPORT groups=%u fused=%u\n",v103_groups,v103_fused);if(phase_v102_stats)fprintf(stderr,"V102_PHASE_REPORT loops=%u bytes=%u\n",v102_phases,v102_bytes);if(recurrence_v101_stats)fprintf(stderr,"V101_RECURRENCE loops=%u runtime2=%u closed=%u bytes=%u\n",v101_loops,v101_runtime,v101_closed,v101_bytes);if(auto_v99_stats)fprintf(stderr,"V99_PIPELINE alloc_tried=%u alloc_accepted=%u cfg_removed=%u fusions=%u ipa_rewritten=%u ipa_direct=%u\n",v99_alloc_tried,v99_alloc_accepted,v99_cfg_removed,v99_fusions,v99_ipa_auto?v97_rewritten:0,v99_ipa_auto?v97_direct_calls:0);if(eq_v98_stats)fprintf(stderr,"V98_EQ searches=%u cache_hits=%u emitted=%u baseline_model_bytes=%u emitted_bytes=%u\n",v98_searches,v98_hits,v98_emitted,v98_old_bytes,v98_new_bytes);if(ipa_v97_stats)fprintf(stderr,"V97_IPA proved=%u rewritten=%u removed_ir=%u direct_calls=%u\n",v97_proved,v97_rewritten,v97_saved,v97_direct_calls);header();
-    int fd=open(argv[3],O_WRONLY|O_CREAT|O_EXCL,0700);if(fd<0)fail("cannot create new output");FILE *out=fdopen(fd,"wb");if(!out){close(fd);unlink(argv[3]);fail("output stream");}int ok=fwrite(elf,1,HDR,out)==HDR&&fwrite(code,1,n,out)==n;if(fclose(out))ok=0;release_ir();function_analysis_end();free(code);code=NULL;code_capacity=0;if(!ok){unlink(argv[3]);fail("output write");}return 0;
+    int fd=open(argv[3],O_WRONLY|O_CREAT|O_EXCL,0700);if(fd<0)fail("cannot create new output");FILE *out=fdopen(fd,"wb");if(!out){close(fd);unlink(argv[3]);fail("output stream");}int ok=fwrite(elf,1,HDR,out)==HDR&&fwrite(code,1,n,out)==n;if(fclose(out))ok=0;release_ir();function_analysis_end();free(arrays);arrays=NULL;narr=elements=array_capacity=0;free(code);code=NULL;code_capacity=0;if(!ok){unlink(argv[3]);fail("output write");}return 0;
 }

@@ -323,3 +323,11 @@ Exact head 1aa07f84e162f47b79c29c32f4750d50fab7fdf3, run 48301930957, GCC job 14
 ## B01.6a function registry candidate
 
 Source changes: dynamic parser Function registry, per-module templates, V97 summaries, and call-closure used flags, all with checked allocation. Default 16 functions, opt-in 64, no other policy raised. Prepared real native parent parity and deep call-chain gate (90 builds/396 executions/6 rejects per GCC or Clang). New scoped workflow step, no PR fan-out. Current exact prior run completed before new head; no duplicate CI. Main, V130, MANTI untouched; only SUTLAC active. Native acceptance pending for this change.
+
+## B01.6a hosted acceptance (scoped)
+
+Exact 4f804f26d1d9a4b62d7239fb37308a1308d023b4, run 48302610841 terminal SUCCESS. Raw GCC 148298592113 and Clang 148298592541 each 90 builds / 396 executions / 6 rejects PASS, V116 928 paired inputs PASS, FULL_SELFHOST NOT_RUN. Opt-in 64 functions accepted in tested matrix. No new performance acceptance.
+
+## B01.6b array storage candidate
+
+Dynamic array registry and native per-identity memory/virtual tables. Default four arrays; opt-in 16, each 4096 elements; explicit total bound 16384 default or 65536 opt-in. The original code bounded each array, not all arrays together at 4096. No language-visible heap, no change to nine locals/four parameters. Native parity, bounds and disjointness gate prepared: 75 builds / 310 executions / 8 rejects per compiler, not yet run. Only SUTLAC active, MANTI/OCAK/GPU deferred. Ledger 292/2700 unchanged.

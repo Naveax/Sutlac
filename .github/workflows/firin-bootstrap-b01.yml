@@ -61,5 +61,16 @@ jobs:
           "$CC" "${flags[@]}" -I "$(dirname "$src")" /tmp/firin-parent.c -o /tmp/firin-parent
           "$CC" "${flags[@]}" -DFIRIN_FUNCTION_LIMIT=64 "$src" -o /tmp/firin-functions64
           python3 experiments/firin-bootstrap-b01/test_function_capacity.py /tmp/firin-parent /tmp/firin-default /tmp/firin-functions64
+      - name: B01.6b native array capacity and memory identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=experiments/firin-native-v116/firin_v116.c
+          parent=4f804f26d1d9a4b62d7239fb37308a1308d023b4
+          flags=(-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2)
+          git show "$parent:$src" > /tmp/firin-array-parent.c
+          "$CC" "${flags[@]}" -I "$(dirname "$src")" /tmp/firin-array-parent.c -o /tmp/firin-array-parent
+          "$CC" "${flags[@]}" -DFIRIN_ARRAY_LIMIT=16 "$src" -o /tmp/firin-arrays16
+          python3 experiments/firin-bootstrap-b01/test_array_capacity.py /tmp/firin-array-parent /tmp/firin-default /tmp/firin-arrays16
       - name: Historical native floor regression
         run: python3 experiments/firin-native-v116/test_v116.py
