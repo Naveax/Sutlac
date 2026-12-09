@@ -51,6 +51,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_arena_blocks.py /tmp/firin-wide
           if "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -DFIRIN_ARGUMENT_LIMIT=16 -fsyntax-only experiments/firin-native-v116/firin_v116.c >/tmp/args-invalid.log 2>&1; then exit 1; fi
           grep -q "expanded arguments require wide locals" /tmp/args-invalid.log
+          python3 experiments/firin-selfhost-seed/test_expression_pipeline.py /tmp/firin-slices /tmp/firin-wide
       - name: Sanitized actual wide-local compiler
         shell: bash
         run: |
@@ -60,3 +61,4 @@ jobs:
           "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARGUMENT_LIMIT=16 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-args16-san
           python3 experiments/firin-bootstrap-b01/test_argument_capacity.py /tmp/firin-slices /tmp/firin-wide-san /tmp/firin-args16-san
           python3 experiments/firin-selfhost-seed/test_arena_blocks.py /tmp/firin-wide-san
+          python3 experiments/firin-selfhost-seed/test_expression_pipeline.py /tmp/firin-slices /tmp/firin-wide-san
