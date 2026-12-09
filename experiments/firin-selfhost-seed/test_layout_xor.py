@@ -1,6 +1,7 @@
 """Independent native record-layout and XOR interval gates."""
 import functools
 import operator
+import os
 import pathlib
 import random
 import subprocess
@@ -60,5 +61,24 @@ def main():
             for exe,data in [(a,b""),(a,pack(1,2)),(b,b""),(b,pack(1))]:
                 assert run(exe,data)==(74,b"")
             print("LAYOUT_XOR",mode,"layout",len(fields)+2,"xor",len(spans)+2,"PASS",flush=True)
+            emitter=pathlib.Path(td)/(mode+"_emit")
+            native=pathlib.Path(td)/(mode+"_native")
+            subprocess.run([cc,ROOT/"emit_binary_write.stc","-o",emitter,*flags],check=True,timeout=120)
+            count=0
+            for op in range(1,5):
+                for x,y in [(0,0),(MAX,1),(1,MAX),(MAX,MAX),(1<<63,2),*[(rng.getrandbits(64),rng.getrandbits(64)) for _ in range(80)]]:
+                    status,data=run(emitter,pack(op,x,y))
+                    assert status==0 and len(data)==264 and data[:4]==b"\x7fELF"
+                    assert run(emitter,pack(op,x,y))==(0,data)
+                    native.write_bytes(data);native.chmod(0o700)
+                    want=[x+y,x-y,x^y,x*y][op-1]&MAX
+                    assert run(native,b"")==(0,pack(want))
+                    count+=1
+            for data,status in [(pack(0,1,2),65),(pack(5,1,2),65),(pack(1,2),74)]:
+                assert run(emitter,data)==(status,b"");count+=1
+            p=subprocess.run([native],stdin=subprocess.DEVNULL,stderr=subprocess.PIPE,
+                             preexec_fn=lambda:os.close(1),timeout=5)
+            assert (p.returncode,p.stderr)==(74,b"");count+=1
+            print("FULL_WIDTH_ELF",mode,count,"PASS",flush=True)
     print("FULL_RECORDS NOT_RUN; OPTIMIZER_PORT NOT_RUN; FROZEN_5X NOT_RUN")
 if __name__=="__main__":main()
