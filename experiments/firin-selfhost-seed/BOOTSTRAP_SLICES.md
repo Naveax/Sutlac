@@ -520,3 +520,40 @@ rejection. Candidate only until exact hosted results. Python still
 orchestrates framed component processes. No complete historical
 language, standalone integrated driver, generalized ownership,
 production or independent frozen five-rival acceptance claim.
+
+Nineteenth slice accepted: b9c8093a3485ff1f542f536fa62cdfa51567723a,
+run 48327363366 GCC/Clang SUCCESS normal and sanitized compiler.
+Each of twelve matrix configurations: all three Stage2/Stage3
+components byte-identical, 101 oracle programs and 25 rejects.
+Identical across all configurations:
+lexer 4576 B 560f288c3ab133179c9798deee6404435af4c48cfced7b72529607e8929a5db7
+parser 25984 B e8fb7d552c315d7dffb6554cea558d0779bb79010ca78e9588ae800feb9dc380
+emitter 17680 B 2cd566d4c1a29b3b8f3194a93dbb3a07f968f71f0c87a63462213bbba83f73cf
+Bounded bootstrap grammar self-hosting achieved. Recovery seed retained.
+
+## Twentieth slice candidate: independent bootstrap CLI and bundle
+
+sutlac-bootstrap.sh uses the three pinned native compiler executables.
+It needs Bash, GNU coreutils and awk on Linux x86-64; no Python or
+Stage0 invocation during compilation. It snapshots and verifies all
+component bytes, frames a bounded 16384-byte source, checks each stage
+exit, limits time and output size, validates ELF length/magic, publishes
+an executable through exclusive hardlink creation in the output parent,
+and cleans the private temporary directory. Assumes trusted host tools
+and output parent; not an untrusted filesystem sandbox. No overwrite,
+including dangling symlink and existing directory. Component pins are
+deliberately version-specific. It does not execute generated programs.
+
+test_bootstrap_driver.py independently seeds Stage2, removes Stage1,
+then rebuilds Stage3 via the CLI and checks exact hashes, runtime
+behavior, failure handling and concurrent exclusive publication. Exports
+a manifest and provenance-bearing bundle only after the test gate.
+test_bootstrap_bundle_regression.py compares the exported bundle
+with Stage0 scalar/live code and independent Python oracle on held-out
+mixed array/function/control/modulo/shift programs. Raw compile and
+runtime timing recorded on the same host; compilation includes complete
+CLI overhead. These are diagnostic measurements, not the frozen 5x
+acceptance. A tar artifact preserves mode bits. Python remains a test
+and initial seed/build orchestration tool; standalone native integrated
+driver, full language parity, ownership, production and frozen 5x
+remain open.
