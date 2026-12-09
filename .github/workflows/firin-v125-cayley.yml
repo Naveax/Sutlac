@@ -1,0 +1,32 @@
+name: Firin v125 Cayley recurrence candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v118/cayley_recurrence.c'
+      - 'experiments/firin-native-v118/test_cayley_v125.py'
+      - '.github/workflows/firin-v125-cayley.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v125-cayley-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          "$CC" -std=c17 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined experiments/firin-native-v118/cayley_recurrence.c -o /tmp/r08-model
+          /tmp/r08-model
+          python3 experiments/firin-native-v118/test_cayley_v125.py
