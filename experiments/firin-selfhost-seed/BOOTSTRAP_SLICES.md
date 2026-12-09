@@ -733,3 +733,49 @@ Three diagnostic workloads (mixed, nested_calls, hybrid), 31 raw
 process-wall samples per backend, randomized order, exact CPU/SHA.
 No automatic selection, no default change, no general CFG allocator,
 no independent frozen five-rival acceptance.
+
+Twenty-fourth slice accepted for correctness: exact
+115776ceac3c2e589671c9b129b485115f2e4e0d, run 48333311184
+GCC/Clang SUCCESS normal/sanitized. Each of four configurations:
+636 four-backend immediate boundary cases, 306 four-backend holdout
+cases, 7 malformed rejects. Combined 23784 bytes, SHA256
+db97118d2d8f806e6a7af3ba48d78f0d6e1fa0d1a726b388fdcd8beac0b290c4.
+Immediate 23312 bytes, SHA256
+c1192472d16864a1f89141be426eed60dfe86bd7e6403dab4a14648cb3db9a53.
+Both Stage2/3 byte-identical. Normal GCC/Xeon median ns, order
+reciprocal/callee/combined/immediate:
+mixed 1280108/1497189/1380921/1297544;
+nested_calls 4461456/6453476/6443980/4252779;
+hybrid 4190239/5014558/4874886/3892674.
+Normal Clang/EPYC: mixed 1059464/1121007/1118493/1025532;
+nested_calls 5186970/4233125/4246735/4633263;
+hybrid 2977996/3290699/3263558/2935472.
+No global default selection justified, no frozen acceptance change.
+
+## Twenty-fifth slice candidate: direct local self-update
+
+emit_bootstrap_update.stc is based on the accepted immediate emitter.
+For validated LOAD v, literal q, fused ADD/SUB/XOR, STORE v at
+an empty-stack statement boundary, replace the three emitted
+eight-byte slots with a direct immediate update of the same local
+home. Only exact sign-extended imm32 and mutable initialized local
+targets are admitted; no declaration or parameter writes, no
+effectful expression, no reordering. Main uses its existing scored
+r13..r15 homes; functions keep their existing frame slots. For frame
+slot indices 0..15 use signed disp8 (-8 through -128), otherwise
+disp32. Slot size is eight or sixteen bytes, including padding for
+a wide slot assigned to a register. Size reduction 16 or 8 bytes.
+The first LOAD's offset remains the fused instruction address for
+branch entries; the internal literal, operator and STORE have
+nonempty incoming stack and cannot be legal branch targets.
+Independent verifier remains authoritative; offsets are updated
+before publishing ELF. Recovery emitters and pin manifest unchanged.
+
+test_bootstrap_update.py checks actual native opcode/operand bytes,
+2016 paired boundary cases across signed imm32 limits, register
+homes and private function displacement boundaries, 42 source
+programs, six malformed IR cases, Stage2/3 byte equality and
+independent Stage0-built emitter equality. Four 100000-iteration
+diagnostic workloads with 31 randomized raw process wall samples
+per backend. No universal speedup, general CFG allocator or
+frozen 5x acceptance claimed until evidence.
