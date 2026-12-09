@@ -312,9 +312,6 @@ static void verify(void){
 enum { TMAX=64, INLINE_BUDGET=256 };
 typedef struct { size_t count; Ins code[TMAX]; } Template;
 static Template templates[FMAX], sym[VMAX], eval[SMAX];
-static Ins expanded[IMAX];
-static size_t remap[IMAX+1];
-static unsigned char target[IMAX+1];
 static int total_op(enum Op op){return op==ADD||op==SUB||op==MUL||op==XOR||op==LT||op==EQ||op==NE;}
 static int template_for(size_t f){
     Function *fn=&funcs[f];size_t d=0;
@@ -336,45 +333,7 @@ static int template_for(size_t f){
     }
     return 0;
 }
-static size_t inline_body(Ins *body,size_t count,size_t *start){
-    size_t out=0,d=0,extra=0;memset(target,0,sizeof(target));target[*start]=1;
-    for(size_t i=0;i<count;i++)if(body[i].op==JZ||body[i].op==JMP)target[body[i].arg]=1;
-    for(size_t i=0;i<count;){
-        remap[i]=out;size_t consumed=0;
-        /* Only literal/local arguments can be substituted or discarded.
-         * Their evaluation is total, has no effects, and cannot mutate a local. */
-        for(size_t a=0;a<=AMAX&&i+a<count;a++){
-            if(a&&(target[i+a]||(body[i+a-1].op!=ICON&&body[i+a-1].op!=BCON&&body[i+a-1].op!=LOAD)))break;
-            Ins call=body[i+a];if(call.op!=CALL||funcs[call.arg].argc!=a)continue;
-            Template *t=&templates[call.arg];if(!t->count)continue;
-            size_t peak=0,depth=0;
-            for(size_t k=0;k<t->count;k++){
-                enum Op op=t->code[k].op;if(op==ICON||op==BCON||op==LOAD){depth++;if(depth>peak)peak=depth;}else if(op!=CAST)depth--;
-            }
-            if(d+peak>SMAX||out+t->count+count-i-a-1>IMAX)continue;
-            size_t growth=t->count>a+1?t->count-a-1:0;
-            if(extra+growth>INLINE_BUDGET)continue;
-            extra+=growth;
-            for(size_t k=0;k<t->count;k++){
-                Ins x=t->code[k];if(x.op==LOAD)x=body[i+x.arg];x.span=call.span;expanded[out++]=x;
-            }
-            consumed=a+1;d++;break;
-        }
-        if(consumed){i+=consumed;continue;}
-        Ins x=body[i++];expanded[out++]=x;
-        switch(x.op){
-        case ICON:case BCON:case LOAD:case READ:d++;break;
-        case ADD:case SUB:case MUL:case XOR:case MOD:case LT:case EQ:case NE:d--;break;
-        case CALL:d=d-funcs[x.arg].argc+1;break;
-        case STORE:case WRITE:case EXIT:case RET:case JZ:d--;break;
-        case ASTORE:d-=2;break;
-        case JMP:case END_BODY:case CAST:case ALOAD:case SHL64:case SHR64:break;
-        }
-    }
-    remap[count]=out;
-    for(size_t i=0;i<out;i++)if(expanded[i].op==JZ||expanded[i].op==JMP)expanded[i].arg=remap[expanded[i].arg];
-    *start=remap[*start];memcpy(body,expanded,out*sizeof(Ins));return out;
-}
+#include "../firin-bootstrap-b01/inline_workspace.h"
 /* V97 interprocedural affine summaries in Z/(2^64).
  * All reachable paths must terminate and be total. Explore forward
  * branches conservatively, requiring identical affine return on every

@@ -299,3 +299,7 @@ R11 48287928421 queued; no new CI. Count-sized SSA graph and liveness arrays, ch
 ## B01.4c native workspace ownership
 
 R11 48287928421 queued; no new CI. Shared SSA value/interval/order tables and 24 native plan arrays dynamically allocated by phase and count; transactional group allocator, checked native ID range, stable storage through rollback. GCC/Clang normal and ASan/UBSan helper 8200 checks each, 32800 total; exact blob hashes in ROADMAP.md. Parent native gate 80 cases/bootstrap prepared and unexecuted. No full compiler acceptance, no speed claim, IMAX/CMAX unchanged, canonical 292/2700. Main/V130/MANTI untouched.
+
+## B01.4d1 inliner scratch migration
+
+V128 run 48287928421 in progress; native GCC/Clang success, benchmark jobs active. No duplicate CI. Three static arrays removed; checked count-sized target/remap and budget-sized output, explicit sentinel and bounds. Exact local header tested against reconstructed parent and independent interpreter: GCC/Clang normal and ASan/UBSan 1001 each, 4004 total. 20 parent native cases/bootstrap prepared, unexecuted (local git DNS failure). Hashes in ROADMAP.md. Remaining legacy tables, IMAX, CMAX and frozen ledger 292/2700 unchanged. Main/V130/MANTI untouched.
