@@ -3636,6 +3636,44 @@ static void v124_runtime_cycle(unsigned ic,unsigned nb,unsigned tr,unsigned kr,u
     patch_near(sum_wrap,n);patch_near(key_wrap,n);patch_near(short_run,n);patch_near(wide,n);
     v124_mod_cycle_sites++;
 }
+/* Same exact recurrence with a literal divisor. RDI is scratch at
+ * an empty expression stack; no source local or pooled register uses
+ * it. Use the common guarded cycle engine and a compile-time reciprocal
+ * for the tail and all guard-rejected inputs. Only small nonpowers of
+ * two qualify, leaving all other constant lowering byte-identical. */
+static size_t v124_constant_cycle(size_t start){
+    if(!v124_mod_cycle||!optimize||!strength_reduce||!direct_regs||
+       start<prefix)return 0;
+    size_t p=start;uint64_t idx,lim,end64,t,key,m;
+    if(!read_ir(&p,ni,LOAD,&idx)||!read_ir(&p,ni,LOAD,&lim)||
+       !match_ir(&p,ni,LT,0)||!read_ir(&p,ni,JZ,&end64))return 0;
+    size_t end=(size_t)end64;
+    if(end<=p||end>=ni||idx==lim||!read_ir(&p,end,LOAD,&t)||
+       t==idx||t==lim||!read_ir(&p,end,LOAD,&key)||key==idx||key==t||
+       !match_ir(&p,end,XOR,U64)||!match_ir(&p,end,LOAD,idx)||
+       !match_ir(&p,end,ADD,U64)||!read_ir(&p,end,ICON,&m)||
+       m<3||m>10||(m&(m-1))==0||
+       !match_ir(&p,end,MOD,U64)||!match_ir(&p,end,STORE,t)||
+       !pair_increment(&p,end,idx)||!match_ir(&p,end,JMP,start)||p!=end)return 0;
+    if(local_types[idx]!=U64||local_types[lim]!=U64||local_types[t]!=U64||
+       local_types[key]!=U64)return 0;
+    for(size_t j=0;j<ni;j++)
+        if((ir[j].op==JZ||ir[j].op==JMP)&&ir[j].arg>start&&ir[j].arg<end)return 0;
+    unsigned ic=locals[idx],nb=locals[lim],tr=locals[t],kr=locals[key],mr=7;
+    rr(0x39,ic,nb);jump(0x83,end);
+    constant(mr,m);
+    v124_runtime_cycle(ic,nb,tr,kr,mr,end);
+    uint64_t reciprocal=UINT64_MAX/m+(UINT64_MAX%m==m-1);
+    constant(6,reciprocal);
+    size_t loop=n;
+    rr(0x31,tr,kr);rr(0x01,tr,ic);mov(0,tr);
+    OP(0x48,0xf7,0xe6);multiply_reg(2,mr);rr(0x29,tr,2);
+    mov(0,tr);rr(0x29,0,mr);
+    rex(tr,0);OP(0x0f,0x43);emit(0xc0|((tr&7)<<3));
+    small_imm(ic,0,1);rr(0x39,ic,nb);
+    size_t again=near_cond(0x82);patch_near(again,loop);
+    return end-start;
+}
 static size_t runtime_remainder_loop(size_t start){
     if(!optimize||!runtime_rem||!strength_reduce||!direct_regs||
        !hoist_invariants||start<prefix)return 0;
@@ -5458,6 +5496,7 @@ static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeo
         if(!function&&d==0){size_t count=v94_fused_loop(i);if(count){i+=count-1;continue;}}
         if(!function&&simd_v93&&d==0){size_t count=dynamic_reduce_loop(i);if(count){i+=count-1;continue;}}
         if(!function&&optimize&&vectorize&&d==0){size_t count=vector_loop(i);if(count){i+=count-1;continue;}}
+        if(!function&&d==0){size_t count=v124_constant_cycle(i);if(count){i+=count-1;continue;}}
         if(!function&&d==0){size_t count=runtime_remainder_loop(i);if(count){i+=count-1;continue;}}
         if(!function&&d==0){size_t count=small_state_loop(i);if(count){i+=count-1;continue;}}
         if(!function&&d==0){size_t count=dynamic_reduce_loop(i);if(count){i+=count-1;continue;}}

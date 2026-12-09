@@ -56,6 +56,33 @@ def main():
                 q=subprocess.run([ex],input=pack(args),capture_output=True,timeout=5)
                 assert (q.returncode,q.stdout,q.stderr)==want,(args,q,want)
                 checks+=1
+        # Literal counterpart keeps the input divisor live but unused
+        # by the recurrence. This exercises RDI scratch and all live outputs.
+        for m in (3,5,6,7,9,10):
+            text=SRC.replace('%m','%'+str(m))
+            ex,log=comp('const',[*BASE,OPT,STATS],text)
+            assert b'V124_MOD_CYCLE sites=1' in log,log
+            base,_=comp('const-base',BASE,text)
+            for trips in (0,1,255,256,257,1024):
+                for j in range(16):
+                    i=rng.getrandbits(64) if j%2 else rng.randrange(65536)
+                    n=min(MASK,i+trips);a=rng.getrandbits(63 if j%2==0 else 64);t=rng.getrandbits(64)
+                    args=(n,a,m,i,t);want=direct(*args)
+                    for exe in (ex,base):
+                        q=subprocess.run([exe],input=pack(args),capture_output=True,timeout=5)
+                        assert (q.returncode,q.stdout,q.stderr)==want,(m,args,exe,q,want)
+                    checks+=1
+            for j in range(32):
+                a=rng.getrandbits(60);n=MASK-a-15-rng.randrange(65536);i=rng.randrange(65536);t=rng.getrandbits(64)
+                args=(n,a,m,i,t);want=oracle(*args)
+                q=subprocess.run([ex],input=pack(args),capture_output=True,timeout=5)
+                assert (q.returncode,q.stdout,q.stderr)==want,(args,q,want)
+                checks+=1
+        for m in (0,1,2,4,8,11,257,65537):
+            text=SRC.replace('%m','%'+str(m))
+            a,_=comp('a',BASE,text);b,log=comp('b',[*BASE,OPT,STATS],text)
+            assert b'V124_MOD_CYCLE sites=0' in log and a.read_bytes()==b.read_bytes(),(m,log)
+            equal+=1
         # Strict matcher and disabled-mode preservation.
         for flags in ([],['--no-opt'],[*BASE,'--no-opt']):
             a,_=comp('a',flags);b,log=comp('b',[*flags,OPT,STATS])
