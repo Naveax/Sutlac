@@ -144,7 +144,7 @@ static void generate_stack_module(void){
         OP(0x48,0x81,0xec);imm(frame,4);
         for(unsigned k=0;k<map.used;k++)stackmem(0x89,12+k,save_base+k*8);
         for(size_t j=0;j<fn->argc;j++){
-            stackmem(0x8b,11,frame+8+528+j*8);
+            stackmem(0x8b,11,frame+8+ARG_BASE+j*8);
             if(map.reg[j])mov(map.reg[j],11);else stackmem(0x89,11,FRAME+map.slot[j]*8);
         }
         generate_stack_body(FRAME,frame,&map,save_base);
