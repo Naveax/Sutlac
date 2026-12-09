@@ -291,3 +291,7 @@ R11 48287928421 remains queued; no new CI. Per-body typed parser storage grown w
 ## B01.4a count-sized CFG storage
 
 R11 48287928421 queued; no duplicate CI. Verifier graph traversal and typed stack boundaries allocated by actual IR count; V96 per-instruction facts, queue, branch delta, remap and output storage consolidated into checked zeroed workspace with explicit normal/fallback release. No change to SSA, IMAX, CMAX or semantic policy. Actual local CFG workspace tests GCC/Clang normal and ASan/UBSan 10008 each, 40032 total; exact Git blob hashes in ROADMAP.md. V96 native integration not run; 20 parent parity checks/bootstrap prepared. No performance acceptance, canonical 292/2700 unchanged. Main/V130/MANTI untouched.
+
+## B01.4b SSA diagnostic workspace
+
+R11 48287928421 queued; no new CI. Count-sized SSA graph and liveness arrays, checked capacities and queue limits, per-body cleanup. Shared native sv/ai/alloc_order intentionally unchanged. Actual local capacity helper GCC/Clang normal and ASan/UBSan 81930 each (327720 total), source hashes in ROADMAP.md; not full SSA execution. Parent parity 25 cases/bootstrap prepared but unexecuted. No change to main/V130/MANTI, IMAX or 292/2700 ledger.

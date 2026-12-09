@@ -19,6 +19,7 @@ enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
 #include "../firin-bootstrap-b01/ir_storage.h"
 #include "../firin-bootstrap-b01/cfg_workspace.h"
+#include "../firin-bootstrap-b01/ssa_workspace.h"
 static unsigned char *src, *code, elf[HDR];
 static size_t code_capacity;
 static char names[VMAX][64];
@@ -545,10 +546,11 @@ typedef struct {
     unsigned in[SSA_SLOTS],out[SSA_SLOTS];
 } SSABlock;
 typedef struct {unsigned block,type;size_t order;} SSAValue;
-static SSABlock sb[IMAX+1];
-static SSAValue sv[SSA_MAX];
-static unsigned sl[IMAX+1],sq[IMAX+1],sn,sc;
-static unsigned char leader[IMAX+1];
+static SSABlock *sb;
+static SSAValue sv[SSA_MAX]; /* shared with native optimizer */
+static unsigned *sl,*sq,sn,sc;
+static unsigned char *leader;
+static FirinSsaSizes ssa_bounds;
 static int dump_ssa,dump_liveness,dump_allocation,ssa_native,ssa_schedule,ssa_schedule_stats,ssa_memory,ssa_forward=1,ssa_memory_stats,ssa_reuse,ssa_reuse_stats,ssa_identity,ssa_identity_stats,ssa_cost,ssa_cost_stats,auto_math,auto_math_stats,auto_target,auto_budget,ssa_virtual,ssa_virtual_stats,virtual_stable,virtual_stable_stats,auto_safe,auto_safe_stats,poly_block,poly_stats,matrix_jump,matrix_stats,micro_start,micro_stats,bench_ssa_tsc;
 static int invariant_cell=1, dynamic_reduce_simd=1;
 static int simd_v93,simd_v93_stats,fuse_v94,fuse_v94_stats,super_v95,super_v95_stats,cfg_v96,cfg_v96_stats;
@@ -559,10 +561,10 @@ enum { LIVE_USE_MAX=SSA_MAX*(AMAX+2)+2*(IMAX+1)*SSA_SLOTS,
        LIVE_PAIR_MAX=2000000 };
 typedef struct {unsigned block,next,edge;} LiveUse;
 typedef struct {unsigned from,next;} LivePred;
-static LiveUse lu[LIVE_USE_MAX];
-static LivePred lp[2*(IMAX+1)+1];
-static unsigned lu_head[SSA_MAX],lp_head[IMAX+1],ssa_live_in[IMAX+1],ssa_live_out[IMAX+1];
-static unsigned live_queue[IMAX+1],live_in_count[IMAX+1],live_out_count[IMAX+1];
+static LiveUse *lu;
+static LivePred *lp;
+static unsigned *lu_head,*lp_head,*ssa_live_in,*ssa_live_out;
+static unsigned *live_queue,*live_in_count,*live_out_count;
 static unsigned lu_count,lp_count,live_pairs;
 /* Conservative convex intervals over source-layout positions. Phi
  * definitions occur at block entry; phi uses at predecessor exit.
@@ -573,6 +575,36 @@ enum { ALLOC_REGS=5 };
 typedef struct {unsigned first,last,reg,spill;} AllocInterval;
 static AllocInterval ai[SSA_MAX];
 static unsigned alloc_order[SSA_MAX];
+/* Diagnostic graph ownership is per body. Native value/allocation tables
+ * remain shared at their original policy limit. No pointer is relocated
+ * while block traversal or liveness propagation is active. */
+static void ssa_workspace_end(void){
+    free(sb);sb=NULL;free(sl);sl=NULL;free(sq);sq=NULL;free(leader);leader=NULL;
+    free(lu);lu=NULL;free(lp);lp=NULL;free(lu_head);lu_head=NULL;free(lp_head);lp_head=NULL;
+    free(ssa_live_in);ssa_live_in=NULL;free(ssa_live_out);ssa_live_out=NULL;
+    free(live_queue);live_queue=NULL;free(live_in_count);live_in_count=NULL;
+    free(live_out_count);live_out_count=NULL;
+    ssa_bounds=(FirinSsaSizes){0};
+}
+static void ssa_workspace_begin(size_t count){
+    if(count>IMAX||!firin_ssa_sizes(count,VMAX,AMAX,&ssa_bounds)||
+       ssa_bounds.values>SSA_MAX||ssa_bounds.uses>LIVE_USE_MAX)
+        fail("SSA workspace limit");
+#define SSA_NEW(ptr,capacity) do{ \
+    (ptr)=firin_workspace_new((capacity),sizeof(*(ptr))); \
+    if(!(ptr)){ssa_workspace_end();fail("SSA workspace allocation failed");} \
+}while(0)
+    SSA_NEW(sb,ssa_bounds.blocks);SSA_NEW(sl,ssa_bounds.blocks);
+    SSA_NEW(sq,ssa_bounds.blocks);SSA_NEW(leader,ssa_bounds.blocks);
+    if(dump_liveness){
+        SSA_NEW(lu,ssa_bounds.uses);SSA_NEW(lp,ssa_bounds.preds);
+        SSA_NEW(lu_head,ssa_bounds.values);SSA_NEW(lp_head,ssa_bounds.blocks);
+        SSA_NEW(ssa_live_in,ssa_bounds.blocks);SSA_NEW(ssa_live_out,ssa_bounds.blocks);
+        SSA_NEW(live_queue,ssa_bounds.blocks);SSA_NEW(live_in_count,ssa_bounds.blocks);
+        SSA_NEW(live_out_count,ssa_bounds.blocks);
+    }
+#undef SSA_NEW
+}
 static void alloc_touch(unsigned id,unsigned at){
     if(!dump_allocation||sv[id].type>=SSA_EFFECT)return;
     if(at<ai[id].first)ai[id].first=at;
@@ -613,7 +645,7 @@ static unsigned allocation_plan(int report){
 }
 static void live_use(unsigned id,unsigned block,unsigned edge){
     if(!dump_liveness||sv[id].type>=SSA_EFFECT)return;
-    if(lu_count+1>=LIVE_USE_MAX)fail("liveness use limit");
+    if(lu_count+1>=ssa_bounds.uses)fail("liveness use limit");
     unsigned k=++lu_count;lu[k]=(LiveUse){block,lu_head[id],edge};lu_head[id]=k;
 }
 static void live_mark(unsigned id,unsigned b,unsigned out){
@@ -627,16 +659,16 @@ static void live_mark(unsigned id,unsigned b,unsigned out){
 }
 static void live_seed(unsigned id,unsigned b,unsigned *tail){
     if(b==sv[id].block||ssa_live_in[b]==id)return;
+    if(*tail>=ssa_bounds.blocks)fail("liveness queue limit");
     live_mark(id,b,0);live_queue[(*tail)++]=b;
 }
 static void live_report(void){
-    memset(lp_head,0,sizeof(lp_head));memset(ssa_live_in,0,sizeof(ssa_live_in));memset(ssa_live_out,0,sizeof(ssa_live_out));
-    memset(live_in_count,0,sizeof(live_in_count));memset(live_out_count,0,sizeof(live_out_count));
+    /* These per-body arrays were zero initialized at workspace entry. */
     lp_count=live_pairs=0;
     for(unsigned b=0;b<sc;b++)if(sb[b].reachable){
         for(size_t j=0;j<sb[b].ns;j++){
             unsigned to=(unsigned)sb[b].succ[j],k=++lp_count;
-            if(k>=sizeof(lp)/sizeof(*lp))fail("liveness predecessor limit");
+            if(k>=ssa_bounds.preds)fail("liveness predecessor limit");
             lp[k]=(LivePred){b,lp_head[to]};lp_head[to]=k;
         }
     }
@@ -660,7 +692,7 @@ static void live_report(void){
 }
 static const char *const ssa_ops[]={"icon","load","store","add","sub","mul","xor","mod","lt","eq","ne","jz","jmp","read","write","exit","call","ret","end","bcon","cast","aload","astore"};
 static unsigned ssa_node(unsigned block,size_t at,unsigned type,const char *op,uint64_t arg,const unsigned *inputs,size_t count){
-    if(sn+1>=SSA_MAX)fail("SSA value limit");
+    if(sn+1>=ssa_bounds.values)fail("SSA value limit");
     unsigned id=++sn;sv[id]=(SSAValue){block,type,at};
     if(dump_allocation&&type<SSA_EFFECT){
         unsigned point=block?(unsigned)(2*at+(!strcmp(op,"phi")?1:2)):0;
@@ -724,8 +756,7 @@ static void ssa_block(unsigned b,const Ins *body,const enum Type *types,size_t v
     memcpy(q->out,env,sizeof(env));q->done=1;
 }
 static void ssa_body(const Ins *body,size_t count,size_t vars,size_t argc,const enum Type *types,unsigned function){
-    memset(sb,0,sizeof(sb));memset(leader,0,sizeof(leader));sn=0;sc=1;
-    if(dump_liveness){memset(lu_head,0,sizeof(lu_head));lu_count=0;}
+    ssa_workspace_begin(count);sn=0;sc=1;lu_count=0;
     leader[0]=1;
     for(size_t j=0;j<count;j++){
         enum Op op=body[j].op;
@@ -733,7 +764,7 @@ static void ssa_body(const Ins *body,size_t count,size_t vars,size_t argc,const 
         if((op==JZ||op==JMP||op==RET||op==EXIT||op==END_BODY)&&j+1<count)leader[j+1]=1;
     }
     for(size_t j=0;j<count;j++){
-        if(leader[j]){if(sc>1)sb[sc-1].last=j;sb[sc++].first=j;}
+        if(leader[j]){if(sc>=ssa_bounds.blocks)fail("SSA block limit");if(sc>1)sb[sc-1].last=j;sb[sc++].first=j;}
         sl[j]=sc-1;
     }
     sb[sc-1].last=count;ssa_edge(0,1);
@@ -749,7 +780,7 @@ static void ssa_body(const Ins *body,size_t count,size_t vars,size_t argc,const 
     for(unsigned k=0;k<tail;k++){
         unsigned b=sq[k];for(size_t j=0;j<sb[b].ns;j++){
             unsigned to=(unsigned)sb[b].succ[j];sb[to].preds++;sb[to].sole=b;
-            if(!sb[to].reachable){sb[to].reachable=1;sq[tail++]=to;}
+            if(!sb[to].reachable){if(tail>=ssa_bounds.blocks)fail("SSA reach queue limit");sb[to].reachable=1;sq[tail++]=to;}
         }
     }
     fprintf(stderr,"{\"kind\":\"body\",\"function\":%u,\"locals\":%zu,\"argc\":%zu,\"ir_count\":%zu}\n",function,vars,argc,count);
@@ -766,6 +797,7 @@ static void ssa_body(const Ins *body,size_t count,size_t vars,size_t argc,const 
      * Worklist starts with all joins plus root; each block processed once. */
     tail=1;sq[0]=0;
     for(unsigned b=1;b<sc;b++)if(sb[b].reachable&&sb[b].preds>1){
+        if(tail>=ssa_bounds.blocks)fail("SSA join queue limit");
         ssa_block(b,body,types,vars);sq[tail++]=b;
     }
     for(unsigned k=0;k<tail;k++){
@@ -773,6 +805,7 @@ static void ssa_body(const Ins *body,size_t count,size_t vars,size_t argc,const 
             unsigned to=(unsigned)sb[b].succ[j];if(sb[to].done)continue;
             if(sb[to].preds!=1)fail("SSA unseeded join");
             memcpy(sb[to].in,sb[b].out,sizeof(sb[to].in));
+            if(tail>=ssa_bounds.blocks)fail("SSA work queue limit");
             ssa_block(to,body,types,vars);sq[tail++]=to;
         }
     }
@@ -792,6 +825,7 @@ static void ssa_body(const Ins *body,size_t count,size_t vars,size_t argc,const 
     if(dump_liveness)live_report();
     if(dump_allocation)(void)allocation_plan(1);
     fprintf(stderr,"{\"kind\":\"end_body\",\"blocks\":%u,\"values\":%u}\n",tail,sn);
+    ssa_workspace_end();
 }
 static void ssa_dump_all(void){
     for(size_t f=0;f<nfunc;f++)ssa_body(funcs[f].body,funcs[f].count,funcs[f].nlocals,funcs[f].argc,funcs[f].types,(unsigned)f);
