@@ -1,0 +1,15 @@
+let n = input64
+let i = 0
+let x = 1
+let total = 0
+while i < n
+    set x = x * 2862933555777941757 + 3037000493
+    if x < 9223372036854775808
+        set total = total + x
+    else
+        set total = total ^ x
+    end
+    set i = i + 1
+end
+write64 total
+exit 0

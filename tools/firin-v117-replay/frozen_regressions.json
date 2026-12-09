@@ -1,0 +1,59 @@
+{
+  "head": "cae583b7216b4210c0716eecb9272040c42815c2",
+  "scope": "first 11 of 14 artifacts, not full acceptance",
+  "rows": [
+    {
+      "case": "ipa_projection",
+      "n": "1024",
+      "bootstrap": "gcc",
+      "input": "0004000000000000951420abcd594ab4",
+      "historical": [
+        [
+          "Firin V109",
+          360,
+          431
+        ],
+        [
+          "Firin V99",
+          341,
+          431
+        ]
+      ],
+      "artifact_id": 16182330407,
+      "artifact_sha256": "821c0203c1c2da64ccd4891d9947efd10d9b3b0fd72550d5320f7ce0b8f651b2",
+      "cpu": "AMD EPYC 9V45 96-Core Processor"
+    },
+    {
+      "case": "dual_adjacent",
+      "n": "127",
+      "bootstrap": "gcc",
+      "input": "7f000000000000002257059578bd2e3c651d645770fa52bf",
+      "historical": [
+        [
+          "Firin V80",
+          2615,
+          2825
+        ]
+      ],
+      "artifact_id": 16181463253,
+      "artifact_sha256": "6b3f047d330337894ae38928d61283980135789b3f3f182249cc6ab6baf0091b",
+      "cpu": "AMD EPYC 7763 64-Core Processor"
+    },
+    {
+      "case": "ssa_mem_128",
+      "n": "20000",
+      "bootstrap": "clang",
+      "input": "204e00000000000008000000000000000c000000000000004fd173d4618e647bad0793b9fc4ef8815c43200de2063c17049bdbc61929742a9ae59a45479b487f",
+      "historical": [
+        [
+          "Firin V89",
+          571,
+          751
+        ]
+      ],
+      "artifact_id": 16180938506,
+      "artifact_sha256": "a3ff822c6ae69eab1ed6d7e489cf77cbe770926300a6117b6cad4e85742e0447",
+      "cpu": "AMD EPYC 9V74 80-Core Processor"
+    }
+  ]
+}

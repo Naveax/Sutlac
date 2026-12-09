@@ -1,0 +1,64 @@
+{
+  "head": "cae583b7216b4210c0716eecb9272040c42815c2",
+  "scope": "remaining five guard failures from final 14/14 V117 artifacts",
+  "rows": [
+    {
+      "case": "largegold",
+      "n": "4194304",
+      "input": "0000400000000000d9b7221f086515e743051bf95985050739f519d3f9cbbc6dd2762f865ff43197",
+      "historical": [
+        [
+          "Firin V99",
+          9407,
+          10109
+        ]
+      ],
+      "bootstrap": "clang",
+      "artifact_id": 16182811204,
+      "artifact_sha256": "3d0c402400d9ca46fab8fb56bfbffb7d5f96d8c3a4ccbb155be1684916a18607",
+      "cpu": "AMD EPYC 7763 64-Core Processor"
+    },
+    {
+      "case": "largegold",
+      "n": "1048576",
+      "input": "00001000000000008b28fcd5f0f22b64ef4a479a1707f2cee844ec53e1b43a92263103e5a17245cf",
+      "historical": [
+        [
+          "Firin V109",
+          8606,
+          9267
+        ]
+      ],
+      "bootstrap": "clang",
+      "artifact_id": 16182811204,
+      "artifact_sha256": "3d0c402400d9ca46fab8fb56bfbffb7d5f96d8c3a4ccbb155be1684916a18607",
+      "cpu": "AMD EPYC 7763 64-Core Processor"
+    },
+    {
+      "case": "largegold",
+      "n": "16777216",
+      "input": "0000000100000000dc1e8c98c209398bb18bbb72ccf9cea0f675bc7ed2fc90dd64f08e0ced7f68fd",
+      "historical": [
+        [
+          "Firin V99",
+          9358,
+          10139
+        ],
+        [
+          "Firin V89",
+          9398,
+          10139
+        ],
+        [
+          "Firin V80",
+          9327,
+          10139
+        ]
+      ],
+      "bootstrap": "clang",
+      "artifact_id": 16182811204,
+      "artifact_sha256": "3d0c402400d9ca46fab8fb56bfbffb7d5f96d8c3a4ccbb155be1684916a18607",
+      "cpu": "AMD EPYC 7763 64-Core Processor"
+    }
+  ]
+}

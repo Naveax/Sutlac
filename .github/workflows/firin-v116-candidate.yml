@@ -1,0 +1,66 @@
+name: Firin v116 floor parity candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v116/firin_v116.c'
+      - 'experiments/firin-native-v116/test_v116.py'
+      - 'experiments/firin-native-v116/test_period_identity.py'
+      - 'experiments/firin-native-v116/bench_v116.py'
+      - 'experiments/firin-native-v116/repro_ssa_v110.py'
+      - 'experiments/firin-native-v116/frozen_floor_inputs.json'
+      - 'experiments/firin-native-v116/frozen_odd_floor_inputs.json'
+      - 'experiments/firin-native-v116/frozen_rounded_floor_inputs.json'
+      - '.github/workflows/firin-v116-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v116-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v116/test_period_identity.py
+          for mode in --floor-v116 --floor-v116-reduce --floor-v116-shrd --floor-v116-branchless --floor-v116-branchless-reduce --floor-v116-q1-a --floor-v116-q1-ab --floor-v116-period --floor-v116-period-odd --floor-v116-period8 --floor-v116-period16 --floor-v116-period-adapt8 --floor-v116-period-adapt12 --floor-v116-period-cost12 --floor-v117-reverse --floor-v117-reverse-exact12 --floor-v117-exact12; do
+            FLOOR_MODE="$mode" python3 experiments/firin-native-v116/test_v116.py || exit 1
+          done
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v116/repro_ssa_v110.py
+          python3 experiments/firin-native-v116/bench_v116.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v116-raw-${{ matrix.cc }}
+          path: |
+            experiments/firin-native-v116/ssa_v110_replay.json
+            experiments/firin-native-v116/bench_report.json
+            experiments/firin-native-v116/disasm_*.json
+          if-no-files-found: error

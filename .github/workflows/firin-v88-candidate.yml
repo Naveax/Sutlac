@@ -1,0 +1,40 @@
+name: Firin v88 measured cost candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v88/**'
+      - '.github/workflows/firin-v88-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v88-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v88/calibrate.py
+          python3 experiments/firin-native-v88/gf2.py
+          python3 experiments/firin-native-v88/test_v88.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firin-v88-cost-${{ matrix.cc }}
+          path: |
+            experiments/firin-native-v88/calibration.json
+            experiments/firin-native-v88/cost_profile.txt
+          if-no-files-found: error

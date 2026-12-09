@@ -1,0 +1,52 @@
+name: Firin v115 lazy GF2 CPU cache candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v115/**'
+      - '.github/workflows/firin-v115-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v115-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v115/test_v115.py
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v115/bench_v115.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v115-raw-${{ matrix.cc }}
+          path: experiments/firin-native-v115/bench_report.json
+          if-no-files-found: error

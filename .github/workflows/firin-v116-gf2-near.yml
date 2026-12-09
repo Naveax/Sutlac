@@ -1,0 +1,62 @@
+name: Firin v116 near power GF2 candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v116/firin_v116.c'
+      - 'experiments/firin-native-v116/frozen_v110_gf2_inputs.json'
+      - 'experiments/firin-native-v116/test_v116.py'
+      - 'experiments/firin-native-v116/test_gf2_near.py'
+      - 'experiments/firin-native-v116/test_gf2_fuse.py'
+      - 'experiments/firin-native-v116/bench_gf2_near.py'
+      - '.github/workflows/firin-v116-gf2-near.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v116-gf2-near-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          for mode in --gf2-fuse-v116 --gf2-fuse-wide-v116 --gf2-fuse-group-v116 --gf2-fuse-sparse-v116; do
+            GF2_FUSE_MODE="$mode" python3 experiments/firin-native-v116/test_gf2_fuse.py || exit 1
+          done
+          for mode in --gf2-near-v116 --gf2-near-shared-v116 --gf2-near-cmov-v116 --gf2-near-window-v116 --gf2-near-compact4-v116 --gf2-near-compact4-window-v116 --gf2-near-compact8-v116 --gf2-near-unroll4-v116 --gf2-near-unroll8-v116 --gf2-field4-v116 --gf2-field8-v116 --gf2-field8-mask-v116; do
+            GF2_NEAR_MODE="$mode" python3 experiments/firin-native-v116/test_gf2_near.py || exit 1
+          done
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v116/bench_gf2_near.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v116-gf2-near-${{ matrix.cc }}
+          path: experiments/firin-native-v116/gf2_near_report.json
+          if-no-files-found: error

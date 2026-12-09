@@ -1,0 +1,3 @@
+# Fırın V39 repeated product induction
+
+Exact V38 parent f4d6c4ae6f9d821b44b11de692be0efe5e45cc05; native 6/6 and benchmark pass. Main-only strict five-distinct-u64-local loop t=(a*b)+((a*b)^t), a++, i++. Reversed commutative second product supported. k(j)=a_initial*b+j*b modulo 2^64, one initial multiply, two-value induction with ordered XOR/add updates, bulk counters and scalar odd tail. Zero-trip and every observable local preserved. Reject alias, narrow types, wrong operation, wrong increment or interior entry. --no-repeated-loop isolates; --no-cse also disables dependent pass. 299 new independent scalar-oracle cases, inherited V38 suite; 11 paired workloads, 201 samples. Native and actual speed acceptance pending. Not a general expression optimizer.

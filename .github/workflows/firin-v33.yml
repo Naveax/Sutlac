@@ -1,0 +1,37 @@
+name: Firin v33 measured profile selection
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v33/**'
+      - '.github/workflows/firin-v33.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v33-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v33/test_profile.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v33-profile-${{ matrix.cc }}
+          path: |
+            experiments/firin-native-v33/*_profile.json
+            experiments/firin-native-v33/profile_summary.json
+          if-no-files-found: error

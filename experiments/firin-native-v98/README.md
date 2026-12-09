@@ -1,0 +1,3 @@
+# Fırın V98 bounded coefficient equivalence extraction
+
+Parent b482d263912d5b8ee581f23524023d53c5470eac. Opt-in --eq-v98. Restricted equality class: constant u64 multiplication residues with signed two-power sums and two-LEA compositions, exact residue check before emission, bounded 128 sparse probes and 32 LEA probes, 256-entry coefficient/register cache. Static cost model, not measured port latency; preserve existing unary/two-factor fast paths and explicit multiply policy. Only R11-dead register-stack and V91 rematerialized SSA RHS sites; no default change. Inherited V97 suite, all 0..255 coefficients, wide/random/wrap, nested stack, native oracle, raw/wall/compile/size. Not a general e-graph or complete equality saturation. No fivefold claim.

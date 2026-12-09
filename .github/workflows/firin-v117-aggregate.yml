@@ -1,0 +1,25 @@
+name: Firin v117 aggregate validator selftest
+on:
+  pull_request:
+    paths:
+      - 'tools/firin-v117-aggregate/aggregate.py'
+      - 'tools/firin-v117-aggregate/test_aggregate.py'
+      - '.github/workflows/firin-v117-aggregate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v117-aggregate-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 tools/firin-v117-aggregate/test_aggregate.py

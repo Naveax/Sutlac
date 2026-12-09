@@ -1,0 +1,9 @@
+let n=input64
+let i=0
+let x:u32=u32(1)
+while i<n
+set x=x*u32(1664525)+u32(1013904223)
+set i=i+1
+end
+write64 u64(x)
+exit 0

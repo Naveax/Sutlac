@@ -1,0 +1,37 @@
+name: Firin v57 profile training race
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v57/**'
+      - '.github/workflows/firin-v57-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v57-candidate-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v57/test_policy.py
+          python3 experiments/firin-native-v57/bench_race.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v57-${{ matrix.cc }}
+          path: |
+            experiments/firin-native-v57/*_profile.json
+            experiments/firin-native-v57/race_report.json
+          if-no-files-found: error

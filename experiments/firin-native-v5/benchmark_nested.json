@@ -1,0 +1,329 @@
+{
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "affinity": 0,
+  "iterations": 20000000,
+  "samples": 7,
+  "method": "fresh process; exact binary I/O; two warmups; shuffled interleaving; pinned CPU",
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "clang": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)"
+  },
+  "sha256": {
+    "firin_v5.c": "bd7571bcf222fec472774c9d74d5c584303861835b2a394f7a43ac911dcf0c0e",
+    "nested.stc": "600d496fd8f9c9a06e77b7e80a7a61fddff36d5dc64ffc378bbd5305ab568a77",
+    "reference.c": "ed7a0f3bb92aa4d47ff9c1aac01f0080b9d3cf429304b89734fecc87b3e44b2e",
+    "bench_v5.py": "9a622cc8cbde0ea4df6491765f743b1059fa20f026128dae1884048fc38be460"
+  },
+  "checksum_le_hex": "019282789330fc7f",
+  "results": {
+    "Firin v4": {
+      "runtime": {
+        "median_ms": 51.090219,
+        "min_ms": 48.715226,
+        "max_ms": 55.822193,
+        "relative_mad": 0.03212928094905993,
+        "raw_ms": [
+          55.822193,
+          51.090219,
+          49.136387,
+          49.448727,
+          51.99786,
+          48.715226,
+          52.152876
+        ]
+      },
+      "compile": {
+        "median_ms": 2.863528,
+        "min_ms": 2.497865,
+        "max_ms": 3.155273,
+        "relative_mad": 0.10188306173363772,
+        "raw_ms": [
+          3.11944,
+          2.52354,
+          2.497865,
+          2.863528,
+          3.155273
+        ]
+      },
+      "bytes": 666,
+      "build_command": [
+        "/tmp/tmp70_vpayj/firin4",
+        "/mnt/data/firin_v4_work/firin-native-v5/nested.stc",
+        "-o",
+        "/tmp/tmp70_vpayj/v4"
+      ]
+    },
+    "Firin default": {
+      "runtime": {
+        "median_ms": 30.838954,
+        "min_ms": 29.745023,
+        "max_ms": 35.856852,
+        "relative_mad": 0.0160572566760857,
+        "raw_ms": [
+          30.721612,
+          31.334143,
+          30.348003,
+          35.856852,
+          32.683183,
+          30.838954,
+          29.745023
+        ]
+      },
+      "compile": {
+        "median_ms": 2.758912,
+        "min_ms": 2.446359,
+        "max_ms": 3.259768,
+        "relative_mad": 0.07158111603414681,
+        "raw_ms": [
+          2.875318,
+          2.561426,
+          2.446359,
+          3.259768,
+          2.758912
+        ]
+      },
+      "bytes": 682,
+      "build_command": [
+        "/tmp/tmp70_vpayj/firin",
+        "/mnt/data/firin_v4_work/firin-native-v5/nested.stc",
+        "-o",
+        "/tmp/tmp70_vpayj/default"
+      ]
+    },
+    "Firin no-inline": {
+      "runtime": {
+        "median_ms": 61.408065,
+        "min_ms": 58.349979,
+        "max_ms": 69.419669,
+        "relative_mad": 0.023050278493549643,
+        "raw_ms": [
+          67.154084,
+          69.419669,
+          61.27533,
+          59.992592,
+          58.349979,
+          61.920494,
+          61.408065
+        ]
+      },
+      "compile": {
+        "median_ms": 2.634205,
+        "min_ms": 1.594416,
+        "max_ms": 2.787156,
+        "relative_mad": 0.01320550222932535,
+        "raw_ms": [
+          2.634205,
+          1.594416,
+          2.65262,
+          2.599419,
+          2.787156
+        ]
+      },
+      "bytes": 668,
+      "build_command": [
+        "/tmp/tmp70_vpayj/firin",
+        "/mnt/data/firin_v4_work/firin-native-v5/nested.stc",
+        "-o",
+        "/tmp/tmp70_vpayj/no-inline",
+        "--no-inline"
+      ]
+    },
+    "Firin no-opt": {
+      "runtime": {
+        "median_ms": 75.708096,
+        "min_ms": 74.342117,
+        "max_ms": 84.672756,
+        "relative_mad": 0.010172914664238846,
+        "raw_ms": [
+          84.672756,
+          75.490455,
+          74.937924,
+          74.342117,
+          80.760344,
+          75.708096,
+          76.376989
+        ]
+      },
+      "compile": {
+        "median_ms": 2.747713,
+        "min_ms": 2.453348,
+        "max_ms": 2.969603,
+        "relative_mad": 0.07757797120732772,
+        "raw_ms": [
+          2.88488,
+          2.969603,
+          2.453348,
+          2.534551,
+          2.747713
+        ]
+      },
+      "bytes": 715,
+      "build_command": [
+        "/tmp/tmp70_vpayj/firin",
+        "/mnt/data/firin_v4_work/firin-native-v5/nested.stc",
+        "-o",
+        "/tmp/tmp70_vpayj/no-opt",
+        "--no-opt"
+      ]
+    },
+    "gcc inline": {
+      "runtime": {
+        "median_ms": 33.951412,
+        "min_ms": 31.839481,
+        "max_ms": 35.864754,
+        "relative_mad": 0.03279168477587909,
+        "raw_ms": [
+          35.864754,
+          33.000662,
+          35.461535,
+          34.372163,
+          31.839481,
+          33.951412,
+          32.838088
+        ]
+      },
+      "compile": {
+        "median_ms": 54.942259,
+        "min_ms": 54.232668,
+        "max_ms": 56.134459,
+        "relative_mad": 0.010350630104233557,
+        "raw_ms": [
+          54.373572,
+          54.942259,
+          55.505808,
+          56.134459,
+          54.232668
+        ]
+      },
+      "bytes": 16008,
+      "build_command": [
+        "gcc",
+        "-O3",
+        "-std=c17",
+        "/mnt/data/firin_v4_work/firin-native-v5/reference.c",
+        "-o",
+        "/tmp/tmp70_vpayj/gcc-inline"
+      ]
+    },
+    "gcc call": {
+      "runtime": {
+        "median_ms": 65.636128,
+        "min_ms": 63.9968,
+        "max_ms": 77.011389,
+        "relative_mad": 0.02260133321697462,
+        "raw_ms": [
+          77.011389,
+          65.033383,
+          65.636128,
+          63.9968,
+          65.957515,
+          76.997587,
+          64.152664
+        ]
+      },
+      "compile": {
+        "median_ms": 55.704012,
+        "min_ms": 46.322015,
+        "max_ms": 147.924575,
+        "relative_mad": 0.1232174443736656,
+        "raw_ms": [
+          46.322015,
+          55.704012,
+          61.045425,
+          147.924575,
+          48.840306
+        ]
+      },
+      "bytes": 16096,
+      "build_command": [
+        "gcc",
+        "-O3",
+        "-std=c17",
+        "-DNOINLINE",
+        "/mnt/data/firin_v4_work/firin-native-v5/reference.c",
+        "-o",
+        "/tmp/tmp70_vpayj/gcc-call"
+      ]
+    },
+    "clang inline": {
+      "runtime": {
+        "median_ms": 33.477871,
+        "min_ms": 31.756339,
+        "max_ms": 41.438656,
+        "relative_mad": 0.0379664525262076,
+        "raw_ms": [
+          34.748907,
+          33.477871,
+          33.168512,
+          34.129544,
+          31.942002,
+          41.438656,
+          31.756339
+        ]
+      },
+      "compile": {
+        "median_ms": 64.262181,
+        "min_ms": 59.097683,
+        "max_ms": 85.576854,
+        "relative_mad": 0.0693315093056054,
+        "raw_ms": [
+          64.262181,
+          65.064324,
+          59.806787,
+          85.576854,
+          59.097683
+        ]
+      },
+      "bytes": 16032,
+      "build_command": [
+        "clang",
+        "-O3",
+        "-std=c17",
+        "/mnt/data/firin_v4_work/firin-native-v5/reference.c",
+        "-o",
+        "/tmp/tmp70_vpayj/clang-inline"
+      ]
+    },
+    "clang call": {
+      "runtime": {
+        "median_ms": 58.818688,
+        "min_ms": 51.555743,
+        "max_ms": 61.811879,
+        "relative_mad": 0.023379525228444355,
+        "raw_ms": [
+          56.396772,
+          61.811879,
+          51.555743,
+          58.818688,
+          57.842536,
+          60.193841,
+          59.88027
+        ]
+      },
+      "compile": {
+        "median_ms": 64.049643,
+        "min_ms": 62.821195,
+        "max_ms": 67.50228,
+        "relative_mad": 0.005563497051810312,
+        "raw_ms": [
+          63.971353,
+          62.821195,
+          64.049643,
+          67.50228,
+          64.405983
+        ]
+      },
+      "bytes": 16120,
+      "build_command": [
+        "clang",
+        "-O3",
+        "-std=c17",
+        "-DNOINLINE",
+        "/mnt/data/firin_v4_work/firin-native-v5/reference.c",
+        "-o",
+        "/tmp/tmp70_vpayj/clang-call"
+      ]
+    }
+  }
+}
