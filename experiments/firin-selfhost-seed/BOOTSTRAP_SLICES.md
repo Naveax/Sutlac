@@ -249,3 +249,20 @@ reuse the same runtime value. No declarations, mutation, arbitrary
 identifier length, calls or general compiler self-host cycle yet.
 Independent AST oracle, file offset and wrong access tests, normal and
 sanitized compiler matrices required. Frozen acceptance unchanged.
+
+Ninth slice accepted: exact dc857c42807a99432e979e5480222bcb207e6c92,
+run 48317547493 GCC/Clang SUCCESS normal and sanitized compiler.
+Per compiler matrix configuration: 139 fd native cases, 10 rejects;
+each of three wide modes 110 expression programs, 440 native cases,
+216 rejects. General path I/O, declarations and full selfhost remain open.
+
+## Tenth slice candidate: verified SUTLAC postfix constant folding
+
+fold_postfix_constants.stc validates up to 4095 framed operations,
+performs only pure u64 constant-subtree folds for ADD/SUB/MUL/XOR,
+and preserves every runtime binding load and order. Rejects malformed
+opcode/argument/stack before publishing output. No algebraic identity
+elimination across variable loads, no division/traps, no reassociation.
+Independent tree oracle, exact output IR, idempotence, before/after
+native ELF execution and short-input equivalence. Reports aggregate
+binary size diagnostic, not timing or frozen five-rival acceptance.
