@@ -55,3 +55,7 @@ Next R02 candidate: independent four-lane scalar progression, then SIMD progress
 ## R02 independent research — 2026-12-09
 
 Added xor_progression.c: standalone SSE2 four-value progression and exact floor-parity model with constant-low-bit factorization and +/-power-of-two closed form. Local GCC and Clang -O2 -std=c11 -Wall -Wextra -Werror -fsanitize=undefined each passed 103072 cases (93072 differential cases plus 10000 huge-count split invariants). This is model-only evidence, not native emitter integration, independent rival timing or frozen acceptance. Keep R02 OPEN; V119 scalar remains untouched. No ledger credit. Next: independently measure these candidates and prove native register/flag lifetimes before opt-in emission.
+
+## R02 native SSE2 candidate — 2026-12-09
+
+Opt-in --xor-array-v119-sse2 reuses pair_vector_consume after the same six-distinct-u64-local and private affine-array proof. Producer index is temporary until its proven final assignment; original accumulator, both indices, wrap and OOB semantics remain required. V119 scalar emission remains the default for its existing flag. Added candidate-specific native checks (including 0..9 counts and all tails), fallback byte equality and the existing balanced frozen SIMD benchmark comparison with all five rivals. Status EXPERIMENTAL: hosted native correctness and performance pending. No ledger credit; no change to frozen inputs, rivals or timing boundaries.
