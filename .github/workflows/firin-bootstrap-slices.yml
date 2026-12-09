@@ -61,6 +61,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_program_pipeline.py /tmp/firin-wide
           "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=8 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-control
           python3 experiments/firin-selfhost-seed/test_control_program.py /tmp/firin-control
+          python3 experiments/firin-selfhost-seed/bench_control_program.py /tmp/firin-control
       - name: Sanitized actual wide-local compiler
         shell: bash
         run: |
