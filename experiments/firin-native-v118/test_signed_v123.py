@@ -27,7 +27,8 @@ def main():
             ns={0,1,255,256,257,32749,MASK,MASK-1,MASK-33,1<<63,(1<<63)-1,
                 0x5555555555555555,0xaaaaaaaaaaaaaaaa,0x0f0f0f0f0f0f0f0f}
             for k in range(8,64):
-                ns.update((1<<k)+d for d in (-257,-256,-33,-1,0,1,33,255,256))
+                ns.update((1<<k)+d for d in (-257,-256,-33,-1,0,1,33,255,256)
+                          if 0<=(1<<k)+d<=MASK)
             ns.update(rng.getrandbits(64) for _ in range(128))
             # Non-near, forward, mixed sign examples of varying runs.
             for k in range(10,56):

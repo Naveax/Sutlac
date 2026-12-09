@@ -4,6 +4,7 @@ on:
     paths:
       - 'experiments/firin-native-v118/test_signed_v123.py'
       - 'experiments/firin-native-v118/signed_exponent.c'
+      - 'experiments/firin-native-v118/bench_signed_v123.py'
       - '.github/workflows/firin-v123-signed.yml'
 permissions:
   contents: read
@@ -31,3 +32,27 @@ jobs:
           "$CC" -std=c17 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined experiments/firin-native-v118/signed_exponent.c -o /tmp/r06-model
           /tmp/r06-model
           python3 experiments/firin-native-v118/test_signed_v123.py
+  benchmark:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v118/bench_signed_v123.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v123-frozen-gf2-${{ matrix.cc }}
+          path: experiments/firin-native-v118/v123_report.json
+          if-no-files-found: error
