@@ -41,3 +41,32 @@ adaptive modes using both GCC and Clang Stage0; compare native programs
 against independent Python integer and regex oracles. Do not claim
 PASS until exact hosted log returns. No independent performance credit.
 Frozen ledger 292/2700; production NO-GO.
+
+## Hosted acceptance for first slice
+
+Exact f2417c731009f9a10ac1851b795c4743e42998be, run 48306651724,
+GCC 148312676798 and Clang 148312677300: scalar, optimized, adaptive each
+182 lexer / 117 parser / 810 arena-offset checks PASS (6654 cases total).
+No full heap, self-host or frozen performance claim.
+
+## B03/B07 and B10 second slice
+
+checked_range.stc returns 1 iff offset+length <= capacity, checked via
+subtraction; zero length at capacity valid. This is a range predicate,
+not actual slice or pointer implementation.
+
+verify_typed_stack.stc accepts a count (1..4096), then pairs of u64
+(opcode, operand). 1 push u64; 2 push bool (0 or 1); 3 add u64;
+4 eq u64 producing bool; 5 drop; 6 return u64; 7 return bool.
+Nonliteral operands must be zero. Exactly one terminal return, matching
+single typed value; invalid opcode, stack depth/type or trailing opcode
+rejects with 65, short read 74. Outputs peak abstract stack depth on
+success only. External framing must supply exactly the declared records.
+This is a typed straight-line stack IR subset; no CFG/SSA/effect/alias,
+general verifier, or pointer support.
+
+The second native gate compares against an independent Python stack
+oracle and unbounded arithmetic; includes boundary, malformed and
+deterministic random inputs. Diagnostic 4096-op subprocess and compiler
+timings preserve raw samples and median/P95/P99/MAD; not comparable
+to frozen benchmark rows or independent rivals. No fivefold credit.
