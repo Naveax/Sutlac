@@ -1,0 +1,187 @@
+fn precedence(op)
+let r=0
+if op==94
+set r=1
+end
+if op==43
+set r=2
+end
+if op==45
+set r=2
+end
+if op==42
+set r=3
+end
+return r
+end
+fn instruction(op)
+let r=0
+if op==43
+set r=2
+end
+if op==45
+set r=3
+end
+if op==42
+set r=4
+end
+if op==94
+set r=5
+end
+return r
+end
+array ops[4096]
+array code[4096]
+array arg[4096]
+let kind=0
+let pos=0
+let length=0
+let value=0
+let prev=0
+let top=0
+let used=0
+let want=1
+let err=0
+let done=0
+let count=0
+let pop=0
+let prec=0
+let j=0
+while done==0
+if count==4096
+set err=65
+set done=1
+else
+set kind=input64
+set pos=input64
+set length=input64
+set value=input64
+set count=count+1
+if pos<prev
+set err=65
+end
+if 4096<pos
+set err=65
+else
+if 4096-pos<length
+set err=65
+end
+end
+if kind==0
+if length!=0
+set err=65
+end
+if value!=0
+set err=65
+end
+if want!=0
+set err=65
+end
+if err==0
+while top!=0
+set top=top-1
+set pop=ops[top]
+if pop==40
+set err=65
+break
+end
+set code[used]=instruction(pop)
+set arg[used]=0
+set used=used+1
+end
+end
+set done=1
+else
+if length==0
+set err=65
+end
+if err==0
+set prev=pos+length
+if kind==2
+if want==0
+set err=65
+else
+set code[used]=1
+set arg[used]=value
+set used=used+1
+set want=0
+end
+else
+if kind!=3
+set err=65
+else
+if length!=1
+set err=65
+else
+if value==40
+if want==0
+set err=65
+else
+set ops[top]=40
+set top=top+1
+end
+else
+if value==41
+if want!=0
+set err=65
+else
+set pop=0
+while top!=0
+set top=top-1
+set pop=ops[top]
+if pop==40
+break
+end
+set code[used]=instruction(pop)
+set arg[used]=0
+set used=used+1
+end
+if pop!=40
+set err=65
+end
+end
+else
+set prec=precedence(value)
+if prec==0
+set err=65
+end
+if want!=0
+set err=65
+end
+if err==0
+while top!=0
+set pop=ops[top-1]
+if precedence(pop)<prec
+break
+end
+set top=top-1
+set code[used]=instruction(pop)
+set arg[used]=0
+set used=used+1
+end
+set ops[top]=value
+set top=top+1
+set want=1
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+if err!=0
+set done=1
+end
+end
+if err==0
+write64 used
+while j<used
+write64 code[j]
+write64 arg[j]
+set j=j+1
+end
+end
+exit err
