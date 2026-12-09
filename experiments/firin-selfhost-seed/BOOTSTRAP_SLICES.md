@@ -408,3 +408,24 @@ source, wider type system or full self-hosting yet. Source limit
 4096 bytes; eight-array and 31-local Stage0 build required for parser.
 Independent result oracle and common-subset Stage0 differential,
 including 64-name boundary and cross-frame malformed IR.
+
+Sixteenth slice accepted: exact 2fcb2a7b645227d126e10baf3c12e8c49cdd9d21,
+run 48324300256 GCC/Clang SUCCESS normal and sanitized compiler.
+Each of three wide modes: 99 native programs, 35 rejects.
+Function/control integration and per-frame locals scoped acceptance.
+
+## Seventeenth slice candidate: native peephole emitter
+
+emit_control_module_peephole.stc is opt-in, keeping baseline emitter
+and its independent module verification. Signed imm32 push only for
+exactly sign-extendable u64 values; all other constants retain movabs.
+ADD/SUB/XOR update the remaining top-of-stack directly after popping
+right operand. MUL unchanged. Verified adjacent comparison and JZ
+fused into cmp + inverse unsigned/equality rel32 conditional branch,
+without materializing bool; comparison and JZ cannot be branch
+targets because their incoming expression stack is nonempty.
+Two-pass offsets account for shortened encoding. Identical integrated
+source/negative corpus plus independent signed-immediate boundary and
+unsigned comparison cross-product tests. Same-module diagnostic
+benchmarks 100000 iterations, 31 process wall samples per emitter,
+randomized order, exact host/SHA. No frozen acceptance claim.
