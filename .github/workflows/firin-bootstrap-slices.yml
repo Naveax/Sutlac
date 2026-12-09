@@ -57,6 +57,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_input_expression.py /tmp/firin-slices /tmp/firin-wide
           if "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -DFIRIN_BORROWED_FD=1 -fsyntax-only experiments/firin-native-v116/firin_v116.c >/tmp/fd-invalid.log 2>&1; then exit 1; fi
           grep -q "borrowed fd requires wide backend" /tmp/fd-invalid.log
+          python3 experiments/firin-selfhost-seed/test_postfix_fold.py /tmp/firin-slices /tmp/firin-wide
       - name: Sanitized actual wide-local compiler
         shell: bash
         run: |
@@ -70,3 +71,4 @@ jobs:
           "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_BORROWED_FD=1 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-fd-san
           python3 experiments/firin-bootstrap-b01/test_borrowed_fd.py /tmp/firin-slices /tmp/firin-wide-san /tmp/firin-fd-san
           python3 experiments/firin-selfhost-seed/test_input_expression.py /tmp/firin-slices /tmp/firin-wide-san
+          python3 experiments/firin-selfhost-seed/test_postfix_fold.py /tmp/firin-slices /tmp/firin-wide-san
