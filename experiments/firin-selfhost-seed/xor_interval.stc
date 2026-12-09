@@ -1,0 +1,28 @@
+fn prefix_xor(n)
+let r=0
+let m=n%4
+if m==0
+set r=n
+end
+if m==1
+set r=1
+end
+if m==2
+set r=n+1
+end
+return r
+end
+let lo=input64
+let hi=input64
+let r=0
+let err=0
+if hi<lo
+set err=65
+else
+set r=prefix_xor(hi)
+if lo!=0
+set r=r^prefix_xor(lo-1)
+end
+write64 r
+end
+exit err
