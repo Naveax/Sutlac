@@ -73,6 +73,10 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_array_module.py /tmp/firin-array
           # Utility executables use separate output paths for each compiler mode.
           python3 experiments/firin-selfhost-seed/test_component_bootstrap.py /tmp/firin-array
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-bootstrap-expanded
+          if "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -DFIRIN_ELEMENT_LIMIT=8192 -fsyntax-only experiments/firin-native-v116/firin_v116.c >/tmp/element-invalid.log 2>&1; then exit 1; fi
+          grep -q "expanded arrays require wide locals" /tmp/element-invalid.log
+          python3 experiments/firin-selfhost-seed/test_full_bootstrap_slice.py /tmp/firin-bootstrap-expanded
       - name: Sanitized actual wide-local compiler
         shell: bash
         run: |
@@ -100,3 +104,5 @@ jobs:
           "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-array-san
           python3 experiments/firin-selfhost-seed/test_array_module.py /tmp/firin-array-san
           python3 experiments/firin-selfhost-seed/test_component_bootstrap.py /tmp/firin-array-san
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-bootstrap-expanded-san
+          python3 experiments/firin-selfhost-seed/test_full_bootstrap_slice.py /tmp/firin-bootstrap-expanded-san
