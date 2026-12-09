@@ -77,6 +77,19 @@ static size_t stack_frame_size(size_t base,size_t count){
         fail("stack local frame limit");
     return (base+count*8+15)&~(size_t)15;
 }
+/* Borrowed descriptors are supplied by the launcher. Exact eight-byte
+ * operations; no implicit seek, retry, open, close, or ownership transfer.
+ * Preserve all live expression registers across the Linux syscall. */
+static void wide_syscall_io(unsigned writing,size_t d,uint64_t fd){
+    if(!fd){syscall_io(writing,d);return;}
+    if(!FIRIN_BORROWED_FD||fd<3||fd>1023||optimize)fail("invalid descriptor lowering");
+    for(size_t i=0;i<d&&i<5;i++)stackmem(0x89,scratch[i],480+i*8);
+    constant(0,writing?1:0);constant(7,fd);
+    OP(0x48,0x8d,0xb4,0x24);imm(520,4);
+    constant(2,8);OP(0x0f,0x05);
+    OP(0x48,0x83,0xf8,8,0x74,12);constant(0,60);constant(7,74);OP(0x0f,0x05);
+    for(size_t i=0;i<d&&i<5;i++)stackmem(0x8b,scratch[i],480+i*8);
+}
 static void generate_stack_body(size_t base,size_t frame,const WideMap *map,size_t save_base){
     if(optimize||np||offsets||fixes||fix_capacity)fail("stack backend custody");
     offsets=firin_offsets_new(ni);if(!offsets)fail("stack offset allocation failed");
@@ -109,8 +122,8 @@ static void generate_stack_body(size_t base,size_t frame,const WideMap *map,size
             break;
         case JZ:r=get(--d,11);rr(0x85,r,r);jump(0x84,x.arg);break;
         case JMP:jump(0,x.arg);break;
-        case READ:syscall_io(0,d);stackmem(0x8b,11,520);put(d++,11);break;
-        case WRITE:r=get(--d,11);stackmem(0x89,r,520);syscall_io(1,d);break;
+        case READ:wide_syscall_io(0,d,x.arg);stackmem(0x8b,11,520);put(d++,11);break;
+        case WRITE:r=get(--d,11);stackmem(0x89,r,520);wide_syscall_io(1,d,x.arg);break;
         case EXIT:mov(7,get(--d,11));constant(0,60);OP(0x0f,0x05);break;
         case END_BODY:OP(0x0f,0x0b);break; /* unreachable defensive trap */
         case RET:mov(0,get(--d,11));for(unsigned k=0;k<map->used;k++)stackmem(0x8b,12+k,save_base+k*8);OP(0x48,0x81,0xc4);imm(frame,4);emit(0xc3);break;
