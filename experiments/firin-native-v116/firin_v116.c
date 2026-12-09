@@ -61,6 +61,7 @@ static int v126_xor_phase,v126_xor_phase_stats;
 static unsigned v126_xor_phase_sites;
 static int v127_ssa_parity,v127_ssa_parity_stats;
 static unsigned v127_ssa_sites,v127_ssa_removed;
+static int v128_floor_mask;
 static unsigned v116_sites;
 static int v116_gf2_near,v116_gf2_stats;
 static unsigned v116_gf2_sites;
@@ -2579,7 +2580,7 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
      * the quotient/remainder and the original Euclidean invariant.
      * Later arbitrary moduli retain the proven legacy DIV path. */
     size_t initial_done=0,initial_enter=0;
-    if(v116_floor && v116_floor<6){
+    if((v116_floor && v116_floor<6)||(v116_floor==13&&v128_floor_mask)){
         if(v116_floor==3){
             /* Quotient-only ablation: legacy conditional reductions. */
             rr(0x39,6,1);size_t a_small=near_cond(0x82);
@@ -2595,7 +2596,7 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
             stackmem(0x33,sr,24);
             patch_near(b_small,n);patch_near(b_even,n);patch_near(n_even,n);
         }else{
-        if(v116_floor==4||v116_floor==5){
+        if(v116_floor==4||v116_floor==5||(v116_floor==13&&v128_floor_mask)){
             /* Parity = ((n bit 1 ? a : 0) XOR (n bit 0 ? b : 0)) AND m.
              * No data-dependent branch or stack XOR in this first reduction. */
             rr(0x31,0,0);rr(0x31,2,2);
@@ -2630,7 +2631,7 @@ static void pair_floor_consume(unsigned tr,unsigned sr,size_t end){
         }
         OP(0x48,0x87,0xf1);
         OP(0xe9);initial_enter=n;imm(0,4);
-        v116_sites++;
+        if(v116_floor<6)v116_sites++;
     }
     if(v116_floor>=6)v116_sites++;
     size_t euclid=n;
@@ -7659,6 +7660,7 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[j],"--floor-v116-period16"))v116_floor=11;
         else if(!strcmp(argv[j],"--floor-v116-period-adapt8"))v116_floor=12;
         else if(!strcmp(argv[j],"--floor-v116-period-adapt12"))v116_floor=13;
+        else if(!strcmp(argv[j],"--floor-v116-period-adapt12-mask128")){v116_floor=13;v128_floor_mask=1;}
         else if(!strcmp(argv[j],"--floor-v116-period-cost12"))v116_floor=14;
         else if(!strcmp(argv[j],"--floor-v117-reverse"))v116_floor=15;
         else if(!strcmp(argv[j],"--floor-v117-reverse-exact12"))v116_floor=16;

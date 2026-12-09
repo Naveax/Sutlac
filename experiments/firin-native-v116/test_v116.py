@@ -32,7 +32,7 @@ def source():
     'write64 i\nwrite64 a\nwrite64 b\nwrite64 c\nwrite64 d\nwrite64 t\nwrite64 s\nexit 0\n')
 def main():
     mode=os.getenv('FLOOR_MODE','--floor-v116')
-    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab','--floor-v116-period','--floor-v116-period-odd','--floor-v116-period8','--floor-v116-period16','--floor-v116-period-adapt8','--floor-v116-period-adapt12','--floor-v116-period-cost12','--floor-v117-reverse','--floor-v117-reverse-exact12','--floor-v117-exact12')
+    assert mode in ('--floor-v116','--floor-v116-reduce','--floor-v116-shrd','--floor-v116-branchless','--floor-v116-branchless-reduce','--floor-v116-q1-a','--floor-v116-q1-ab','--floor-v116-period','--floor-v116-period-odd','--floor-v116-period8','--floor-v116-period16','--floor-v116-period-adapt8','--floor-v116-period-adapt12','--floor-v116-period-adapt12-mask128','--floor-v116-period-cost12','--floor-v117-reverse','--floor-v117-reverse-exact12','--floor-v117-exact12')
     rng=random.Random(116116);checks=compiled=equal=0
     with tempfile.TemporaryDirectory() as t:
         p=pathlib.Path(t);cc=p/'firin';old=p/'oldcc';build(cc);build(old,115);src=p/'case.stc'

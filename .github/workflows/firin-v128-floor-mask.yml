@@ -1,0 +1,31 @@
+name: Firin v128 combined floor mask candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v118/test_floor_mask_v128.js'
+      - '.github/workflows/firin-v128-floor-mask.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v128-floor-mask-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+      FLOOR_MODE: --floor-v116-period-adapt12-mask128
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          node experiments/firin-native-v118/test_floor_mask_v128.js
+          python3 experiments/firin-native-v116/test_v116.py
