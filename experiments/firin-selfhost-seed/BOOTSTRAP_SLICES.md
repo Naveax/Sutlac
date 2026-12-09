@@ -117,3 +117,28 @@ emit_binary_write.stc emits a 264-byte x86-64 ELF with real arithmetic
 instructions, then writes the entire u64 result to stdout using Linux
 write and exits 74 on non-eight-byte return. Tests include closed stdout.
 No general codegen, compiler self-reproduction or native file writer.
+
+Fourth slice accepted: 504e8934b2f08b883e3db11ef79268ec7e83139d,
+run 48308629072 both compilers SUCCESS. Each of 3 modes 616 layout,
+811 XOR and 344 full-width ELF checks. No full record grammar,
+optimizer port, self-hosting or fivefold acceptance.
+
+## Fifth slice: CFG liveness and source-to-ELF
+
+B01.6d --wide-live-alloc opt-in on 31-local build: checked predecessor
+worklist, per-instruction live-in/live-out masks, conservative interference
+cliques including dead stores and parameter prologue. Graph coloring maps
+noninterfering locals to shared r12..r15 or shared stack slots. Callee
+register custody and frame alignment from wide-cache retained. Old scalar
+and wide-cache options unchanged. Not general SSA allocation or legacy
+optimizer admission. Independent path-walk oracle, randomized CFGs,
+native loops/calls/diamonds and actual frame-size checks.
+B08/B09/B11 compile_arithmetic_source.stc accepts exact ASCII grammar
+write64 <decimal-u64><+|-|^|*><decimal-u64> newline exit 0 newline,
+bounded to 4096 source bytes. Source transported as count + u64 per byte.
+Checks entire grammar and overflow before publishing ELF, uses real
+arithmetic instructions and full 64-bit result via checked Linux write.
+One SUTLAC program implements recognition, parsing and native emission;
+external Python only supplies framing and independent verification.
+Still not general lexer/AST/typed-IR integration, filesystem compiler,
+or self-host cycle. Full optimizer and independent 5x ledger unchanged.
