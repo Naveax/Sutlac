@@ -1,0 +1,33 @@
+name: Firin v123 signed GF2 candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v118/test_signed_v123.py'
+      - 'experiments/firin-native-v118/signed_exponent.c'
+      - '.github/workflows/firin-v123-signed.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v123-signed-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined experiments/firin-native-v118/signed_exponent.c -o /tmp/r06-model
+          /tmp/r06-model
+          python3 experiments/firin-native-v118/test_signed_v123.py
