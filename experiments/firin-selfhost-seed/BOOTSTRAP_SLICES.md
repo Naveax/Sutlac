@@ -684,3 +684,52 @@ inputs each, malformed IR and exact self-rebuild. Diagnostic runtime
 compares the same module and same host with 31 raw samples per
 emitter. A speedup is not assumed. No general CFG register allocator
 or production/frozen performance acceptance claim.
+
+Twenty-third slice accepted for correctness: a016f78c72f9c1b0a4539b0eebc7fd0791e7b274,
+run 48332403361 GCC/Clang SUCCESS. Each of four configurations:
+334 paired native cases and 6 malformed IR rejects. Self-rebuilt
+emitter 21936 bytes, SHA256
+8f4adc6abb7c5ba170a4b0fa0e4fb2fffcb938636693cf94b91acdc97619f861.
+Performance is host-dependent and NOT universally accepted.
+GCC on Intel Xeon 6975P-C, median ns reference -> callee homes:
+4555213 -> 6470074 normal; 4538319 -> 6501561 sanitized seed.
+Clang on AMD EPYC 9V74: 4939069 -> 4026100 normal;
+4056494 -> 4021170 sanitized seed. ELF 1064 -> 1176 B.
+Do not attribute this difference solely to GCC versus Clang:
+host hardware differs, generated code is reproducible.
+Keep the callee-home path opt-in, no default promotion.
+
+## Twenty-fourth slice candidates: combined and immediate emitters
+
+emit_bootstrap_combined.stc combines the exact accepted reciprocal
+remainder path and per-body callee homes, preserving the previous
+emitters unchanged. Both transformations are based on validated IR.
+The sizing pass accounts for removal of the literal divisor, emitted
+remainder code and saved-register prologue/epilogue. Existing
+same-body branch constraints and caller custody remain mandatory.
+The combined path is experimental because callee-home performance
+regressed on the tested Xeon.
+
+emit_bootstrap_immediate.stc is an independent path based on the
+accepted reciprocal emitter, NOT on the callee-home path.
+For validated ADD/SUB/XOR with an adjacent literal RHS that is
+exactly sign-extendable from imm32, omit the eight-byte push and
+replace stack arithmetic with a single padded eight-byte
+ADD/SUB/XOR qword [rsp], imm32. Zero and negative sign-extended
+constants are included; other constants and MUL retain old paths.
+The skipped literal and fused operation are not valid empty-stack
+branch targets. No change to input evaluation order, modulo zero
+error, bounds error, or function parameter custody. Offsets and ELF
+size are adjusted before publication.
+
+test_bootstrap_combined.py compares four independently built emitters
+(reciprocal, callee_registers, combined, immediate), rebuilds both
+new emitters twice and compares exact bytes with Stage0-built emitter
+output. It checks 636 immediate-boundary inputs, actual instruction
+encodings, 300 randomized mixed function/remainder cases plus six
+effect/branch cases, and seven malformed IR cases. Each case compares
+all four native outputs to independent expected results.
+Three diagnostic workloads (mixed, nested_calls, hybrid), 31 raw
+process-wall samples per backend, randomized order, exact CPU/SHA.
+No automatic selection, no default change, no general CFG allocator,
+no independent frozen five-rival acceptance.
