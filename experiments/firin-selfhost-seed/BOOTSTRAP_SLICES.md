@@ -360,3 +360,24 @@ stack order, returns rax; caller removes arguments and pushes result.
 Actual rel32 calls and initial jump to main. No public ABI,
 recursion, mutable function locals, source function parser,
 or control-flow integration admitted by this slice.
+
+Fourteenth slice accepted: 441acea427b6bc0741d0bf4064c875aac8795664,
+run 48321961097 GCC/Clang SUCCESS normal and sanitized compiler.
+Each of three wide modes: 96 modules, 288 native cases, 21 rejects.
+Native private CALL/RET scoped acceptance, not source parser.
+
+## Fifteenth slice candidate: source function module
+
+parse_function_module.stc consumes lexer_program token framing.
+Up to 64 earlier-defined named functions, 16 distinct immutable
+u64 parameters, 8-byte exact ASCII identifiers, and a single return
+expression per function. Main supports write64 and final exit;
+input64 is main-only. Nested function calls use a bounded operator
+stack with call markers and argument counts. Parameter reference
+and function identity are distinct; duplicate parameters/functions,
+wrong arity, unknown/forward/recursive calls, reserved identifiers,
+and malformed separators are rejected. Emitted module format is
+independently checked by the already accepted function emitter.
+Eight-array experimental compiler build. No combined control-flow
+and function parser, general mutable function locals, recursion,
+full self-hosting or five-rival acceptance.
