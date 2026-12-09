@@ -13,7 +13,15 @@
 #include <cpuid.h>
 #endif
 
-enum { SOURCE_LIMIT=16*1024*1024, IMAX=8192, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=16, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
+/* B01.5 experimental bootstrap capacity. Preserve the historical default
+ * and all independent benchmark policy. This is not an unbounded IR. */
+#ifndef FIRIN_IR_LIMIT
+#define FIRIN_IR_LIMIT 8192
+#endif
+#if FIRIN_IR_LIMIT < 8192 || FIRIN_IR_LIMIT > 32768
+#error "FIRIN_IR_LIMIT must be in 8192..32768"
+#endif
+enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=16, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
 enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ, WRITE, EXIT, CALL, RET, END_BODY, BCON, CAST, ALOAD, ASTORE, SHL64, SHR64 };
 enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;

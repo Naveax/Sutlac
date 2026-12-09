@@ -1,0 +1,98 @@
+let n=input64
+let i=0
+let c=0
+let v=0
+let status=0
+if n<7
+set status=65
+end
+if 26<n
+set status=65
+end
+if status==0
+while i<n
+set c=input64
+if i<5
+if i==0
+if c!=101
+set status=65
+end
+end
+if i==1
+if c!=120
+set status=65
+end
+end
+if i==2
+if c!=105
+set status=65
+end
+end
+if i==3
+if c!=116
+set status=65
+end
+end
+if i==4
+if c!=32
+set status=65
+end
+end
+else
+if i==n-1
+if c!=10
+set status=65
+end
+else
+if c<48
+set status=65
+else
+if 57<c
+set status=65
+else
+if 1844674407370955161<v
+set status=65
+else
+if v==1844674407370955161
+if 53<c
+set status=65
+end
+end
+if status==0
+set v=v*10+c-48
+end
+end
+end
+end
+end
+end
+set i=i+1
+end
+end
+if status==0
+write64 282584257676671
+write64 0
+write64 4299030530
+write64 4194480
+write64 64
+write64 0
+write64 15762873573703680
+write64 2
+write64 21474836481
+write64 0
+write64 4194304
+write64 4194304
+write64 192
+write64 192
+write64 4096
+write64 27455186257
+write64 0
+write64 0
+write64 0
+write64 0
+write64 0
+write64 16
+write64 17090808742150335+(v%256)*256
+write64 10416984886342516736
+end
+exit status

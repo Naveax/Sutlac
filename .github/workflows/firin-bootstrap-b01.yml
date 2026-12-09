@@ -1,0 +1,54 @@
+name: Firin bootstrap scoped native foundation
+on:
+  push:
+    branches: [experiment/bootstrap-b01]
+    paths:
+      - '.github/workflows/firin-bootstrap-b01.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-bootstrap-b01-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Exact source and isolated helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          d=experiments/firin-bootstrap-b01
+          for t in source_buffer checked_buffer ir_storage cfg_workspace ssa_workspace workspace_group inline_workspace legacy_workspace fixup_storage; do
+            "$CC" -std=c17 -Wall -Wextra -Werror -pedantic -O2 "$d/test_$t.c" -o "/tmp/b01-$t"
+            "/tmp/b01-$t"
+            "$CC" -std=c17 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie "$d/test_$t.c" -o "/tmp/b01-$t-san"
+            "/tmp/b01-$t-san"
+          done
+      - name: Build actual FIRIN and verify seed/IR capacity
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=experiments/firin-native-v116/firin_v116.c
+          flags=(-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2)
+          "$CC" "${flags[@]}" "$src" -o /tmp/firin-default
+          "$CC" "${flags[@]}" -DFIRIN_IR_LIMIT=32768 "$src" -o /tmp/firin-extended
+          python3 experiments/firin-bootstrap-b01/test_ir_capacity.py /tmp/firin-default /tmp/firin-extended
+          python3 experiments/firin-selfhost-seed/test_seed.py --firin /tmp/firin-default
+          python3 experiments/firin-bootstrap-b01/test_source_integration.py
+          python3 experiments/firin-bootstrap-b01/test_fixup_integration.py
+      - name: Historical native floor regression
+        run: python3 experiments/firin-native-v116/test_v116.py

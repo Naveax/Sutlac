@@ -70,3 +70,7 @@ Removed three static IMAX-sized inliner arrays. Per-body scratch output capacity
 ## B01.4d3 relocation storage and corrected compute scope
 
 All three remaining fixed IMAX declaration arrays in firin_v116.c migrated: per-body branch records grow on demand; per-body offset table count+1 with unmapped sentinel; whole-executable call records grow and survive until final patch. Existing IMAX policy remains 8192. Explicit rejection of an unmapped target is a deliberate new fail-closed rule requiring native parity validation. Unit test and parent differential 34 cases/compiler prepared, NOT RUN. User clarified MANTI owns numerical execution; OCAK is interface preparation only, no GPU compiler, no MANTI port/compile/dispatch. See experiments/ocak-g01/ROADMAP.md. No compilation or new CI this turn. Historical test counts and frozen acceptance 292/2700 unchanged.
+
+## B01.5 and self-host seed vertical slice
+
+User narrows active work to SUTLAC alone; suspend OCAK/GPU/MANTI/provider work. Experimental FIRIN_IR_LIMIT compile-time range 8192..32768, original default and CMAX preserved; 11 boundary/byte-parity scenarios/compiler prepared. New SUTLAC-written exit-only source-to-ELF seed, interpreter-based actual ELF execution 87 cases PASS locally, exact blobs in experiments/firin-selfhost-seed/README.md. Actual FIRIN seed, extended IR native validation and all B02–B15 full gates remain open. Branch-scoped push workflow only, no PR creation or repeated dispatch. No performance credit.

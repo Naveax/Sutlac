@@ -311,3 +311,7 @@ V128 run 48287928421 active; native jobs succeeded, benchmarks active. No duplic
 ## B01.4d3 relocation storage and provider readiness
 
 V128 exact aeb5aac9 run 48287928421 terminal SUCCESS 4/4; raw benchmark report 252 rows each; adapt12 regressions GCC2/Clang2; V109 regressions GCC2/Clang3; historical LargeGold guards 0/5 each. No promotion. Other existing R11 CI active/queued, no new CI. Three remaining fixed IMAX declaration arrays moved to dynamic checked fixup/offset storage. Unit and 34 parent cases per compiler prepared but NOT RUN; no native compilation this turn. Latest user scope: MANTI performs compute; OCAK only replaceable interface design, no GPU compiler or MANTI duplicate/compile/dispatch. Main, V130, MANTI untouched; ledger 292/2700 unchanged.
+
+## B01.5 / first SUTLAC seed (scope narrowed)
+
+User prioritizes only SUTLAC completion, self-hosting and demonstrated performance; OCAK/GPU/MANTI deferred. Configurable experimental 32768 IR build (default 8192) with boundary gate prepared. SUTLAC exit-only compiler slice executed via independent interpreter, actual generated ELF run, 87 local checks PASS; no FIRIN-compiled seed or full self-host acceptance. Focused branch push workflow authored for exact GCC/Clang native verification, no PR fan-out. Remaining B01.6–B07 and full B08–B15 open per seed README. Prior exact performance ledger 292/2700 unchanged. Main and V130 untouched.

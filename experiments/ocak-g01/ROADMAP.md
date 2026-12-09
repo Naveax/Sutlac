@@ -1,3 +1,7 @@
+# DEFERRED: external compute work
+
+Latest user direction: finish SUTLAC itself and prove the promised performance before revisiting OCAK, MANTI, GPU or external compute integration. No active implementation, compilation, dispatch or benchmarking in this lane. Existing notes below are archival only.
+
 # OCAK / external compute provider boundary (draft, not an ABI)
 
 Authoritative scope correction 2026-12-09: MANTI performs the numerical work.
