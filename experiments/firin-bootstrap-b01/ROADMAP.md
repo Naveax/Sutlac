@@ -42,3 +42,7 @@ No CI dispatch while previous scoped queue remains active.
 ## B01.2 checked storage foundation (before IR expansion)
 
 Added reusable checked element-capacity growth and rel32 bounds/overflow validation. Dynamic machine-code allocation retains the current 256 KiB policy and existing optimizer limits. All direct code fixups route through checked rel32, branch/call/I/O fixup bounds added. Local unit tests GCC/Clang normal and ASan/UBSan 8207 checks per run, 32828 total. Full compiler integration remains unexecuted. See FOUNDATION.md for invariants and IR migration constraints.
+
+## B01.3 typed IR ownership
+
+Parser now grows separate typed main/function buffers using checked reserve and index-based append. Seal only parsed bodies to the original IMAX workspace before legacy verification/optimization; unused function bodies no longer reserve static IR arrays. Explicit release after output. IMAX, SSA/CFG workspace, optimizer semantics and CMAX unchanged. Generated IR dependency inventory and parent differential gate (20 planned checks/bootstrap). Local isolated header test 8199 PASS each GCC/Clang normal and ASan/UBSan, 32796 total; full compiler integration pending. Actual local Git blobs: checked_buffer.h c3c469feaa95cf6a9bc26e03b0f9a364420f24d6, ir_storage.h ccecf0a92524d95cf95f413a7f5fd05e4a477013, test_ir_storage.c 004d6fe0c99cdcaa9cc9e7fcb77b2c3c6ec79791.

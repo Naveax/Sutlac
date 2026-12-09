@@ -283,3 +283,7 @@ User approved self-hosting as main priority; GPU/OCAK excluded (MANTI separate).
 ## B01 checked storage and relocation foundation
 
 R11 48287928421 queued; no duplicate CI. B01 reusable checked growth (element count, multiplication overflow, policy bounds, allocation failure preserving old pointer) and signed rel32 patch contract tested locally GCC/Clang normal and ASan/UBSan 8207 checks each, 32828 total. Source hashes checked_buffer.h c3c469feaa95cf6a9bc26e03b0f9a364420f24d6 and test_checked_buffer.c 318f18e76c6f700c7f507ceb8ba021deb5a5854a. Compiler code buffer now lazy dynamic; code policy CMAX 262144 unchanged; existing patch paths consolidated with bounds, branch/call and micro I/O fixup guards. Full compiler integration unexecuted; no acceptance or benchmark credit. IR remains 8192 pending coupled SSA/CFG/index/storage migration. Main/V130 untouched, CPU only.
+
+## B01.3 typed IR ownership
+
+R11 48287928421 remains queued; no new CI. Per-body typed parser storage grown with checked element capacity, zero initialized growth, failure preserves ownership/count. Main and only used functions sealed to IMAX before verification/inlining/analysis to preserve old lookahead/workspace semantics; released after output. No raising IMAX or SSA/CFG policy. Unit tests executed locally GCC/Clang normal and ASan/UBSan 8199 each, 32796 total, hashes recorded in ROADMAP.md. Native parent-differential gate prepared (20 checks per bootstrap), unexecuted; no new acceptance. Canonical 292/2700 unchanged; main/V130 untouched; CPU only.
