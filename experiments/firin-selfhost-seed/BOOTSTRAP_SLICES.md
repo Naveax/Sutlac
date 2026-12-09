@@ -779,3 +779,45 @@ independent Stage0-built emitter equality. Four 100000-iteration
 diagnostic workloads with 31 randomized raw process wall samples
 per backend. No universal speedup, general CFG allocator or
 frozen 5x acceptance claimed until evidence.
+
+Twenty-fifth slice accepted for correctness: exact
+5e72d88006b56e403f1562e4f89969f74c1c4778, run 48408224171
+GCC/Clang SUCCESS normal/sanitized. Each of four configurations:
+2016 paired boundary cases, 42 source programs, six malformed rejects.
+Stage2/3 emitter 25256 bytes, SHA256
+828b594f474aa65b00cf4ef95cdc4ee7ecb87b5385c547f9a6054447f6f9fb97.
+Both normal hosts Intel Xeon 6975P-C. Median ns immediate -> update:
+GCC updates 542345 -> 318689, mixed 1336653 -> 1334450,
+nested_calls 4400025 -> 4582442, hybrid 4040125 -> 4144261.
+Clang updates 527870 -> 308286, mixed 1331894 -> 1316603,
+nested_calls 4336713 -> 4529568, hybrid 3890129 -> 4125147.
+Update path remains opt-in: function-heavy regressions observed.
+No frozen five-rival acceptance change.
+
+## Twenty-sixth slice candidates: strength and main-only update
+
+emit_bootstrap_strength.stc derives from accepted immediate emitter,
+not direct update. Validated adjacent RHS literal multiplication:
+nonzero power of two across all u64 bits (including bit 63) becomes
+SHL qword [rsp], imm8; remaining exact sign-extended imm8 constants
+become POP RAX; IMUL RAX,RAX,imm8; PUSH RAX. Both sequences are
+padded to eight bytes. Otherwise retain original multiplication.
+Low 64-bit signed/unsigned multiplication agrees modulo 2^64;
+shift count is 0..63. Constant zero still evaluates the LHS, so
+input, modulo-zero, bounds and other earlier errors remain observable.
+No reordering. The omitted literal is not a valid empty-stack
+branch target. Adjust offsets by its exact 8/24-byte encoding.
+Tests check actual encodings, all power-of-two and signed imm8
+boundaries, independent wrapping oracle, mixed source programs,
+malformed IR, exact self-rebuild and six runtime diagnostics.
+
+emit_bootstrap_main_update.stc derives from accepted update emitter
+but restricts direct local self-update fusion to main. Functions
+keep accepted immediate instruction sequences; all previous
+verification and ordinary main fusion remain. This separates the
+effect of disabling function updates from other transformations.
+The native oracle requires exact reference ELF bytes for isolated
+function-update fixtures, exact optimized bytes for eligible main
+updates, Stage2/3 equality, and four same-host diagnostics.
+Neither path is default-promoted. No universal gain asserted.
+Previous pinned recovery bundle, main and bootstrap branch unchanged.
