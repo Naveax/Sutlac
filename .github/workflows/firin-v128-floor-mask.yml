@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'experiments/firin-native-v118/test_floor_mask_v128.js'
+      - 'experiments/firin-native-v116/bench_floor_mask_v128.py'
+      - 'tools/firin-v128-largegold/**'
       - '.github/workflows/firin-v128-floor-mask.yml'
 permissions:
   contents: read
@@ -29,3 +31,29 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           node experiments/firin-native-v118/test_floor_mask_v128.js
           python3 experiments/firin-native-v116/test_v116.py
+  benchmark:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v116/bench_floor_mask_v128.py
+          python3 tools/firin-v128-largegold/replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v128-floor-${{ matrix.cc }}
+          path: |
+            experiments/firin-native-v116/v128_bench_report.json
+            tools/firin-v128-largegold/v128_largegold_report.json
+          if-no-files-found: error
