@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'experiments/firin-native-v118/test_ssa_parity_v127.py'
+      - 'experiments/firin-native-v118/bench_ssa_parity_v127.py'
+      - 'experiments/firin-native-v118/verify_ssa_parity_report.py'
       - '.github/workflows/firin-v127-ssa-parity.yml'
 permissions:
   contents: read
@@ -27,3 +29,28 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           python3 experiments/firin-native-v118/test_ssa_parity_v127.py
+  benchmark:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v118/verify_ssa_parity_report.py --sources-only
+          python3 experiments/firin-native-v118/bench_ssa_parity_v127.py
+          python3 experiments/firin-native-v118/verify_ssa_parity_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v127-frozen-${{ matrix.cc }}
+          path: experiments/firin-native-v118/v127_report.json
+          if-no-files-found: error
