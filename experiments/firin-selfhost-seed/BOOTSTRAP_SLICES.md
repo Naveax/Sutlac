@@ -221,3 +221,31 @@ Emitter independently verifies stack depth and opcodes before publication,
 emits actual mov/push/pop/arithmetic instructions and a checked stdout
 write. Framing/launching files remain external. Independent Python AST
 oracle and malformed/boundary tests. Not general compiler self-hosting.
+
+Eighth slice accepted: exact 4dc752103b10388b5c3d2ba8c8387e1972d8c3dd,
+run 48315998547 GCC/Clang SUCCESS, normal and sanitized compiler,
+three wide modes each 230 native expression programs and 33 rejects.
+
+## Ninth slice candidates: borrowed descriptors and runtime expression inputs
+
+FIRIN_BORROWED_FD=1 requires wide locals. read64fd(N) and
+write64fd N, expr accept literal 3..1023, main only. READ/WRITE carry
+an explicitly verified descriptor operand (0 retains old stdin/stdout
+semantics). Native Linux syscall uses borrowed fd and exact eight bytes;
+short read/write and syscall failure exit 74 (subject to Linux signal
+semantics, e.g. SIGPIPE). Existing scratch preservation retained.
+Disabled build retains old syntax and identifier behavior. Caller owns
+descriptor lifetime, offset and access rights. No implicit open, close,
+seek, path handling or transactional output. Not full file API.
+
+parse_input_expression.stc extends the previous expression parser with
+single ASCII lowercase identifiers a..z as read-only runtime bindings.
+Postfix opcode 6 carries slot 0..25. emit_input_expression.stc verifies
+all ops/operands and stack height before publishing native ELF.
+Prologue reads dense slots a through highest referenced name, once each,
+from stdin as u64 words, before computation; missing/short input exits
+74. Native loads use a disjoint 208-byte frame. Repeated references
+reuse the same runtime value. No declarations, mutation, arbitrary
+identifier length, calls or general compiler self-host cycle yet.
+Independent AST oracle, file offset and wrong access tests, normal and
+sanitized compiler matrices required. Frozen acceptance unchanged.
