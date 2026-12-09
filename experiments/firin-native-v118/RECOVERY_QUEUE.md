@@ -63,6 +63,24 @@ Each lane requires: exact frozen inputs, independent oracle including wrap/traps
 | R14 continuous | P1 | empty control and all tiny workloads | measure independent minimal no-op and clock floor, symmetric TSC/vDSO diagnostic (not scored acceptance), quantify shared measurement overhead | separate instrumented diagnostic from original acceptance, no subtraction or cherry-picking |
 | R15 continuous | P1 | compile all | preserve compile advantage with pass budgets, shared proofs, deterministic caching within a compiler invocation | >=5x on every original compile case and stable no-opt outputs |
 
+## R10 V127 pure SSA XOR parity — 2026-12-09
+
+R09 exact 2308dc432b33a4773230689ac3f77d6f659c7616 verified unchanged. #300 R08 exact d5d06890f8d7182cd0db99e5f03dcd532355fd5b open, no run visible at start; no duplicate activation. Added opt-in --ssa-parity-v127: bounded exact repeated contiguous t<-t XOR E, pure u64 LOAD/ICON/ADD/SUB/MUL/XOR, independent of t, identical op/arg sequence, no intervening state mutation, interior jump or timer crossing. Even run emits nothing; odd run emits E once and XOR. Preserves all source locals and source reads/writes, rejects trap-capable/memory/call or changed expressions. Bounded 64 IR expression, depth5,1024 repeats. Actual JS arithmetic parity model 8192 PASS; not native code proof. New native gate 12 repetition counts, 64 full-width inputs each, two live outputs, 5 negative/disabled byte comparisons. Native selection may be bypassed by legacy SSA generator; frozen DAG benchmark and broader R10 SSA remain OPEN. No PR or CI while #300 pending. Canonical 292/2700 unchanged.
+
+## R08 reconciliation / R10 frozen SSA gate — 2026-12-09
+
+#300 mergeable=false, no runs; actual common ancestor 29f3a07ca1ba8abd5e4105731048fd01cad4b2c3, both R07/R08 appended recovery queue at EOF. R08 f20346a00dd9ab1593d676614be39d7870a4a9de retains all history and copies R07 correction verbatim at EOF, R08 entries moved before R07 final benchmark section. GitHub mergeable=true, eight workflows visible including V125 48276834658 active. No merge or force push. R10 adds all 19 frozen SSA/DAG/sequence/memory/identity/CFG/IPA workloads, 57 independent scored rows per bootstrap, original 101/31/101/5 sample counts, five rivals, eight pinned sources, independent literal u64 checksum oracle. SSA DAG even-repeat compile-time site and removed count required; all unoptimized cases retained. Native prerequisite, no executed benchmark. Canonical ledger 292/2700; V124 48 scoped candidate gains unchanged. Future branch queue reconciliation required before opening descendant PRs.
+
+## R10 auto-SSA selection reachability — 2026-12-09
+
+Actual compiler source review found auto_math_policy can select native_ssa_generate before generate_body, bypassing R10 parity emitter. Split pure match from emit; preflight only complete pure contiguous parity body with matching final local output, no arrays/functions or explicitly selected SSA. For this opt-in shape skip automatic backend selection and use existing direct body emitter; rejected shapes retain original policy. No change to frozen inputs, profile, explicit SSA or disabled flags. Native proof and actual benchmark remain OPEN. #301 prior Floor still active at initial check; no duplicate run or new PR.
+
+R10 follow-up: native differential fixture exposes both t and n. Preflight permits a nonempty suffix of LOAD/WRITE pairs followed by literal EXIT, first output the transformed local, preserving all remaining outputs. Existing timed verifier still requires one output. Pending emitted verification. Downstream R11/R12/R13 must reconcile this exact code before activation.
+
+## R10 activation — 2026-12-09
+
+#301 exact 2bbf716b1ac28ba95984d82ca81a9d4dd4a4da43 all eight workflows terminal SUCCESS, including Floor 48279809326. R09 benchmark 360 frozen rows body/native/Python 0/360, compile120/120, eight separate 5x diagnostic body passes only. Preserve base queue verbatim, R10 appendix inserted in unchanged context to avoid EOF conflicts. No merge or force push. R10 native and all 19 frozen family gates pending; canonical 292/2700 unchanged.
+
 ## Workflow and decision rules
 
 1. Start with exact current main/branch/PR/diff/issue and active workflows. Do not modify main or merge. Mark only verified changes DONE; every lane is otherwise OPEN or EXPERIMENTAL.
