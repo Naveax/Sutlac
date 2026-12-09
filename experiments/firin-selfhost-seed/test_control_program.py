@@ -35,6 +35,13 @@ def main():
                 "set parity=1\nelse\nset x=x*3+i\nset parity=0\nend\n"
                 "set i=i+1\nend\nwrite64 x\nwrite64 i\nexit 0\n")
         good.append((source,[x,n],(0,pack(y,n))))
+    good += [
+        ("let i=0\nwhile i<10\nset i=i+1\nif i==4\nbreak\nend\nwrite64 i\nend\nexit 0\n",[],(0,pack(1,2,3))),
+        ("let i=0\nwhile i<6\nset i=i+1\nif i==2\ncontinue\nend\nif i==4\ncontinue\nend\nwrite64 i\nend\nexit 0\n",[],(0,pack(1,3,5,6))),
+        ("let i=0\nlet j=0\nwhile i<3\nset i=i+1\nset j=0\nwhile j<9\nset j=j+1\nif j==1\ncontinue\nelse\nif j==3\nbreak\nend\nend\nwrite64 i*10+j\nend\nif i==2\ncontinue\nend\nwrite64 i\nend\nexit 0\n",[],(0,pack(12,1,22,32,3))),
+        ("let x=input64\nwhile x!=0\nif x==1\nbreak\nelse\nif x==2\nbreak\nend\nend\nset x=x-1\nend\nwrite64 x\nexit 0\n",[8],(0,pack(2))),
+        ("let x=0\nwhile x<5\nbreak\nend\nwhile x<3\nset x=x+1\ncontinue\nend\nwrite64 x\nexit 0\n",[],(0,pack(3))),
+    ]
     # Deep structured parser boundary, independent of Stage0 nesting policy.
     deep="if 1==1\n"*64+"write64 17\n"+"end\n"*64+"exit 0\n"
     bad=["if 1\nend\nexit 0\n","if 1=1\nend\nexit 0\n",
@@ -46,6 +53,7 @@ def main():
          "if 1<2\nelse 1\nend\nexit 0\n","if 1<2\n","while 1<2\nend\n",
          "write64 1<2\nexit 0\n","if 1<\nend\nexit 0\n",
          "if 1==1\n"*65+"end\n"*65+"exit 0\n"]
+    bad += ["break\nexit 0\n","continue\nexit 0\n","if 1==1\nbreak\nend\nexit 0\n","if 1==1\ncontinue\nend\nexit 0\n","while 1==1\nbreak 1\nend\nexit 0\n","while 1==1\ncontinue 1\nend\nexit 0\n"]
     malformed=[
         [(1,1),(7,0),(16,0),(1,0),(10,0)], # declaration bypass
         [(16,2),(1,2),(1,3),(2,0),(9,0),(1,0),(10,0)], # into expression
