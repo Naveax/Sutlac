@@ -602,3 +602,41 @@ targets, call custody and randomized holdout. Two 100000-iteration
 same-module diagnostics, 31 raw process-wall samples per emitter.
 Existing recovery bundle, pins and all historical paths are retained.
 No new production or frozen rival performance claim.
+
+Twenty-first slice accepted: fc4c66094633f523cadfd2f25b1b8a98683577a8,
+run 48330638418 GCC/Clang SUCCESS normal and sanitized.
+Each of four compiler configurations: 254 native differential
+remainder cases, 46 holdout programs, 7 malformed IR rejects;
+optimized emitter 20616 bytes, Stage2/3 SHA256
+48c8d255f801721efbb4654b5667f99cdd92dba8bdfd7c4dbff2def429f9766c.
+Normal GCC mixed_1009 median 1644314 -> 1523288 ns, ELF 1256 -> 1160 B;
+power2_256 median 1662111 -> 1230885 ns, ELF 1256 -> 1128 B.
+Normal Clang mixed 1195599 -> 1042114 ns and power2 1196130 -> 976147 ns.
+Same-host internal diagnostics, not independent rival acceptance.
+
+## Twenty-second slice candidate: exact reciprocal remainder
+
+emit_bootstrap_reciprocal.stc extends the accepted register emitter
+without changing the recovery path. For adjacent constant non-power-of-two
+divisor 3 <= d < 2^31, precompute m=floor(2^64/d) with 64 binary
+long-division steps. During those steps remainder < d, so doubling
+does not overflow; the quotient fits u64 for d >= 3. At runtime let
+qhat=high64(x*m), r=x-qhat*d. Since m<=2^64/d<m+1 and
+0<=x<2^64, floor(x/d)-1<=qhat<=floor(x/d).
+Therefore 0<=r<2*d and subtracting d exactly when r>=d returns x%d.
+The native sequence uses unsigned MUL, immediate IMUL, SUB, LEA,
+CMP and CMOVAE. Intermediate quotient product cannot exceed x.
+The existing power-of-two path is unchanged; zero, dynamic and
+larger non-power-of-two divisors retain checked DIV. The constant
+operand and remainder cannot be branch targets under the verified
+empty-stack entry invariant. No reordering of input/effects.
+The reciprocal path is 48 bytes versus 40 bytes for old literal+DIV;
+runtime benefit must be measured, not assumed.
+
+test_bootstrap_reciprocal.py independently checks emitted magic bytes,
+Python integer proof witnesses, native outputs over deterministic
+boundary/random divisors, malformed IR, nested call/branch and
+holdout programs, self-rebuild equality and same-host 31-sample
+diagnostics for divisors 3, 1009 and 2147483647. No new public
+compiler bundle or pin change. Full compiler acceptance requires
+the exact hosted CI. No five-rival acceptance claim.
