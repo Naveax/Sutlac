@@ -1,0 +1,92 @@
+array occupied[64]
+array generation[64]
+array cells[64]
+let n=input64
+let i=0
+let op=0
+let h=0
+let v=0
+let j=0
+let status=0
+let result=0
+let err=0
+if 4096<n
+set err=65
+end
+while i<n
+if err==0
+set op=input64
+set h=input64
+set v=input64
+set status=0
+set result=0
+if op==1
+if h!=0
+set err=65
+end
+if v!=0
+set err=65
+end
+if err==0
+set j=0
+set status=2
+while j<64
+if occupied[j]==0
+if generation[j]<288230376151711742
+set generation[j]=generation[j]+1
+set occupied[j]=1
+set cells[j]=0
+set result=generation[j]*64+j
+set status=0
+set j=64
+end
+end
+if j<64
+set j=j+1
+end
+end
+end
+else
+if op==0
+set err=65
+end
+if 4<op
+set err=65
+end
+if op!=4
+if v!=0
+set err=65
+end
+end
+if err==0
+set j=h%64
+set status=1
+if occupied[j]==1
+if h==generation[j]*64+j
+set status=0
+if op==2
+set occupied[j]=0
+set cells[j]=0
+end
+if op==3
+set result=cells[j]
+end
+if op==4
+set cells[j]=v
+end
+end
+end
+end
+end
+if err==0
+write64 status
+write64 result
+end
+end
+if err!=0
+set i=n
+else
+set i=i+1
+end
+end
+exit err
