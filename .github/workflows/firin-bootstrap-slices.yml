@@ -1,0 +1,35 @@
+name: Firin independent bootstrap slices
+on:
+  push:
+    branches: [experiment/bootstrap-b02-b08-slice-73b143a1]
+    paths:
+      - '.github/workflows/firin-bootstrap-slices.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-bootstrap-slices-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact Stage0 and actual native SUTLAC slices
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" --version
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-slices
+          python3 experiments/firin-selfhost-seed/test_bootstrap_slices.py /tmp/firin-slices
