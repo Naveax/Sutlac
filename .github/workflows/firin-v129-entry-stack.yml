@@ -4,6 +4,7 @@ on:
     paths:
       - 'experiments/firin-native-v118/test_entry_stack_v129.py'
       - 'experiments/firin-native-v118/probe_process_floor_v129.py'
+      - 'experiments/firin-native-v118/verify_process_floor_v129.py'
       - '.github/workflows/firin-v129-entry-stack.yml'
 permissions:
   contents: read
@@ -28,9 +29,13 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           python3 experiments/firin-native-v118/test_entry_stack_v129.py
+          python3 experiments/firin-native-v118/verify_process_floor_v129.py --selftest
           python3 experiments/firin-native-v118/probe_process_floor_v129.py
+          python3 experiments/firin-native-v118/verify_process_floor_v129.py
       - uses: actions/upload-artifact@v4
         with:
           name: firin-v129-process-floor-${{ matrix.cc }}
-          path: experiments/firin-native-v118/v129_process_floor.json
+          path: |
+            experiments/firin-native-v118/v129_process_floor.json
+            experiments/firin-native-v118/v129_process_floor_audit.json
           if-no-files-found: error

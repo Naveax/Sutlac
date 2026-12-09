@@ -255,3 +255,7 @@ V127 exact 2e2c20afbdf1dffe632dbd991c65f5e280f2518b all eight PR workflows termi
 ## R12 independent full-width output oracle — 2026-12-09
 
 R11 Draft #303 opened at aeb5aac98d8c15711bb9669b48bef6d4c7681db6; workflow 48287928421 queued. Existing V129 differential compares baseline and opt-in; now additionally computes independent Python u64 oracle for four input/write/exit fixtures, seven rotating edge vectors each, both executables (56 planned checks per bootstrap). Includes unsigned wrap, XOR/product, signed-bit and exit low-byte boundaries. No timing or native PASS claim before execution. No new downstream PR/CI yet; canonical 292/2700 unchanged.
+
+## R12 raw process-floor provenance and audit — 2026-12-09
+
+#303 R11 exact remains queued (48287928421); no duplicate dispatch. V129 diagnostic retains existing three blocks, 101 native and 31 Python samples per binary per block, original launcher and timing boundaries. Record affinity, source pin, launcher and executable SHA256, native label ordering and retained Python permutations. Independent verifier recomputes median/P95/P99/MAD and per-block A/A noise envelope; rejects missing, malformed or mismatched evidence, includes one positive and ten tamper selftests. Audit binds raw report by SHA256, remains diagnostic-only. Native emitter execution pending; canonical 292/2700 unchanged. No new PR/CI or promotion.

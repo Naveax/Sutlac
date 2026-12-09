@@ -31,19 +31,24 @@ def main():
         blocks=[]
         for _ in range(3):
             order=keys[:];rng.shuffle(order);v={k:[] for k in keys};w={k:[] for k in keys}
+            native_order=order[:];python_orders=[]
             q=subprocess.run([launcher,inp,*[bins[k] for k in order]],capture_output=True,text=True,check=True,timeout=180)
             for line in q.stdout.splitlines():
                 i,n=map(int,line.split());assert 0<=i<len(order) and n>0;v[order[i]].append(n)
             for i in range(36):
                 order=keys[:];rng.shuffle(order)
+                if i>=5:python_orders.append(order[:])
                 for k in order:
                     start=time.perf_counter_ns();q=subprocess.run([bins[k]],input=b'12345678',capture_output=True,timeout=30);ns=time.perf_counter_ns()-start
                     assert q.returncode==0 and not q.stderr and q.stdout==(b'' if k=='exit' else b'12345678')
                     if i>=5:w[k].append(ns)
             assert all(len(x)==101 for x in v.values()) and all(len(x)==31 for x in w.values())
-            blocks.append({'native_ns':v,'python_ns':w})
+            blocks.append({'native_ns':v,'python_ns':w,'native_order':native_order,'python_orders':python_orders})
         summary={m:{k:statistics.median([x for b in blocks for x in b[m][k]]) for k in keys} for m in ('native_ns','python_ns')}
-        report={'head':os.getenv('EXPECTED','local'),'bootstrap':os.getenv('CC','gcc'),'cpu':pathlib.Path('/proc/cpuinfo').read_text().split('model name')[1].split('\n')[0].strip(),'kernel':os.uname().release,'blocks':blocks,'median':summary,'diagnostic_only':True}
+        provenance={'affinity':sorted(os.sched_getaffinity(0)),'launcher_source_sha1':'ea03c7090c1b1de26d3cb4088c81c69f3e7df41d',
+                    'launcher_sha256':hashlib.sha256(launcher.read_bytes()).hexdigest(),
+                    'binary_sha256':{k:hashlib.sha256(f.read_bytes()).hexdigest() for k,f in bins.items()}}
+        report={'provenance':provenance,'head':os.getenv('EXPECTED','local'),'bootstrap':os.getenv('CC','gcc'),'cpu':pathlib.Path('/proc/cpuinfo').read_text().split('model name')[1].split('\n')[0].strip(),'kernel':os.uname().release,'blocks':blocks,'median':summary,'diagnostic_only':True}
         (R/'v129_process_floor.json').write_text(json.dumps(report,indent=2))
         print('V129_PROCESS_FLOOR',json.dumps(summary),flush=True)
 if __name__=='__main__':main()
