@@ -28,6 +28,7 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v118/verify_single_cell_report.py --sources-only
           python3 experiments/firin-native-v118/test_single_cell_native.py
   benchmark:
     needs: native
@@ -47,7 +48,9 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v118/verify_single_cell_report.py --sources-only
           python3 experiments/firin-native-v118/test_single_cell_bench.py
+          python3 experiments/firin-native-v118/verify_single_cell_report.py
       - uses: actions/upload-artifact@v4
         with:
           name: v121-cell-${{ matrix.cc }}
