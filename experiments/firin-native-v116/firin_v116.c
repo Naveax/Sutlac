@@ -5626,10 +5626,17 @@ static size_t v127_parity_emit(size_t start){
  * Prefix and final output keep the established register backend. */
 static int v127_preflight(void){
     if(!v127_ssa_parity||!optimize||!direct_regs||narr||nfunc||ssa_native||!prefix||ni<prefix+4)return 0;
-    if(ir[ni-4].op!=LOAD||ir[ni-3].op!=WRITE||ir[ni-2].op!=ICON||ir[ni-1].op!=EXIT)return 0;
+    if(ir[ni-2].op!=ICON||ir[ni-1].op!=EXIT)return 0;
     plan_timer();size_t expr_end,count;
     size_t width=v127_parity_match(prefix,&expr_end,&count);
-    return width==ni-4-prefix&&width!=0&&ir[prefix].arg==ir[ni-4].arg;
+    if(!width)return 0;
+    size_t end=prefix+width;
+    if(end+2>ni-2||ir[end].op!=LOAD||ir[end].arg!=ir[prefix].arg)return 0;
+    /* Ordinary code can expose other locals after the matched body.
+     * The timed verifier still enforces exactly one output. */
+    for(size_t j=end;j<ni-2;j+=2)
+        if(j+1>=ni-2||ir[j].op!=LOAD||ir[j+1].op!=WRITE)return 0;
+    return (ni-2-end)%2==0;
 }
 static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeof(mod_bound));
     if(!function){prove_bounds();prove_array_indices();}

@@ -211,3 +211,5 @@ R09 exact 2308dc432b33a4773230689ac3f77d6f659c7616 verified unchanged. #300 R08 
 ## R10 auto-SSA selection reachability — 2026-12-09
 
 Actual compiler source review found auto_math_policy can select native_ssa_generate before generate_body, bypassing R10 parity emitter. Split pure match from emit; preflight only complete pure contiguous parity body with matching final local output, no arrays/functions or explicitly selected SSA. For this opt-in shape skip automatic backend selection and use existing direct body emitter; rejected shapes retain original policy. No change to frozen inputs, profile, explicit SSA or disabled flags. Native proof and actual benchmark remain OPEN. #301 prior Floor still active at initial check; no duplicate run or new PR.
+
+R10 follow-up: native differential fixture exposes both t and n. Preflight permits a nonempty suffix of LOAD/WRITE pairs followed by literal EXIT, first output the transformed local, preserving all remaining outputs. Existing timed verifier still requires one output. Pending emitted verification. Downstream R11/R12/R13 must reconcile this exact code before activation.
