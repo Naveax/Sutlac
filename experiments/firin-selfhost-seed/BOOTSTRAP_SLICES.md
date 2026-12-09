@@ -266,3 +266,27 @@ elimination across variable loads, no division/traps, no reassociation.
 Independent tree oracle, exact output IR, idempotence, before/after
 native ELF execution and short-input equivalence. Reports aggregate
 binary size diagnostic, not timing or frozen five-rival acceptance.
+
+Tenth slice accepted: c008b9c05c4a8004e1efed5a5917f9934bf07e24,
+run 48317888874 GCC/Clang SUCCESS. Each of three optimizer modes
+and four compiler configurations: 168 programs, 504 native differential
+cases, 9 rejects and 4095-op boundary. Aggregate ELF size 257120 ->
+235392 bytes. No runtime speed or general optimizer claim.
+
+## Eleventh slice candidate: straight-line SUTLAC program compiler
+
+lexer_program.stc retains LF and exact packed ASCII identifiers of up to
+8 bytes, rejecting longer names. parse_program.stc consumes a successful
+lexer token stream and implements a declaration prefix (let), assignment
+(set), input64, write64 and final exit with required LF. Up to 64 named
+u64 locals, expression precedence and parentheses, wrapping +,-,*,^.
+Names are matched exactly for valid lexer output. No self-reference or
+use before declaration; no duplicate/reserved identifiers. Source limit
+4096 bytes, maximum 4095 IR operations. Blank lines accepted.
+emit_program.stc independently checks sequential declaration indices,
+local initialization, statement stack depth, opcode/operand validity
+and exactly one final exit before publishing ELF. Native rbp-relative
+512-byte local area and separate expression stack, checked eight-byte
+stdin/stdout syscalls. Partial runtime output before later failed read
+is intentional. No control flow, calls, types beyond u64, general file
+paths or full self-hosting. Old expression-only paths remain unchanged.
