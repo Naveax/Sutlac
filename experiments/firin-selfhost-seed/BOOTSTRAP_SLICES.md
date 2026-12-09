@@ -173,3 +173,32 @@ dependent updates per iteration, independent affine oracle, randomized
 mode order, 31 runtime and 9 compile samples per mode. Raw samples
 and median/P95/P99/MAD recorded with compiler/host/SHA. Not the frozen
 independent five-rival benchmark. No performance acceptance credit.
+
+Sixth slice accepted: exact a206a79ac6ab2671ea29a2899cb2fa35fc597cdf,
+run 48314668047 GCC and Clang SUCCESS. Each compiler/mode: 35 arena
+streams, 8271 operations, 9 rejects, 300 GF2 cases. Full heap and
+optimizer port remain unaccepted. Diagnostic binary 2375 -> 1455
+bytes; no meaningful process speedup established on the two hosts.
+
+## Seventh slice candidates
+
+B01.6e FIRIN_ARGUMENT_LIMIT=4..16, default 4. Greater than four
+requires wide locals and sufficient local capacity. Shared outgoing
+region begins at 528; FRAME ends after AMAX eight-byte argument slots.
+Expression spills, saved scratch, syscall buffer, arrays and local
+slots remain disjoint. Private ABI only, not public SysV interoperability.
+Legacy optimizer remains unavailable in wide mode. Exact typed arguments,
+nested spilled calls, array custody, invalid arity and normal/sanitized
+compiler gates required.
+
+B02 arena_blocks.stc: 256 u64 cells, 64 descriptor slots, deterministic
+first-fit variable-size blocks with cell alignment 1..256. Allocation
+request (1,size,alignment,0); free (2,handle,0,0); read
+(3,handle,offset,0); write (4,handle,offset,value). Response status and
+result per operation. Status 0 success, 1 invalid handle or offset,
+2 exhaustion/fragmentation, 65 malformed command, 74 short read.
+Generation tags and retirement guard prevent ABA from generation wrap.
+Data zeroed on release and allocation. Explicit framing; no transaction
+rollback across commands. Independent interval oracle (no shared bitmap).
+This remains a fixed-capacity arena, not OS heap or static ownership.
+Frozen five-rival acceptance unchanged.
