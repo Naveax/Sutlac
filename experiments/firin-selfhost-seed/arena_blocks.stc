@@ -1,0 +1,147 @@
+array cells[256]
+array owner[256]
+array desc[64]
+array gen[64]
+let n=input64
+let i=0
+let op=0
+let h=0
+let off=0
+let v=0
+let err=0
+let status=0
+let result=0
+let slot=0
+let start=0
+let size=0
+let j=0
+let avail=0
+let align=0
+if 4096<n
+set err=65
+end
+while i<n
+if err==0
+set op=input64
+set h=input64
+set off=input64
+set v=input64
+set result=0
+set status=0
+if op==1
+if v!=0
+set err=65
+end
+if h==0
+set err=65
+end
+if 256<h
+set err=65
+end
+if off==0
+set err=65
+end
+if 256<off
+set err=65
+end
+if err==0
+set size=h
+set align=off
+set slot=0
+while slot<64
+if desc[slot]==0
+if gen[slot]<288230376151711742
+break
+end
+end
+set slot=slot+1
+end
+set status=2
+if slot<64
+set start=0
+while start+size<257
+set avail=1
+set j=0
+while j<size
+if owner[start+j]!=0
+set avail=0
+break
+end
+set j=j+1
+end
+if avail==1
+set gen[slot]=gen[slot]+1
+set desc[slot]=size*256+start
+set j=0
+while j<size
+set owner[start+j]=slot+1
+set cells[start+j]=0
+set j=j+1
+end
+set result=gen[slot]*64+slot
+set status=0
+break
+end
+set start=start+align
+end
+end
+end
+else
+if op<2
+set err=65
+end
+if 4<op
+set err=65
+end
+if op!=4
+if v!=0
+set err=65
+end
+end
+if op==2
+if off!=0
+set err=65
+end
+end
+if err==0
+set slot=h%64
+set status=1
+if desc[slot]!=0
+if h==gen[slot]*64+slot
+set start=desc[slot]%256
+set size=shr64(desc[slot],8)
+if op==2
+set j=0
+while j<size
+set owner[start+j]=0
+set cells[start+j]=0
+set j=j+1
+end
+set desc[slot]=0
+set status=0
+else
+if off<size
+set status=0
+if op==3
+set result=cells[start+off]
+else
+set cells[start+off]=v
+end
+end
+end
+end
+end
+end
+end
+if err==0
+write64 status
+write64 result
+end
+end
+if err!=0
+set i=n
+else
+set i=i+1
+end
+end
+exit err
