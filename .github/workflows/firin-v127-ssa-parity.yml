@@ -1,0 +1,29 @@
+name: Firin v127 SSA XOR parity candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v118/test_ssa_parity_v127.py'
+      - '.github/workflows/firin-v127-ssa-parity.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v127-ssa-parity-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v118/test_ssa_parity_v127.py
