@@ -22,6 +22,8 @@ def main():
     verify()
     opts=[*EXPERIMENTS,FLOOR,GFNI]
     configs=[[],*[[x] for x in opts],*map(list,itertools.combinations(opts,2)),opts]
+    assert len(opts)==11 and len(set(opts))==11
+    assert len(configs)==68 and len({tuple(c) for c in configs})==68
     checks=0
     with tempfile.TemporaryDirectory() as tmp:
         p=pathlib.Path(tmp);cc=p/'cc'
@@ -34,12 +36,25 @@ def main():
             src=p/'case.stc';src.write_text(fixture(name));ref=p/'ref'
             subprocess.run([cc,src,'-o',ref,'--no-opt'],check=True)
             want=[run(ref,x,False) for x in data]
+            # Independent pinned C oracle; keep the existing no-opt check.
+            # This is correctness-only: no timing samples or profile selection.
+            independent=p/'independent'
+            subprocess.run(['gcc','-O3','-march=native','-x','c','-std=c17',
+                            f'-DCASE={NAMES.index(name)}',V/'reference.c',
+                            '-DORDINARY','-o',independent],check=True,timeout=120)
+            for x,out in zip(data,want):
+                assert run(independent,x,False)==out,(name,x.hex(),'independent C oracle')
             for selected in configs:
                 flags=flags_for(selected)
-                ex=p/'candidate';ex.unlink(missing_ok=True)
-                subprocess.run([cc,src,'-o',ex,*flags],check=True)
-                for x,y in zip(data,want):assert run(ex,x,False)==y,(name,flags,x.hex());checks+=1
-        assert checks==len(CASES)*len(configs)*3
+                ex=p/'candidate';timed=p/'candidate-timed'
+                for target,extra in ((ex,[]),(timed,['--bench-kernel'])):
+                    target.unlink(missing_ok=True)
+                    subprocess.run([cc,src,'-o',target,*extra,*flags],check=True,timeout=120)
+                for x,y in zip(data,want):
+                    assert run(ex,x,False)==y,(name,flags,x.hex())
+                    run(timed,x,True,y)
+                    checks+=2
+        assert checks==len(CASES)*len(configs)*3*2
         classical=checks
         # The GF2 no-opt loop is not a feasible reference for 64-bit
         # counts. Reconstruct exact matrix powers and verify all original
@@ -55,11 +70,15 @@ def main():
             data.append(raw);want.append(expected)
         src=p/'gf2.stc';src.write_text(source(False))
         for selected in configs:
-            flags=flags_for(selected);ex=p/'gf2-candidate';ex.unlink(missing_ok=True)
-            subprocess.run([cc,src,'-o',ex,*flags],check=True)
+            flags=flags_for(selected);ex=p/'gf2-candidate';timed=p/'gf2-candidate-timed'
+            for target,extra in ((ex,[]),(timed,['--bench-kernel'])):
+                target.unlink(missing_ok=True)
+                subprocess.run([cc,src,'-o',target,*extra,*flags],check=True,timeout=120)
             for x,y in zip(data,want):
-                assert run(ex,x,False)==y,('gf2',flags,x.hex());checks+=1
-        assert checks==classical+15*len(configs)
+                assert run(ex,x,False)==y,('gf2',flags,x.hex())
+                run(timed,x,True,y)
+                checks+=2
+        assert checks==classical+15*len(configs)*2
     print('V130_INTERACTION',checks,'PASS',len(configs),'configurations',
           'classical',classical,'gf2',checks-classical,flush=True)
 if __name__=='__main__':main()
