@@ -381,3 +381,30 @@ independently checked by the already accepted function emitter.
 Eight-array experimental compiler build. No combined control-flow
 and function parser, general mutable function locals, recursion,
 full self-hosting or five-rival acceptance.
+
+Fifteenth slice accepted: daf2f165ccd7fc593e32274a6dc26c1adb823629,
+run 48322331714 GCC/Clang SUCCESS normal and sanitized compiler.
+Each of three wide modes: 86 source modules, 258 native cases,
+26 rejects. Source function slice acceptance only.
+
+## Sixteenth slice candidate: combined native control modules
+
+parse_control_module.stc combines the earlier source control and
+function parsers without replacing either. Up to 64 functions,
+16 immutable parameters and 64 total parameter/local names per body;
+locals are initialized in the declaration prefix and mutable thereafter.
+Each function has a single final return, main a single final exit.
+Nested calls and loop/if/else/break/continue use prior semantics.
+Call targets are earlier function IDs; branch operands are global
+instruction indices but must remain within the current body.
+emit_control_module.stc independently verifies local declaration
+order, parameter immutability, stack depth, typed condition consumption,
+same-body empty-stack branch targets beyond the declaration prefix,
+arity, final return/exit and function I/O restrictions. Native frame
+saves rbp, reserves 512 bytes for private locals, accesses immutable
+caller arguments above rbp and restores frame on RET. Main has its own
+frame. No public ABI, recursion, early returns, arrays in compiled
+source, wider type system or full self-hosting yet. Source limit
+4096 bytes; eight-array and 31-local Stage0 build required for parser.
+Independent result oracle and common-subset Stage0 differential,
+including 64-name boundary and cross-frame malformed IR.
