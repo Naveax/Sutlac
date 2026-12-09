@@ -2,6 +2,8 @@
 import hashlib
 import pathlib
 import random
+import shutil
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,6 +19,7 @@ HASHES=(
 )
 def main():
     cc=pathlib.Path(sys.argv[1]).resolve()
+    bundle=pathlib.Path(sys.argv[2]).resolve() if len(sys.argv)==3 else None
     rng=random.Random(0xB15020)
     with tempfile.TemporaryDirectory(prefix="sutlac driver ") as td:
         t=pathlib.Path(td)
@@ -95,6 +98,29 @@ def main():
             assert sorted([a.returncode,b.returncode])==[0,73],(a.returncode,b.returncode)
             assert run(out,b"")== (0,b"")
             assert not list(root.glob(".sutlac-bootstrap.*"))
+            if bundle is not None and mode=="--wide-live-alloc":
+                bundle.mkdir(parents=True,exist_ok=False)
+                for name in NAMES:
+                    shutil.copy2(stage3/name,bundle/name)
+                    shutil.copy2(ROOT/(name+".stc"),bundle/(name+".stc"))
+                shutil.copy2(DRIVER,bundle/DRIVER.name)
+                (bundle/DRIVER.name).chmod(0o700)
+                (bundle/"README.md").write_text(
+                    "# Experimental SUTLAC bootstrap bundle\n\n"
+                    "Linux x86-64, Bash, GNU coreutils and awk required. No Stage0 or Python at compile time.\n\n"
+                    "Run: bash sutlac-bootstrap.sh . source.stc output\n\n"
+                    "Bounded bootstrap grammar only. Output must not already exist. Not a sandbox or production release.\n")
+                (bundle/"PROVENANCE.txt").write_text(
+                    "source_sha="+os.environ.get("EXPECTED","unknown")+"\n"
+                    "stage0_cc="+os.environ.get("CC","unknown")+"\n"
+                    "stage0_mode="+mode+"\n"
+                    "stage2_stage3_equal=true\n"
+                    "scope=experimental-bootstrap\n"
+                    "frozen_5x=false\n")
+                manifest=[]
+                for path in sorted(bundle.iterdir()):
+                    manifest.append(hashlib.sha256(path.read_bytes()).hexdigest()+"  "+path.name)
+                (bundle/"SHA256SUMS").write_text("\n".join(manifest)+"\n")
             print("BOOTSTRAP_DRIVER",mode,"3 pinned component rebuilds",cases,"native programs",rejects,"rejects exclusive race PASS",flush=True)
     print("PYTHON_FREE_DRIVER PASS; NATIVE_SINGLE_EXECUTABLE_DRIVER NOT_RUN",flush=True)
 if __name__=="__main__":main()
