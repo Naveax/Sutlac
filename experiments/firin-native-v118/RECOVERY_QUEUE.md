@@ -295,3 +295,7 @@ R11 48287928421 queued; no duplicate CI. Verifier graph traversal and typed stac
 ## B01.4b SSA diagnostic workspace
 
 R11 48287928421 queued; no new CI. Count-sized SSA graph and liveness arrays, checked capacities and queue limits, per-body cleanup. Shared native sv/ai/alloc_order intentionally unchanged. Actual local capacity helper GCC/Clang normal and ASan/UBSan 81930 each (327720 total), source hashes in ROADMAP.md; not full SSA execution. Parent parity 25 cases/bootstrap prepared but unexecuted. No change to main/V130/MANTI, IMAX or 292/2700 ledger.
+
+## B01.4c native workspace ownership
+
+R11 48287928421 queued; no new CI. Shared SSA value/interval/order tables and 24 native plan arrays dynamically allocated by phase and count; transactional group allocator, checked native ID range, stable storage through rollback. GCC/Clang normal and ASan/UBSan helper 8200 checks each, 32800 total; exact blob hashes in ROADMAP.md. Parent native gate 80 cases/bootstrap prepared and unexecuted. No full compiler acceptance, no speed claim, IMAX/CMAX unchanged, canonical 292/2700. Main/V130/MANTI untouched.

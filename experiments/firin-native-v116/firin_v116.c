@@ -20,6 +20,7 @@ typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
 #include "../firin-bootstrap-b01/ir_storage.h"
 #include "../firin-bootstrap-b01/cfg_workspace.h"
 #include "../firin-bootstrap-b01/ssa_workspace.h"
+#include "../firin-bootstrap-b01/workspace_group.h"
 static unsigned char *src, *code, elf[HDR];
 static size_t code_capacity;
 static char names[VMAX][64];
@@ -547,7 +548,7 @@ typedef struct {
 } SSABlock;
 typedef struct {unsigned block,type;size_t order;} SSAValue;
 static SSABlock *sb;
-static SSAValue sv[SSA_MAX]; /* shared with native optimizer */
+static SSAValue *sv; /* shared by mutually exclusive phases */
 static unsigned *sl,*sq,sn,sc;
 static unsigned char *leader;
 static FirinSsaSizes ssa_bounds;
@@ -573,23 +574,37 @@ static unsigned lu_count,lp_count,live_pairs;
  * Whole-value spills, unique slots, no insertion or native lowering. */
 enum { ALLOC_REGS=5 };
 typedef struct {unsigned first,last,reg,spill;} AllocInterval;
-static AllocInterval ai[SSA_MAX];
-static unsigned alloc_order[SSA_MAX];
-/* Diagnostic graph ownership is per body. Native value/allocation tables
- * remain shared at their original policy limit. No pointer is relocated
- * while block traversal or liveness propagation is active. */
+static AllocInterval *ai;
+static unsigned *alloc_order;
+static size_t shared_value_capacity;
+static void shared_values_end(void){
+    free(sv);sv=NULL;free(ai);ai=NULL;free(alloc_order);alloc_order=NULL;
+    shared_value_capacity=0;
+}
+static void shared_values_begin(size_t capacity){
+    if(!capacity||capacity>SSA_MAX||shared_value_capacity)fail("SSA shared workspace custody");
+    FirinWorkspaceSlot slots[]={{capacity,sizeof(*sv),NULL},
+        {capacity,sizeof(*ai),NULL},{capacity,sizeof(*alloc_order),NULL}};
+    if(!firin_group_allocate(slots,sizeof(slots)/sizeof(*slots)))fail("SSA value allocation failed");
+    sv=slots[0].data;ai=slots[1].data;alloc_order=slots[2].data;
+    shared_value_capacity=capacity;
+}
+/* Diagnostic graph and shared value ownership are per body. Native codegen
+ * acquires its own independent lifetime after diagnostics complete.
+ * No pointer relocates while graph traversal or allocation is active. */
 static void ssa_workspace_end(void){
     free(sb);sb=NULL;free(sl);sl=NULL;free(sq);sq=NULL;free(leader);leader=NULL;
     free(lu);lu=NULL;free(lp);lp=NULL;free(lu_head);lu_head=NULL;free(lp_head);lp_head=NULL;
     free(ssa_live_in);ssa_live_in=NULL;free(ssa_live_out);ssa_live_out=NULL;
     free(live_queue);live_queue=NULL;free(live_in_count);live_in_count=NULL;
     free(live_out_count);live_out_count=NULL;
-    ssa_bounds=(FirinSsaSizes){0};
+    shared_values_end();ssa_bounds=(FirinSsaSizes){0};
 }
 static void ssa_workspace_begin(size_t count){
     if(count>IMAX||!firin_ssa_sizes(count,VMAX,AMAX,&ssa_bounds)||
        ssa_bounds.values>SSA_MAX||ssa_bounds.uses>LIVE_USE_MAX)
         fail("SSA workspace limit");
+    shared_values_begin(ssa_bounds.values);
 #define SSA_NEW(ptr,capacity) do{ \
     (ptr)=firin_workspace_new((capacity),sizeof(*(ptr))); \
     if(!(ptr)){ssa_workspace_end();fail("SSA workspace allocation failed");} \
@@ -5910,9 +5925,10 @@ static void plan_virtual_array(void){
  * follow the existing I/O frame. No changed error or timed output ABI.
  * Opt-in until benchmark acceptance; unsupported shapes use legacy. */
 typedef struct {unsigned result,lhs,rhs;} NativeSSA;
-static NativeSSA native_ssa[IMAX];
-static enum Op native_ops[IMAX];
-static uint64_t native_imms[IMAX];
+static size_t native_capacity;
+static NativeSSA *native_ssa;
+static enum Op *native_ops;
+static uint64_t *native_imms;
 /* Array identities are disjoint, addresses are exact SSA values.
  * Equal literal indices also alias; unequal literals never alias.
  * Unknown same-array stores kill every potentially overlapping fact.
@@ -5921,8 +5937,8 @@ static uint64_t native_imms[IMAX];
 enum { MEM_FACTS=32 };
 typedef struct {unsigned index,value;} MemFact;
 static MemFact mem_fact[ARRAYMAX][MEM_FACTS];
-static unsigned char native_known[IMAX+1];
-static uint64_t native_literal[IMAX+1];
+static unsigned char *native_known;
+static uint64_t *native_literal;
 static unsigned mem_removed,mem_stores,mem_loads;
 /* V82: two-key private array symbolic memory. Each exact SSA key
  * has a last written value and timestamp. If the other key's store
@@ -5934,7 +5950,7 @@ static unsigned mem_removed,mem_stores,mem_loads;
 typedef struct {unsigned key,value,stamp,checked,cached;} VirtualKey;
 typedef struct {unsigned index,other,guard,select;} VirtualAccess;
 static VirtualKey virtual_keys[ARRAYMAX][2];
-static VirtualAccess virtual_access[IMAX];
+static VirtualAccess *virtual_access;
 static int virtual_try,virtual_active;
 static unsigned virtual_loads,virtual_stores,virtual_guards,virtual_selects,virtual_forwarded,virtual_stable_skips;
 /* Direct-mapped, bounded, exact value numbering. Hash collisions only
@@ -5945,8 +5961,8 @@ static unsigned virtual_loads,virtual_stores,virtual_guards,virtual_selects,virt
 enum { REUSE_CACHE=1024 };
 typedef struct {enum Op op;unsigned l,r,id;} ReuseFact;
 static ReuseFact reuse_cache[REUSE_CACHE];
-static unsigned reuse_def[IMAX+1];
-static unsigned char reuse_live[IMAX+1];
+static unsigned *reuse_def;
+static unsigned char *reuse_live;
 static unsigned reuse_hits,reuse_cancel,reuse_dead,identity_factor,identity_square,identity_cross;
 static unsigned reuse_key(enum Op op,unsigned *l,unsigned *r){
     if(op!=SUB&&*l>*r){unsigned t=*l;*l=*r;*r=t;}
@@ -5985,7 +6001,7 @@ static unsigned reuse_inverse(enum Op op,unsigned l,unsigned r,size_t region){
  * Operand definitions must precede their new uses, and all replaced
  * definitions must belong to the same effect/timing region.
  * Original IR remains unchanged for fallback. */
-static unsigned identity_uses[IMAX+1];
+static unsigned *identity_uses;
 static void identity_replace(size_t at,enum Op op,unsigned l,unsigned r,uint64_t immval){
     NativeSSA *v=&native_ssa[at];
     if(v->lhs)identity_uses[v->lhs]--;
@@ -6001,7 +6017,7 @@ static int identity_same_pair(NativeSSA a,NativeSSA b){
     return (a.lhs==b.lhs&&a.rhs==b.rhs)||(a.lhs==b.rhs&&a.rhs==b.lhs);
 }
 static void identity_rewrite(void){
-    memset(identity_uses,0,sizeof(identity_uses));
+    memset(identity_uses,0,native_capacity*sizeof(*identity_uses));
     for(size_t j=0;j<ni;j++){
         NativeSSA v=native_ssa[j];
         if(v.lhs)identity_uses[v.lhs]++;
@@ -6067,7 +6083,7 @@ typedef struct {unsigned atom[V95_ATOMS],slots[V95_NODES],count,atoms,work,muls,
 typedef struct {enum Op op;unsigned l,r;uint64_t imm;} V95Node;
 typedef struct {V95Node node[V95_SYNTH];unsigned count,work,muls,bad;} V95Expr;
 static unsigned v95_rewrites,v95_old_work,v95_new_work,v95_old_mul,v95_new_mul;
-static unsigned v95_region[IMAX];
+static unsigned *v95_region;
 static unsigned v95_weight(enum Op op){return op==MUL?3u:1u;}
 static unsigned v95_degree(unsigned k){
     return (k&3)+((k>>2)&3)+((k>>4)&3)+((k>>6)&3);
@@ -6181,7 +6197,7 @@ static void v95_try_orders(const V95Poly *p,const V95Tree *t,unsigned root,unsig
 }
 static void v95_rewrite(void){
     v95_rewrites=v95_old_work=v95_new_work=v95_old_mul=v95_new_mul=0;
-    memset(identity_uses,0,sizeof(identity_uses));
+    memset(identity_uses,0,native_capacity*sizeof(*identity_uses));
     unsigned region=0;
     for(size_t j=0;j<ni;j++){
         NativeSSA v=native_ssa[j];enum Op op=native_ops[j];
@@ -6227,7 +6243,7 @@ static void v95_rewrite(void){
     }
 }
 static void reuse_prune(void){
-    memset(reuse_live,0,sizeof(reuse_live));
+    memset(reuse_live,0,native_capacity*sizeof(*reuse_live));
     for(size_t j=ni;j-->0;){
         NativeSSA *v=&native_ssa[j];enum Op op=native_ops[j];
         if(v->result&&(op==ICON||op==ADD||op==SUB||op==MUL||op==XOR)&&!reuse_live[v->result]){
@@ -6274,11 +6290,11 @@ enum { V91_REGS=8 };
 static const unsigned physical[V91_REGS]={8,9,12,13,14,10,15,3};
 /* RBP deliberately remains unused in this first candidate. */
 static int alloc_v91,alloc_v91_stats,sched_v92,sched_v92_stats;
-static unsigned char v91_remat[IMAX+1];
-static unsigned v91_uses[IMAX+1],v91_slot_end[IMAX+1];
-static unsigned v91_hint_l[IMAX+1],v91_hint_r[IMAX+1];
+static unsigned char *v91_remat;
+static unsigned *v91_uses,*v91_slot_end;
+static unsigned *v91_hint_l,*v91_hint_r;
 static unsigned v91_spilled,v91_constants,v91_coalesced,v91_slots;
-static unsigned native_order[IMAX];
+static unsigned *native_order;
 /* The emitter's original instruction positions are mapped by native_order.
  * Interval endpoints are inclusive, except a dying binary operand can
  * donate its register to its result, after all operands are read. */
@@ -6293,8 +6309,8 @@ static unsigned v91_rank(unsigned id,unsigned at){
 static unsigned v91_allocate(void){
     unsigned count=0,active[V91_REGS]={0},slots=0;
     v91_spilled=v91_constants=v91_coalesced=0;
-    memset(v91_remat,0,sizeof(v91_remat));memset(v91_uses,0,sizeof(v91_uses));
-    memset(v91_hint_l,0,sizeof(v91_hint_l));memset(v91_hint_r,0,sizeof(v91_hint_r));
+    memset(v91_remat,0,native_capacity*sizeof(*v91_remat));memset(v91_uses,0,native_capacity*sizeof(*v91_uses));
+    memset(v91_hint_l,0,native_capacity*sizeof(*v91_hint_l));memset(v91_hint_r,0,native_capacity*sizeof(*v91_hint_r));
     for(unsigned id=1;id<=sn;id++)if(sv[id].type<SSA_EFFECT){
         ai[id].reg=ai[id].spill=0;
         alloc_order[count++]=id;
@@ -6352,8 +6368,10 @@ static unsigned v91_allocate(void){
     }
     v91_slots=slots;return slots;
 }
+static void native_workspace_begin(void);
+static void native_workspace_end(void);
 static unsigned native_value(size_t at){
-    if(sn+1>=SSA_MAX)fail("native SSA value limit");
+    if(sn+1>=native_capacity||sn+1>=shared_value_capacity)fail("native SSA value limit");
     unsigned id=++sn;sv[id]=(SSAValue){1,U64,at};reuse_def[id]=(unsigned)at;
     ai[id]=(AllocInterval){(unsigned)at,(unsigned)at,0,0};
     return id;
@@ -6488,11 +6506,12 @@ static unsigned native_schedule_plan(unsigned baseline){
     return slots;
 }
 static unsigned native_build_plan(int reuse){
+    native_workspace_begin();
     unsigned env[VMAX]={0},st[SMAX],d=0;sn=0;
-    memset(native_ssa,0,sizeof(native_ssa));
-    memset(native_known,0,sizeof(native_known));memset(mem_fact,0,sizeof(mem_fact));
+    memset(native_ssa,0,native_capacity*sizeof(*native_ssa));
+    memset(native_known,0,native_capacity*sizeof(*native_known));memset(mem_fact,0,sizeof(mem_fact));
     mem_removed=mem_stores=mem_loads=0;
-    memset(virtual_keys,0,sizeof(virtual_keys));memset(virtual_access,0,sizeof(virtual_access));
+    memset(virtual_keys,0,sizeof(virtual_keys));memset(virtual_access,0,native_capacity*sizeof(*virtual_access));
     virtual_loads=virtual_stores=virtual_guards=virtual_selects=virtual_forwarded=virtual_stable_skips=0;
     memset(reuse_cache,0,sizeof(reuse_cache));reuse_hits=reuse_cancel=reuse_dead=0;
     identity_factor=identity_square=identity_cross=0;
@@ -6559,7 +6578,7 @@ typedef struct {unsigned work,depth,loads,stores,slots,score;} PlanCost;
 static const CostWeights cost_weights[]={
     {0,0,0,0,0}, {3,4,4,3,2}, {3,4,5,4,2}, {3,4,4,3,3}
 };
-static unsigned cost_depth[IMAX+1];
+static unsigned *cost_depth;
 static unsigned measured[7];
 static int measured_active;
 static void load_cost_profile(const char *path){
@@ -6576,7 +6595,7 @@ static PlanCost native_cost(unsigned slots){
     CostWeights w=cost_weights[ssa_cost];
     if(measured_active){w.mul=measured[3];w.mem=measured[5];w.spill=measured[6];}
     PlanCost c={0,0,0,0,slots,0};
-    memset(cost_depth,0,sizeof(cost_depth));
+    memset(cost_depth,0,native_capacity*sizeof(*cost_depth));
     for(size_t j=0;j<ni;j++){
         unsigned at=native_order[j];NativeSSA v=native_ssa[at];enum Op op=native_ops[at];
         if(!v.result&&!v.lhs&&!v.rhs)continue;
@@ -6648,8 +6667,8 @@ static unsigned native_choose_cost(void){
  * not CPU-cycle measurements. Never accept more stack slots or logical
  * spill accesses than the incoming allocated plan. */
 typedef struct {unsigned issue,loads,stores,moves,peak,slots;uint64_t score;} V92Cost;
-static unsigned v92_base[IMAX],v92_best[IMAX],v92_remaining[IMAX+1],v92_ready[IMAX+1];
-static unsigned v92_seen[IMAX+1],v92_pos[IMAX],v92_region[IMAX];
+static unsigned *v92_base,*v92_best,*v92_remaining,*v92_ready;
+static unsigned *v92_seen,*v92_pos,*v92_region;
 static unsigned v92_latency(enum Op op){
     if(measured_active){
         if(op==ADD)return measured[0];
@@ -6660,7 +6679,7 @@ static unsigned v92_latency(enum Op op){
     return op==MUL?3:1;
 }
 static void v92_count_uses(void){
-    memset(v92_remaining,0,sizeof(v92_remaining));
+    memset(v92_remaining,0,native_capacity*sizeof(*v92_remaining));
     for(size_t j=0;j<ni;j++){
         NativeSSA v=native_ssa[j];VirtualAccess a=virtual_access[j];
         if(v.lhs)v92_remaining[v.lhs]++;
@@ -6742,7 +6761,7 @@ static unsigned v92_make(unsigned mode){
  * before reallocation. Region numbering prevents movement across any
  * source effect or timing boundary. */
 static void v92_validate(void){
-    memset(v92_seen,0,sizeof(v92_seen));unsigned region=0;
+    memset(v92_seen,0,native_capacity*sizeof(*v92_seen));unsigned region=0;
     for(size_t j=0;j<ni;j++){
         if(bench_kernel&&(j==prefix||j==timer_end))region++;
         if(native_barrier(ir[j].op))region++;
@@ -6764,7 +6783,7 @@ static void v92_validate(void){
 static V92Cost v92_cost(unsigned slots){
     V92Cost c={0,0,0,0,0,slots,0};
     unsigned clock=0,issued=0,mul_ready=0,live=0,tail=0;
-    memset(v92_ready,0,sizeof(v92_ready));v92_count_uses();
+    memset(v92_ready,0,native_capacity*sizeof(*v92_ready));v92_count_uses();
     for(size_t j=0;j<ni;j++){
         unsigned at=native_order[j];NativeSSA v=native_ssa[at];enum Op op=native_ops[at];
         VirtualAccess a=virtual_access[at];
@@ -6817,6 +6836,100 @@ static unsigned v92_select(unsigned slots){
     if(check.score!=best.score||accepted!=best.slots)fail("V92 deterministic rollback invariant");
     if(sched_v92_stats)fprintf(stderr,"V92_SCHEDULE selected=%u moved=%u baseline=%llu score=%llu base_slots=%u slots=%u base_access=%u access=%u issue=%u peak=%u\n",selected,moved,(unsigned long long)baseline.score,(unsigned long long)best.score,baseline.slots,accepted,baseline.loads+baseline.stores,best.loads+best.stores,best.issue,best.peak);
     return accepted;
+}
+/* Native plans may be rebuilt repeatedly (cost/rollback). Their storage
+ * is stable for the whole codegen phase; every plan resets its own facts.
+ * One SSA value per verified IR instruction plus reserved ID zero. */
+static void native_workspace_end(void){
+    free(native_ssa);native_ssa=NULL;
+    free(native_ops);native_ops=NULL;
+    free(native_imms);native_imms=NULL;
+    free(native_known);native_known=NULL;
+    free(native_literal);native_literal=NULL;
+    free(virtual_access);virtual_access=NULL;
+    free(reuse_def);reuse_def=NULL;
+    free(reuse_live);reuse_live=NULL;
+    free(identity_uses);identity_uses=NULL;
+    free(v95_region);v95_region=NULL;
+    free(v91_remat);v91_remat=NULL;
+    free(v91_uses);v91_uses=NULL;
+    free(v91_slot_end);v91_slot_end=NULL;
+    free(v91_hint_l);v91_hint_l=NULL;
+    free(v91_hint_r);v91_hint_r=NULL;
+    free(native_order);native_order=NULL;
+    free(cost_depth);cost_depth=NULL;
+    free(v92_base);v92_base=NULL;
+    free(v92_best);v92_best=NULL;
+    free(v92_remaining);v92_remaining=NULL;
+    free(v92_ready);v92_ready=NULL;
+    free(v92_seen);v92_seen=NULL;
+    free(v92_pos);v92_pos=NULL;
+    free(v92_region);v92_region=NULL;
+    if(native_capacity)shared_values_end();
+    native_capacity=0;
+}
+static void native_workspace_begin(void){
+    if(!ni||ni>IMAX)fail("native workspace limit");
+    size_t capacity=ni+1;
+    if(native_capacity){
+        if(native_capacity!=capacity||shared_value_capacity!=capacity)fail("native workspace custody");
+        return;
+    }
+    shared_values_begin(capacity);
+    FirinWorkspaceSlot slots[]={
+        {capacity,sizeof(*native_ssa),NULL},
+        {capacity,sizeof(*native_ops),NULL},
+        {capacity,sizeof(*native_imms),NULL},
+        {capacity,sizeof(*native_known),NULL},
+        {capacity,sizeof(*native_literal),NULL},
+        {capacity,sizeof(*virtual_access),NULL},
+        {capacity,sizeof(*reuse_def),NULL},
+        {capacity,sizeof(*reuse_live),NULL},
+        {capacity,sizeof(*identity_uses),NULL},
+        {capacity,sizeof(*v95_region),NULL},
+        {capacity,sizeof(*v91_remat),NULL},
+        {capacity,sizeof(*v91_uses),NULL},
+        {capacity,sizeof(*v91_slot_end),NULL},
+        {capacity,sizeof(*v91_hint_l),NULL},
+        {capacity,sizeof(*v91_hint_r),NULL},
+        {capacity,sizeof(*native_order),NULL},
+        {capacity,sizeof(*cost_depth),NULL},
+        {capacity,sizeof(*v92_base),NULL},
+        {capacity,sizeof(*v92_best),NULL},
+        {capacity,sizeof(*v92_remaining),NULL},
+        {capacity,sizeof(*v92_ready),NULL},
+        {capacity,sizeof(*v92_seen),NULL},
+        {capacity,sizeof(*v92_pos),NULL},
+        {capacity,sizeof(*v92_region),NULL}
+    };
+    if(!firin_group_allocate(slots,sizeof(slots)/sizeof(*slots))){
+        shared_values_end();fail("native workspace allocation failed");
+    }
+    native_ssa=slots[0].data;
+    native_ops=slots[1].data;
+    native_imms=slots[2].data;
+    native_known=slots[3].data;
+    native_literal=slots[4].data;
+    virtual_access=slots[5].data;
+    reuse_def=slots[6].data;
+    reuse_live=slots[7].data;
+    identity_uses=slots[8].data;
+    v95_region=slots[9].data;
+    v91_remat=slots[10].data;
+    v91_uses=slots[11].data;
+    v91_slot_end=slots[12].data;
+    v91_hint_l=slots[13].data;
+    v91_hint_r=slots[14].data;
+    native_order=slots[15].data;
+    cost_depth=slots[16].data;
+    v92_base=slots[17].data;
+    v92_best=slots[18].data;
+    v92_remaining=slots[19].data;
+    v92_ready=slots[20].data;
+    v92_seen=slots[21].data;
+    v92_pos=slots[22].data;
+    v92_region=slots[23].data;
+    native_capacity=capacity;
 }
 static int native_ssa_generate(void){
     if(!ssa_native||!optimize||!direct_regs||(narr&&!ssa_memory)||nfunc||(bench_tsc&&!bench_ssa_tsc))return 0;
@@ -7811,6 +7924,6 @@ int main(int argc,char **argv){
         if(dump_ssa||dump_liveness||dump_allocation||ssa_native||ssa_cost||measured_active)fail("V108 shifts do not yet support explicit SSA/profile modes");
         v108_enabled=gf2_v108&&optimize&&direct_regs&&strength_reduce;
         optimize=0; /* isolate new shift IR from legacy optimizers */
-    }v99_policy();v97_summarize();if(v97_rewritten)verify();inline_ir();verify();v96_cfg();if(dump_ssa)ssa_dump_all();generate();if(v121_cell_stats)fprintf(stderr,"V121_CELL sites=%u\n",v121_cell_sites);if(v120_dual_stats)fprintf(stderr,"V120_DUAL sites=%u\n",v120_dual_sites);if(v119_xor_stats)fprintf(stderr,"V119_XOR sites=%u\n",v119_xor_sites);if(v119_xor_stats&&v119_xor_sse2)fprintf(stderr,"V119_XOR_SSE2 sites=%u\n",v119_xor_sse2_sites);if(v118_affine_stats)fprintf(stderr,"V118_AFFINE sites=%u virtual=%u\n",v118_affine_sites,v118_affine_sites?1u:0u);if(v129_entry_stack_stats)fprintf(stderr,"V129_ENTRY_STACK sites=%u\n",v129_entry_stack_sites);if(v127_ssa_parity_stats)fprintf(stderr,"V127_SSA_PARITY sites=%u removed=%u\n",v127_ssa_sites,v127_ssa_removed);if(v126_xor_phase_stats)fprintf(stderr,"V126_XOR_PHASE sites=%u\n",v126_xor_phase_sites);if(v125_cayley_stats)fprintf(stderr,"V125_CAYLEY sites=%u\n",v125_cayley_sites);if(v124_mod_cycle_stats)fprintf(stderr,"V124_MOD_CYCLE sites=%u\n",v124_mod_cycle_sites);if(v123_signed_stats)fprintf(stderr,"V123_SIGNED sites=%u\n",v123_signed_sites);if(v116_field_stats)fprintf(stderr,"GF2_FIELD sites=%u table_bytes=%u masked=%d\n",v116_field_sites,v116_field_sites?(v116_gf2_near>=14?544u:v116_gf2_near==11?4096u:32768u):0u,v116_field_sites&&(v116_gf2_near==13||v116_gf2_near==15));if(v116_gf2_fuse_stats)fprintf(stderr,"GF2_FUSE groups=%u removed=%u\n",v116_gf2_groups,v116_gf2_fused);if(v116_gf2_stats)fprintf(stderr,"V116_GF2_NEAR sites=%u bytes=%u\n",v116_gf2_sites,v116_gf2_sites?V116_GF2_NEAR_BYTES/(v116_gf2_near==7?8u:(v116_gf2_near==5||v116_gf2_near==6)?4u:1u):0u);if(v116_stats)fprintf(stderr,"V116_REPORT sites=%u\n",v116_sites);if(v115_stats)fprintf(stderr,"V115_REPORT active=%d sites=%u slot_bytes=%u masked=%d\n",v115_active,v115_sites,v115_active?8u:0u,v115_active?v115_mask:0);if(v114_stats)fprintf(stderr,"V114_REPORT loops=%u bytes=%u proofs=%u min_degree=%u max_degree=%u\n",v114_loops,v114_bytes,v114_proofs,v114_loops?v114_min_degree:0,v114_max_degree);if(v113_stats)fprintf(stderr,"V113_REPORT selectors=%u budget_fallback=%u window_bytes=%u\n",v113_selectors,v113_budget_fallback,v111_bytes);if(v112_stats)fprintf(stderr,"V112_REPORT paths=%u bytes=%u masked=%d threshold=8\n",v112_paths,v112_code_bytes,v112_mask);if(v111_stats)fprintf(stderr,"V111_REPORT width=%u tables=%u bytes=%u\n",v111_window,v111_tables,v111_bytes);if(auto_v109_stats)fprintf(stderr,"V109_REPORT active=%d explicit=%d shift=%d gf2_loops=%u sparse_selectors=%u affine_loops=%u phase_loops=%u chains=%u direct=%u scalar=%u table=%u\n",v109_active,v109_explicit,v108_shift_seen,v108_loops,v109_gf2_sparse,v101_loops,v102_phases,v103_groups,v106_direct,v106_scalar,v106_table);if(gf2_v108_stats)fprintf(stderr,"V108_GF2 loops=%u table_bytes=%u emitted_bytes=%u shift_ir=%d\n",v108_loops,v108_table_bytes,v108_emitted,v108_shift_seen);if(adaptive_v106_stats)fprintf(stderr,"V106_REPORT direct=%u scalar=%u table=%u bytes=%u rejected=%u\n",v106_direct,v106_scalar,v106_table,v106_bytes,v106_rejected);if(compress_v105_stats)fprintf(stderr,"V105_REPORT tables=%u bytes=%u old_bytes=%u even=%u fallback=%u\n",v105_tables,v105_bytes,v105_old_bytes,v105_even,v105_fallback);if(power_v104_stats)fprintf(stderr,"V104_REPORT tables=%u table_bytes=%u zero_bias=%u\n",v104_tables,v104_table_bytes,v104_zero_bias);if(chain_v103_stats)fprintf(stderr,"V103_REPORT groups=%u fused=%u\n",v103_groups,v103_fused);if(phase_v102_stats)fprintf(stderr,"V102_PHASE_REPORT loops=%u bytes=%u\n",v102_phases,v102_bytes);if(recurrence_v101_stats)fprintf(stderr,"V101_RECURRENCE loops=%u runtime2=%u closed=%u bytes=%u\n",v101_loops,v101_runtime,v101_closed,v101_bytes);if(auto_v99_stats)fprintf(stderr,"V99_PIPELINE alloc_tried=%u alloc_accepted=%u cfg_removed=%u fusions=%u ipa_rewritten=%u ipa_direct=%u\n",v99_alloc_tried,v99_alloc_accepted,v99_cfg_removed,v99_fusions,v99_ipa_auto?v97_rewritten:0,v99_ipa_auto?v97_direct_calls:0);if(eq_v98_stats)fprintf(stderr,"V98_EQ searches=%u cache_hits=%u emitted=%u baseline_model_bytes=%u emitted_bytes=%u\n",v98_searches,v98_hits,v98_emitted,v98_old_bytes,v98_new_bytes);if(ipa_v97_stats)fprintf(stderr,"V97_IPA proved=%u rewritten=%u removed_ir=%u direct_calls=%u\n",v97_proved,v97_rewritten,v97_saved,v97_direct_calls);header();
+    }v99_policy();v97_summarize();if(v97_rewritten)verify();inline_ir();verify();v96_cfg();if(dump_ssa)ssa_dump_all();generate();native_workspace_end();if(v121_cell_stats)fprintf(stderr,"V121_CELL sites=%u\n",v121_cell_sites);if(v120_dual_stats)fprintf(stderr,"V120_DUAL sites=%u\n",v120_dual_sites);if(v119_xor_stats)fprintf(stderr,"V119_XOR sites=%u\n",v119_xor_sites);if(v119_xor_stats&&v119_xor_sse2)fprintf(stderr,"V119_XOR_SSE2 sites=%u\n",v119_xor_sse2_sites);if(v118_affine_stats)fprintf(stderr,"V118_AFFINE sites=%u virtual=%u\n",v118_affine_sites,v118_affine_sites?1u:0u);if(v129_entry_stack_stats)fprintf(stderr,"V129_ENTRY_STACK sites=%u\n",v129_entry_stack_sites);if(v127_ssa_parity_stats)fprintf(stderr,"V127_SSA_PARITY sites=%u removed=%u\n",v127_ssa_sites,v127_ssa_removed);if(v126_xor_phase_stats)fprintf(stderr,"V126_XOR_PHASE sites=%u\n",v126_xor_phase_sites);if(v125_cayley_stats)fprintf(stderr,"V125_CAYLEY sites=%u\n",v125_cayley_sites);if(v124_mod_cycle_stats)fprintf(stderr,"V124_MOD_CYCLE sites=%u\n",v124_mod_cycle_sites);if(v123_signed_stats)fprintf(stderr,"V123_SIGNED sites=%u\n",v123_signed_sites);if(v116_field_stats)fprintf(stderr,"GF2_FIELD sites=%u table_bytes=%u masked=%d\n",v116_field_sites,v116_field_sites?(v116_gf2_near>=14?544u:v116_gf2_near==11?4096u:32768u):0u,v116_field_sites&&(v116_gf2_near==13||v116_gf2_near==15));if(v116_gf2_fuse_stats)fprintf(stderr,"GF2_FUSE groups=%u removed=%u\n",v116_gf2_groups,v116_gf2_fused);if(v116_gf2_stats)fprintf(stderr,"V116_GF2_NEAR sites=%u bytes=%u\n",v116_gf2_sites,v116_gf2_sites?V116_GF2_NEAR_BYTES/(v116_gf2_near==7?8u:(v116_gf2_near==5||v116_gf2_near==6)?4u:1u):0u);if(v116_stats)fprintf(stderr,"V116_REPORT sites=%u\n",v116_sites);if(v115_stats)fprintf(stderr,"V115_REPORT active=%d sites=%u slot_bytes=%u masked=%d\n",v115_active,v115_sites,v115_active?8u:0u,v115_active?v115_mask:0);if(v114_stats)fprintf(stderr,"V114_REPORT loops=%u bytes=%u proofs=%u min_degree=%u max_degree=%u\n",v114_loops,v114_bytes,v114_proofs,v114_loops?v114_min_degree:0,v114_max_degree);if(v113_stats)fprintf(stderr,"V113_REPORT selectors=%u budget_fallback=%u window_bytes=%u\n",v113_selectors,v113_budget_fallback,v111_bytes);if(v112_stats)fprintf(stderr,"V112_REPORT paths=%u bytes=%u masked=%d threshold=8\n",v112_paths,v112_code_bytes,v112_mask);if(v111_stats)fprintf(stderr,"V111_REPORT width=%u tables=%u bytes=%u\n",v111_window,v111_tables,v111_bytes);if(auto_v109_stats)fprintf(stderr,"V109_REPORT active=%d explicit=%d shift=%d gf2_loops=%u sparse_selectors=%u affine_loops=%u phase_loops=%u chains=%u direct=%u scalar=%u table=%u\n",v109_active,v109_explicit,v108_shift_seen,v108_loops,v109_gf2_sparse,v101_loops,v102_phases,v103_groups,v106_direct,v106_scalar,v106_table);if(gf2_v108_stats)fprintf(stderr,"V108_GF2 loops=%u table_bytes=%u emitted_bytes=%u shift_ir=%d\n",v108_loops,v108_table_bytes,v108_emitted,v108_shift_seen);if(adaptive_v106_stats)fprintf(stderr,"V106_REPORT direct=%u scalar=%u table=%u bytes=%u rejected=%u\n",v106_direct,v106_scalar,v106_table,v106_bytes,v106_rejected);if(compress_v105_stats)fprintf(stderr,"V105_REPORT tables=%u bytes=%u old_bytes=%u even=%u fallback=%u\n",v105_tables,v105_bytes,v105_old_bytes,v105_even,v105_fallback);if(power_v104_stats)fprintf(stderr,"V104_REPORT tables=%u table_bytes=%u zero_bias=%u\n",v104_tables,v104_table_bytes,v104_zero_bias);if(chain_v103_stats)fprintf(stderr,"V103_REPORT groups=%u fused=%u\n",v103_groups,v103_fused);if(phase_v102_stats)fprintf(stderr,"V102_PHASE_REPORT loops=%u bytes=%u\n",v102_phases,v102_bytes);if(recurrence_v101_stats)fprintf(stderr,"V101_RECURRENCE loops=%u runtime2=%u closed=%u bytes=%u\n",v101_loops,v101_runtime,v101_closed,v101_bytes);if(auto_v99_stats)fprintf(stderr,"V99_PIPELINE alloc_tried=%u alloc_accepted=%u cfg_removed=%u fusions=%u ipa_rewritten=%u ipa_direct=%u\n",v99_alloc_tried,v99_alloc_accepted,v99_cfg_removed,v99_fusions,v99_ipa_auto?v97_rewritten:0,v99_ipa_auto?v97_direct_calls:0);if(eq_v98_stats)fprintf(stderr,"V98_EQ searches=%u cache_hits=%u emitted=%u baseline_model_bytes=%u emitted_bytes=%u\n",v98_searches,v98_hits,v98_emitted,v98_old_bytes,v98_new_bytes);if(ipa_v97_stats)fprintf(stderr,"V97_IPA proved=%u rewritten=%u removed_ir=%u direct_calls=%u\n",v97_proved,v97_rewritten,v97_saved,v97_direct_calls);header();
     int fd=open(argv[3],O_WRONLY|O_CREAT|O_EXCL,0700);if(fd<0)fail("cannot create new output");FILE *out=fdopen(fd,"wb");if(!out){close(fd);unlink(argv[3]);fail("output stream");}int ok=fwrite(elf,1,HDR,out)==HDR&&fwrite(code,1,n,out)==n;if(fclose(out))ok=0;release_ir();free(code);code=NULL;code_capacity=0;if(!ok){unlink(argv[3]);fail("output write");}return 0;
 }
