@@ -59,6 +59,8 @@ jobs:
           grep -q "borrowed fd requires wide backend" /tmp/fd-invalid.log
           python3 experiments/firin-selfhost-seed/test_postfix_fold.py /tmp/firin-slices /tmp/firin-wide
           python3 experiments/firin-selfhost-seed/test_program_pipeline.py /tmp/firin-wide
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=8 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-control
+          python3 experiments/firin-selfhost-seed/test_control_program.py /tmp/firin-control
       - name: Sanitized actual wide-local compiler
         shell: bash
         run: |
@@ -74,3 +76,5 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_input_expression.py /tmp/firin-slices /tmp/firin-wide-san
           python3 experiments/firin-selfhost-seed/test_postfix_fold.py /tmp/firin-slices /tmp/firin-wide-san
           python3 experiments/firin-selfhost-seed/test_program_pipeline.py /tmp/firin-wide-san
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=8 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-control-san
+          python3 experiments/firin-selfhost-seed/test_control_program.py /tmp/firin-control-san
