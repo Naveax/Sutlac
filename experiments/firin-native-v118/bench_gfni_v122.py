@@ -28,6 +28,11 @@ LABELS=('Firin auto','Firin V108',*RIVALS)
 BASE=['--auto-v109','--floor-v116-period-adapt12','--gf2-fuse-sparse-v116']
 CANDIDATE=[*BASE,'--gf2-field-gfni-v122']
 METRICS={'body_ns':101,'process_ns':31,'native_process_ns':101,'compile_ns':5}
+IDENTITIES={'Firin auto':{'name':'V122','flags':CANDIDATE},'Firin V108':{'name':'V117 profile','flags':BASE}}
+REQUIRED_FLAGS={'gfni','avx2','pclmulqdq','avx','xsave'}
+
+def hardware_status(info):
+    return 'HOST_FEATURES_PRESENT' if REQUIRED_FLAGS.issubset(info['flags']) else 'HARDWARE_UNVERIFIED'
 
 def frozen_rows():
     for name,expected in PIN.items():
@@ -44,12 +49,27 @@ def verify(report):
     assert report['training_ns']==0
     assert report['source_hashes']['compiler']==digest(E/'firin-native-v116/firin_v116.c')
     assert report['pinned_blobs']==PIN
+    assert report['labels']==IDENTITIES
+    assert set(report['versions'])==set(RIVALS)
+    assert report['checks']==15*len(LABELS)*2
+    assert report['hardware_status']==hardware_status(report['host'])
+    # Recreate the independent references outside all measured boundaries.
+    with tempfile.TemporaryDirectory() as tmp:
+        cp,rp=references(pathlib.Path(tmp),*matrices())
+        assert report['source_hashes']['c']==digest(cp)
+        assert report['source_hashes']['rust']==digest(rp)
+    assert report['source_hashes']['stc']==hashlib.sha256(source(False).encode()).hexdigest()
     assert len(report['rows'])==15
+    compile_first={k:report['rows'][0]['results'][k]['compile_ns'] for k in LABELS}
+    identities={k:{m:report['rows'][0]['results'][k][m] for m in ('sha256','timed_sha256','bytes','command')} for k in LABELS}
     counts={m:0 for m in METRICS}
     for r,f in zip(report['rows'],frozen):
         assert all(r[k]==f[k] for k in ('n','input','checksum'))
         assert set(r['results'])==set(LABELS)
         for label in LABELS:
+            rec=r['results'][label]
+            assert rec['compile_ns']==compile_first[label]
+            assert all(rec[m]==identities[label][m] for m in identities[label])
             for m,count in METRICS.items():
                 rec=r['results'][label][m]
                 assert len(rec['raw'])==count
@@ -58,6 +78,7 @@ def verify(report):
         goal=compare(r['results'],True)
         assert r['goal']==goal
         for m in METRICS:counts[m]+=goal[m]['pass']
+    print('V122_HARDWARE_STATUS',report['hardware_status'],flush=True)
     print('V122_REPORT_VERIFIED',json.dumps(counts,sort_keys=True),flush=True)
 
 def main():
@@ -123,8 +144,9 @@ def main():
             print('V122_BENCH',json.dumps({'n':row['n'],'p50':{m:{k:result[k][m]['median'] for k in timed} for m in METRICS},'fivefold':{m:goal[m]['pass'] for m in METRICS}}),flush=True)
         report={'head':os.environ['EXPECTED'],'bootstrap':os.environ['CC'],'host':host(),'versions':versions,'checks':checks,
                 'generation_ns':generation,'training_ns':0,'pinned_blobs':PIN,
-                'labels':{'Firin auto':{'name':'V122','flags':CANDIDATE},'Firin V108':{'name':'V117 profile','flags':BASE}},
+                'labels':IDENTITIES,
                 'source_hashes':{'c':digest(cp),'rust':digest(rp),'stc':digest(src),'compiler':digest(compiler),'launcher':digest(launcher)},'rows':rows}
+    report['hardware_status']=hardware_status(report['host'])
     (R/'v122_report.json').write_text(json.dumps(report,indent=2))
     verify(json.loads((R/'v122_report.json').read_text()))
 
