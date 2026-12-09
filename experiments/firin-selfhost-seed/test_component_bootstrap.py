@@ -79,7 +79,7 @@ def main():
             for raw in [b"",pack(2,65),pack(1,256)]:
                 a=run(lex,raw);assert a[0] in (65,74) and run(lex1,raw)==run(lex2,raw)==a
             for name in ("checked_range","symbol_lookup","parse_exit_tokens"):
-                a,b,baseline=t/(name+"1"),t/(name+"2"),t/(name+"0")
+                a,b,baseline=[t/(name+str(i)+mode) for i in (1,2,0)]
                 assert build(lex1,name,a)==build(lex2,name,b)
                 subprocess.run([cc,ROOT/(name+".stc"),"-o",baseline,mode],check=True,timeout=120)
                 def check(raw,want):
