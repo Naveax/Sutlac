@@ -1,0 +1,948 @@
+fn precedence(op)
+let r=0
+if op==94
+set r=1
+end
+if op==43
+set r=2
+end
+if op==45
+set r=2
+end
+if op==42
+set r=3
+end
+return r
+end
+fn instruction(op)
+let r=0
+if op==43
+set r=2
+end
+if op==45
+set r=3
+end
+if op==42
+set r=4
+end
+if op==94
+set r=5
+end
+return r
+end
+fn reserved(v)
+let r=0
+if v==7103860
+set r=1
+end
+if v==7562612
+set r=1
+end
+if v==33621319478490676
+set r=1
+end
+if v==1702390132
+set r=1
+end
+if v==29676301840561716
+set r=1
+end
+if v==26222
+set r=1
+end
+if v==125780071117422
+set r=1
+end
+if v==26982
+set r=1
+end
+if v==1701606245
+set r=1
+end
+if v==6647396
+set r=1
+end
+if v==512852847717
+set r=1
+end
+if v==422826041707
+set r=1
+end
+if v==7165066978433856869
+set r=1
+end
+if v==418531926393
+set r=1
+end
+if v==1953658213
+set r=1
+end
+if v==439721161573
+set r=1
+end
+if v==7681588
+set r=1
+end
+if v==1651470188
+set r=1
+end
+if v==30008
+set r=1
+end
+if v==7680310
+set r=1
+end
+if v==7680818
+set r=1
+end
+return r
+end
+array ops[4096]
+array counts[4096]
+array code[4096]
+array args[4096]
+array names[64]
+array meta[195]
+array params[64]
+array blocks[256]
+let kind=0
+let pos=0
+let length=0
+let value=0
+let prev=0
+let count=0
+let used=0
+let top=0
+let want=1
+let state=0
+let command=0
+let nf=0
+let argc=0
+let in_fn=0
+let main_seen=0
+let err=0
+let j=0
+let found=0
+let pop=0
+let prec=0
+let pending=0
+let begin=0
+let nv=0
+let prefix=1
+let depth=0
+let blocktype=0
+let loopbegin=0
+let cmp=0
+let cmpend=0
+let waiting=0
+let target=0
+while err==0
+if count==4096
+set err=65
+break
+end
+set kind=input64
+set pos=input64
+set length=input64
+set value=input64
+set count=count+1
+if pos<prev
+set err=65
+end
+if 4096<pos
+set err=65
+else
+if 4096-pos<length
+set err=65
+end
+end
+if err!=0
+break
+end
+if kind==0
+if length!=0
+set err=65
+end
+if value!=0
+set err=65
+end
+if state!=9
+set err=65
+end
+if in_fn!=0
+set err=65
+end
+if depth!=0
+set err=65
+end
+break
+end
+if length==0
+set err=65
+break
+end
+set prev=pos+length
+if kind==1
+if 8<length
+set err=65
+break
+end
+end
+if kind==3
+if length!=1
+set err=65
+break
+end
+end
+if waiting==1
+if kind!=3
+set err=65
+break
+end
+if value!=61
+set err=65
+break
+end
+if pos!=cmpend
+set err=65
+break
+end
+set waiting=0
+continue
+end
+if kind==3
+if value==10
+if state==6
+if want!=0
+set err=65
+break
+end
+while top!=0
+set top=top-1
+set pop=ops[top]
+if pop==40
+set err=65
+break
+end
+if 255<pop
+set err=65
+break
+end
+set code[used]=instruction(pop)
+set args[used]=0
+set used=used+1
+end
+if err!=0
+break
+end
+if command==15
+if cmp==0
+set err=65
+break
+end
+if depth==64
+set err=65
+break
+end
+set code[used]=cmp
+set args[used]=0
+set used=used+1
+set blocks[depth*4]=blocktype
+set blocks[depth*4+1]=used
+set blocks[depth*4+2]=loopbegin
+set blocks[depth*4+3]=4096
+set depth=depth+1
+set code[used]=15
+set args[used]=0
+set used=used+1
+else
+set code[used]=command
+set args[used]=target
+set used=used+1
+if command==7
+set nv=nv+1
+end
+end
+set state=0
+if command==18
+set state=7
+end
+if command==10
+set state=9
+end
+else
+if state==5
+set nv=argc
+set prefix=1
+set state=0
+else
+if state==8
+set meta[nf*3]=argc
+set meta[nf*3+1]=begin
+set meta[nf*3+2]=used-begin
+set nf=nf+1
+set argc=0
+set nv=0
+set prefix=1
+set in_fn=0
+set state=0
+else
+if state==11
+if command==21
+set command=18
+end
+if depth==0
+set err=65
+break
+end
+set j=(depth-1)*4
+if 18<command
+set found=depth
+while found!=0
+set found=found-1
+set j=found*4
+if blocks[j]==2
+break
+end
+end
+if blocks[j]!=2
+set err=65
+break
+end
+set code[used]=16
+if command==19
+set args[used]=blocks[j+3]
+set blocks[j+3]=used
+else
+set args[used]=blocks[j+2]
+end
+set used=used+1
+else
+if command==17
+if blocks[j]!=1
+set err=65
+break
+end
+set code[used]=16
+set args[used]=0
+set args[blocks[j+1]]=used+1
+set blocks[j+1]=used
+set blocks[j]=3
+set used=used+1
+else
+if blocks[j]==2
+set code[used]=16
+set args[used]=blocks[j+2]
+set used=used+1
+set found=blocks[j+3]
+while found!=4096
+set pop=args[found]
+set args[found]=used
+set found=pop
+end
+end
+set args[blocks[j+1]]=used
+set depth=depth-1
+end
+end
+set state=0
+else
+if state!=0
+if state!=7
+if state!=9
+set err=65
+break
+end
+end
+end
+end
+end
+end
+end
+continue
+end
+end
+if state==9
+set err=65
+break
+end
+if state==8
+set err=65
+break
+end
+if state==11
+set err=65
+break
+end
+if state==7
+if kind!=1
+set err=65
+break
+end
+if value!=6647396
+set err=65
+break
+end
+set state=8
+continue
+end
+if state==0
+if kind!=1
+set err=65
+break
+end
+if value==26222
+if in_fn!=0
+set err=65
+break
+end
+if main_seen!=0
+set err=65
+break
+end
+if nf==64
+set err=65
+break
+end
+set state=1
+set argc=0
+set begin=used
+continue
+end
+set command=0
+set target=0
+set cmp=0
+set waiting=0
+if in_fn==1
+if value==125780071117422
+if depth!=0
+set err=65
+break
+end
+set command=18
+set prefix=0
+end
+else
+if value==33621319478490676
+set command=9
+set prefix=0
+end
+if value==1702390132
+if depth!=0
+set err=65
+break
+end
+set command=10
+set prefix=0
+end
+if main_seen==0
+set main_seen=1
+set begin=used
+end
+end
+if value==26982
+set command=15
+set blocktype=1
+set prefix=0
+end
+if value==512852847717
+set command=15
+set blocktype=2
+set prefix=0
+end
+if value==1701606245
+set command=17
+set prefix=0
+end
+if value==6647396
+set command=18+3
+set prefix=0
+end
+if value==422826041707
+set command=19
+set prefix=0
+end
+if value==7165066978433856869
+set command=20
+set prefix=0
+end
+if value==7103860
+if prefix==1
+set command=7
+end
+end
+if value==7562612
+set command=8
+set prefix=0
+end
+if command==0
+set err=65
+break
+end
+set state=6
+set want=1
+if command==15
+set loopbegin=used
+end
+if command==7
+set state=12
+end
+if command==8
+set state=12
+end
+if command==17
+set state=11
+end
+if 18<command
+set state=11
+end
+continue
+end
+if state==1
+if kind!=1
+set err=65
+break
+end
+if reserved(value)!=0
+set err=65
+break
+end
+set j=0
+while j<nf
+if names[j]==value
+set err=65
+break
+end
+set j=j+1
+end
+if err!=0
+break
+end
+set names[nf]=value
+set state=2
+continue
+end
+if state==2
+if kind!=3
+set err=65
+break
+end
+if value!=40
+set err=65
+break
+end
+set state=3
+continue
+end
+if state==3
+if kind==3
+if value==41
+if argc==0
+set in_fn=1
+set state=5
+continue
+end
+end
+end
+if kind!=1
+set err=65
+break
+end
+if argc==16
+set err=65
+break
+end
+if reserved(value)!=0
+set err=65
+break
+end
+set j=0
+while j<argc
+if params[j]==value
+set err=65
+break
+end
+set j=j+1
+end
+set j=0
+while j<nf+1
+if names[j]==value
+set err=65
+break
+end
+set j=j+1
+end
+if err!=0
+break
+end
+set params[argc]=value
+set argc=argc+1
+set state=4
+continue
+end
+if state==4
+if kind!=3
+set err=65
+break
+end
+if value==44
+set state=3
+continue
+end
+if value==41
+set in_fn=1
+set state=5
+continue
+end
+set err=65
+break
+end
+if state==5
+set err=65
+break
+end
+if state==12
+if kind!=1
+set err=65
+break
+end
+if reserved(value)!=0
+set err=65
+break
+end
+set found=nv
+set j=0
+while j<nv
+if params[j]==value
+set found=j
+break
+end
+set j=j+1
+end
+if command==7
+if found!=nv
+set err=65
+break
+end
+if nv==64
+set err=65
+break
+end
+set j=0
+while j<nf
+if names[j]==value
+set err=65
+break
+end
+set j=j+1
+end
+if in_fn==1
+if names[nf]==value
+set err=65
+end
+end
+if err!=0
+break
+end
+set params[nv]=value
+set target=nv
+else
+if found==nv
+set err=65
+break
+end
+if found<argc
+set err=65
+break
+end
+set target=found
+end
+set state=13
+continue
+end
+if state==13
+if kind!=3
+set err=65
+break
+end
+if value!=61
+set err=65
+break
+end
+set state=6
+continue
+end
+if state==10
+if kind!=3
+set err=65
+break
+end
+if value!=40
+set err=65
+break
+end
+set ops[top]=256+pending
+set counts[top]=0
+set top=top+1
+set state=6
+set want=1
+continue
+end
+if kind==2
+if want==0
+set err=65
+break
+end
+set code[used]=1
+set args[used]=value
+set used=used+1
+set want=0
+continue
+end
+if kind==1
+if want==0
+set err=65
+break
+end
+if value==29676301840561716
+if in_fn==1
+set err=65
+break
+end
+set code[used]=11
+set args[used]=0
+set used=used+1
+set want=0
+continue
+end
+set found=nv
+set j=0
+while j<nv
+if params[j]==value
+set found=j
+break
+end
+set j=j+1
+end
+if found!=nv
+set code[used]=6
+set args[used]=found
+set used=used+1
+set want=0
+continue
+end
+set found=nf
+set j=0
+while j<nf
+if names[j]==value
+set found=j
+break
+end
+set j=j+1
+end
+if found==nf
+set err=65
+break
+end
+set pending=found
+set state=10
+continue
+end
+if kind!=3
+set err=65
+break
+end
+if value==40
+if want==0
+set err=65
+break
+end
+set ops[top]=40
+set counts[top]=0
+set top=top+1
+continue
+end
+if value==41
+if top==0
+set err=65
+break
+end
+set pop=ops[top-1]
+if want==1
+if pop<256
+set err=65
+break
+end
+if counts[top-1]!=0
+set err=65
+break
+end
+if meta[(pop-256)*3]!=0
+set err=65
+break
+end
+else
+while top!=0
+set pop=ops[top-1]
+if pop==40
+break
+end
+if 255<pop
+break
+end
+set top=top-1
+set code[used]=instruction(pop)
+set args[used]=0
+set used=used+1
+end
+if top==0
+set err=65
+break
+end
+if 255<pop
+set counts[top-1]=counts[top-1]+1
+if counts[top-1]!=meta[(pop-256)*3]
+set err=65
+break
+end
+end
+end
+set top=top-1
+if 255<pop
+set code[used]=17
+set args[used]=pop-256
+set used=used+1
+end
+set want=0
+continue
+end
+if value==44
+if want!=0
+set err=65
+break
+end
+while top!=0
+set pop=ops[top-1]
+if pop==40
+break
+end
+if 255<pop
+break
+end
+set top=top-1
+set code[used]=instruction(pop)
+set args[used]=0
+set used=used+1
+end
+if top==0
+set err=65
+break
+end
+if pop<256
+set err=65
+break
+end
+set counts[top-1]=counts[top-1]+1
+if meta[(pop-256)*3]<counts[top-1]+1
+set err=65
+break
+end
+set want=1
+continue
+end
+if value==60
+set prec=12
+else
+if value==61
+set prec=13
+else
+if value==33
+set prec=14
+else
+set prec=0
+end
+end
+end
+if prec!=0
+if command!=15
+set err=65
+break
+end
+if cmp!=0
+set err=65
+break
+end
+if want!=0
+set err=65
+break
+end
+while top!=0
+set top=top-1
+set pop=ops[top]
+if pop==40
+set err=65
+break
+end
+if 255<pop
+set err=65
+break
+end
+set code[used]=instruction(pop)
+set args[used]=0
+set used=used+1
+end
+if err!=0
+break
+end
+set cmp=prec
+if cmp!=12
+set waiting=1
+set cmpend=prev
+end
+set want=1
+continue
+end
+set prec=precedence(value)
+if prec==0
+set err=65
+break
+end
+if want!=0
+set err=65
+break
+end
+while top!=0
+set pop=ops[top-1]
+if precedence(pop)<prec
+break
+end
+set top=top-1
+set code[used]=instruction(pop)
+set args[used]=0
+set used=used+1
+end
+set ops[top]=value
+set top=top+1
+set want=1
+end
+if err==0
+set meta[nf*3]=0
+set meta[nf*3+1]=begin
+set meta[nf*3+2]=used-begin
+write64 nf
+set count=0
+set j=0
+while count<nf+1
+write64 meta[count*3]
+write64 meta[count*3+2]
+set pos=0
+while pos<meta[count*3+2]
+write64 code[j]
+write64 args[j]
+set pos=pos+1
+set j=j+1
+end
+set count=count+1
+end
+end
+exit err
