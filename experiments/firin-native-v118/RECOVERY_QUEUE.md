@@ -45,3 +45,9 @@ Each lane requires: exact frozen inputs, independent oracle including wrap/traps
 3. Keep old candidate flags. A failed hypothesis is retained, not forced as default. No fixed per-benchmark filename, hidden workload ID, fixture-specific answer, or recorded-input tuning.
 4. In each report, give exact SHA, raw logs/artifacts, acceptance debt by metric and workload family, blockers and next independent task.
 5. At final acceptance, run the original frozen suite against all rivals unchanged and strict aggregate validator. If shared OS or timer floor makes a row unattainable, retain NO-GO and report the evidence; a diagnostic or alternative interface cannot replace that row.
+
+## Verified R01/R02 evidence — 2026-12-09
+
+Exact 1d95b52718da35b6afc2ff6512ea463bd09eb902, run 48232729224. Native jobs 148060304276 and 148060304691 each report V118_NATIVE 1302 PASS 49 byte_equal and V119_NATIVE 1302 PASS 49 byte_equal. Benchmark jobs 148060493499 and 148060493547 each emit 24 rows; zero V119 fivefold rows. R01/R02 scoped native validation complete, performance acceptance OPEN. XOR 4096 full GCC bootstrap 1846 -> 1289 ns, Rust 1013 ns; Clang bootstrap 1839 -> 1289 ns, Rust 934 ns. No ledger credit.
+
+Next R02 candidate: independent four-lane scalar progression, then SIMD progression if register allocation permits. For lanes j=0..3 use a_j=y+j*x modulo 2^64; advance each by 4*x and XOR each lane independently, then combine lane accumulators and process n mod 4 tail. This removes serial XOR dependence and allows independent additions; preserve zero, wrap, bounds and live indices. Compare with existing scalar path and all rivals; do not promote without measured evidence. R03 remains independently open.
