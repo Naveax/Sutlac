@@ -290,3 +290,27 @@ and exactly one final exit before publishing ELF. Native rbp-relative
 stdin/stdout syscalls. Partial runtime output before later failed read
 is intentional. No control flow, calls, types beyond u64, general file
 paths or full self-hosting. Old expression-only paths remain unchanged.
+
+Eleventh slice accepted: 81d264ca2214a9a729860c65426faf67861c2618,
+run 48318666454 GCC/Clang SUCCESS normal and sanitized compiler,
+three wide modes each 88 native programs and 39 rejects.
+
+## Twelfth slice candidate: structured control flow
+
+parse_control_program.stc extends the straight-line source parser
+with if/else/end and while/end, maximum nesting 64, unsigned u64
+comparison (<, ==, !=) at condition level. Comparison operands are
+arithmetic expressions with existing precedence. Composite comparison
+tokens must be contiguous. No comparison as an arithmetic value,
+no declaration inside control flow, no early exit, break or continue.
+Branch targets are IR indices resolved at block close. The native
+emitter independently verifies u64 operands, bool condition consumption,
+linear empty stack at branch boundaries, declaration prefix exclusion,
+target bounds, and final exit. Two-pass offset calculation emits actual
+signed rel32 forward/backward jumps (bounded by the 4095-op program).
+No CFG claim beyond this structured prefix and empty-stack invariant.
+Native differential uses independent expected outputs and Stage0 on the
+common source subset. The parser requires the explicit eight-array
+experimental build; older capacity/grammar paths are preserved.
+General functions, arrays in compiled source, ownership and full
+self-hosting remain open. Frozen five-rival acceptance unchanged.
