@@ -142,3 +142,34 @@ One SUTLAC program implements recognition, parsing and native emission;
 external Python only supplies framing and independent verification.
 Still not general lexer/AST/typed-IR integration, filesystem compiler,
 or self-host cycle. Full optimizer and independent 5x ledger unchanged.
+
+Fifth slice accepted: exact a4ef69c21149194f34cae53609b4ee33df6b21b3,
+run 48314130809 SUCCESS both compilers. Each compiler: 1500 graph
+oracle + 6 invalid cases in normal and ASan/UBSan; 129 builds and 313
+three-mode differential cases both normal and sanitized compiler.
+Each of three source compiler modes: 266 valid and 111 rejects.
+Selected reuse frame 816 -> 560 bytes, ELF 4445 -> 3887 bytes
+(scalar to live). No timing claim or full self-host acceptance.
+
+## Sixth slice candidates
+
+B02 arena_handles.stc is a fixed 64-u64-cell arena with explicit
+allocate/free/read/write, generation-tagged handles, stale and double-free
+rejection, zeroing on allocation and release, bounded exhaustion and
+retirement before generation overflow. Streams use explicit framing.
+Status 0 success, 1 invalid handle, 2 exhaustion, 65 malformed request,
+74 short read. Prior successful operation outputs may exist before a
+malformed stream; this is not transactional stream publication.
+It is actual bounded storage, not a dynamic heap, variable-size allocator,
+pointer type, static ownership checker or general lifetime system.
+
+B12 gf2_carryless128.stc computes the full two-word polynomial product
+of two u64 values over GF(2). Independent coefficient-convolution
+oracle. Shifts retain existing scalar fallback; mode coverage does not
+imply optimized GF2 codegen or a full optimizer port.
+
+Same-host live allocation diagnostic: 100000 loop iterations, 28
+dependent updates per iteration, independent affine oracle, randomized
+mode order, 31 runtime and 9 compile samples per mode. Raw samples
+and median/P95/P99/MAD recorded with compiler/host/SHA. Not the frozen
+independent five-rival benchmark. No performance acceptance credit.
