@@ -5581,7 +5581,7 @@ static size_t v121_cell_emit(size_t start){
  * of E's input variables are permitted. Reject interior entry and
  * timer boundaries; the last STORE is the only possible live change.
  * Bounded expression depth and run length; no global dataflow rewrite. */
-static size_t v127_parity_emit(size_t start){
+static size_t v127_parity_match(size_t start,size_t *expr_end,size_t *repeats){
     if(!v127_ssa_parity||!optimize||!direct_regs||start<prefix||
        start>=ni||ir[start].op!=LOAD)return 0;
     unsigned dst=(unsigned)ir[start].arg;
@@ -5605,8 +5605,14 @@ static size_t v127_parity_emit(size_t start){
     }
     if(count<2||(bench_kernel&&timer_end>start&&timer_end<end))return 0;
     for(size_t j=0;j<ni;j++)if((ir[j].op==JZ||ir[j].op==JMP)&&ir[j].arg>start&&ir[j].arg<end)return 0;
+    *expr_end=p;*repeats=count;return end-start;
+}
+static size_t v127_parity_emit(size_t start){
+    size_t p,count,width=v127_parity_match(start,&p,&count);
+    if(!width)return 0;
+    unsigned dst=(unsigned)ir[start].arg;
     if(count&1){
-        d=0;
+        size_t d=0;
         for(size_t j=start+1;j<p;j++){
             Ins x=ir[j];
             if(x.op==LOAD)mov(scratch[d++],locals[x.arg]);
@@ -5616,7 +5622,24 @@ static size_t v127_parity_emit(size_t start){
         rr(0x31,locals[dst],scratch[0]);
     }
     v127_ssa_sites++;v127_ssa_removed+=(unsigned)(count-(count&1));
-    return end-start;
+    return width;
+}
+/* Bypass automatic SSA only for the completely matched pure straight-line
+ * program. Never override explicit SSA selection or other source effects.
+ * Prefix and final output keep the established register backend. */
+static int v127_preflight(void){
+    if(!v127_ssa_parity||!optimize||!direct_regs||narr||nfunc||ssa_native||!prefix||ni<prefix+4)return 0;
+    if(ir[ni-2].op!=ICON||ir[ni-1].op!=EXIT)return 0;
+    plan_timer();size_t expr_end,count;
+    size_t width=v127_parity_match(prefix,&expr_end,&count);
+    if(!width)return 0;
+    size_t end=prefix+width;
+    if(end+2>ni-2||ir[end].op!=LOAD||ir[end].arg!=ir[prefix].arg)return 0;
+    /* Ordinary code can expose other locals after the matched body.
+     * The timed verifier still enforces exactly one output. */
+    for(size_t j=end;j<ni-2;j+=2)
+        if(j+1>=ni-2||ir[j].op!=LOAD||ir[j+1].op!=WRITE)return 0;
+    return (ni-2-end)%2==0;
 }
 static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeof(mod_bound));
     if(!function){prove_bounds();prove_array_indices();}
@@ -7398,11 +7421,16 @@ static int v107_generate(void){
     return 1;
 }
 static void generate(void){
-    if(v107_generate())return;
-    auto_v89_policy();
-    if(micro_generate())return;
-    auto_math_policy();
-    if(native_ssa_generate())return;
+    /* Before policy changes ssa_native, recognize only a whole pure parity
+     * body. Leave explicit SSA and all unmatched programs untouched. */
+    int parity_body=v127_preflight();
+    if(!parity_body){
+        if(v107_generate())return;
+        auto_v89_policy();
+        if(micro_generate())return;
+        auto_math_policy();
+        if(native_ssa_generate())return;
+    }
     /* Verified literal-only exit has no memory, input, output or calls.
      * ELF headers and NX stack metadata remain unchanged. */
     if(optimize&&io_fast&&!bench_kernel&&!narr&&!nfunc&&ni==2&&prefix==0&&
