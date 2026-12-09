@@ -69,3 +69,7 @@ R03 independent model test_dual_model.py: four-lane square recurrence q+=delta, 
 ## R03 V120 native SSE2 candidate — 2026-12-09
 
 Added opt-in --dual-square-v120: strict private producer and ADD/XOR consumer matcher, same/different arrays and adjacent unit-stride loops. SSE2 two-lane square recurrence, shared producer, scalar tail, bounds/zero and all six local identities preserved. The actual frozen adjacent fixture is two unit-stride loops; nonunit strides intentionally fall back. Added test_dual_native.py for exact output, full live locals, short read, OOB, disabled flags and negative shape equality. This native source/test is EXPERIMENTAL and not yet executed; no acceptance credit. R02 floor run 48246168009 remained active at start; no extra PR or workflow trigger in this work package.
+
+## R03 hosted gate prepared — 2026-12-09
+
+PR #294 parent exact c382dfc8336208d16441d8633f1a25a54b70afc3 has all five workflows completed SUCCESS (including Floor 48246168009). New R03 correctness-first hosted gate uses GCC/Clang, exact checkout, native output/oracle/fallback tests before any benchmark. Targeted dual comparison uses unchanged V110 fixture input generation, rival flags, timer and 101 retained balanced samples after five warmups; retains all six final-input correctness checks and times the three final scored inputs per family. Raw samples and per-rival ratios retained, 9 rows per bootstrap. This is body-only targeted evidence, not full acceptance. R03 EXPERIMENTAL, no ledger credit until results verified.
