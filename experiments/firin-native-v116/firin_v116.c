@@ -3626,7 +3626,7 @@ static void v124_runtime_cycle(unsigned ic,unsigned nb,unsigned tr,unsigned kr,u
     rex(tr,0);OP(0x0f,0x43);emit(0xc0|((tr&7)<<3));
     small_imm(ic,0,1);rr(0x39,ic,nb);size_t finished=near_cond(0x83);
     small_imm(1,5,1);size_t more=near_cond(0x85);patch_near(more,body);
-    size_t next=v89_skip();patch_near(next,boundary);
+    emit(0xe9);size_t next=n;imm(0,4);patch_near(next,boundary);
     patch_near(repeated,n);
     mov(11,ic);rr(0x29,11,0); /* period = current - prior */
     mov(0,nb);rr(0x29,0,ic);OP(0x31,0xd2,0x49,0xf7,0xf3);
