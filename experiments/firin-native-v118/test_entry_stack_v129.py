@@ -12,8 +12,21 @@ CASES=('let a=input64\nwrite64 a\nexit 0\n',
        'let a=input64\nwrite64 7\nwrite64 a\nexit a\n',
        'write64 7\nexit 0\n','exit 0\n',
        'let a=input64\nlet i=0\nwhile i<a\nset i=i+1\nend\nwrite64 i\nexit 0\n')
+MASK=(1<<64)-1
+EDGE_WORDS=(0,1,255,256,1<<63,MASK-1,MASK)
+def oracle(i,words):
+    a=words[0]
+    if i==0:return 0,(a,)
+    if i==1:
+        b=words[1]
+        return 0,((a+b)&MASK,b)
+    if i==2:
+        b,c=words[1:]
+        return 0,(((a^b)*c)&MASK,)
+    if i==3:return a&255,(7,a)
+    raise ValueError(i)
 def main():
-    rng=random.Random(129129);checks=equal=0
+    rng=random.Random(129129);checks=equal=oracle_checks=0
     with tempfile.TemporaryDirectory() as tmp:
         p=pathlib.Path(tmp);cc=p/'cc';build(cc);src=p/'case.stc'
         def comp(label,flags,text):
@@ -33,6 +46,16 @@ def main():
                     assert (a.returncode,a.stdout,a.stderr)==(b.returncode,b.stdout,b.stderr),(i,data,a,b)
                     checks+=1
             if i<4:
+                width=(1,2,3,1)[i]
+                for j in range(len(EDGE_WORDS)):
+                    words=tuple(EDGE_WORDS[(j+k)%len(EDGE_WORDS)] for k in range(width))
+                    data=b''.join(w.to_bytes(8,'little') for w in words)
+                    code,outputs=oracle(i,words)
+                    want=(code,b''.join(w.to_bytes(8,'little') for w in outputs),b'')
+                    for exe in (base,ex):
+                        got=subprocess.run([exe],input=data,capture_output=True,timeout=5)
+                        assert (got.returncode,got.stdout,got.stderr)==want,(i,words,exe,got,want)
+                        oracle_checks+=1
                 for exe in (base,ex):
                     with open('/dev/full','wb') as f:
                         q=subprocess.run([exe],input=b'\0'*24,stdout=f,stderr=subprocess.PIPE,timeout=5)
@@ -43,4 +66,6 @@ def main():
                 assert b'V129_ENTRY_STACK sites=0' in log and a.read_bytes()==b.read_bytes(),log
                 equal+=1
         print('V129_ENTRY_STACK_NATIVE',checks,'PASS',equal,'byte_equal',flush=True)
+        assert oracle_checks==56
+        print('V129_ENTRY_STACK_ORACLE',oracle_checks,'PASS',flush=True)
 if __name__=='__main__':main()

@@ -251,3 +251,7 @@ R11/R13 exact source synchronization: R10 08a075ecb28a1a8e400d53e61d21a88f522fb5
 ## R11/R12/R13 exact downstream reconciliation — 2026-12-09
 
 V127 exact 2e2c20afbdf1dffe632dbd991c65f5e280f2518b all eight PR workflows terminal SUCCESS, including GF2 48283154270 and Floor 48283154419. Applied only original Adapt12 flag reset to downstream source (retaining entry-stack and SSA changes); copied exact R11 test, benchmark provenance, workflow and independent verifier blobs from aeb5aac98d8c15711bb9669b48bef6d4c7681db6. Native/benchmark execution on downstream exact pending; no ledger credit. Canonical 292/2700. No merge or default promotion.
+
+## R12 independent full-width output oracle — 2026-12-09
+
+R11 Draft #303 opened at aeb5aac98d8c15711bb9669b48bef6d4c7681db6; workflow 48287928421 queued. Existing V129 differential compares baseline and opt-in; now additionally computes independent Python u64 oracle for four input/write/exit fixtures, seven rotating edge vectors each, both executables (56 planned checks per bootstrap). Includes unsigned wrap, XOR/product, signed-bit and exit low-byte boundaries. No timing or native PASS claim before execution. No new downstream PR/CI yet; canonical 292/2700 unchanged.
