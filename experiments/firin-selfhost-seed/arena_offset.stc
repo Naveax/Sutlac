@@ -1,0 +1,32 @@
+fn reserve(used,size,align,cap)
+let r=18446744073709551615
+let pad=0
+let start=0
+if used<cap
+if 0<align
+if align<4097
+if cap<18446744073709551615
+if 0<size
+set pad=used%align
+if pad!=0
+set pad=align-pad
+end
+if pad<cap-used
+set start=used+pad
+if size<cap-start+1
+set r=start
+end
+end
+end
+end
+end
+end
+end
+return r
+end
+let used=input64
+let size=input64
+let align=input64
+let cap=input64
+write64 reserve(used,size,align,cap)
+exit 0
