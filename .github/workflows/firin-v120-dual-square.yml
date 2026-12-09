@@ -1,0 +1,55 @@
+name: Firin v120 dual square candidate
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v116/firin_v116.c'
+      - 'experiments/firin-native-v118/test_dual*.py'
+      - '.github/workflows/firin-v120-dual-square.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v120-dual-square-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v118/test_dual_native.py
+  benchmark:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          python3 experiments/firin-native-v118/test_dual_bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v120-dual-${{ matrix.cc }}
+          path: experiments/firin-native-v118/v120_report.json
+          if-no-files-found: error

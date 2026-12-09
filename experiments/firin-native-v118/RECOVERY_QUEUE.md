@@ -59,3 +59,17 @@ Added xor_progression.c: standalone SSE2 four-value progression and exact floor-
 ## R02 native SSE2 candidate — 2026-12-09
 
 Opt-in --xor-array-v119-sse2 reuses pair_vector_consume after the same six-distinct-u64-local and private affine-array proof. Producer index is temporary until its proven final assignment; original accumulator, both indices, wrap and OOB semantics remain required. V119 scalar emission remains the default for its existing flag. Added candidate-specific native checks (including 0..9 counts and all tails), fallback byte equality and the existing balanced frozen SIMD benchmark comparison with all five rivals. Status EXPERIMENTAL: hosted native correctness and performance pending. No ledger credit; no change to frozen inputs, rivals or timing boundaries.
+
+## R02 verified SSE2 and R03 independent model — 2026-12-09
+
+Exact c382dfc8336208d16441d8633f1a25a54b70afc3, run 48246168024: native jobs 148105081365/148105081778 each V119_SSE2_NATIVE 3672 PASS 85 byte_equal; benchmark jobs 148105407906/148105407975 24 rows each, zero SSE2 fivefold rows. XOR 4096 full Clang bootstrap V117 1840, scalar 1298, SSE2 710, fastest rival rustc 964 ns; GCC bootstrap 3645, 1902, 841, rustc 1742 ns. Native scope PASS; performance OPEN. No ledger credit. Floor run 48246168009 and GF2 run 48246168015 still active at decision.
+
+R03 independent model test_dual_model.py: four-lane square recurrence q+=delta, delta+=32; shared square producer for same/different arrays, stride-2 sum and full XOR, no materialization. Local Python execution R03_MODEL 41616 PASS, blob f2512e6045ba14e1ffb9fe7f03f9362864442475. Diagnostic only: 31616 differential cases plus 10000 full-width recurrence cases. Native proof/matcher, register allocation, disassembly and frozen benchmark OPEN. Work isolated on experiment/firin-r03-dual-model without opening another PR while unrelated costly workflows remain active. No changes to frozen acceptance or prior paths.
+
+## R03 V120 native SSE2 candidate — 2026-12-09
+
+Added opt-in --dual-square-v120: strict private producer and ADD/XOR consumer matcher, same/different arrays and adjacent unit-stride loops. SSE2 two-lane square recurrence, shared producer, scalar tail, bounds/zero and all six local identities preserved. The actual frozen adjacent fixture is two unit-stride loops; nonunit strides intentionally fall back. Added test_dual_native.py for exact output, full live locals, short read, OOB, disabled flags and negative shape equality. This native source/test is EXPERIMENTAL and not yet executed; no acceptance credit. R02 floor run 48246168009 remained active at start; no extra PR or workflow trigger in this work package.
+
+## R03 hosted gate prepared — 2026-12-09
+
+PR #294 parent exact c382dfc8336208d16441d8633f1a25a54b70afc3 has all five workflows completed SUCCESS (including Floor 48246168009). New R03 correctness-first hosted gate uses GCC/Clang, exact checkout, native output/oracle/fallback tests before any benchmark. Targeted dual comparison uses unchanged V110 fixture input generation, rival flags, timer and 101 retained balanced samples after five warmups; retains all six final-input correctness checks and times the three final scored inputs per family. Raw samples and per-rival ratios retained, 9 rows per bootstrap. This is body-only targeted evidence, not full acceptance. R03 EXPERIMENTAL, no ledger credit until results verified.
