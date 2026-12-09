@@ -217,3 +217,11 @@ R11 opt-in --floor-v116-period-adapt12-mask128 composes existing exact Adapt12 r
 ## R11 frozen floor and historical largegold gate — 2026-12-09
 
 Added separate bench_floor_mask_v128.py derived from original bench_v116.py, all 252 original frozen rows per bootstrap, original 21 baseline modes plus mask128, unchanged 101 timed/5 compilation samples and independent exact checksum. Three original frozen Git blob pins and raw median validation. Historical #291 exact e47f8a800e6b29eab946264297b79cca84bc819c fixture copied verbatim (blob 2ca3a8e37d960d39aff6a794eb4910c5bc459163), original balanced 260 samples per mode and five A/A controls, new candidate profile differs only in explicit floor flag. Three exact largegold inputs, five historical guards per bootstrap. No canonical profile edit, no changed threshold, no native/benchmark execution claim. #300 floor/GF2 active; no additional PR or repeat CI. Canonical ledger 292/2700 unchanged.
+
+## R10 auto-SSA selection reachability — 2026-12-09
+
+Actual compiler source review found auto_math_policy can select native_ssa_generate before generate_body, bypassing R10 parity emitter. Split pure match from emit; preflight only complete pure contiguous parity body with matching final local output, no arrays/functions or explicitly selected SSA. For this opt-in shape skip automatic backend selection and use existing direct body emitter; rejected shapes retain original policy. No change to frozen inputs, profile, explicit SSA or disabled flags. Native proof and actual benchmark remain OPEN. #301 prior Floor still active at initial check; no duplicate run or new PR.
+
+R10 follow-up: native differential fixture exposes both t and n. Preflight permits a nonempty suffix of LOAD/WRITE pairs followed by literal EXIT, first output the transformed local, preserving all remaining outputs. Existing timed verifier still requires one output. Pending emitted verification. Downstream R11/R12/R13 must reconcile this exact code before activation.
+
+R11/R13 exact source synchronization: R10 08a075ecb28a1a8e400d53e61d21a88f522fb50a parity matcher, preflight and generate dispatch copied verbatim to experiment/firin-r11-floor-mask, other native flags and benchmark retained. No new correctness or performance credit; #301 floor still active. No PR, no CI, no merge.
