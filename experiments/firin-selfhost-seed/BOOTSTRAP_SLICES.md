@@ -464,3 +464,23 @@ parse_exit_tokens utilities with independent behavior oracles.
 Parser/emitter remain Stage0-built, so this is component bootstrap,
 NOT full Stage1 -> Stage2 -> Stage3 compiler self-hosting.
 Explicit Stage0 wide 31 locals, 16 arrays and 32768 IR opt-in.
+
+First eighteenth-slice gate: bbc89c8cbe871ff9128e045db9f2cc3dfebda4fa,
+run 48325949650, both jobs FAILURE (sanitizer steps skipped).
+Both normal compilers passed 91 array programs and 36 rejects in
+each of three wide modes, and the scalar component bootstrap
+passed 344 oracle cases and 9 lexer rejects with a repeated 3720-byte
+lexer SHA256 c509f6f21a1684b4c081ea2935194693d7d1f184eaec177e3933bbe63620441d.
+The second mode failed in test harness baseline creation because
+checked_range0 already existed. Stage0 exclusive-create policy is
+intentional and unchanged. Fix 5a9d4c8170770279af2a71781c55427f7350a695
+makes utility output paths mode-specific. Full corrected matrix
+required before scoped acceptance.
+
+Current component-source compatibility audit: lexer_program 1360
+bytes/742 tokens including EOF; parse_array_module 12501 bytes/5467
+tokens, five identifiers longer than eight bytes; emit_array_module
+6552 bytes/2647 tokens, one long identifier, eight modulo uses and
+one shift builtin use. Source, token/IR capacity and exact identifier
+handling, modulo and shifts must be addressed for compiler component
+rebuilds. No full self-host claim.
