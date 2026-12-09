@@ -314,3 +314,24 @@ common source subset. The parser requires the explicit eight-array
 experimental build; older capacity/grammar paths are preserved.
 General functions, arrays in compiled source, ownership and full
 self-hosting remain open. Frozen five-rival acceptance unchanged.
+
+Twelfth slice accepted: exact 1ea2c0e642691782f78e9b1473d42d7297aae4c3,
+run 48319573026 GCC/Clang SUCCESS normal and sanitized compiler.
+Each of three wide modes: 111 native programs, 35 rejects.
+Structured control flow scoped acceptance only.
+
+## Thirteenth slice candidates
+
+Nearest-loop break and continue added to structured parser. Block
+records retain loop entry and chained break fixups; loop closure
+patches all breaks to its first following IR instruction. Nested if
+and while frames cannot redirect a break to the wrong loop. Outside
+loop use and trailing tokens fail closed. Emitter remains unchanged.
+New common-subset native and Stage0 differential cases.
+
+Same-host control diagnostic compares Stage0 scalar, Stage0 live and
+the native SUTLAC pipeline on a dependent 100000-iteration loop,
+with independent Python result, randomized execution order, 31 process
+samples and 9 compile samples per mode. Compilation wall includes
+three prebuilt pipeline processes versus one Stage0 process. Raw
+timings, exact SHA and host recorded; not frozen five-rival acceptance.
