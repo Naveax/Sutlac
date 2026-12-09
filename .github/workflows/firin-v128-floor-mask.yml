@@ -50,10 +50,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           python3 experiments/firin-native-v116/bench_floor_mask_v128.py
           python3 tools/firin-v128-largegold/replay.py
+          python3 tools/firin-v128-largegold/verify_reports.py
       - uses: actions/upload-artifact@v4
         with:
           name: firin-v128-floor-${{ matrix.cc }}
           path: |
             experiments/firin-native-v116/v128_bench_report.json
             tools/firin-v128-largegold/v128_largegold_report.json
+            tools/firin-v128-largegold/v128_audit.json
           if-no-files-found: error

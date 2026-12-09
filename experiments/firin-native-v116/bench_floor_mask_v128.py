@@ -128,5 +128,5 @@ def main():
         assert row['p50']=={k:statistics.median(v) for k,v in row['raw'].items()}
         assert row['summary']=={k:stats(v) for k,v in row['raw'].items()}
     print('V128_FLOOR_REPORT_VERIFIED',len(rows),'regressions_vs_adapt12',sum(row['p50']['mask128']>1.1*row['p50']['period-adapt12'] for row in rows),'regressions_vs_v109',sum(row['p50']['mask128']>1.1*row['p50']['v109'] for row in rows),flush=True)
-    (R/'v128_bench_report.json').write_text(json.dumps({'head':os.getenv('EXPECTED','local'),'host':host(),'rows':rows,'regressions':{k:[{'dataset':row['dataset'],'case':row['case'],'n':row['n'],'ratio':row['p50'][k]/row['p50']['v109']} for row in rows if row['p50'][k]>1.1*row['p50']['v109']] for k in rows[0]['p50']}},indent=2))
+    (R/'v128_bench_report.json').write_text(json.dumps({'head':os.getenv('EXPECTED','local'),'bootstrap':os.getenv('CC','cc'),'host':host(),'rows':rows,'regressions':{k:[{'dataset':row['dataset'],'case':row['case'],'n':row['n'],'ratio':row['p50'][k]/row['p50']['v109']} for row in rows if row['p50'][k]>1.1*row['p50']['v109']] for k in rows[0]['p50']}},indent=2))
 if __name__=='__main__':main()
