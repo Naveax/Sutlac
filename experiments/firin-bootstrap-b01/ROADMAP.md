@@ -66,3 +66,7 @@ Removed three static IMAX-sized inliner arrays. Per-body scratch output capacity
 ## B01.4d2 legacy optimizer storage and OCAK return
 
 11 legacy IR-indexed analysis arrays moved to per-body transactional storage with actual ni count. Remaining three static IMAX arrays: call/branch fixups and offsets. Local helper normal and ASan/UBSan GCC/Clang: 8205 each, 32820 checks total. Header blob 2c55fda74c06d273e1fd25143580b00fab177cdc, test 2306e1d416be14a80046755788b02be26dc91f17. Full integration unexecuted; 20 parent differential cases per bootstrap prepared. OCAK G01 SUTLAC GF(2) kernel added, reference models 612 vectors agree, native and GPU UNVERIFIED. See experiments/ocak-g01/ROADMAP.md. Existing frozen CPU ledger 292/2700 unchanged.
+
+## B01.4d3 relocation storage and corrected compute scope
+
+All three remaining fixed IMAX declaration arrays in firin_v116.c migrated: per-body branch records grow on demand; per-body offset table count+1 with unmapped sentinel; whole-executable call records grow and survive until final patch. Existing IMAX policy remains 8192. Explicit rejection of an unmapped target is a deliberate new fail-closed rule requiring native parity validation. Unit test and parent differential 34 cases/compiler prepared, NOT RUN. User clarified MANTI owns numerical execution; OCAK is interface preparation only, no GPU compiler, no MANTI port/compile/dispatch. See experiments/ocak-g01/ROADMAP.md. No compilation or new CI this turn. Historical test counts and frozen acceptance 292/2700 unchanged.

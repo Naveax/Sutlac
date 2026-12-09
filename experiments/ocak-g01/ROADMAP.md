@@ -1,3 +1,42 @@
+# OCAK / external compute provider boundary (draft, not an ABI)
+
+Authoritative scope correction 2026-12-09: MANTI performs the numerical work.
+SUTLAC prepares a replaceable integration boundary only. Do not compile,
+port, duplicate, dispatch or benchmark MANTI/GPU code in this lane.
+No new GPU compiler/backend is authorized. Existing G01 seed and historical
+tests remain archived research, not an approved compute engine.
+
+Read-only source anchor: Naveax/MANTI main
+522bb434146078b46ee9204aef446e18d68475ee, include/manti/manti.hpp blob
+2e6631c5042df6cfe3daa20cb4dc15fdb18316f4. It exposes C++ contact/rational
+types through a legacy facade. It is not a stable external ABI or a
+universal operation endpoint. No claim of actual provider integration.
+
+Proposed internal seam (names provisional, deliberately not callable yet):
+
+- An immutable request describes operation, versioned semantics, input and
+  output shape, integer width/signedness or exact rational encoding.
+- Provider discovery advertises supported operation/semantic versions,
+  execution mode, limits and actual device capability. Unknown is not
+  equivalent to unsupported or available.
+- Numeric values and buffer ownership remain explicit. No implicit
+  narrowing, float conversion, pointer sharing, or host/device transfer.
+- Provider results carry success or a typed failure, exact output contract,
+  provider identity/version and request correlation. Never invent output,
+  claim hardware use, or silently select approximate arithmetic.
+- Cancellation, cleanup and retry semantics are defined before connecting
+  real execution; no partial result is treated as complete.
+- MANTI is the initial planned provider. A future replacement must satisfy
+  the same independent conformance cases before selection changes.
+- ABI, FFI/IPC choice, device allocation, provider loading and real dispatch
+  remain NOT IMPLEMENTED. Choose those only after inspecting actual MANTI
+  APIs and receiving authorization to integrate; do not prescribe a fake ABI.
+
+FIRIN/self-hosting development is independent of this interface. No GPU
+lowering or code generation work is in the current queue.
+
+## Archived previous expansion plan (superseded)
+
 # OCAK: unified exact CPU/GPU research lane
 
 2026-12-09 scope update: GPU and MANTI-like numerical research are again

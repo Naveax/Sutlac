@@ -307,3 +307,7 @@ V128 run 48287928421 in progress; native GCC/Clang success, benchmark jobs activ
 ## B01.4d2 legacy scratch and OCAK scope restoration
 
 V128 run 48287928421 active; native jobs succeeded, benchmarks active. No duplicate CI. 11 legacy analysis tables migrated, three fixed IMAX tables remain. Local allocation helper GCC/Clang normal and sanitizers 32820 total PASS, exact blobs in ROADMAP.md. Full integration pending. User restored GPU/OCAK/MANTI-like research scope; MANTI main read-only checked at 522bb434146078b46ee9204aef446e18d68475ee, not modified/imported. OCAK G01 GF(2) SUTLAC kernel and Python oracle added, 612 reference-model vectors PASS, actual FIRIN/GPU unverified. Canonical ledger 292/2700 unchanged.
+
+## B01.4d3 relocation storage and provider readiness
+
+V128 exact aeb5aac9 run 48287928421 terminal SUCCESS 4/4; raw benchmark report 252 rows each; adapt12 regressions GCC2/Clang2; V109 regressions GCC2/Clang3; historical LargeGold guards 0/5 each. No promotion. Other existing R11 CI active/queued, no new CI. Three remaining fixed IMAX declaration arrays moved to dynamic checked fixup/offset storage. Unit and 34 parent cases per compiler prepared but NOT RUN; no native compilation this turn. Latest user scope: MANTI performs compute; OCAK only replaceable interface design, no GPU compiler or MANTI duplicate/compile/dispatch. Main, V130, MANTI untouched; ledger 292/2700 unchanged.
