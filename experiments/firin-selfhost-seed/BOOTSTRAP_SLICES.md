@@ -93,3 +93,27 @@ and general codegen remain open. Independent test checks operands,
 instruction bytes, ELF headers, NX stack, execution and determinism.
 External framing and file publication still supplied by test harness.
 No 5x acceptance or full selfhost claim.
+
+Third slice hosted acceptance: exact 948a47024a6bab8820a3a2cedb73197ac7d62cdb,
+run 48308115749 SUCCESS both GCC and Clang. Per compiler 32 builds,
+271 wide-cache differential cases, 3 policy rejects; each of three
+modes 172 symbol and 280 emitted ELF checks. Old scalar 23 builds,
+98 executions, 4 rejects each. Code size 1422 -> 1312 bytes on the
+selected nested call fixture; process medians mixed, no speed claim.
+
+## Fourth slice candidates (B04/B11/B12)
+
+record_layout.stc computes up to 64 field offsets with power-of-two
+alignment 1..4096 and checked maximum record size 2^32-1. Publishes
+offsets, final padded size and alignment only after successful input
+validation. No record grammar, memory access or ownership implementation.
+
+xor_interval.stc computes exact inclusive XOR across arbitrary u64
+interval using four-case prefix parity and constant work; invalid reversed
+interval rejected. Independent per-bit arbitrary-precision oracle and
+bounded brute force; not a port of the whole V116 optimizer nor frozen credit.
+
+emit_binary_write.stc emits a 264-byte x86-64 ELF with real arithmetic
+instructions, then writes the entire u64 result to stdout using Linux
+write and exits 74 on non-eight-byte return. Tests include closed stdout.
+No general codegen, compiler self-reproduction or native file writer.
