@@ -40,7 +40,22 @@
 #if FIRIN_LOCAL_LIMIT < 9 || FIRIN_LOCAL_LIMIT > 31
 #error "FIRIN_LOCAL_LIMIT must be in 9..31"
 #endif
-enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=FIRIN_LOCAL_LIMIT, SMAX=64, FMAX=FIRIN_FUNCTION_LIMIT, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=FIRIN_ARRAY_LIMIT, ELEMENTMAX=4096, ARRAY_TOTAL_LIMIT=ARRAYMAX*ELEMENTMAX };
+/* B01.6e: expanded private argument ABI is confined to the wide backend.
+ * Expression spills [0,472), emergency spill at 472, scratch save
+ * [480,520), I/O at 520, outgoing arguments [528,FRAME).
+ * Legacy register/optimizer frames retain exactly the four-argument layout. */
+#ifndef FIRIN_ARGUMENT_LIMIT
+#define FIRIN_ARGUMENT_LIMIT 4
+#endif
+#if FIRIN_ARGUMENT_LIMIT < 4 || FIRIN_ARGUMENT_LIMIT > 16
+#error "FIRIN_ARGUMENT_LIMIT must be in 4..16"
+#endif
+#if FIRIN_ARGUMENT_LIMIT > 4 && (FIRIN_LOCAL_LIMIT <= 9 || FIRIN_ARGUMENT_LIMIT > FIRIN_LOCAL_LIMIT)
+#error "expanded arguments require wide locals and sufficient local capacity"
+#endif
+enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=FIRIN_LOCAL_LIMIT, SMAX=64, FMAX=FIRIN_FUNCTION_LIMIT, AMAX=FIRIN_ARGUMENT_LIMIT, ARG_BASE=528, FRAME=ARG_BASE+AMAX*8, CALLEE_FRAME=640, ARRAYMAX=FIRIN_ARRAY_LIMIT, ELEMENTMAX=4096, ARRAY_TOTAL_LIMIT=ARRAYMAX*ELEMENTMAX };
+_Static_assert(FRAME>=560 && FRAME<=656,"outgoing argument region");
+_Static_assert(AMAX<=VMAX,"parameter capacity");
 enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ, WRITE, EXIT, CALL, RET, END_BODY, BCON, CAST, ALOAD, ASTORE, SHL64, SHR64 };
 enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
@@ -1127,7 +1142,7 @@ static void emit_call(size_t f,size_t base){
         if(base==0){call_fixup(f,1);return;}
     }
     save_live(base);
-    for(size_t j=0;j<fn->argc;j++)stackmem(0x89,get(base+j,11),528+j*8);
+    for(size_t j=0;j<fn->argc;j++)stackmem(0x89,get(base+j,11),ARG_BASE+j*8);
     call_fixup(f,0);
     mov(11,0);restore_live(base);put(base,11);
 }
@@ -7701,7 +7716,7 @@ static void generate(void){
         OP(0x48,0x81,0xec);imm(CALLEE_FRAME,4);
         prepare_pool();
         for(size_t j=0;j<nv+np;j++)stackmem(0x89,locals[j],560+j*8);
-        for(size_t j=0;j<fn->argc;j++)stackmem(0x8b,locals[j],CALLEE_FRAME+8+528+j*8);
+        for(size_t j=0;j<fn->argc;j++)stackmem(0x8b,locals[j],CALLEE_FRAME+8+ARG_BASE+j*8);
         generate_body(1);
         if(simple_leaf(fn)){fn->fast_entry=n;pure_reg(fn->body[2],0,1);emit(0xc3);}
         else if(return_leaf(fn)){fn->fast_entry=n;
