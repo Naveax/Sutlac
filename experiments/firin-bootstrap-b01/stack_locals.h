@@ -1,12 +1,35 @@
 /* B01.6c isolated stack-local scalar lowering. No optimizer admission.
  * Existing expression spill, syscall and outgoing argument slots are kept.
  * Main locals follow arrays; callee locals belong to their own frame. */
+/* Whole-body register assignment. Four non-scratch SysV callee-saved
+ * registers, stable across control flow; all other locals keep distinct
+ * spill slots. No legacy optimizer and no lifetime-based reuse yet. */
+typedef struct { unsigned reg[VMAX]; unsigned used; } WideMap;
+static WideMap wide_map(void){
+    WideMap m={{0},0};
+    if(!wide_reg_cache)return m;
+    size_t score[VMAX]={0};
+    for(size_t i=0;i<ni;i++){
+        if(ir[i].op==LOAD||ir[i].op==STORE){
+            if(ir[i].arg>=nv)fail("wide map local");
+            score[ir[i].arg]++;
+        }
+    }
+    for(unsigned k=0;k<4;k++){
+        size_t best=nv;
+        for(size_t v=0;v<nv;v++)
+            if(!m.reg[v]&&score[v]&&(best==nv||score[v]>score[best]))best=v;
+        if(best==nv)break;
+        m.reg[best]=12+k;m.used++;
+    }
+    return m;
+}
 static size_t stack_frame_size(size_t base,size_t count){
     if(base<FRAME||count>VMAX||base>INT32_MAX-15||count>((size_t)INT32_MAX-base-15)/8)
         fail("stack local frame limit");
     return (base+count*8+15)&~(size_t)15;
 }
-static void generate_stack_body(size_t base,size_t frame){
+static void generate_stack_body(size_t base,size_t frame,const WideMap *map,size_t save_base){
     if(optimize||np||offsets||fixes||fix_capacity)fail("stack backend custody");
     offsets=firin_offsets_new(ni);if(!offsets)fail("stack offset allocation failed");
     size_t d=0;nf=0;
@@ -20,8 +43,8 @@ static void generate_stack_body(size_t base,size_t frame){
         case ALOAD:mov(11,get(d-1,11));array_guard(11,x.arg);arraymem(0x8b,11,11,x.arg);put(d-1,11);break;
         case ASTORE:array_guard(0,x.arg);arraymem(0x89,1,0,x.arg);d=0;break;
         case MOD:d-=2;emit_remainder(d);d++;break;
-        case LOAD:stackmem(0x8b,11,base+x.arg*8);put(d++,11);break;
-        case STORE:stackmem(0x89,get(--d,11),base+x.arg*8);break;
+        case LOAD:if(map->reg[x.arg])put(d++,map->reg[x.arg]);else{stackmem(0x8b,11,base+x.arg*8);put(d++,11);}break;
+        case STORE:--d;if(map->reg[x.arg])mov(map->reg[x.arg],get(d,11));else stackmem(0x89,get(d,11),base+x.arg*8);break;
         case ADD:case SUB:case XOR:case MUL:case LT:case EQ:case NE:
             r=get(--d,11);int spilled=d-1>=5;
             if(spilled){stackmem(0x89,0,472);l=get(d-1,0);}else l=scratch[d-1];
@@ -42,7 +65,7 @@ static void generate_stack_body(size_t base,size_t frame){
         case WRITE:r=get(--d,11);stackmem(0x89,r,520);syscall_io(1,d);break;
         case EXIT:mov(7,get(--d,11));constant(0,60);OP(0x0f,0x05);break;
         case END_BODY:OP(0x0f,0x0b);break; /* unreachable defensive trap */
-        case RET:mov(0,get(--d,11));OP(0x48,0x81,0xc4);imm(frame,4);emit(0xc3);break;
+        case RET:mov(0,get(--d,11));for(unsigned k=0;k<map->used;k++)stackmem(0x8b,12+k,save_base+k*8);OP(0x48,0x81,0xc4);imm(frame,4);emit(0xc3);break;
         }
     }
     offsets[ni]=n;
@@ -58,17 +81,25 @@ static void generate_stack_module(void){
     size_t base=FRAME+elements*8,frame=stack_frame_size(base,nv);
     OP(0x48,0x81,0xec);imm(frame,4);
     if(elements){OP(0x48,0x8d,0xbc,0x24);imm(FRAME,4);constant(0,0);constant(1,elements);OP(0xfc,0xf3,0x48,0xab);}
-    generate_stack_body(base,frame);
+    WideMap map=wide_map();
+    generate_stack_body(base,frame,&map,0);
     for(size_t f=0;f<nfunc;f++){
         Function *fn=&funcs[f];fn->entry=n;
         ir=fn->body;ni=fn->count;nv=fn->nlocals;prefix=fn->prefix;
+        map=wide_map();
+        size_t save_base=FRAME+nv*8;
         frame=stack_frame_size(FRAME,nv);
+        if(wide_reg_cache){
+            /* Incoming rsp is 8 mod 16 after call; align to 16 before nested calls. */
+            frame=((save_base+map.used*8+15)&~(size_t)15)+8;
+        }
         OP(0x48,0x81,0xec);imm(frame,4);
+        for(unsigned k=0;k<map.used;k++)stackmem(0x89,12+k,save_base+k*8);
         for(size_t j=0;j<fn->argc;j++){
             stackmem(0x8b,11,frame+8+528+j*8);
-            stackmem(0x89,11,FRAME+j*8);
+            if(map.reg[j])mov(map.reg[j],11);else stackmem(0x89,11,FRAME+j*8);
         }
-        generate_stack_body(FRAME,frame);
+        generate_stack_body(FRAME,frame,&map,save_base);
     }
     for(size_t i=0;i<ncalls;i++){
         if(calls[i].target>=nfunc||calls[i].fast)fail("invalid stack call fixup");
