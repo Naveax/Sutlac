@@ -44,6 +44,16 @@
  * Expression spills [0,472), emergency spill at 472, scratch save
  * [480,520), I/O at 520, outgoing arguments [528,FRAME).
  * Legacy register/optimizer frames retain exactly the four-argument layout. */
+/* Experimental borrowed file descriptors. No new legacy optimizer effects. */
+#ifndef FIRIN_BORROWED_FD
+#define FIRIN_BORROWED_FD 0
+#endif
+#if FIRIN_BORROWED_FD != 0 && FIRIN_BORROWED_FD != 1
+#error "FIRIN_BORROWED_FD must be 0 or 1"
+#endif
+#if FIRIN_BORROWED_FD && FIRIN_LOCAL_LIMIT <= 9
+#error "borrowed fd requires wide backend"
+#endif
 #ifndef FIRIN_ARGUMENT_LIMIT
 #define FIRIN_ARGUMENT_LIMIT 4
 #endif
@@ -162,7 +172,7 @@ static void eol(void){ws();if(pos==len)return;if(src[pos++]!='\n')fail("expected
 static void blanks(void){ws();while(src[pos]=='\n'){pos++;ws();}}
 static void name(char *s){ws();if(!alpha(src[pos]))fail("expected identifier");size_t k=0;while(ident(src[pos])){if(k==63)fail("identifier too long");s[k++]=(char)src[pos++];}s[k]=0;}
 static int lookup(const char *s){for(size_t i=0;i<nv;i++)if(!strcmp(s,names[i]))return (int)i;return -1;}
-static int reserved(const char *s){const char *k[]={"let","set","while","if","else","end","exit","write64","input64","fn","return","break","continue","true","false","bool","u64","u8","u16","u32","array"};for(size_t i=0;i<sizeof(k)/sizeof(*k);i++)if(!strcmp(s,k[i]))return 1;return 0;}
+static int reserved(const char *s){if(FIRIN_BORROWED_FD&&(!strcmp(s,"read64fd")||!strcmp(s,"write64fd")))return 1;const char *k[]={"let","set","while","if","else","end","exit","write64","input64","fn","return","break","continue","true","false","bool","u64","u8","u16","u32","array"};for(size_t i=0;i<sizeof(k)/sizeof(*k);i++)if(!strcmp(s,k[i]))return 1;return 0;}
 static void ir_check_result(enum FirinBufferResult r){
     if(r==FIRIN_BUFFER_OOM)fail("IR allocation failed");
     if(r!=FIRIN_BUFFER_OK)fail("IR limit");
@@ -191,6 +201,13 @@ static int find_function(const char *s){for(size_t i=0;i<nfunc;i++)if(!strcmp(s,
 static int unsigned_type(enum Type t){return t==U64||t==U8||t==U16||t==U32;}
 static int narrow_type(enum Type t){return t==U8||t==U16||t==U32;}
 static enum Type annotation(void){if(kw("u64"))return U64;if(kw("bool"))return BOOL;if(kw("u8"))return U8;if(kw("u16"))return U16;if(kw("u32"))return U32;fail("expected unsigned integer type or bool");return U64;}
+static unsigned borrowed_fd(void){
+    ws();if(!digit(src[pos]))fail("expected literal descriptor");
+    unsigned fd=0;
+    do{unsigned k=src[pos++]-'0';fd=fd*10+k;if(fd>1023)fail("descriptor outside 3..1023");}while(digit(src[pos]));
+    if(fd<3)fail("descriptor outside 3..1023");
+    return fd;
+}
 static void expr(unsigned d);
 static void atom(unsigned d){
     if(d>=SMAX)fail("expression nesting limit");
@@ -200,6 +217,13 @@ static void atom(unsigned d){
     if(kw("false")){ins(BCON,0);return;}
     if(kw("input64")){if(in_function)fail("input64 not permitted in function");ins(READ,0);return;}
     char s[64];name(s);
+    if(FIRIN_BORROWED_FD&&!strcmp(s,"read64fd")){
+        if(in_function)fail("descriptor I/O not permitted in function");
+        if(!take("("))fail("expected ( after read64fd");
+        unsigned fd=borrowed_fd();
+        if(!take(")"))fail("expected ) after descriptor");
+        ins(READ,fd);return;
+    }
     if(take("(")){
         if(find_function(s)<0&&(!strcmp(s,"shl64")||!strcmp(s,"shr64"))){
             if(in_function)fail("V108 shifts currently main only");
@@ -236,6 +260,12 @@ static void block(unsigned depth){
         else if(kw("set")){char s[64];name(s);
             if(take("[")){int a=find_array(s);if(in_function||a<0)fail("unknown or inaccessible array");expr(0);if(!take("]")||!take("="))fail("expected ] =");expr(0);ins(ASTORE,(uint64_t)a);}
             else {int i=lookup(s);if(i<0)fail("unknown variable");if(!take("="))fail("expected =");expr(0);ins(STORE,(uint64_t)i);}eol();}
+        else if(FIRIN_BORROWED_FD&&kw("write64fd")){
+            if(in_function)fail("descriptor I/O not permitted in function");
+            unsigned fd=borrowed_fd();
+            if(!take(","))fail("expected comma after descriptor");
+            expr(0);ins(WRITE,fd);eol();
+        }
         else if(kw("write64")){if(in_function)fail("write64 not permitted in function");expr(0);ins(WRITE,0);eol();}
         else if(kw("while")){size_t start=ni;expr(0);size_t j=ins(JZ,0);eol();
             if(loop_depth==SMAX)fail("loop nesting limit");
@@ -315,6 +345,7 @@ static void verify_body(size_t argc,size_t limit,int function,const enum Type *t
         switch(x.op){
         case ICON:case READ:case LOAD:case BCON:
             if(function&&x.op==READ)fail("function read");
+            if(x.op==READ&&x.arg&&(!FIRIN_BORROWED_FD||x.arg<3||x.arg>1023))fail("invalid read descriptor");
             if(x.op==LOAD&&(x.arg>=nv||!(init&(1u<<x.arg))))fail("uninitialized load");
             if(d==SMAX)fail("IR stack limit");
             if(x.op==BCON&&x.arg>1)fail("invalid bool literal");
@@ -346,6 +377,7 @@ static void verify_body(size_t argc,size_t limit,int function,const enum Type *t
             d-=argc;if(d==SMAX)fail("call stack limit");st[d++]=funcs[x.arg].result;break;
         }
         case STORE:case WRITE:case EXIT:case RET:
+            if(x.op==WRITE&&x.arg&&(!FIRIN_BORROWED_FD||x.arg<3||x.arg>1023))fail("invalid write descriptor");
             if(d!=1)fail("statement requires one value");
             if(x.op==STORE){if(x.arg>=nv||st[0]!=types[x.arg])fail("local type mismatch");}else if(x.op==RET){if(st[0]!=result)fail("return type mismatch");}else if(st[0]!=U64)fail("statement requires u64");
             d=0;if(x.op==STORE){if(x.arg>=nv)fail("bad local");unsigned bit=1u<<x.arg;if(i<prefix){if(init&bit)fail("duplicate initialization");init|=bit;}else if(!(init&bit))fail("store before initialization");}
