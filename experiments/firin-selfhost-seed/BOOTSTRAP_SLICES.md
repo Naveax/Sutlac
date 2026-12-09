@@ -335,3 +335,28 @@ with independent Python result, randomized execution order, 31 process
 samples and 9 compile samples per mode. Compilation wall includes
 three prebuilt pipeline processes versus one Stage0 process. Raw
 timings, exact SHA and host recorded; not frozen five-rival acceptance.
+
+Thirteenth slice accepted: exact 9e1ccfdeae7d61d39631681e2905b3848a0a2685,
+run 48320000603 GCC/Clang SUCCESS. Each wide mode and compiler
+configuration: 116 native programs and 41 rejects. Diagnostic on
+Xeon 6975P-C: Stage0 scalar/live/pipeline ELF 620/511/808 bytes;
+GCC runtime medians 282908/267498/806643 ns; Clang
+300173/281449/806925 ns. Pipeline slower at runtime, faster measured
+compile wall (prebuilt stages). Not frozen performance acceptance.
+
+## Fourteenth slice candidate: native function-module IR
+
+emit_function_module.stc takes framed module: nf then nf function
+bodies followed by main; each body starts argc, instruction count,
+then opcode/operand pairs. Up to 64 earlier-defined functions,
+16 immutable u64 parameters, 4095 total IR ops, 64 expression
+stack words per body. Opcode 17 CALL earlier function ID, 18 RET;
+1 constant, 2..5 arithmetic, 6 parameter load, 11 main input,
+9 main output, 10 final main exit. Independently checks arity-derived
+stack consumption, parameter bounds, forbidden function I/O,
+acyclic call order, exact body termination and final stack depth.
+Native private stack ABI saves rbp, reads caller args in reverse
+stack order, returns rax; caller removes arguments and pushes result.
+Actual rel32 calls and initial jump to main. No public ABI,
+recursion, mutable function locals, source function parser,
+or control-flow integration admitted by this slice.
