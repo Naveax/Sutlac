@@ -1,0 +1,54 @@
+let op=input64
+let a=input64
+let b=input64
+let err=0
+let ins=0
+if op==0
+set err=65
+end
+if 4<op
+set err=65
+end
+if err==0
+write64 282584257676671
+write64 0
+write64 4299030530
+write64 4194480
+write64 64
+write64 0
+write64 15762873573703680
+write64 2
+write64 21474836481
+write64 0
+write64 4194304
+write64 4194304
+write64 224
+write64 224
+write64 4096
+write64 27455186257
+write64 0
+write64 0
+write64 0
+write64 0
+write64 0
+write64 16
+write64 13279022451876991120
+write64 a
+write64 13351080045914919056
+write64 b
+if op==1
+set ins=10417045330553471304
+end
+if op==2
+set ins=10417045330553481544
+end
+if op==3
+set ins=10417045330553483592
+end
+if op==4
+set ins=10432458007407169352
+end
+write64 ins
+write64 10377717409019608248
+end
+exit err
