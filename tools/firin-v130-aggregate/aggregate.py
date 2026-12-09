@@ -38,6 +38,19 @@ def score(results,metric):
     return {'candidate_ns':a,'best_rival':best,'best_ns':vals[best],
             'speedup':vals[best]/a,'target_ns':vals[best]/5,'pass':5*a<=vals[best],
             'rivals':{k:{'ns':vals[k],'speedup':vals[k]/a,'pass':5*a<=vals[k]} for k in RIVALS}}
+def verify_goal(g,s):
+    require(type(g['pass']) is bool and g['pass']==s['pass']
+            and g['firin_ns']==s['candidate_ns'] and g['rival_ns']==s['best_ns']
+            and g['best_rival']==s['best_rival'] and g['target_ns']==s['target_ns']
+            and g['speedup']==s['speedup']
+            and g['additional_speedup_needed']==max(1,5*s['candidate_ns']/s['best_ns']),
+            'reported goal mismatch')
+    require(set(g['rivals'])==set(RIVALS),'rival coverage mismatch')
+    for k in RIVALS:
+        v=g['rivals'][k];w=s['rivals'][k]
+        require(type(v['pass']) is bool and v['pass']==w['pass']
+                and v['rival_ns']==w['ns'] and v['speedup']==w['speedup'],
+                'reported rival mismatch: '+k)
 def expected_inputs(case):
     rng=random.Random(35035+case);name=NAMES[case];tr,ho,fin=sizes(name)
     for n in [*tr,*ho]:words_for(name,n,rng)
@@ -90,7 +103,7 @@ def aggregate(root,head):
                     require(data['input']==v,'scored input changed')
                     results=data['results'];scores={m:score(results,m) for m in METRICS if m!='compile_ns'}
                     for m,s in scores.items():
-                        g=data['goal'][m];require(g['pass']==s['pass'] and g['firin_ns']==s['candidate_ns'] and g['rival_ns']==s['best_ns'],'reported goal mismatch')
+                        verify_goal(data['goal'][m],s)
                     a=scores['body_ns']['candidate_ns'];guard={}
                     for baseline in BASELINES:
                         b=median(results[baseline]['body_ns'],'body_ns')
@@ -98,7 +111,7 @@ def aggregate(root,head):
                         if not guard[baseline] and name!='empty':regressions.append({'bootstrap':cc,'case':name,'n':n,'baseline':baseline,'baseline_ns':b,'candidate_ns':a,'ratio':a/b,'input':v})
                     if name!='empty':classical.append({'bootstrap':cc,'case':name,'n':n,'input':v,'scores':scores,'guard':guard})
                 comp=score(row['results'],'compile_ns')
-                require(row['fivefold']['compile_ns']['pass']==comp['pass'],'compile gate mismatch')
+                verify_goal(row['fivefold']['compile_ns'],comp)
                 if name!='empty':
                     for entry in classical:
                         if entry['bootstrap']==cc and entry['case']==name and entry['n']==str(final[-2][0]):entry['compile']=comp
@@ -112,7 +125,7 @@ def aggregate(root,head):
                 require(row['input']==frozen_row['input'] and row['checksum']==frozen_row['checksum'],'GF2 frozen input/checksum mismatch')
                 scores={m:score(row['results'],m) for m in METRICS}
                 for m,s in scores.items():
-                    g=row['goal'][m];require(g['pass']==s['pass'] and g['firin_ns']==s['candidate_ns'] and g['rival_ns']==s['best_ns'],'GF2 reported goal mismatch')
+                    verify_goal(row['goal'][m],s)
                 gf.append({'bootstrap':cc,'n':row['n'],'input':row['input'],'scores':scores})
     require(len(set(gf_refs))==1,'GF2 rival source mismatch across bootstraps')
     require(len(classical)==774 and len(gf)==30,'final workload coverage')
@@ -122,8 +135,11 @@ def aggregate(root,head):
         return {'pass':sum(x['pass'] for x in rows),'total':len(rows),'min_speedup':min(x['speedup'] for x in rows),'median_speedup':statistics.median(x['speedup'] for x in rows),'per_rival':{k:sum(x['rivals'][k]['pass'] for x in rows) for k in RIVALS}}
     results={'classical':{m:summary([x['scores'][m] for x in classical]) for m in METRICS if m!='compile_ns'},'gf2':{m:summary([x['scores'][m] for x in gf]) for m in METRICS}}
     results['classical']['compile_ns']=summary(compiled)
-    passes=all(v['pass']==v['total'] for group in results.values() for v in group.values())
-    return {'head':head,'profile':PROFILE,'artifact_hashes':artifact_hashes,'hosts':hosts,'checks':checks,'coverage':{'artifacts':14,'classical':774,'gf2':30,'compile_classical':258},'results':results,'regressions':regressions,'gate':'PASS' if passes and not regressions else 'NO-GO','classical_rows':classical,'gf2_rows':gf}
+    total=sum(v['total'] for group in results.values() for v in group.values())
+    accepted=sum(v['pass'] for group in results.values() for v in group.values())
+    require(total==2700,'acceptance ledger coverage')
+    passes=accepted==total
+    return {'head':head,'profile':PROFILE,'artifact_hashes':artifact_hashes,'hosts':hosts,'checks':checks,'coverage':{'artifacts':14,'classical':774,'gf2':30,'compile_classical':258},'results':results,'ledger':{'accepted':accepted,'total':total,'open':total-accepted},'regressions':regressions,'gate':'PASS' if passes and not regressions else 'NO-GO','classical_rows':classical,'gf2_rows':gf}
 def main():
     p=argparse.ArgumentParser();p.add_argument('--head',required=True);p.add_argument('--input',type=pathlib.Path,required=True);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
     report=aggregate(a.input,a.head)
