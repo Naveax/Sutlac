@@ -1,0 +1,224 @@
+fn expected(s)
+let r=256
+if s==0
+set r=119
+end
+if s==1
+set r=114
+end
+if s==2
+set r=105
+end
+if s==3
+set r=116
+end
+if s==4
+set r=101
+end
+if s==5
+set r=54
+end
+if s==6
+set r=52
+end
+if s==7
+set r=32
+end
+if s==10
+set r=101
+end
+if s==11
+set r=120
+end
+if s==12
+set r=105
+end
+if s==13
+set r=116
+end
+if s==14
+set r=32
+end
+if s==15
+set r=48
+end
+if s==16
+set r=10
+end
+return r
+end
+fn digit(c)
+let r=0
+if 47<c
+if c<58
+set r=1
+end
+end
+return r
+end
+fn opcode(c)
+let r=0
+if c==43
+set r=1
+end
+if c==45
+set r=2
+end
+if c==94
+set r=3
+end
+if c==42
+set r=4
+end
+return r
+end
+fn fits(v,c)
+let r=0
+if v<1844674407370955161
+set r=1
+else
+if v==1844674407370955161
+if c<54
+set r=1
+end
+end
+end
+return r
+end
+let n=input64
+let i=0
+let c=0
+let state=0
+let a=0
+let b=0
+let op=0
+let err=0
+let digits=0
+if n<19
+set err=65
+end
+if 4096<n
+set err=65
+end
+while i<n
+if err==0
+set c=input64
+if 255<c
+set err=65
+else
+if state<8
+if c!=expected(state)
+set err=65
+else
+set state=state+1
+end
+else
+if state==8
+if digit(c)==1
+if fits(a,c)==1
+set a=a*10+c-48
+set digits=digits+1
+else
+set err=65
+end
+else
+set op=opcode(c)
+if op==0
+set err=65
+end
+if digits==0
+set err=65
+end
+set state=9
+set digits=0
+end
+else
+if state==9
+if digit(c)==1
+if fits(b,c)==1
+set b=b*10+c-48
+set digits=digits+1
+else
+set err=65
+end
+else
+if c!=10
+set err=65
+end
+if digits==0
+set err=65
+end
+set state=10
+end
+else
+if state<17
+if c!=expected(state)
+set err=65
+else
+set state=state+1
+end
+else
+set err=65
+end
+end
+end
+end
+end
+end
+if err!=0
+set i=n
+else
+set i=i+1
+end
+end
+if state!=17
+set err=65
+end
+if err==0
+write64 282584257676671
+write64 0
+write64 4299030530
+write64 4194480
+write64 64
+write64 0
+write64 15762873573703680
+write64 2
+write64 21474836481
+write64 0
+write64 4194304
+write64 4194304
+write64 264
+write64 264
+write64 4096
+write64 27455186257
+write64 0
+write64 0
+write64 0
+write64 0
+write64 0
+write64 16
+write64 13279022451876991120
+write64 a
+write64 13351080045914919056
+write64 b
+if op==1
+set digits=10416984888686674248
+end
+if op==2
+set digits=10416984888686684488
+end
+if op==3
+set digits=10416984888686686536
+end
+if op==4
+set digits=10416984889507123016
+end
+write64 digits
+write64 125819314589775952
+write64 629068575264473088
+write64 17907235729918918656
+write64 13764667317399352584
+write64 66760971649098
+write64 10416984888673898240
+end
+exit err
