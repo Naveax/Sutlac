@@ -1,0 +1,36 @@
+name: Firin v129 entry stack and process floor
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-v118/test_entry_stack_v129.py'
+      - 'experiments/firin-native-v118/probe_process_floor_v129.py'
+      - '.github/workflows/firin-v129-entry-stack.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-v129-entry-stack-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v118/test_entry_stack_v129.py
+          python3 experiments/firin-native-v118/probe_process_floor_v129.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v129-process-floor-${{ matrix.cc }}
+          path: experiments/firin-native-v118/v129_process_floor.json
+          if-no-files-found: error
