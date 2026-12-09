@@ -83,6 +83,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_bootstrap_registers.py /tmp/firin-bootstrap-expanded /tmp/sutlac-bootstrap-bundle
           python3 experiments/firin-selfhost-seed/test_bootstrap_reciprocal.py /tmp/firin-bootstrap-expanded /tmp/sutlac-bootstrap-bundle
           python3 experiments/firin-selfhost-seed/test_bootstrap_callee_registers.py /tmp/firin-bootstrap-expanded /tmp/sutlac-bootstrap-bundle
+          python3 experiments/firin-selfhost-seed/test_bootstrap_combined.py /tmp/firin-bootstrap-expanded /tmp/sutlac-bootstrap-bundle
       - name: Sanitized actual wide-local compiler
         shell: bash
         run: |
@@ -117,6 +118,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_bootstrap_registers.py /tmp/firin-bootstrap-expanded-san /tmp/sutlac-bootstrap-bundle-san
           python3 experiments/firin-selfhost-seed/test_bootstrap_reciprocal.py /tmp/firin-bootstrap-expanded-san /tmp/sutlac-bootstrap-bundle-san
           python3 experiments/firin-selfhost-seed/test_bootstrap_callee_registers.py /tmp/firin-bootstrap-expanded-san /tmp/sutlac-bootstrap-bundle-san
+          python3 experiments/firin-selfhost-seed/test_bootstrap_combined.py /tmp/firin-bootstrap-expanded-san /tmp/sutlac-bootstrap-bundle-san
       - name: Package verified experimental compiler
         shell: bash
         run: |
