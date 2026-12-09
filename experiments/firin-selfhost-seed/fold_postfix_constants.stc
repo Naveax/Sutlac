@@ -1,0 +1,108 @@
+array code[4096]
+array args[4096]
+array starts[4096]
+let n=input64
+let i=0
+let op=0
+let v=0
+let d=0
+let used=0
+let l=0
+let r=0
+let err=0
+if n==0
+set err=65
+end
+if 4095<n
+set err=65
+end
+while i<n
+if err==0
+set op=input64
+set v=input64
+if op==1
+set starts[d]=used
+set code[used]=1
+set args[used]=v
+set used=used+1
+set d=d+1
+else
+if op==6
+if 25<v
+set err=65
+else
+set starts[d]=used
+set code[used]=6
+set args[used]=v
+set used=used+1
+set d=d+1
+end
+else
+if op<2
+set err=65
+end
+if 5<op
+set err=65
+end
+if v!=0
+set err=65
+end
+if d<2
+set err=65
+end
+if err==0
+set d=d-1
+set l=starts[d-1]
+set r=starts[d]
+set v=0
+if r==l+1
+if used==r+1
+if code[l]==1
+if code[r]==1
+set v=1
+end
+end
+end
+end
+if v==1
+if op==2
+set args[l]=args[l]+args[r]
+end
+if op==3
+set args[l]=args[l]-args[r]
+end
+if op==4
+set args[l]=args[l]*args[r]
+end
+if op==5
+set args[l]=args[l]^args[r]
+end
+set used=l+1
+else
+set code[used]=op
+set args[used]=0
+set used=used+1
+end
+end
+end
+end
+end
+if err!=0
+set i=n
+else
+set i=i+1
+end
+end
+if d!=1
+set err=65
+end
+if err==0
+write64 used
+set i=0
+while i<used
+write64 code[i]
+write64 args[i]
+set i=i+1
+end
+end
+exit err
