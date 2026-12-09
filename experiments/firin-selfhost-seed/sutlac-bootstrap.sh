@@ -10,6 +10,8 @@ fail() { local status="$1"; shift; printf 'sutlac-bootstrap: %s\n' "$*" >&2; exi
 components="$1"
 source="$2"
 output="$3"
+# Treat a file literally named "-" as a pathname, not stdin.
+[[ "$source" == /* ]] || source="$PWD/$source"
 [[ -f "$source" ]] || fail 66 'source must be a regular file'
 [[ ! -e "$output" && ! -L "$output" ]] || fail 73 'output already exists'
 parent=$(dirname -- "$output")
