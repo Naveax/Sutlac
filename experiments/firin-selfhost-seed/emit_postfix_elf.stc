@@ -1,0 +1,105 @@
+array code[4096]
+array args[4096]
+let n=input64
+let i=0
+let op=0
+let v=0
+let d=0
+let size=224
+let err=0
+if n==0
+set err=65
+end
+if 4095<n
+set err=65
+end
+while i<n
+if err==0
+set op=input64
+set v=input64
+set code[i]=op
+set args[i]=v
+if op==1
+set d=d+1
+set size=size+24
+else
+if op<2
+set err=65
+end
+if 5<op
+set err=65
+end
+if v!=0
+set err=65
+end
+if d<2
+set err=65
+else
+set d=d-1
+set size=size+8
+end
+end
+end
+if err!=0
+set i=n
+else
+set i=i+1
+end
+end
+if d!=1
+set err=65
+end
+if err==0
+write64 282584257676671
+write64 0
+write64 4299030530
+write64 4194480
+write64 64
+write64 0
+write64 15762873573703680
+write64 2
+write64 21474836481
+write64 0
+write64 4194304
+write64 4194304
+write64 size
+write64 size
+write64 4096
+write64 27455186257
+write64 0
+write64 0
+write64 0
+write64 0
+write64 0
+write64 16
+set i=0
+while i<n
+set op=code[i]
+if op==1
+write64 13279022451876991120
+write64 args[i]
+write64 10416984888683040848
+else
+if op==2
+write64 10416914758053156953
+end
+if op==3
+write64 10416914758724245593
+end
+if op==4
+write64 10399024497218312281
+end
+if op==5
+write64 10416914758858463321
+end
+end
+set i=i+1
+end
+write64 491481697616312
+write64 2457299122126848
+write64 646410891873419264
+write64 5386030190515258485
+write64 260785045504
+write64 10416984888683005199
+end
+exit err
