@@ -97,8 +97,11 @@ jobs:
           python3 experiments/firin-native-v130/verify_pins.py
           python3 tools/firin-v130-aggregate/test_aggregate.py
           python3 tools/firin-v130-aggregate/aggregate.py --head "$EXPECTED" --input /tmp/v130-artifacts --output /tmp/v130-aggregate.json
+          python3 tools/firin-v130-aggregate/verify_checksums.py --head "$EXPECTED" --input /tmp/v130-aggregate.json --output /tmp/v130-checksum-audit.json
       - uses: actions/upload-artifact@v4
         with:
           name: v130-independent-aggregate
-          path: /tmp/v130-aggregate.json
+          path: |
+            /tmp/v130-aggregate.json
+            /tmp/v130-checksum-audit.json
           if-no-files-found: error

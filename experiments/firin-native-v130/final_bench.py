@@ -128,11 +128,11 @@ def main():
                 return result,expected
             # Prespecified independent final input sizes; no retuning.
             primary,expected=sample(final[-2])
-            by_size={str(final[-2][0]):{'input':final[-2],'results':primary,'goal':compare(primary)}}
+            by_size={str(final[-2][0]):{'input':final[-2],'checksum':expected.hex(),'results':primary,'goal':compare(primary)}}
             if name!='empty':
                 for words0 in (final[-3],final[-1]):
-                    samples,_=sample(words0)
-                    by_size[str(words0[0])]={'input':words0,'results':samples,'goal':compare(samples)}
+                    samples,checksum=sample(words0)
+                    by_size[str(words0[0])]={'input':words0,'checksum':checksum.hex(),'results':samples,'goal':compare(samples)}
             result={k:{**meta[k],**primary[k]} for k in timing_labels}
             result['Firin no-opt']=meta['Firin no-opt']
             for label in result:

@@ -80,7 +80,7 @@ def aggregate(root,head):
     source=sha(R.parent/'firin-native-v116'/'firin_v116.c')
     v109=sha(R.parent/'firin-native-v109'/'firin_v109.c')
     profile_hash=sha(OUT/'profile.py')
-    gf_refs=[]
+    gf_refs=[]; classical_checksums={}
     for (kind,cc,shard),report in records.items():
         checks+=report['checks']
         if kind=='classical':
@@ -101,6 +101,13 @@ def aggregate(root,head):
                 for v in vals:
                     n=str(v[0]);data=row['size_results'][n]
                     require(data['input']==v,'scored input changed')
+                    require(re.fullmatch('[0-9a-f]{16}',data['checksum']) is not None,'size checksum format')
+                    key=(name,n);prior=classical_checksums.setdefault(key,data['checksum'])
+                    require(prior==data['checksum'],'cross-bootstrap checksum mismatch: '+name+'/'+n)
+                    if n==str(final[-2][0]):
+                        require(row['checksum']==data['checksum'],'primary checksum mismatch')
+                        for label,metrics in data['results'].items():
+                            for metric,stat in metrics.items():require(row['results'][label][metric]==stat,'primary raw mismatch')
                     results=data['results'];scores={m:score(results,m) for m in METRICS if m!='compile_ns'}
                     for m,s in scores.items():
                         verify_goal(data['goal'][m],s)
@@ -109,7 +116,7 @@ def aggregate(root,head):
                         b=median(results[baseline]['body_ns'],'body_ns')
                         guard[baseline]=a<=b*1.05+50
                         if not guard[baseline] and name!='empty':regressions.append({'bootstrap':cc,'case':name,'n':n,'baseline':baseline,'baseline_ns':b,'candidate_ns':a,'ratio':a/b,'input':v})
-                    if name!='empty':classical.append({'bootstrap':cc,'case':name,'n':n,'input':v,'scores':scores,'guard':guard})
+                    if name!='empty':classical.append({'bootstrap':cc,'case':name,'n':n,'input':v,'checksum':data['checksum'],'scores':scores,'guard':guard})
                 comp=score(row['results'],'compile_ns')
                 verify_goal(row['fivefold']['compile_ns'],comp)
                 if name!='empty':
@@ -126,9 +133,10 @@ def aggregate(root,head):
                 scores={m:score(row['results'],m) for m in METRICS}
                 for m,s in scores.items():
                     verify_goal(row['goal'][m],s)
-                gf.append({'bootstrap':cc,'n':row['n'],'input':row['input'],'scores':scores})
+                gf.append({'bootstrap':cc,'n':row['n'],'input':row['input'],'checksum':row['checksum'],'scores':scores})
     require(len(set(gf_refs))==1,'GF2 rival source mismatch across bootstraps')
     require(len(classical)==774 and len(gf)==30,'final workload coverage')
+    require(len(classical_checksums)==388,'unique classical checksum coverage')
     compiled=[x['compile'] for x in classical if 'compile' in x];require(len(compiled)==258,'classical compile coverage')
     def summary(rows):
         require(bool(rows),'empty score set')
@@ -139,7 +147,7 @@ def aggregate(root,head):
     accepted=sum(v['pass'] for group in results.values() for v in group.values())
     require(total==2700,'acceptance ledger coverage')
     passes=accepted==total
-    return {'head':head,'profile':PROFILE,'artifact_hashes':artifact_hashes,'hosts':hosts,'checks':checks,'coverage':{'artifacts':14,'classical':774,'gf2':30,'compile_classical':258},'results':results,'ledger':{'accepted':accepted,'total':total,'open':total-accepted},'regressions':regressions,'gate':'PASS' if passes and not regressions else 'NO-GO','classical_rows':classical,'gf2_rows':gf}
+    return {'head':head,'profile':PROFILE,'artifact_hashes':artifact_hashes,'hosts':hosts,'checks':checks,'coverage':{'artifacts':14,'classical':774,'gf2':30,'compile_classical':258},'results':results,'ledger':{'accepted':accepted,'total':total,'open':total-accepted},'regressions':regressions,'gate':'PASS' if passes and not regressions else 'NO-GO','classical_rows':classical,'gf2_rows':gf,'gf2_reference_hashes':list(gf_refs[0]),'classical_checksum_count':len(classical_checksums)}
 def main():
     p=argparse.ArgumentParser();p.add_argument('--head',required=True);p.add_argument('--input',type=pathlib.Path,required=True);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
     report=aggregate(a.input,a.head)
