@@ -279,3 +279,7 @@ R12 scoped local checks: GCC and Clang each compiled a minimal C harness contain
 ## B01 separate CPU self-hosting lane
 
 User approved self-hosting as main priority; GPU/OCAK excluded (MANTI separate). Separate experiment/bootstrap-b01 branched from e33cbd57bbe1148706eb1c00cd0e5e4a1c319b5c. Dynamic source allocation replaces fixed 64 KiB buffer with 16 MiB policy ceiling; IR and optimizer limits unchanged. Local isolated reader tests GCC/Clang normal and ASan/UBSan 45 each, 180 total. Full native compiler integration unexecuted, no ledger credit, main and V130 preserved. See experiments/firin-bootstrap-b01/ROADMAP.md.
+
+## B01 checked storage and relocation foundation
+
+R11 48287928421 queued; no duplicate CI. B01 reusable checked growth (element count, multiplication overflow, policy bounds, allocation failure preserving old pointer) and signed rel32 patch contract tested locally GCC/Clang normal and ASan/UBSan 8207 checks each, 32828 total. Source hashes checked_buffer.h c3c469feaa95cf6a9bc26e03b0f9a364420f24d6 and test_checked_buffer.c 318f18e76c6f700c7f507ceb8ba021deb5a5854a. Compiler code buffer now lazy dynamic; code policy CMAX 262144 unchanged; existing patch paths consolidated with bounds, branch/call and micro I/O fixup guards. Full compiler integration unexecuted; no acceptance or benchmark credit. IR remains 8192 pending coupled SSA/CFG/index/storage migration. Main/V130 untouched, CPU only.

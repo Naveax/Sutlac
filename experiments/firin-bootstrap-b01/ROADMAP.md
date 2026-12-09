@@ -38,3 +38,7 @@ CC=gcc python3 experiments/firin-bootstrap-b01/test_source_integration.py
 CC=clang python3 experiments/firin-bootstrap-b01/test_source_integration.py
 ```
 No CI dispatch while previous scoped queue remains active.
+
+## B01.2 checked storage foundation (before IR expansion)
+
+Added reusable checked element-capacity growth and rel32 bounds/overflow validation. Dynamic machine-code allocation retains the current 256 KiB policy and existing optimizer limits. All direct code fixups route through checked rel32, branch/call/I/O fixup bounds added. Local unit tests GCC/Clang normal and ASan/UBSan 8207 checks per run, 32828 total. Full compiler integration remains unexecuted. See FOUNDATION.md for invariants and IR migration constraints.
