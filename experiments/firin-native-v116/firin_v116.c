@@ -21,7 +21,14 @@
 #if FIRIN_IR_LIMIT < 8192 || FIRIN_IR_LIMIT > 32768
 #error "FIRIN_IR_LIMIT must be in 8192..32768"
 #endif
-enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=16, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
+/* B01.6: keep default function policy and opt in to larger modules. */
+#ifndef FIRIN_FUNCTION_LIMIT
+#define FIRIN_FUNCTION_LIMIT 16
+#endif
+#if FIRIN_FUNCTION_LIMIT < 16 || FIRIN_FUNCTION_LIMIT > 64
+#error "FIRIN_FUNCTION_LIMIT must be in 16..64"
+#endif
+enum { SOURCE_LIMIT=16*1024*1024, IMAX=FIRIN_IR_LIMIT, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=FIRIN_FUNCTION_LIMIT, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
 enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ, WRITE, EXIT, CALL, RET, END_BODY, BCON, CAST, ALOAD, ASTORE, SHL64, SHR64 };
 enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
@@ -41,7 +48,7 @@ static int find_array(const char *s){for(size_t i=0;i<narr;i++)if(!strcmp(s,arra
 static Ins *main_ir, *ir;
 static size_t main_ir_capacity;
 typedef struct { char name[64]; size_t argc, count, entry, fast_entry, nlocals, prefix; enum Type types[VMAX], result; Ins *body; size_t body_capacity; } Function;
-static Function funcs[FMAX]; static size_t nfunc;
+static Function *funcs; static size_t nfunc,function_capacity;
 static int in_function, inline_calls=1;
 static int gf2_v108,gf2_v108_stats,v108_shift_seen,v108_enabled;
 static unsigned v108_loops,v108_table_bytes,v108_emitted;
@@ -215,8 +222,16 @@ static void declarations(void){
     prefix=ni;
 }
 static void parse_function(void){
-    if(nfunc==FMAX)fail("function limit");
-    Function *f=&funcs[nfunc];name(f->name);
+    if(nfunc>=FMAX)fail("function limit");
+    /* No Function pointer is retained across parsing another definition.
+     * IR and call references retain numeric function IDs, not addresses. */
+    void *grown;size_t capacity;
+    enum FirinBufferResult r=firin_buffer_reserve(funcs,function_capacity,nfunc+1,
+                                                  FMAX,sizeof(*funcs),&grown,&capacity);
+    if(r==FIRIN_BUFFER_OOM)fail("function allocation failed");
+    if(r!=FIRIN_BUFFER_OK)fail("function limit");
+    funcs=grown;function_capacity=capacity;
+    Function *f=&funcs[nfunc];*f=(Function){0};name(f->name);
     if(reserved(f->name)||find_function(f->name)>=0)fail("reserved or duplicate function");
     if(!take("("))fail("expected (");
     nv=0;
@@ -321,7 +336,7 @@ static void verify(void){
  * become pure expressions of entry arguments. */
 enum { TMAX=64, INLINE_BUDGET=256 };
 typedef struct { size_t count; Ins code[TMAX]; } Template;
-static Template templates[FMAX], sym[VMAX], eval[SMAX];
+static Template *templates, sym[VMAX], eval[SMAX];
 static int total_op(enum Op op){return op==ADD||op==SUB||op==MUL||op==XOR||op==LT||op==EQ||op==NE;}
 static int template_for(size_t f){
     Function *fn=&funcs[f];size_t d=0;
@@ -354,7 +369,7 @@ static int template_for(size_t f){
 typedef struct {uint64_t c[AMAX],bias;unsigned valid;} V97Affine;
 typedef struct {V97Affine local[VMAX],stack[SMAX];unsigned d;} V97State;
 typedef struct {V97Affine result;unsigned valid,returns,budget;} V97Proof;
-static V97Affine v97_summary[FMAX];
+static V97Affine *v97_summary;
 static unsigned v97_proved,v97_rewritten,v97_saved,v97_direct_calls;
 static V97Affine v97_const(uint64_t x){
     V97Affine a={{0},x,1};return a;
@@ -458,7 +473,7 @@ static int v97_walk(unsigned f,unsigned pc,V97State state,V97Proof *p,unsigned d
 }
 static void v97_summarize(void){
     if(!ipa_v97||!optimize)return;
-    memset(v97_summary,0,sizeof(v97_summary));
+    memset(v97_summary,0,nfunc*sizeof(*v97_summary));
     v97_proved=v97_rewritten=v97_saved=v97_direct_calls=0;
     for(unsigned f=0;f<nfunc;f++){
         Function *fn=&funcs[f];int eligible=fn->result==U64;
@@ -5870,7 +5885,23 @@ static void generate_body(int function){
 }
 /* Direct-call closure after IR inlining. Include all syntactic CALLs
  * (even unreachable ones), so no emitted call can target omitted code. */
-static unsigned used[FMAX];
+static unsigned *used;
+/* Post-parse analysis ownership is independent of the growable parser
+ * registry. A zero-function module needs no logical function slots, but
+ * reserves one sentinel slot to preserve zero-length library operations. */
+static void function_analysis_begin(void){
+    size_t count=nfunc?nfunc:1;
+    FirinWorkspaceSlot slots[]={{count,sizeof(*templates),NULL},
+        {count,sizeof(*v97_summary),NULL},{count,sizeof(*used),NULL}};
+    if(!firin_group_allocate(slots,sizeof(slots)/sizeof(*slots)))
+        fail("function analysis allocation failed");
+    templates=slots[0].data;v97_summary=slots[1].data;used=slots[2].data;
+}
+static void function_analysis_end(void){
+    free(templates);templates=NULL;free(v97_summary);v97_summary=NULL;
+    free(used);used=NULL;
+    free(funcs);funcs=NULL;nfunc=function_capacity=0;
+}
 static void mark_calls(const Ins *body,size_t count){
     for(size_t i=0;i<count;i++)if(body[i].op==CALL){
         size_t f=body[i].arg;if(!used[f]){used[f]=1;mark_calls(funcs[f].body,funcs[f].count);}
@@ -7898,7 +7929,7 @@ int main(int argc,char **argv){
     if(source_result==FIRIN_SOURCE_IO||close_result){free(src);fail("input limit or read error");}
     if(source_result==FIRIN_SOURCE_NUL)fail("NUL source");
     if(source_result==FIRIN_SOURCE_OOM)fail("source allocation failed");
-    parse();free(src);src=NULL;seal_ir();verify();v109_policy();
+    parse();free(src);src=NULL;seal_ir();function_analysis_begin();verify();v109_policy();
     if(v115_cache&&v109_active&&v108_shift_seen&&!v111_window&&!v112_pclmul&&!v113_adaptive&&!v114_general){v112_pclmul=1;v112_mask=v115_mask;}
     else v115_cache=0;
     if(v108_shift_seen){
@@ -7906,5 +7937,5 @@ int main(int argc,char **argv){
         v108_enabled=gf2_v108&&optimize&&direct_regs&&strength_reduce;
         optimize=0; /* isolate new shift IR from legacy optimizers */
     }v99_policy();v97_summarize();if(v97_rewritten)verify();inline_ir();verify();v96_cfg();if(dump_ssa)ssa_dump_all();generate();free(calls);calls=NULL;ncalls=call_capacity=0;native_workspace_end();if(v121_cell_stats)fprintf(stderr,"V121_CELL sites=%u\n",v121_cell_sites);if(v120_dual_stats)fprintf(stderr,"V120_DUAL sites=%u\n",v120_dual_sites);if(v119_xor_stats)fprintf(stderr,"V119_XOR sites=%u\n",v119_xor_sites);if(v119_xor_stats&&v119_xor_sse2)fprintf(stderr,"V119_XOR_SSE2 sites=%u\n",v119_xor_sse2_sites);if(v118_affine_stats)fprintf(stderr,"V118_AFFINE sites=%u virtual=%u\n",v118_affine_sites,v118_affine_sites?1u:0u);if(v129_entry_stack_stats)fprintf(stderr,"V129_ENTRY_STACK sites=%u\n",v129_entry_stack_sites);if(v127_ssa_parity_stats)fprintf(stderr,"V127_SSA_PARITY sites=%u removed=%u\n",v127_ssa_sites,v127_ssa_removed);if(v126_xor_phase_stats)fprintf(stderr,"V126_XOR_PHASE sites=%u\n",v126_xor_phase_sites);if(v125_cayley_stats)fprintf(stderr,"V125_CAYLEY sites=%u\n",v125_cayley_sites);if(v124_mod_cycle_stats)fprintf(stderr,"V124_MOD_CYCLE sites=%u\n",v124_mod_cycle_sites);if(v123_signed_stats)fprintf(stderr,"V123_SIGNED sites=%u\n",v123_signed_sites);if(v116_field_stats)fprintf(stderr,"GF2_FIELD sites=%u table_bytes=%u masked=%d\n",v116_field_sites,v116_field_sites?(v116_gf2_near>=14?544u:v116_gf2_near==11?4096u:32768u):0u,v116_field_sites&&(v116_gf2_near==13||v116_gf2_near==15));if(v116_gf2_fuse_stats)fprintf(stderr,"GF2_FUSE groups=%u removed=%u\n",v116_gf2_groups,v116_gf2_fused);if(v116_gf2_stats)fprintf(stderr,"V116_GF2_NEAR sites=%u bytes=%u\n",v116_gf2_sites,v116_gf2_sites?V116_GF2_NEAR_BYTES/(v116_gf2_near==7?8u:(v116_gf2_near==5||v116_gf2_near==6)?4u:1u):0u);if(v116_stats)fprintf(stderr,"V116_REPORT sites=%u\n",v116_sites);if(v115_stats)fprintf(stderr,"V115_REPORT active=%d sites=%u slot_bytes=%u masked=%d\n",v115_active,v115_sites,v115_active?8u:0u,v115_active?v115_mask:0);if(v114_stats)fprintf(stderr,"V114_REPORT loops=%u bytes=%u proofs=%u min_degree=%u max_degree=%u\n",v114_loops,v114_bytes,v114_proofs,v114_loops?v114_min_degree:0,v114_max_degree);if(v113_stats)fprintf(stderr,"V113_REPORT selectors=%u budget_fallback=%u window_bytes=%u\n",v113_selectors,v113_budget_fallback,v111_bytes);if(v112_stats)fprintf(stderr,"V112_REPORT paths=%u bytes=%u masked=%d threshold=8\n",v112_paths,v112_code_bytes,v112_mask);if(v111_stats)fprintf(stderr,"V111_REPORT width=%u tables=%u bytes=%u\n",v111_window,v111_tables,v111_bytes);if(auto_v109_stats)fprintf(stderr,"V109_REPORT active=%d explicit=%d shift=%d gf2_loops=%u sparse_selectors=%u affine_loops=%u phase_loops=%u chains=%u direct=%u scalar=%u table=%u\n",v109_active,v109_explicit,v108_shift_seen,v108_loops,v109_gf2_sparse,v101_loops,v102_phases,v103_groups,v106_direct,v106_scalar,v106_table);if(gf2_v108_stats)fprintf(stderr,"V108_GF2 loops=%u table_bytes=%u emitted_bytes=%u shift_ir=%d\n",v108_loops,v108_table_bytes,v108_emitted,v108_shift_seen);if(adaptive_v106_stats)fprintf(stderr,"V106_REPORT direct=%u scalar=%u table=%u bytes=%u rejected=%u\n",v106_direct,v106_scalar,v106_table,v106_bytes,v106_rejected);if(compress_v105_stats)fprintf(stderr,"V105_REPORT tables=%u bytes=%u old_bytes=%u even=%u fallback=%u\n",v105_tables,v105_bytes,v105_old_bytes,v105_even,v105_fallback);if(power_v104_stats)fprintf(stderr,"V104_REPORT tables=%u table_bytes=%u zero_bias=%u\n",v104_tables,v104_table_bytes,v104_zero_bias);if(chain_v103_stats)fprintf(stderr,"V103_REPORT groups=%u fused=%u\n",v103_groups,v103_fused);if(phase_v102_stats)fprintf(stderr,"V102_PHASE_REPORT loops=%u bytes=%u\n",v102_phases,v102_bytes);if(recurrence_v101_stats)fprintf(stderr,"V101_RECURRENCE loops=%u runtime2=%u closed=%u bytes=%u\n",v101_loops,v101_runtime,v101_closed,v101_bytes);if(auto_v99_stats)fprintf(stderr,"V99_PIPELINE alloc_tried=%u alloc_accepted=%u cfg_removed=%u fusions=%u ipa_rewritten=%u ipa_direct=%u\n",v99_alloc_tried,v99_alloc_accepted,v99_cfg_removed,v99_fusions,v99_ipa_auto?v97_rewritten:0,v99_ipa_auto?v97_direct_calls:0);if(eq_v98_stats)fprintf(stderr,"V98_EQ searches=%u cache_hits=%u emitted=%u baseline_model_bytes=%u emitted_bytes=%u\n",v98_searches,v98_hits,v98_emitted,v98_old_bytes,v98_new_bytes);if(ipa_v97_stats)fprintf(stderr,"V97_IPA proved=%u rewritten=%u removed_ir=%u direct_calls=%u\n",v97_proved,v97_rewritten,v97_saved,v97_direct_calls);header();
-    int fd=open(argv[3],O_WRONLY|O_CREAT|O_EXCL,0700);if(fd<0)fail("cannot create new output");FILE *out=fdopen(fd,"wb");if(!out){close(fd);unlink(argv[3]);fail("output stream");}int ok=fwrite(elf,1,HDR,out)==HDR&&fwrite(code,1,n,out)==n;if(fclose(out))ok=0;release_ir();free(code);code=NULL;code_capacity=0;if(!ok){unlink(argv[3]);fail("output write");}return 0;
+    int fd=open(argv[3],O_WRONLY|O_CREAT|O_EXCL,0700);if(fd<0)fail("cannot create new output");FILE *out=fdopen(fd,"wb");if(!out){close(fd);unlink(argv[3]);fail("output stream");}int ok=fwrite(elf,1,HDR,out)==HDR&&fwrite(code,1,n,out)==n;if(fclose(out))ok=0;release_ir();function_analysis_end();free(code);code=NULL;code_capacity=0;if(!ok){unlink(argv[3]);fail("output write");}return 0;
 }

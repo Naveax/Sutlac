@@ -50,5 +50,16 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_seed.py --firin /tmp/firin-default
           python3 experiments/firin-bootstrap-b01/test_source_integration.py
           python3 experiments/firin-bootstrap-b01/test_fixup_integration.py
+      - name: B01.6 native function registry and expanded policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=experiments/firin-native-v116/firin_v116.c
+          parent=1aa07f84e162f47b79c29c32f4750d50fab7fdf3
+          flags=(-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2)
+          git show "$parent:$src" > /tmp/firin-parent.c
+          "$CC" "${flags[@]}" -I "$(dirname "$src")" /tmp/firin-parent.c -o /tmp/firin-parent
+          "$CC" "${flags[@]}" -DFIRIN_FUNCTION_LIMIT=64 "$src" -o /tmp/firin-functions64
+          python3 experiments/firin-bootstrap-b01/test_function_capacity.py /tmp/firin-parent /tmp/firin-default /tmp/firin-functions64
       - name: Historical native floor regression
         run: python3 experiments/firin-native-v116/test_v116.py

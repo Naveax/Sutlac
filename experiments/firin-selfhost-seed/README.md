@@ -43,3 +43,7 @@ vectors on three FIRIN modes. No self-host cycle or speed claim.
 
 Full release requires all of the above, not just a seed compiler or green
 CI. No change to frozen performance ledger 292/2700. Keep C17 recovery seed.
+
+## Hosted B01.5 acceptance (scoped)
+
+Exact head 1aa07f84e162f47b79c29c32f4750d50fab7fdf3, run 48301930957, GCC job 148296223562 and Clang job 148296223860 both SUCCESS. Raw logs: each compiler 11 IR capacity checks, 24 source integrations, 34 fixup integrations, 87 interpreted ELF cases and 87 each of three native seed modes, 928 V116 paired inputs, 123 compiled, 60 byte equal. Both compilers explicitly log FULL_SELFHOST NOT_RUN. Nine helper suites normal and ASan/UBSan each; no new five-rival performance acceptance. Default 8192 and experimental 32768 confirmed in this scope.

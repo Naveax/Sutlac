@@ -315,3 +315,11 @@ V128 exact aeb5aac9 run 48287928421 terminal SUCCESS 4/4; raw benchmark report 2
 ## B01.5 / first SUTLAC seed (scope narrowed)
 
 User prioritizes only SUTLAC completion, self-hosting and demonstrated performance; OCAK/GPU/MANTI deferred. Configurable experimental 32768 IR build (default 8192) with boundary gate prepared. SUTLAC exit-only compiler slice executed via independent interpreter, actual generated ELF run, 87 local checks PASS; no FIRIN-compiled seed or full self-host acceptance. Focused branch push workflow authored for exact GCC/Clang native verification, no PR fan-out. Remaining B01.6–B07 and full B08–B15 open per seed README. Prior exact performance ledger 292/2700 unchanged. Main and V130 untouched.
+
+## Hosted B01.5 acceptance (scoped)
+
+Exact head 1aa07f84e162f47b79c29c32f4750d50fab7fdf3, run 48301930957, GCC job 148296223562 and Clang job 148296223860 both SUCCESS. Raw logs: each compiler 11 IR capacity checks, 24 source integrations, 34 fixup integrations, 87 interpreted ELF cases and 87 each of three native seed modes, 928 V116 paired inputs, 123 compiled, 60 byte equal. Both compilers explicitly log FULL_SELFHOST NOT_RUN. Nine helper suites normal and ASan/UBSan each; no new five-rival performance acceptance. Default 8192 and experimental 32768 confirmed in this scope.
+
+## B01.6a function registry candidate
+
+Source changes: dynamic parser Function registry, per-module templates, V97 summaries, and call-closure used flags, all with checked allocation. Default 16 functions, opt-in 64, no other policy raised. Prepared real native parent parity and deep call-chain gate (90 builds/396 executions/6 rejects per GCC or Clang). New scoped workflow step, no PR fan-out. Current exact prior run completed before new head; no duplicate CI. Main, V130, MANTI untouched; only SUTLAC active. Native acceptance pending for this change.

@@ -74,3 +74,11 @@ All three remaining fixed IMAX declaration arrays in firin_v116.c migrated: per-
 ## B01.5 and self-host seed vertical slice
 
 User narrows active work to SUTLAC alone; suspend OCAK/GPU/MANTI/provider work. Experimental FIRIN_IR_LIMIT compile-time range 8192..32768, original default and CMAX preserved; 11 boundary/byte-parity scenarios/compiler prepared. New SUTLAC-written exit-only source-to-ELF seed, interpreter-based actual ELF execution 87 cases PASS locally, exact blobs in experiments/firin-selfhost-seed/README.md. Actual FIRIN seed, extended IR native validation and all B02–B15 full gates remain open. Branch-scoped push workflow only, no PR creation or repeated dispatch. No performance credit.
+
+## Hosted B01.5 acceptance (scoped)
+
+Exact head 1aa07f84e162f47b79c29c32f4750d50fab7fdf3, run 48301930957, GCC job 148296223562 and Clang job 148296223860 both SUCCESS. Raw logs: each compiler 11 IR capacity checks, 24 source integrations, 34 fixup integrations, 87 interpreted ELF cases and 87 each of three native seed modes, 928 V116 paired inputs, 123 compiled, 60 byte equal. Both compilers explicitly log FULL_SELFHOST NOT_RUN. Nine helper suites normal and ASan/UBSan each; no new five-rival performance acceptance. Default 8192 and experimental 32768 confirmed in this scope.
+
+## B01.6a function registry candidate
+
+Dynamic checked function registry; function identities remain numeric and parser borrows a record only inside one definition. Post-parse template, IPA summary and call-closure tables allocated by actual function count (minimum one zeroed sentinel). New opt-in FIRIN_FUNCTION_LIMIT range 16..64; default 16, AMAX/VMAX/CMAX/IMAX defaults unchanged. Function capacity gate includes 90 builds, 396 real program executions, 6 negative cases per compiler; no execution claimed before exact CI. Full B01.6 remains open for variable/argument/array/frame constraints. GPU/OCAK/MANTI deferred. Frozen 292/2700 independent acceptance unchanged.
