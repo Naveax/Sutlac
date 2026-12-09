@@ -11,6 +11,8 @@ from test_function_module import module
 ROOT=pathlib.Path(__file__).parent
 def main():
     cc=pathlib.Path(sys.argv[1]).resolve()
+    emitter=sys.argv[2] if len(sys.argv)==3 else "emit_control_module"
+    assert emitter in ("emit_control_module","emit_control_module_peephole")
     rng=random.Random(0xC016)
     good=[
         ("exit 0\n",[],(0,b"")),
@@ -74,7 +76,7 @@ def main():
         t=pathlib.Path(td);native=t/"native";direct=t/"direct";src=t/"source.stc"
         for mode in ("--no-opt","--wide-reg-cache","--wide-live-alloc"):
             lex,parse,emit=[t/(x+mode) for x in ("lex","parse","emit")]
-            for name,out in [("lexer_program",lex),("parse_control_module",parse),("emit_control_module",emit)]:
+            for name,out in [("lexer_program",lex),("parse_control_module",parse),(emitter,emit)]:
                 subprocess.run([cc,ROOT/(name+".stc"),"-o",out,mode],check=True,timeout=120)
             def compile_source(s):
                 raw=s.encode()
@@ -105,6 +107,6 @@ def main():
             assert st==0
             native.write_bytes(elf);native.chmod(0o700)
             assert run(native,b"")==run(native,b"x")==(74,pack(7));rejects+=2
-            print("CONTROL_MODULE",mode,cases,"native programs",rejects,"rejects PASS",flush=True)
+            print("CONTROL_MODULE",emitter,mode,cases,"native programs",rejects,"rejects PASS",flush=True)
     print("GENERAL_EARLY_RETURN NOT_RUN; ARRAYS NOT_RUN; FULL_SELFHOST NOT_RUN")
 if __name__=="__main__":main()
