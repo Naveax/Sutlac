@@ -429,3 +429,38 @@ source/negative corpus plus independent signed-immediate boundary and
 unsigned comparison cross-product tests. Same-module diagnostic
 benchmarks 100000 iterations, 31 process wall samples per emitter,
 randomized order, exact host/SHA. No frozen acceptance claim.
+
+Seventeenth slice accepted: exact 4a615423873286f82aabc01d936b1cf14030d3ce,
+run 48324765799 GCC/Clang SUCCESS. Each of four compiler configurations:
+baseline and peephole 99 native programs and 35 rejects per wide mode;
+576 independent boundary differential cases. Xeon 6975P-C native loop
+ELF 696 -> 616 bytes. Normal GCC median 724151 -> 594921 ns;
+Clang 704957 -> 573735 ns. Same-module diagnostic only.
+
+## Eighteenth slice candidates: global arrays and component bootstrap
+
+parse_array_module.stc extends the combined control module parser;
+main-only array declarations after function definitions and before
+scalar declarations, exact ASCII names up to eight bytes, 16 arrays
+of 1..4096 u64 elements, indexed loads/stores, nested indices and
+function calls inside indices. Framing adds array count and lengths
+before the existing module header. Opcodes 22 load (index consumed,
+u64 produced), 23 store (index then value, both consumed). Arrays
+cannot be named as scalar locals or function identifiers. No array
+access in functions. emit_array_module.stc independently verifies
+array metadata, operands and stack contract, and retains the
+peephole and control-module checks. Main allocates zeroed anonymous
+private Linux mmap with disjoint layout, checks syscall failure
+(exit 71), then uses r12 base and unsigned index guard (exit 76).
+No mmap for zero arrays, process exit reclaims mapping. Not general
+heap ownership, dynamic arrays or production allocator.
+
+test_component_bootstrap.py attempts an actual native lexer rebuild:
+Stage0 builds the compiler components; SUTLAC pipeline compiles
+lexer_program.stc to lexer1, then lexer1 tokenizes its own source
+for the same parser/emitter to produce byte-identical lexer2.
+Both rebuilt lexers compile checked_range, symbol_lookup and
+parse_exit_tokens utilities with independent behavior oracles.
+Parser/emitter remain Stage0-built, so this is component bootstrap,
+NOT full Stage1 -> Stage2 -> Stage3 compiler self-hosting.
+Explicit Stage0 wide 31 locals, 16 arrays and 32768 IR opt-in.
