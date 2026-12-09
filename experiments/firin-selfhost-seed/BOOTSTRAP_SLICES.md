@@ -70,3 +70,26 @@ oracle and unbounded arithmetic; includes boundary, malformed and
 deterministic random inputs. Diagnostic 4096-op subprocess and compiler
 timings preserve raw samples and median/P95/P99/MAD; not comparable
 to frozen benchmark rows or independent rivals. No fivefold credit.
+
+## Third slice: B01.6d / B06 / B11 candidates
+
+B01.6d opt-in --wide-reg-cache (FIRIN_LOCAL_LIMIT > 9 only) selects
+up to four distinct locals by whole-body static reference count and maps
+them to r12..r15. Other locals retain isolated spill homes. Callees save
+and restore only registers they assign; new callee frames align rsp before
+nested calls. Legacy optimization remains disabled. No slot reuse or
+CFG liveness allocation claim. --no-opt retains the original scalar path.
+Default nine-local build rejects the new option.
+
+B06 symbol_lookup.stc: exact byte-key lookup (1..64 bytes, up to 4096
+records), returns index or UINT64_MAX, rejects duplicate matching keys.
+Not a complete namespace, symbol insertion, hash map or module system.
+
+B11 emit_binary_exit.stc: input opcode and two u64 constants; emits
+224-byte Linux x86-64 ELF with actual ADD/SUB/XOR/IMUL instruction,
+followed by exit syscall. Invalid opcode rejects before output. The
+executable's exit code observes only low eight bits; full arithmetic
+and general codegen remain open. Independent test checks operands,
+instruction bytes, ELF headers, NX stack, execution and determinism.
+External framing and file publication still supplied by test harness.
+No 5x acceptance or full selfhost claim.
