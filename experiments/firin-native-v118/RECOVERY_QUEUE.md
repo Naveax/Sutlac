@@ -287,3 +287,7 @@ R11 48287928421 queued; no duplicate CI. B01 reusable checked growth (element co
 ## B01.3 typed IR ownership
 
 R11 48287928421 remains queued; no new CI. Per-body typed parser storage grown with checked element capacity, zero initialized growth, failure preserves ownership/count. Main and only used functions sealed to IMAX before verification/inlining/analysis to preserve old lookahead/workspace semantics; released after output. No raising IMAX or SSA/CFG policy. Unit tests executed locally GCC/Clang normal and ASan/UBSan 8199 each, 32796 total, hashes recorded in ROADMAP.md. Native parent-differential gate prepared (20 checks per bootstrap), unexecuted; no new acceptance. Canonical 292/2700 unchanged; main/V130 untouched; CPU only.
+
+## B01.4a count-sized CFG storage
+
+R11 48287928421 queued; no duplicate CI. Verifier graph traversal and typed stack boundaries allocated by actual IR count; V96 per-instruction facts, queue, branch delta, remap and output storage consolidated into checked zeroed workspace with explicit normal/fallback release. No change to SSA, IMAX, CMAX or semantic policy. Actual local CFG workspace tests GCC/Clang normal and ASan/UBSan 10008 each, 40032 total; exact Git blob hashes in ROADMAP.md. V96 native integration not run; 20 parent parity checks/bootstrap prepared. No performance acceptance, canonical 292/2700 unchanged. Main/V130/MANTI untouched.

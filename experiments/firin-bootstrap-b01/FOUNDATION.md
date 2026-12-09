@@ -8,3 +8,5 @@
 - Require GCC/Clang warning-clean unit tests and ASan/UBSan, independent semantic oracle, negative allocation/limit tests, old emitted binary parity for unchanged behavior, and full native tests before acceptance. Preserve frozen performance benchmark criteria. GPU/OCAK and MANTI excluded.
 
 B01.3: parser-owned typed IR buffers may relocate only during parse. References carried across append are numeric indices. At the parser-to-analysis boundary every parsed body is sealed to original IMAX capacity to preserve legacy optimizer assumptions; no relocation after sealing. All later body rewrites must retain this workspace until SSA/CFG/optimizer migration is proven. This is not an increase of the instruction limit.
+
+B01.4a: per-pass graph workspaces must use actual verified body count, checked allocation multiplication and explicit cleanup on normal/fallback paths. A reachable graph node is queued once; invalid branch indices and reachable function-end are errors. V96 retains existing constant lattice, numeric indices and semantic decisions; only storage and ring capacity change. SSA and other optimizer limits stay unchanged pending separate migration.

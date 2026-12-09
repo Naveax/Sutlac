@@ -18,6 +18,7 @@ enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ,
 enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
 #include "../firin-bootstrap-b01/ir_storage.h"
+#include "../firin-bootstrap-b01/cfg_workspace.h"
 static unsigned char *src, *code, elf[HDR];
 static size_t code_capacity;
 static char names[VMAX][64];
@@ -82,7 +83,6 @@ static int v116_field_active,v116_field_stats;
 static int ipa_v97,ipa_v97_stats,eq_v98,eq_v98_stats;
 static int auto_v99,auto_v99_stats,v99_ipa_auto,v99_cfg_auto,v99_fuse_auto,v99_alloc_auto;
 static unsigned v99_fusions,v99_cfg_removed,v99_alloc_tried,v99_alloc_accepted,v99_loop_branches;
-static unsigned char v99_in_loop[IMAX];
 static size_t loop_depth, loop_start[SMAX], loop_break[SMAX];
 static struct { size_t at, target; int fast; } calls[IMAX]; static size_t ncalls;
 static size_t prefix;
@@ -240,19 +240,13 @@ static void parse(void){
  * reach its synthetic end marker. Cycles are permitted (termination is not
  * promised), but every possible normal return must carry the declared type. */
 static void verify_cfg(void){
-    unsigned char seen[IMAX]={0};size_t todo[IMAX],tail=0;
-    seen[0]=1;todo[tail++]=0;
-    for(size_t h=0;h<tail;h++){
-        size_t i=todo[h];Ins x=ir[i];pos=x.span;
-        if(x.op==END_BODY)fail("reachable function end without return");
-        if(x.op==RET||x.op==EXIT)continue;
-        size_t successors[2],count=0;
-        if(x.op==JZ||x.op==JMP)successors[count++]=x.arg;
-        if(x.op!=JMP)successors[count++]=i+1;
-        for(size_t j=0;j<count;j++){size_t k=successors[j];if(k>=ni)fail("CFG edge outside body");if(!seen[k]){seen[k]=1;todo[tail++]=k;}}
-    }
+    enum FirinCfgResult r=firin_cfg_walk(ir,ni,&pos);
+    if(r==FIRIN_CFG_OOM)fail("CFG allocation failed");
+    if(r==FIRIN_CFG_EDGE)fail("CFG edge outside body");
+    if(r==FIRIN_CFG_REACHABLE_END)fail("reachable function end without return");
+    if(r!=FIRIN_CFG_OK)fail("invalid IR termination");
 }
-static void verify_body(size_t argc,size_t limit,int function,const enum Type *types,enum Type result){enum Type st[SMAX];size_t d=0;unsigned init=(1u<<argc)-1;unsigned char boundary[IMAX]={0};
+static void verify_body(size_t argc,size_t limit,int function,const enum Type *types,enum Type result){enum Type st[SMAX];size_t d=0;unsigned init=(1u<<argc)-1;unsigned char *boundary=firin_workspace_new(ni?ni:1,sizeof(*boundary));if(!boundary)fail("IR boundary allocation failed");
     for(size_t i=0;i<ni;i++){Ins x=ir[i];pos=x.span;boundary[i]=(d==0);
         switch(x.op){
         case ICON:case READ:case LOAD:case BCON:
@@ -303,7 +297,7 @@ static void verify_body(size_t argc,size_t limit,int function,const enum Type *t
     }
     if(d||!ni||init!=(1u<<nv)-1||ir[ni-1].op!=(function?END_BODY:EXIT))fail("invalid IR termination");
     for(size_t i=0;i<ni;i++)if(ir[i].op==JZ||ir[i].op==JMP){if(i<prefix||ir[i].arg<prefix||ir[i].arg>=ni||!boundary[ir[i].arg])fail("invalid branch target");}
-    verify_cfg();
+    free(boundary);verify_cfg();
 }
 static void verify(void){
     size_t main_count=ni,main_locals=nv,main_prefix=prefix;
@@ -7130,26 +7124,35 @@ static void auto_v89_policy(void){
  * in this candidate; no general global register allocation. */
 typedef struct {uint64_t value[VMAX];unsigned known;} V96Facts;
 typedef struct {uint64_t value;unsigned known;} V96Value;
-static V96Facts v96_in[IMAX];
-static unsigned char v96_leader[IMAX],v96_reach[IMAX],v96_queued[IMAX],v96_drop[IMAX],v96_replace[IMAX];
-static unsigned v96_end[IMAX],v96_queue[IMAX+1],v96_map[IMAX+1];
-static uint64_t v96_literal[IMAX];
-static Ins v96_output[IMAX];
+/* One zeroed slot per verified instruction plus the queue sentinel.
+ * Stable addresses for the duration of this pass, no static maximum-sized
+ * V96 arrays and no relocation while the pass is running. */
+typedef struct {
+    V96Facts in;
+    unsigned char leader,reach,queued,drop,replace,in_loop;
+    unsigned end,queue,map;
+    uint64_t literal;
+    Ins output;
+    int delta;
+} V96Slot;
+static V96Slot *v96_ws;
+static void v96_release(void){free(v96_ws);v96_ws=NULL;}
 static unsigned v96_head,v96_tail,v96_updates;
 static void v96_enqueue(unsigned at){
-    if(v96_queued[at])return;
-    unsigned next=(v96_tail+1)%(IMAX+1);
+    if(at>=ni)fail("V96 queue index");
+    if(v96_ws[at].queued)return;
+    unsigned next=(v96_tail+1)%(ni+1);
     if(next==v96_head)fail("V96 queue overflow");
-    v96_queue[v96_tail]=at;v96_tail=next;v96_queued[at]=1;
+    v96_ws[v96_tail].queue=at;v96_tail=next;v96_ws[at].queued=1;
 }
 static void v96_merge(unsigned at,const V96Facts *incoming){
-    if(at>=ni||!v96_leader[at])fail("V96 edge invariant");
-    if(!v96_reach[at]){
-        v96_reach[at]=1;v96_in[at]=*incoming;v96_enqueue(at);v96_updates++;return;
+    if(at>=ni||!v96_ws[at].leader)fail("V96 edge invariant");
+    if(!v96_ws[at].reach){
+        v96_ws[at].reach=1;v96_ws[at].in=*incoming;v96_enqueue(at);v96_updates++;return;
     }
-    unsigned known=v96_in[at].known&incoming->known;
-    for(unsigned k=0;k<nv;k++)if((known&(1u<<k))&&v96_in[at].value[k]!=incoming->value[k])known&=~(1u<<k);
-    if(known!=v96_in[at].known){v96_in[at].known=known;v96_enqueue(at);v96_updates++;}
+    unsigned known=v96_ws[at].in.known&incoming->known;
+    for(unsigned k=0;k<nv;k++)if((known&(1u<<k))&&v96_ws[at].in.value[k]!=incoming->value[k])known&=~(1u<<k);
+    if(known!=v96_ws[at].in.known){v96_ws[at].in.known=known;v96_enqueue(at);v96_updates++;}
 }
 static V96Value v96_binary(Ins x,V96Value a,V96Value b){
     V96Value v={0,0};
@@ -7170,8 +7173,8 @@ static V96Value v96_binary(Ins x,V96Value a,V96Value b){
     return v;
 }
 static void v96_walk(unsigned start,int final,unsigned *branches,unsigned *loads){
-    V96Facts f=v96_in[start];V96Value stack[SMAX];unsigned d=0,stmt=start;
-    unsigned end=v96_end[start];
+    V96Facts f=v96_ws[start].in;V96Value stack[SMAX];unsigned d=0,stmt=start;
+    unsigned end=v96_ws[start].end;
     for(unsigned j=start;j<end;j++){
         Ins x=ir[j];V96Value a,b,v={0,0};
         switch(x.op){
@@ -7181,7 +7184,7 @@ static void v96_walk(unsigned start,int final,unsigned *branches,unsigned *loads
             v=(V96Value){f.value[x.arg],(f.known>>x.arg)&1u};stack[d++]=v;
             /* Keep final timed LOAD/WRITE/ICON/EXIT shape untouched. */
             if(final&&v.known&&j>=prefix&&local_types[x.arg]==U64&&(!bench_kernel||j+4<ni)){
-                v96_replace[j]=1;v96_literal[j]=v.value;(*loads)++;
+                v96_ws[j].replace=1;v96_ws[j].literal=v.value;(*loads)++;
             }
             break;
         case CAST:stack[d-1].value&=fold_mask((enum Type)x.arg);break;
@@ -7204,10 +7207,10 @@ static void v96_walk(unsigned start,int final,unsigned *branches,unsigned *loads
                 /* Only a completely known expression can be removed:
                  * READ is unknown, MOD by zero is unknown; no memory
                  * or calls are accepted. All prior statements remain. */
-                for(unsigned k=stmt;k<j;k++)v96_drop[k]=1;
-                if(a.value)v96_drop[j]=1;else v96_replace[j]=2;
+                for(unsigned k=stmt;k<j;k++)v96_ws[k].drop=1;
+                if(a.value)v96_ws[j].drop=1;else v96_ws[j].replace=2;
                 (*branches)++;
-                if(v99_cfg_auto&&v99_in_loop[j])v99_loop_branches++;
+                if(v99_cfg_auto&&v96_ws[j].in_loop)v99_loop_branches++;
             }
             return;
         default:fail("V96 unsupported operation");
@@ -7221,69 +7224,69 @@ static void v96_cfg(void){
     unsigned control=0;
     for(size_t j=0;j<ni;j++)if(ir[j].op==JZ||ir[j].op==JMP)control++;
     if(!control)return;
+    v96_ws=firin_workspace_new(ni+1,sizeof(*v96_ws));
+    if(!v96_ws)fail("V96 workspace allocation failed");
     if(v99_cfg_auto){
         /* Difference array gives linear-time conservative membership in
          * any source backedge interval; do not select acyclic joins. */
-        int delta[IMAX+1]={0},active=0;
+        int active=0;
         for(unsigned j=0;j<ni;j++)if(ir[j].op==JMP&&ir[j].arg<=j){
-            delta[ir[j].arg]++;delta[j+1]--;
+            v96_ws[ir[j].arg].delta++;v96_ws[j+1].delta--;
         }
-        for(unsigned j=0;j<ni;j++){active+=delta[j];v99_in_loop[j]=active>0;}
+        for(unsigned j=0;j<ni;j++){active+=v96_ws[j].delta;v96_ws[j].in_loop=active>0;}
         v99_loop_branches=0;
     }
-    memset(v96_leader,0,sizeof(v96_leader));memset(v96_reach,0,sizeof(v96_reach));
-    memset(v96_queued,0,sizeof(v96_queued));memset(v96_drop,0,sizeof(v96_drop));
-    memset(v96_replace,0,sizeof(v96_replace));memset(v96_in,0,sizeof(v96_in));
-    v96_head=v96_tail=v96_updates=0;v96_leader[0]=1;
-    if(prefix<ni)v96_leader[prefix]=1;
+    v96_head=v96_tail=v96_updates=0;v96_ws[0].leader=1;
+    if(prefix<ni)v96_ws[prefix].leader=1;
     for(unsigned j=0;j<ni;j++)if(ir[j].op==JZ||ir[j].op==JMP){
-        v96_leader[ir[j].arg]=1;if(j+1<ni)v96_leader[j+1]=1;
+        v96_ws[ir[j].arg].leader=1;if(j+1<ni)v96_ws[j+1].leader=1;
     }
     unsigned blocks=0,last=0;
-    for(unsigned j=0;j<ni;j++)if(v96_leader[j]){
-        if(j)v96_end[last]=j;
+    for(unsigned j=0;j<ni;j++)if(v96_ws[j].leader){
+        if(j)v96_ws[last].end=j;
         last=j;blocks++;
     }
-    v96_end[last]=(unsigned)ni;
+    v96_ws[last].end=(unsigned)ni;
     V96Facts initial={{0},0};v96_merge(0,&initial);
     unsigned branches=0,loads=0;
     while(v96_head!=v96_tail){
-        unsigned at=v96_queue[v96_head];v96_head=(v96_head+1)%(IMAX+1);v96_queued[at]=0;
+        unsigned at=v96_ws[v96_head].queue;v96_head=(v96_head+1)%(ni+1);v96_ws[at].queued=0;
         v96_walk(at,0,&branches,&loads);
         if(v96_updates>blocks*(VMAX+1u))fail("V96 lattice convergence invariant");
     }
     /* Infinite paths are legal; retain original IR if the required final
      * exit is unreachable. Never rewrite the declaration prefix. */
-    if(!v96_reach[last]){
+    if(!v96_ws[last].reach){
         if(cfg_v96_stats)fprintf(stderr,"V96_CFG accepted=0 reason=unreachable_exit blocks=%u updates=%u\n",blocks,v96_updates);
-        return;
+        v96_release();return;
     }
     unsigned dead=0,live=0;
-    for(unsigned j=0;j<ni;j++)if(v96_leader[j]){
-        if(v96_reach[j]){live++;v96_walk(j,1,&branches,&loads);}
-        else {dead++;for(unsigned k=j;k<v96_end[j];k++)v96_drop[k]=1;}
+    for(unsigned j=0;j<ni;j++)if(v96_ws[j].leader){
+        if(v96_ws[j].reach){live++;v96_walk(j,1,&branches,&loads);}
+        else {dead++;for(unsigned k=j;k<v96_ws[j].end;k++)v96_ws[k].drop=1;}
     }
     if(v99_cfg_auto&&(!v99_loop_branches||!dead)){
         if(auto_v99_stats)fprintf(stderr,"V99_CFG accepted=0 loop_branches=%u dead=%u\n",v99_loop_branches,dead);
-        return;
+        v96_release();return;
     }
     unsigned out=0,removed=0;
     for(unsigned j=0;j<ni;j++){
-        v96_map[j]=out;
-        if(v96_drop[j]){if(j<prefix)fail("V96 prefix custody");removed++;continue;}
+        v96_ws[j].map=out;
+        if(v96_ws[j].drop){if(j<prefix)fail("V96 prefix custody");removed++;continue;}
         Ins x=ir[j];
-        if(v96_replace[j]==1)x=(Ins){ICON,v96_literal[j],x.span};
-        if(v96_replace[j]==2)x.op=JMP;
-        v96_output[out++]=x;
+        if(v96_ws[j].replace==1)x=(Ins){ICON,v96_ws[j].literal,x.span};
+        if(v96_ws[j].replace==2)x.op=JMP;
+        v96_ws[out++].output=x;
     }
-    v96_map[ni]=out;
-    for(unsigned j=0;j<out;j++)if(v96_output[j].op==JMP||v96_output[j].op==JZ){
-        unsigned target=v96_map[v96_output[j].arg];
+    v96_ws[ni].map=out;
+    for(unsigned j=0;j<out;j++)if(v96_ws[j].output.op==JMP||v96_ws[j].output.op==JZ){
+        unsigned target=v96_ws[v96_ws[j].output.arg].map;
         if(target>=out)fail("V96 remap invariant");
-        v96_output[j].arg=target;
+        v96_ws[j].output.arg=target;
     }
-    if(v96_map[prefix]!=prefix)fail("V96 prefix remap invariant");
-    memcpy(ir,v96_output,out*sizeof(*ir));ni=out;verify_body(0,0,0,local_types,U64);
+    if(v96_ws[prefix].map!=prefix)fail("V96 prefix remap invariant");
+    for(unsigned j=0;j<out;j++)ir[j]=v96_ws[j].output;
+    v96_release();ni=out;verify_body(0,0,0,local_types,U64);
     if(v99_cfg_auto){v99_cfg_removed=removed;if(auto_v99_stats)fprintf(stderr,"V99_CFG accepted=1 loop_branches=%u dead=%u removed=%u\n",v99_loop_branches,dead,removed);}
     if(cfg_v96_stats)fprintf(stderr,"V96_CFG accepted=1 blocks=%u reachable=%u dead=%u branches=%u loads=%u removed=%u updates=%u\n",
         blocks,live,dead,branches,loads,removed,v96_updates);
