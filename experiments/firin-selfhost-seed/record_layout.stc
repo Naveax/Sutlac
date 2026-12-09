@@ -1,0 +1,83 @@
+array offsets[64]
+let n=input64
+let i=0
+let size=0
+let align=0
+let endpos=0
+let maxalign=1
+let pad=0
+let err=0
+let p=0
+if 64<n
+set err=65
+end
+while i<n
+if err==0
+set size=input64
+set align=input64
+set p=1
+while p<align
+if p<4096
+set p=p*2
+else
+set err=65
+set p=align
+end
+end
+if p!=align
+set err=65
+end
+if 4096<align
+set err=65
+end
+if size==0
+set err=65
+end
+if err==0
+set pad=endpos%align
+if pad!=0
+set pad=align-pad
+end
+if 4294967295-endpos<pad
+set err=65
+else
+set endpos=endpos+pad
+set offsets[i]=endpos
+if 4294967295-endpos<size
+set err=65
+else
+set endpos=endpos+size
+if maxalign<align
+set maxalign=align
+end
+end
+end
+end
+end
+if err!=0
+set i=n
+else
+set i=i+1
+end
+end
+if err==0
+set pad=endpos%maxalign
+if pad!=0
+set pad=maxalign-pad
+end
+if 4294967295-endpos<pad
+set err=65
+else
+set endpos=endpos+pad
+end
+end
+if err==0
+set i=0
+while i<n
+write64 offsets[i]
+set i=i+1
+end
+write64 endpos
+write64 maxalign
+end
+exit err
