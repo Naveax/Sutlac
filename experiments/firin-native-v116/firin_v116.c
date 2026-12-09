@@ -55,6 +55,8 @@ static int v123_signed,v123_signed_stats;
 static unsigned v123_signed_sites;
 static int v124_mod_cycle,v124_mod_cycle_stats;
 static unsigned v124_mod_cycle_sites;
+static int v125_cayley,v125_cayley_stats;
+static unsigned v125_cayley_sites;
 static unsigned v116_sites;
 static int v116_gf2_near,v116_gf2_stats;
 static unsigned v116_gf2_sites;
@@ -4144,6 +4146,58 @@ static void v101_square(void){
     }
     for(unsigned i=0;i<6;i++){stackmem(0x8b,0,64+i*8);stackmem(0x89,0,i*8);}
 }
+/* R08: exact two-coefficient left-to-right exponentiation.
+ * RDX positive exponent -> descending bit mask, stack[0] original
+ * exponent; RSI=u, RDI=v, RAX/RCX/R11 temporaries. No optional ISA.
+ * Only the two proven matrix shapes use this path. */
+static void v125_scale(unsigned r,unsigned k){
+    rex(r,r);OP(0x6b);emit(0xc0|((r&7)<<3)|(r&7));emit(k);
+}
+static int v125_coupled(const JumpMatrix *m,unsigned k){
+    return k==2&&m->a[0][0]==3&&m->a[0][1]==1&&m->a[0][2]==7&&
+                 m->a[1][0]==3&&m->a[1][1]==6&&m->a[1][2]==7;
+}
+static void v125_emit(const JumpMatrix *m,unsigned a,unsigned b,int fib){
+    cmp_imm(2,8);size_t big=near_cond(0x87),loop=n;
+    if(fib){mov(0,a);rr(0x01,a,b);mov(b,0);}
+    else{unsigned regs[2]={a,b};matrix_apply(m,regs,2);}
+    small_imm(2,5,1);size_t again=near_cond(0x85);patch_near(again,loop);
+    size_t small_done=v89_skip();patch_near(big,n);
+    stackmem(0x89,2,0);
+    OP(0x48,0x0f,0xbd,0xca); /* bsr rcx,rdx */
+    constant(2,1);OP(0x48,0xd3,0xe2,0x48,0xd1,0xea);
+    constant(6,1);constant(7,0);
+    loop=n;
+    mov(0,6);multiply_reg(0,6); /* uu */
+    mov(1,7);multiply_reg(1,7); /* vv */
+    if(fib)rr(0x01,1,0);
+    else{mov(11,0);v125_scale(11,15);rr(0x29,1,11);v125_scale(0,9);}
+    multiply_reg(7,6);rr(0x01,7,7);rr(0x01,0,7);
+    mov(6,0);mov(7,1);
+    OP(0x48,0x85,0x14,0x24); /* test [rsp],rdx */
+    size_t zero=near_cond(0x84);
+    mov(0,6);if(!fib)v125_scale(6,9);
+    rr(0x01,6,7);mov(7,0);
+    if(!fib){v125_scale(7,15);OP(0x48,0xf7,0xdf);}
+    patch_near(zero,n);
+    OP(0x48,0xd1,0xea);again=near_cond(0x85);patch_near(again,loop);
+    if(fib){
+        mov(0,6);rr(0x01,0,7);multiply_reg(0,a);
+        mov(11,6);multiply_reg(11,b);rr(0x01,0,11);
+        mov(1,6);multiply_reg(1,a);
+        mov(11,7);multiply_reg(11,b);rr(0x01,1,11);
+    }else{
+        /* Translate by exact fixed point (-4,1). Both output
+         * expressions use original translated source registers. */
+        small_imm(a,0,4);small_imm(b,5,1);
+        mov(0,a);v125_scale(0,3);rr(0x01,0,b);multiply_reg(0,6);
+        mov(11,a);multiply_reg(11,7);rr(0x01,0,11);small_imm(0,5,4);
+        mov(1,a);v125_scale(1,3);mov(2,b);v125_scale(2,6);
+        rr(0x01,1,2);multiply_reg(1,6);
+        mov(2,b);multiply_reg(2,7);rr(0x01,1,2);small_imm(1,0,1);
+    }
+    mov(a,0);mov(b,1);patch_near(small_done,n);
+}
 static void v101_runtime2(const JumpMatrix *m,const unsigned *regs){
     /* Small trip path uses constant coefficients with existing native
      * strength reduction. No stack coefficient initialization there. */
@@ -4567,8 +4621,10 @@ static size_t matrix_time_jump(size_t start){
     int fib=matrix_compact&&fib_shape(&a,k,&fa,&fb,&aliases);
     int runtime2=recurrence_v101&&!fib&&!degree&&k==2;
     int single=recurrence_v101&&degree==1&&!(state&(1u<<idx))&&!(written&(written-1));
+    int cayley=v125_cayley&&(fib||(runtime2&&v125_coupled(&a,k)));
     if(fib){
-        fib_emit(regs[fa],regs[fb]);
+        if(cayley)v125_emit(&a,regs[fa],regs[fb],1);
+        else fib_emit(regs[fa],regs[fb]);
         for(unsigned z=0;z<k;z++)if(aliases&(1u<<z))mov(regs[z],regs[fb]);
     }else if(single){
         unsigned row=0;while(!(written&(1u<<ids[row])))row++;
@@ -4576,7 +4632,8 @@ static size_t matrix_time_jump(size_t start){
     }else if(degree){
         matrix_closed(&delta,&square,regs,k,degree);
     }else if(runtime2){
-        v101_runtime2(&a,regs);
+        if(cayley)v125_emit(&a,regs[0],regs[1],0);
+        else v101_runtime2(&a,regs);
     }else{
         size_t done[64];unsigned nd=0;
         for(unsigned bit=0;bit<64;bit++){
@@ -4599,6 +4656,7 @@ static size_t matrix_time_jump(size_t start){
         if(matrix_stats)fprintf(stderr,"MATRIX_BUDGET rejected bytes=%zu limit=2048\n",n-budget_start);
         n=budget_start;nf=budget_fixes;matrix_emitted=0;return 0;
     }
+    if(cayley)v125_cayley_sites++;
     if(recurrence_v101){
         v101_loops++;v101_runtime+=runtime2;v101_closed+=degree!=0;v101_bytes+=(unsigned)(n-budget_start);
         if(recurrence_v101_stats)fprintf(stderr,"V101_LOOP states=%u degree=%d runtime2=%d single=%d bytes=%zu\n",k,degree,runtime2,single,n-budget_start);
@@ -7471,6 +7529,8 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[j],"--gf2-signed-v123-stats"))v123_signed_stats=1;
         else if(!strcmp(argv[j],"--mod-cycle-v124"))v124_mod_cycle=1;
         else if(!strcmp(argv[j],"--mod-cycle-v124-stats"))v124_mod_cycle_stats=1;
+        else if(!strcmp(argv[j],"--cayley-v125"))v125_cayley=1;
+        else if(!strcmp(argv[j],"--cayley-v125-stats"))v125_cayley_stats=1;
         else if(!strcmp(argv[j],"--gf2-field-v116-stats"))v116_field_stats=1;
         else if(!strcmp(argv[j],"--gf2-fuse-v116")){v116_gf2_fuse=1;auto_v109=1;}
         else if(!strcmp(argv[j],"--gf2-fuse-wide-v116")){v116_gf2_fuse=2;auto_v109=1;}
@@ -7520,6 +7580,6 @@ int main(int argc,char **argv){
         if(dump_ssa||dump_liveness||dump_allocation||ssa_native||ssa_cost||measured_active)fail("V108 shifts do not yet support explicit SSA/profile modes");
         v108_enabled=gf2_v108&&optimize&&direct_regs&&strength_reduce;
         optimize=0; /* isolate new shift IR from legacy optimizers */
-    }v99_policy();v97_summarize();if(v97_rewritten)verify();inline_ir();verify();v96_cfg();if(dump_ssa)ssa_dump_all();generate();if(v121_cell_stats)fprintf(stderr,"V121_CELL sites=%u\n",v121_cell_sites);if(v120_dual_stats)fprintf(stderr,"V120_DUAL sites=%u\n",v120_dual_sites);if(v119_xor_stats)fprintf(stderr,"V119_XOR sites=%u\n",v119_xor_sites);if(v119_xor_stats&&v119_xor_sse2)fprintf(stderr,"V119_XOR_SSE2 sites=%u\n",v119_xor_sse2_sites);if(v118_affine_stats)fprintf(stderr,"V118_AFFINE sites=%u virtual=%u\n",v118_affine_sites,v118_affine_sites?1u:0u);if(v124_mod_cycle_stats)fprintf(stderr,"V124_MOD_CYCLE sites=%u\n",v124_mod_cycle_sites);if(v123_signed_stats)fprintf(stderr,"V123_SIGNED sites=%u\n",v123_signed_sites);if(v116_field_stats)fprintf(stderr,"GF2_FIELD sites=%u table_bytes=%u masked=%d\n",v116_field_sites,v116_field_sites?(v116_gf2_near>=14?544u:v116_gf2_near==11?4096u:32768u):0u,v116_field_sites&&(v116_gf2_near==13||v116_gf2_near==15));if(v116_gf2_fuse_stats)fprintf(stderr,"GF2_FUSE groups=%u removed=%u\n",v116_gf2_groups,v116_gf2_fused);if(v116_gf2_stats)fprintf(stderr,"V116_GF2_NEAR sites=%u bytes=%u\n",v116_gf2_sites,v116_gf2_sites?V116_GF2_NEAR_BYTES/(v116_gf2_near==7?8u:(v116_gf2_near==5||v116_gf2_near==6)?4u:1u):0u);if(v116_stats)fprintf(stderr,"V116_REPORT sites=%u\n",v116_sites);if(v115_stats)fprintf(stderr,"V115_REPORT active=%d sites=%u slot_bytes=%u masked=%d\n",v115_active,v115_sites,v115_active?8u:0u,v115_active?v115_mask:0);if(v114_stats)fprintf(stderr,"V114_REPORT loops=%u bytes=%u proofs=%u min_degree=%u max_degree=%u\n",v114_loops,v114_bytes,v114_proofs,v114_loops?v114_min_degree:0,v114_max_degree);if(v113_stats)fprintf(stderr,"V113_REPORT selectors=%u budget_fallback=%u window_bytes=%u\n",v113_selectors,v113_budget_fallback,v111_bytes);if(v112_stats)fprintf(stderr,"V112_REPORT paths=%u bytes=%u masked=%d threshold=8\n",v112_paths,v112_code_bytes,v112_mask);if(v111_stats)fprintf(stderr,"V111_REPORT width=%u tables=%u bytes=%u\n",v111_window,v111_tables,v111_bytes);if(auto_v109_stats)fprintf(stderr,"V109_REPORT active=%d explicit=%d shift=%d gf2_loops=%u sparse_selectors=%u affine_loops=%u phase_loops=%u chains=%u direct=%u scalar=%u table=%u\n",v109_active,v109_explicit,v108_shift_seen,v108_loops,v109_gf2_sparse,v101_loops,v102_phases,v103_groups,v106_direct,v106_scalar,v106_table);if(gf2_v108_stats)fprintf(stderr,"V108_GF2 loops=%u table_bytes=%u emitted_bytes=%u shift_ir=%d\n",v108_loops,v108_table_bytes,v108_emitted,v108_shift_seen);if(adaptive_v106_stats)fprintf(stderr,"V106_REPORT direct=%u scalar=%u table=%u bytes=%u rejected=%u\n",v106_direct,v106_scalar,v106_table,v106_bytes,v106_rejected);if(compress_v105_stats)fprintf(stderr,"V105_REPORT tables=%u bytes=%u old_bytes=%u even=%u fallback=%u\n",v105_tables,v105_bytes,v105_old_bytes,v105_even,v105_fallback);if(power_v104_stats)fprintf(stderr,"V104_REPORT tables=%u table_bytes=%u zero_bias=%u\n",v104_tables,v104_table_bytes,v104_zero_bias);if(chain_v103_stats)fprintf(stderr,"V103_REPORT groups=%u fused=%u\n",v103_groups,v103_fused);if(phase_v102_stats)fprintf(stderr,"V102_PHASE_REPORT loops=%u bytes=%u\n",v102_phases,v102_bytes);if(recurrence_v101_stats)fprintf(stderr,"V101_RECURRENCE loops=%u runtime2=%u closed=%u bytes=%u\n",v101_loops,v101_runtime,v101_closed,v101_bytes);if(auto_v99_stats)fprintf(stderr,"V99_PIPELINE alloc_tried=%u alloc_accepted=%u cfg_removed=%u fusions=%u ipa_rewritten=%u ipa_direct=%u\n",v99_alloc_tried,v99_alloc_accepted,v99_cfg_removed,v99_fusions,v99_ipa_auto?v97_rewritten:0,v99_ipa_auto?v97_direct_calls:0);if(eq_v98_stats)fprintf(stderr,"V98_EQ searches=%u cache_hits=%u emitted=%u baseline_model_bytes=%u emitted_bytes=%u\n",v98_searches,v98_hits,v98_emitted,v98_old_bytes,v98_new_bytes);if(ipa_v97_stats)fprintf(stderr,"V97_IPA proved=%u rewritten=%u removed_ir=%u direct_calls=%u\n",v97_proved,v97_rewritten,v97_saved,v97_direct_calls);header();
+    }v99_policy();v97_summarize();if(v97_rewritten)verify();inline_ir();verify();v96_cfg();if(dump_ssa)ssa_dump_all();generate();if(v121_cell_stats)fprintf(stderr,"V121_CELL sites=%u\n",v121_cell_sites);if(v120_dual_stats)fprintf(stderr,"V120_DUAL sites=%u\n",v120_dual_sites);if(v119_xor_stats)fprintf(stderr,"V119_XOR sites=%u\n",v119_xor_sites);if(v119_xor_stats&&v119_xor_sse2)fprintf(stderr,"V119_XOR_SSE2 sites=%u\n",v119_xor_sse2_sites);if(v118_affine_stats)fprintf(stderr,"V118_AFFINE sites=%u virtual=%u\n",v118_affine_sites,v118_affine_sites?1u:0u);if(v125_cayley_stats)fprintf(stderr,"V125_CAYLEY sites=%u\n",v125_cayley_sites);if(v124_mod_cycle_stats)fprintf(stderr,"V124_MOD_CYCLE sites=%u\n",v124_mod_cycle_sites);if(v123_signed_stats)fprintf(stderr,"V123_SIGNED sites=%u\n",v123_signed_sites);if(v116_field_stats)fprintf(stderr,"GF2_FIELD sites=%u table_bytes=%u masked=%d\n",v116_field_sites,v116_field_sites?(v116_gf2_near>=14?544u:v116_gf2_near==11?4096u:32768u):0u,v116_field_sites&&(v116_gf2_near==13||v116_gf2_near==15));if(v116_gf2_fuse_stats)fprintf(stderr,"GF2_FUSE groups=%u removed=%u\n",v116_gf2_groups,v116_gf2_fused);if(v116_gf2_stats)fprintf(stderr,"V116_GF2_NEAR sites=%u bytes=%u\n",v116_gf2_sites,v116_gf2_sites?V116_GF2_NEAR_BYTES/(v116_gf2_near==7?8u:(v116_gf2_near==5||v116_gf2_near==6)?4u:1u):0u);if(v116_stats)fprintf(stderr,"V116_REPORT sites=%u\n",v116_sites);if(v115_stats)fprintf(stderr,"V115_REPORT active=%d sites=%u slot_bytes=%u masked=%d\n",v115_active,v115_sites,v115_active?8u:0u,v115_active?v115_mask:0);if(v114_stats)fprintf(stderr,"V114_REPORT loops=%u bytes=%u proofs=%u min_degree=%u max_degree=%u\n",v114_loops,v114_bytes,v114_proofs,v114_loops?v114_min_degree:0,v114_max_degree);if(v113_stats)fprintf(stderr,"V113_REPORT selectors=%u budget_fallback=%u window_bytes=%u\n",v113_selectors,v113_budget_fallback,v111_bytes);if(v112_stats)fprintf(stderr,"V112_REPORT paths=%u bytes=%u masked=%d threshold=8\n",v112_paths,v112_code_bytes,v112_mask);if(v111_stats)fprintf(stderr,"V111_REPORT width=%u tables=%u bytes=%u\n",v111_window,v111_tables,v111_bytes);if(auto_v109_stats)fprintf(stderr,"V109_REPORT active=%d explicit=%d shift=%d gf2_loops=%u sparse_selectors=%u affine_loops=%u phase_loops=%u chains=%u direct=%u scalar=%u table=%u\n",v109_active,v109_explicit,v108_shift_seen,v108_loops,v109_gf2_sparse,v101_loops,v102_phases,v103_groups,v106_direct,v106_scalar,v106_table);if(gf2_v108_stats)fprintf(stderr,"V108_GF2 loops=%u table_bytes=%u emitted_bytes=%u shift_ir=%d\n",v108_loops,v108_table_bytes,v108_emitted,v108_shift_seen);if(adaptive_v106_stats)fprintf(stderr,"V106_REPORT direct=%u scalar=%u table=%u bytes=%u rejected=%u\n",v106_direct,v106_scalar,v106_table,v106_bytes,v106_rejected);if(compress_v105_stats)fprintf(stderr,"V105_REPORT tables=%u bytes=%u old_bytes=%u even=%u fallback=%u\n",v105_tables,v105_bytes,v105_old_bytes,v105_even,v105_fallback);if(power_v104_stats)fprintf(stderr,"V104_REPORT tables=%u table_bytes=%u zero_bias=%u\n",v104_tables,v104_table_bytes,v104_zero_bias);if(chain_v103_stats)fprintf(stderr,"V103_REPORT groups=%u fused=%u\n",v103_groups,v103_fused);if(phase_v102_stats)fprintf(stderr,"V102_PHASE_REPORT loops=%u bytes=%u\n",v102_phases,v102_bytes);if(recurrence_v101_stats)fprintf(stderr,"V101_RECURRENCE loops=%u runtime2=%u closed=%u bytes=%u\n",v101_loops,v101_runtime,v101_closed,v101_bytes);if(auto_v99_stats)fprintf(stderr,"V99_PIPELINE alloc_tried=%u alloc_accepted=%u cfg_removed=%u fusions=%u ipa_rewritten=%u ipa_direct=%u\n",v99_alloc_tried,v99_alloc_accepted,v99_cfg_removed,v99_fusions,v99_ipa_auto?v97_rewritten:0,v99_ipa_auto?v97_direct_calls:0);if(eq_v98_stats)fprintf(stderr,"V98_EQ searches=%u cache_hits=%u emitted=%u baseline_model_bytes=%u emitted_bytes=%u\n",v98_searches,v98_hits,v98_emitted,v98_old_bytes,v98_new_bytes);if(ipa_v97_stats)fprintf(stderr,"V97_IPA proved=%u rewritten=%u removed_ir=%u direct_calls=%u\n",v97_proved,v97_rewritten,v97_saved,v97_direct_calls);header();
     int fd=open(argv[3],O_WRONLY|O_CREAT|O_EXCL,0700);if(fd<0)fail("cannot create new output");FILE *out=fdopen(fd,"wb");if(!out){close(fd);unlink(argv[3]);fail("output stream");}int ok=fwrite(elf,1,HDR,out)==HDR&&fwrite(code,1,n,out)==n;if(fclose(out))ok=0;if(!ok){unlink(argv[3]);fail("output write");}return 0;
 }
