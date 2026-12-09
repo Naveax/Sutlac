@@ -7,15 +7,16 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include "../firin-native-v88/cpu_key.h"
+#include "../firin-bootstrap-b01/source_buffer.h"
 #if defined(__i386__) || defined(__x86_64__)
 #include <cpuid.h>
 #endif
 
-enum { SRCMAX=65536, IMAX=8192, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=16, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
+enum { SOURCE_LIMIT=16*1024*1024, IMAX=8192, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=16, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
 enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ, WRITE, EXIT, CALL, RET, END_BODY, BCON, CAST, ALOAD, ASTORE, SHL64, SHR64 };
 enum Type { U64, BOOL, U8, U16, U32 };
 typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
-static unsigned char src[SRCMAX+1], code[CMAX], elf[HDR];
+static unsigned char *src, code[CMAX], elf[HDR];
 static char names[VMAX][64];
 static enum Type local_types[VMAX];
 static struct {char name[64];size_t length,offset;} arrays[ARRAYMAX];
@@ -7721,7 +7722,14 @@ int main(int argc,char **argv){
     if(measured_active&&ssa_cost_stats)fprintf(stderr,"V88_COST_PROFILE accepted\n");
     if(pair_sse2_min>pair_avx2_min||pair_avx2_min>pair_avx512_min)fail("unordered SIMD thresholds");
     if(v93_sse_min>v93_avx_min||v93_avx_min>v93_zmm_min)fail("unordered V93 SIMD thresholds");
-    FILE *in=fopen(argv[1],"rb");if(!in)fail("cannot open input");len=fread(src,1,sizeof(src),in);if(ferror(in)||len>SRCMAX){fclose(in);fail("input limit or read error");}fclose(in);if(memchr(src,0,len))fail("NUL source");parse();verify();v109_policy();
+    FILE *in=fopen(argv[1],"rb");if(!in)fail("cannot open input");
+    enum FirinSourceResult source_result=firin_source_read(in,SOURCE_LIMIT,&src,&len);
+    int close_result=fclose(in);
+    if(source_result==FIRIN_SOURCE_LIMIT)fail("input limit or read error");
+    if(source_result==FIRIN_SOURCE_IO||close_result){free(src);fail("input limit or read error");}
+    if(source_result==FIRIN_SOURCE_NUL)fail("NUL source");
+    if(source_result==FIRIN_SOURCE_OOM)fail("source allocation failed");
+    parse();free(src);src=NULL;verify();v109_policy();
     if(v115_cache&&v109_active&&v108_shift_seen&&!v111_window&&!v112_pclmul&&!v113_adaptive&&!v114_general){v112_pclmul=1;v112_mask=v115_mask;}
     else v115_cache=0;
     if(v108_shift_seen){
