@@ -4,6 +4,8 @@ on:
     paths:
       - 'experiments/firin-native-v118/cayley_recurrence.c'
       - 'experiments/firin-native-v118/test_cayley_v125.py'
+      - 'experiments/firin-native-v118/bench_cayley_v125.py'
+      - 'experiments/firin-native-v118/verify_cayley_report.py'
       - '.github/workflows/firin-v125-cayley.yml'
 permissions:
   contents: read
@@ -30,3 +32,28 @@ jobs:
           "$CC" -std=c17 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined experiments/firin-native-v118/cayley_recurrence.c -o /tmp/r08-model
           /tmp/r08-model
           python3 experiments/firin-native-v118/test_cayley_v125.py
+  benchmark:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 experiments/firin-native-v118/verify_cayley_report.py --sources-only
+          python3 experiments/firin-native-v118/bench_cayley_v125.py
+          python3 experiments/firin-native-v118/verify_cayley_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firin-v125-frozen-recurrence-${{ matrix.cc }}
+          path: experiments/firin-native-v118/v125_report.json
+          if-no-files-found: error
