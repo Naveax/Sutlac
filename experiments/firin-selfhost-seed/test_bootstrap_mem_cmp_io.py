@@ -197,7 +197,7 @@ def main():
                 for rhs in "abcde":
                     raw="".join(f"let {k}=input64\n" for k in "abcde")
                     raw+=f"if {lhs}{sign}{rhs}\nwrite64 11\nelse\nwrite64 22\nend\n"
-                    writes="aaaabbbbccccde"
+                    writes="aaaaaaaaaabbbbbbbccccde"
                     raw+="".join(f"write64 {k}\n" for k in writes)+"exit 0\n"
                     d=ir(raw);_,b=build(d);prev=elf(mem_parent,d)
                     mixed=(lhs in "abc")!=(rhs in "abc")
@@ -361,6 +361,7 @@ def main():
         st,d=run(bundle/"parse_bootstrap_module",tok);assert st==0
         assert elf(s3,d)==b
         print("MEM_CMP_LEXER",3737,"differential cases PASS",flush=True)
+        subprocess.run([sys.executable,ROOT/"test_stc_integrated_rebuild.py",bundle,s3],check=True,timeout=180)
         if len(sys.argv)==4:
             lexir=ir((ROOT/"lexer_bootstrap_class_block.stc").read_bytes())
             prior=t/"prior-lexer";put(prior,elf(mem_parent,lexir))

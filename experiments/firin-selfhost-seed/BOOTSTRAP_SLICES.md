@@ -2734,3 +2734,23 @@ spills, unsigned boundary values. Paired S79 vs S80 STC emitter
 and five independent native rivals for same lexer and arithmetic
 fixtures. C Stage0 remains seed/oracle only, not timed compiler.
 No V117 or default acceptance.
+
+Slice 80 initial run 48574308361 failed both jobs at exact encoding
+fixture b/d: the test assumed home order a,b,c while equal write
+counts plus comparison access change score ordering. Both native
+self-rebuilds 34440 B and preceding 1050 cases passed. Fix fixture
+using 10/7/4 writes for a/b/c, 1 for d/e; gaps exceed the maximum
+two comparison accesses. Preserve exact instruction assertion,
+native output oracle and emitter source unchanged. Rerun exact SHA.
+
+User requirement: compiler implementation must migrate fully to STC,
+not leave the production compiler in C. The C17 historical compiler
+is Stage0/reference only. Add current optimized integrated rebuild:
+S74 packed lexer, STC parser, S80 native emitter, three consecutive
+complete native generations, byte equality of all components, delete
+private previous generations, independently verify 70 programs and
+five rejects. No Stage0 calls in rebuild path. Python only orchestration
+and oracle; standalone STC driver and full-language parity remain
+unmet. Keep pinned historical bootstrap and C recovery source until
+full parity is proven; no default promotion. No frozen C benchmark
+credit toward STC performance.
