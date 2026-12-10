@@ -2308,3 +2308,10 @@ All surviving code slots and branch/runtime relocations recomputed.
 Inherited tests plus all 64 shift counts, aliases, register/spill
 combinations, flush/error prefix and independent five-rival gate.
 No default promotion or frozen acceptance.
+
+Initial exact 330d5806: both normal jobs passed native rebuild,
+41 boundary, 583 mask, 35 home and assignment oracle loops, but inherited
+whole-binary fallback equality failed because the independent local
+write now uses direct RAX. Isolate fallback expressions by outputting
+`a+0` rather than a direct local. Retain output oracle and separate
+all-shift/copy/flush tests. No acceptance from run 48561133083.

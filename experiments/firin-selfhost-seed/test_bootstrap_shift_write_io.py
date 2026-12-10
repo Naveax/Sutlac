@@ -146,7 +146,7 @@ def main():
         for raw in ("let a=input64\nset a=input64\nwrite64 a\nexit 0\n",
                     "let a=input64\nset a=a%7\nwrite64 a\nexit 0\n",
                     "array arr[1]\nlet a=input64\nset a=arr[0]+a\nwrite64 a\nexit 0\n"):
-            d=ir(raw);a,b=build(d);assert elf(parent_emitter,d)==b
+            d=ir(raw.replace("write64 a\n","write64 a+0\n"));a,b=build(d);assert elf(parent_emitter,d)==b
         print("SHIFT_WRITE_ALIAS",directcases,"independent executions; savings",sorted(savings),"PASS",flush=True)
         # Independent unsigned comparison oracle, both operand orders and all home assignments.
         comparisons={"<":lambda a,b:a<b,"==":lambda a,b:a==b,"!=":lambda a,b:a!=b}
@@ -169,7 +169,7 @@ def main():
         for raw in ("let a=input64\nif a+1<7\nwrite64 a\nend\nexit 0\n",
                     "let a=input64\nif a%3==2\nwrite64 a\nend\nexit 0\n",
                     "let a=input64\nif a<input64\nwrite64 a\nend\nexit 0\n"):
-            d=ir(raw);a,b=build(d);assert elf(parent_emitter,d)==b
+            d=ir(raw.replace("write64 a\n","write64 a+0\n"));a,b=build(d);assert elf(parent_emitter,d)==b
         print("SHIFT_WRITE_COMPARE",cmpcases,"unsigned comparison oracle cases; savings",sorted(shrink),"PASS",flush=True)
         # Left-associative mixed chains; full unsigned wrap and destination aliases.
         chaincases=0
@@ -196,7 +196,7 @@ def main():
         for expr in ("a+(b*c)","(a+b)%3","a+input64+1","a+4294967296+b","a+arr[0]+b","a+f(b)+1"):
             prefix="array arr[1]\n" if "arr[" in expr else ("fn f(x)\nreturn x+1\nend\n" if "f(" in expr else "")
             raw=prefix+f"let a=input64\nlet b=input64\nlet c=input64\nset a={expr}\nwrite64 a\nexit 0\n"
-            try:d=ir(raw)
+            try:d=ir(raw.replace("write64 a\n","write64 a+0\n"))
             except AssertionError as exc:raise AssertionError(("fallback source rejected",expr,raw)) from exc
             a,b=build(d);assert elf(parent_emitter,d)==b,expr
             for x,y,z in [(0,0,0),(MAX,MAX,MAX),(1<<63,1,3),(17,29,31)]:
