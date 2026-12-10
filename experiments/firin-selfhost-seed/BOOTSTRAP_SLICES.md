@@ -2556,3 +2556,34 @@ error prefix and sentinel. Inherited 13063 cases plus legal starts,
 transition and fresh zero-state invalid-byte coverage. Exact native
 rebuild and same-run five independent rivals, no default promotion
 or frozen credit before verified evidence.
+
+Seventy-fourth slice correctness accepted: 6df9a4726f8571946580197719d92a3b7abaf07f, run 48568110216,
+GCC/Clang normal and ASan/UBSan SUCCESS; 13953 cases each; rebuilt
+lexer 5360 B SHA256
+c272278c5c1a954b85a7ea4661b1af5fd23d4d99c65738c8e5476acf8b759377.
+Paired minimum-rival ratios parent -> candidate:
+Intel Xeon 6975P-C GCC / Intel Xeon 6975P-C Clang:
+1 2.12805->2.21169 / 2.09172->2.13540;
+128 1.90683->1.88822 / 1.94120->1.86683;
+512 1.60717->1.63001 / 1.60060->1.66887;
+1024 1.44542->1.42910 / 1.50562->1.45903;
+2048 1.24638->1.25715 / 1.23334->1.23569;
+repeat 1.24079->1.23594 / 1.26393->1.26667;
+mixed 1.25046->1.24869 / 1.28886->1.26010.
+24/24 ->24/24 median leads excluding empty, zero fivefold. No new
+lead; mixed regressions; no AMD evidence. No promotion/frozen credit.
+
+## Seventy-fifth candidate: direct intern ID indexing
+
+Retain exact S70 emitter and S74 private stream/grammar/packed lexer.
+Store intern head/tail at one-based indices matching existing hash
+slot values, reserve zero sentinel and extend each array by one u64.
+Migration scans 1..nn, linear lookup scans 1..nn, insert increments
+nn before writing, cap remains 2048. Hash/probe formula unchanged,
+public first-seen token remains 2^63+idx-1 (computed as 2^63-1+idx).
+Eliminate two index subtractions per successful hash probe and one
+token arithmetic operation; no altered source/grammar/capacity.
+Inherited 13953 cases plus migration thresholds, repeated hits,
+collision/wraparound and full capacity prefix oracle. Same-run
+candidate and parent against all five rivals. No frozen credit or
+default promotion without exact evidence.
