@@ -2754,3 +2754,37 @@ and oracle; standalone STC driver and full-language parity remain
 unmet. Keep pinned historical bootstrap and C recovery source until
 full parity is proven; no default promotion. No frozen C benchmark
 credit toward STC performance.
+
+Eightieth slice corrected exact b62e1555f31a12a42ac50d7c94681a02d390f322, run 48575123533:
+GCC/Clang normal and ASan/UBSan SUCCESS. 525 mixed register-memory
+cases per config; emitter 34440 B SHA256
+747cde12b2f58170d4bee806ce25bb960910b07bf526afabcc4d81c047e2e029.
+Integrated native STC components:
+lexer 5208 B SHA256 9b2e79b4a11e98b7f395a3ec916131e30f985e9786c552489d2e15c9d9d0e30e;
+parser 22936 B SHA256 a02bcf5cfaaf50b65c768f5eacba12f2fc7272dda45c4fb322ccad58035b9767.
+Three complete succeeding generations each config, 36/36 exact
+rebuilds total; 280 program cases and 20 rejects, zero Stage0
+invocations after seed. 24/24 nonempty lexer leads, STC arithmetic
+32/36 process leads including zero-iteration calibration, no fivefold.
+100000 iterations AMD EPYC 7763 GCC / Intel Xeon 6975P-C Clang:
+branch 836280/697011 ns (0.833466) / 737910/433177 (0.587032);
+chain 630737/730733 (1.158538) / 484446/472816 (0.975993);
+dual 695588/703453 (1.011307) / 537527/500385 (0.930902).
+No default promotion; no historical C acceptance credit.
+
+## Eighty-first candidate: wide integrated STC compiler
+
+Integrate existing STC wide parser (only two source-coordinate
+limit constants differ) with exact S74 packed lexer and S80 emitter.
+Build seed from pinned STC components, then native generations 2/3/4
+with prior private generation removed. All three component binaries
+must be byte-identical across generations. Verify actual emitter
+source padded to 16383/16384/16385/32768/65535/65536 bytes, both ends,
+without changing generated emitter bytes. Nonpadding programs with
+600/700/900 assignments, exact independent wrap oracle, old/new
+source boundaries, forged positions, record-budget exhaustion and
+truncated/oversized input. No token/IR/local cap expansion; source
+cap alone increases 16 KiB to 64 KiB in integrated path.
+Original pinned CLI unchanged; new standalone STC driver requires
+file/process intrinsics not yet admitted. No new performance
+measurement or frozen credit in this capability-only gate.
