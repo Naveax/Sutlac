@@ -1324,3 +1324,40 @@ input and original literal-only pass fallback. 31 samples per
 stage for 1m trip diagnostic. The composed path is experimental;
 do not claim runtime gain until native acceptance. No frozen
 five-rival workload credit, no default/recovery changes.
+
+Thirty-eighth slice accepted: d45a902b8687d0d3d1f5f49f33e18fbc3ee8a490,
+run 48513086409, GCC/Clang SUCCESS normal and sanitized Stage0.
+Per configuration: 175 four-way programs, 280 bounded and 160 huge
+closed-form cases. Both normal hosts Xeon 6975P-C. Median ns
+base/version/version_dse/version_dse_series:
+GCC 5107630/5377510/3805354/160093;
+Clang 5128441/5388188/3825752/173327.
+ELF 720/720/704/720 bytes. Combined path wins on admitted loop;
+version alone regresses. No default promotion or frozen acceptance.
+
+## Thirty-ninth slice candidate: LEA instruction selection and fusion
+
+emit_bootstrap_lea.stc independently derives from accepted strength.
+For exact adjacent RHS multiplier 3/5/9, substitute POP RAX;
+LEA RAX,[RAX+RAX*2/4/8]; PUSH RAX, padded to eight bytes.
+For a following verified signed-disp8 ADD/SUB immediate, fuse both
+eight-byte instruction sequences into one eight-byte POP/LEA/PUSH
+block using [RAX+RAX*scale+disp8]. SUB requires the negated u64 bias
+to sign-extend exactly from eight bits; e.g. subtract 128 allowed,
+subtract -128 not allowed. All arithmetic is modulo 2^64. No
+memory access by LEA itself, no assumption of zero latency or
+execution on AGU ports. Retain LHS evaluation, original verifier,
+nonempty stack branch-target exclusion, all other immediates,
+effects and traps. Skip the earlier multiplication only when
+fusion admitted and adjust offset/size by eight; otherwise
+preserve existing encoding length. No reassociation or flag-use
+changes (IR comparisons generate their own flags).
+Local x86-64 isolated instruction-byte execution with W^X pages:
+771 sequences, 28527 independent u64 oracle results PASS.
+Not a self-hosted emitter acceptance or timing measurement.
+test_bootstrap_lea.py requires Stage2/Stage3/Stage0 equality,
+19220 paired native boundary cases, exact instruction bytes and
+length checks, 99 source programs, four malformed cases, six
+same-host 100k-loop diagnostics with 31 randomized samples.
+No general instruction selector or automatic microarchitecture
+cost model yet. No default promotion, no frozen 5x credit.
