@@ -2618,3 +2618,33 @@ One extra scalar, no extra arrays. Inherit all S75 tests plus actual
 same-primary/same-stride pairs, odd-step period proof and head/tail
 variation. Paired S74 vs S76 and five independent rivals; no changed
 benchmark fixture, no default promotion or frozen acceptance.
+
+Seventy-sixth slice correctness accepted: 8eb85cd750243fcdf98548439fb8fffb10df7060, run 48569386153,
+GCC/Clang normal and ASan/UBSan SUCCESS; 14165 cases each, rebuilt
+lexer 5624 B SHA256
+84bca3941b50eba6f793b0344db0832f2468a76b9992d97f902c3a099acebac1.
+Paired S74 -> S76 minimum-rival ratios:
+AMD EPYC 9V74 GCC / Intel Xeon 6975P-C Clang:
+128 1.89392->1.86540 / 1.87845->1.91978;
+512 1.76413->1.73325 / 1.59300->1.61521;
+1024 1.56925->1.54962 / 1.44300->1.45868;
+2048 1.36864->1.35476 / 1.23882->1.22081;
+repeat 1.39820->1.37722 / 1.24144->1.19107;
+collision 1.90632->1.85679 / 1.89569->1.92136;
+mixed 1.40229->1.41373 / 1.28355->1.26403.
+24/24 ->24/24 median leads; zero fivefold, no new lead,
+mixed regressions and some tail regressions. No default/frozen credit.
+
+## Seventy-seventh candidate: eager linear-probe intern table
+
+Fork S74, not regressing S75/S76, same exact S70 emitter.
+Initialize hash table through existing zero-filled arena. Use
+the established hash formula and linear probing from the first
+long identifier; remove ready state, small linear search and
+32-entry migration. Preserve exact head/tail comparison, first-seen
+numbering, cap 2048, 4096 buckets and zero sentinel. Short identifiers
+do not enter table. No extra memory; one fewer scalar. Small-stream
+hash overhead is an explicit tradeoff, not presumed improvement.
+Inherit S76 correctness cases, add early collision and mixed short/long
+oracle. Paired S74 versus S77 on same runner and five independent
+rivals, no change to fixed acceptance ledger or default.
