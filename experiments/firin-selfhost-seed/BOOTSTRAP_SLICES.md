@@ -1451,3 +1451,47 @@ Benchmark 1k/100k trips, 31 randomized samples each: cached,
 forced scalar, forced absent branch, original per-op CPUID.
 No non-PCLMUL physical CPU test, parser integration or GFNI yet.
 No default promotion or independent frozen 5x acceptance.
+
+Forty-first slice accepted: af8f46b35de9994336a057a63fbb683762c7e1b4,
+run 48516642109 GCC/Clang SUCCESS normal/sanitized Stage0.
+Each config 6208 operand pairs, 128 call cases, 64 additional
+forced-absent call checks, 8 rejects, 3 legacy identities.
+Exact self-rebuild 29864 B SHA256
+667cf8fa288da254ae652a5079002c1f4a6617fd4a6f163e92618e10f318a741.
+Normal 100k trip median ns per_op/scalar/forced/cached:
+GCC Xeon 6975P-C 183462078/20410550/17787204/824033;
+Clang EPYC 7763 149922357/21562884/21878872/1083726.
+Same-host internal diagnostics; no frozen independent acceptance.
+
+## Forty-second slice candidate: dual-output GF2 product fusion
+
+emit_bootstrap_clmul_pair.stc adds IR opcode 29, consuming two
+u64 operands and leaving low then high (high on stack top) of
+one unreduced GF(2) product. Depth unchanged, require depth>=2;
+mode 0 uses cached feature bit with scalar fallback, mode 1
+forces scalar, all other modes rejected. Native 88/48-byte
+blocks, independent clmul_pair_reference.S. One PCLMUL with
+two extracts, or one scalar convolution with two pushes.
+This is an expression stack pair, NOT a source tuple ABI or
+independent multiple-local store operation. Consumers obey
+existing verifier depth rules. No source parser change.
+rewrite_clmul_pair.stc matches adjacent pure literal/local
+operand producers A,B,CLMUL_LO,A,B,CLMUL_HI with identical
+ordered operands and mode; replaces with A,B,CLMUL_PAIR.
+Reject interior branch entry, different mode/order, input,
+calls and other effectful producers. Both original and
+transformed IR must verify with their respective emitters;
+relocate body sizes and jumps. All old IR remains unchanged
+otherwise. No general CSE or CFG-wide recognition.
+
+Local W^X x86-64 execution verified assembled reference:
+9280 operand pairs x cached hardware/forced-absent/scalar
+paths, 27840 pair results (55680 u64 words) PASS against
+independent polynomial convolution. No actual unsupported
+physical CPU test. CI: 49664 paired cases per configuration
+across ADD/SUB/MUL/XOR consumers, forced absence, exact
+assembly bytes, source emitter self-rebuild, 128 function and
+576 literal/local cases, four exact fallbacks, five malformed
+cases. 31 randomized samples for 1k/100k trips comparing
+separate and paired auto/scalar. No default promotion or
+independent frozen 5x acceptance.
