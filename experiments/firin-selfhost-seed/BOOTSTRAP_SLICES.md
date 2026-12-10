@@ -2704,3 +2704,33 @@ builds bootstrap seed and independent oracle; Python only test harness.
 V117 historical C compiler ledger remains separately frozen 292/2700,
 not STC acceptance. New STC process scores cannot be substituted for
 body-only or cold compile metrics. No default promotion or frozen credit.
+
+Seventy-ninth slice correctness accepted: 44ad44290cabe57879c64a681ab8fae5af20d25a, run 48573621755,
+GCC/Clang normal and ASan/UBSan SUCCESS. 1050 new home comparisons
+per config, all inherited tests. Emitter 34032 B SHA256
+85bfdf23a997e05a956f044b8501c23b0f2f6bc30a40b09f45feddf1e13277de.
+Native STC arithmetic process: 72 independent input cases per normal
+job, 15/18 median leads per Intel host, 0/36 fivefold (0-iteration
+calibrations included); both hosts Intel, no AMD evidence.
+100000 iteration branch: 724986/433035 ns (0.59730) on Xeon 6975P-C,
+947429/538018 ns (0.56787) on Xeon 8573C (FIRIN/fastest rival).
+Chain: 483224/461454 (0.95495), 620603/574232 (0.92528).
+Dual: 530782/493567 (0.92989), 679493/607610 (0.89421).
+All 24 nonempty lexer cases lead, zero fivefold. No new frozen
+credit, separate STC process-only scope, no default promotion.
+
+## Eightieth candidate: direct register-memory comparisons
+
+Extend S79 marker 23 to mixed main local operands, one home and
+one spill. Emit CMP r64,[rbp+disp32] or CMP [rbp+disp32],r64
+with explicit REX.R and original operand ordering. Remove one
+eight-byte load slot, keep exact unsigned condition and near
+branch relocation. Memory operands are validated allocated scalar
+locals; no array, call, or new side effect. Spill/spill, immediate
+left and wide constant fallbacks unchanged. Retain all prior
+tests and add 525 cases with forced register-home selection and
+exact encoding checks for both operand orders, three homes, two
+spills, unsigned boundary values. Paired S79 vs S80 STC emitter
+and five independent native rivals for same lexer and arithmetic
+fixtures. C Stage0 remains seed/oracle only, not timed compiler.
+No V117 or default acceptance.
