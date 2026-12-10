@@ -2858,3 +2858,34 @@ Integrated native rebuild and inherited capacity suite; exact paired
 IR/error comparisons, independent arithmetic oracle, forged values
 and same-run raw ns/P95/P99 parser timing. Internal diagnostic only,
 no independent five-rival claim or frozen ledger credit.
+
+Eighty-third slice exact f4cbfb727458d3df24fd30177a38d3e9cb1e766c, run 48644539415:
+GCC/Clang normal and sanitized Stage0/oracle SUCCESS; 2476 exact
+differential cases (619 each), 84 exact rebuilds, 76 capacity
+cases. Parser 24008 B SHA256
+30d4c9d1b9f9aedb3112771950910318f6a8c3f3a6ec4c73efd4896a4fb8c724.
+Internal paired S82/S83 process median ns GCC / Clang:
+small 153706->155719 / 241183->235895;
+compiler 487864->489982 / 557609->557699;
+arithmetic 504545->499191 / 580604->567785;
+parentheses 640923->670212 / 741626->750640.
+Mixed results and 112 B growth; retain S82 as conservative base,
+S83 as verified experiment. No independent rival or frozen credit.
+
+## Eighty-fourth candidate: balanced reserved-symbol decision tree
+
+Fork accepted S82. Replace the 23 unconditional equality checks in
+reserved(v) with an unsigned balanced binary partition tree. Each
+path reaches one equality leaf after at most five less-than tests;
+at most six comparisons. No extra arrays, local variables or new
+opcode; single final return preserves the restricted function grammar.
+Keep exact original set, token and IR bounds, source grammar and
+error semantics. Inherited S83 differential suite plus explicit
+reserved set, neighbors, high u64 values and four declaration states;
+independent oracle rejects all reserved keys. Same-run internal parser
+timing including 64 declarations, raw samples and tail latency.
+Separately bind the S82 transitional host launcher to its verified
+parser SHA, preserve S81 launcher, test exclusive output, tamper,
+self-compile and new token-cap boundaries. Bash/coreutils remain
+temporary host dependencies; no standalone STC CLI claim.
+No promotion, frozen credit or C compiler source changes.
