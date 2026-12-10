@@ -821,3 +821,50 @@ function-update fixtures, exact optimized bytes for eligible main
 updates, Stage2/3 equality, and four same-host diagnostics.
 Neither path is default-promoted. No universal gain asserted.
 Previous pinned recovery bundle, main and bootstrap branch unchanged.
+
+Twenty-sixth slice accepted for correctness: exact
+66c1890731140bbe9c3cdeca04f373066c499524, run 48422055238
+GCC/Clang SUCCESS normal and sanitized seeds. Per configuration:
+strength 387 constants/2709 paired native cases, 63 source programs,
+5 malformed rejects; main_update 2016 paired native cases, 42 source
+programs, 6 malformed rejects. Both Stage2/3 byte-identical:
+strength 24240 B e7592841bc2db4e93d1e9290fb0357183fe89c351e5bac6cce5b61f088079e4a
+main_update 25288 B 54a0682734061623a9207ce59227074629f3c33fa7e955d9ce8dd5330e14e1c7.
+Normal GCC/EPYC 7763 main-update median 692030 -> 483542 ns;
+normal Clang/Xeon 6975P-C 522585 -> 296239 ns. Nested calls
+same bytes (1040) for main_update vs immediate; measured variation
+not attributed to changed code. Strength nested-call medians
+5578786 -> 5376319 ns and 4281933 -> 3947822 ns respectively.
+Small differences on other workloads; no universal performance or
+frozen five-rival acceptance.
+
+## Twenty-seventh slice candidates: constant subtrees and strength/update union
+
+emit_bootstrap_fold.stc derives from accepted strength emitter.
+After each instruction is independently validated, bounded expression
+stack tracks pure literal subtrees. A packed root/end index identifies
+the first instruction and current emitted value; no unbounded recursion
+or repeated subtree walks. Fold ADD/SUB/MUL/XOR and nonzero unsigned
+MOD using wrapping u64 semantics. Only fold when both operands are
+pure and known. Zero divisor retains the guarded runtime path, clears
+constant provenance. LOAD, INPUT, CALL, array load, comparisons,
+and shifts do not establish constant provenance. Lower stack entries
+are preserved across nested expressions. Replace both emitted child
+endpoints by one literal at the root's native offset. Branches may
+enter at the original empty-stack root, not interior nonempty-stack
+instructions. Recalculate subsequent size, retain IR validation and
+error/effect ordering. Literal encoding can grow in some cases;
+no general code-size or speedup claim. Tests compare complete pure
+trees to independently generated literal-only native ELF, runtime
+siblings, maximum 8190-op IR, branch/call/effect cases and exact
+self-rebuild. 980 boundary, 360 random tree cases and one maximum-IR
+case, 10 source fixtures and six malformed IR fixtures.
+
+emit_bootstrap_strength_update.stc independently combines the
+accepted strength and main-only update passes, no dependency on the
+new folding candidate. Only main updates are fused, function frames
+remain unchanged from strength. Tests rebuild the combined emitter,
+compare both parents and combined on 490 held-out inputs and four
+same-host performance diagnostics. Neither new path changes the
+pinned recovery bundle or default selection. No full SSA or frozen
+five-rival acceptance claim.
