@@ -2315,3 +2315,32 @@ whole-binary fallback equality failed because the independent local
 write now uses direct RAX. Isolate fallback expressions by outputting
 `a+0` rather than a direct local. Retain output oracle and separate
 all-shift/copy/flush tests. No acceptance from run 48561133083.
+
+Sixty-seventh slice correctness accepted: ffcc997e1c5f8c86b2f3757a51bd2d83f92acd37, run 48561497422,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration 5760
+shift cases, 175 copies, two flush/error cases, all inherited oracle
+suites including 3737 lexer streams. Emitter 31208 B SHA256
+777c794e8cb6d64adb4b8d56a0776d937d13286a409743ac64cfd1ea6a5ecc69.
+Fastest-rival ratios AMD EPYC 9V74 Clang / Intel Xeon 6975P-C GCC:
+1 2.06696/2.09052; 8 2.09830/2.05087; 31 1.99682/2.05640;
+32 2.05696/2.00908; 33 1.91312/1.87686; 128 1.80187/1.75340;
+512 1.53097/1.28337; 1024 1.24057/0.99752; 2048 0.98054/0.72926;
+repeat 1.00292/0.73423; collision 1.85069/1.69079;
+mixed 0.98451/0.74940. Excluding empty 18/24 median leads, 0/24
+fivefold. AMD repeat lead only 0.29%, not robust promotion evidence.
+Separate hosted runs; no causal speedup or frozen credit.
+
+## Sixty-eighth candidate: identifier continuation fast path
+
+Keep exact S67 emitter, runtime, classification, interning and framing.
+For an active identifier, map digit class to identifier; on continuation
+append directly to high/low word, enforce length 16, advance position
+and continue. This avoids general token transition, punctuation,
+numeric and error-tail checks on admitted continuation bytes. On
+overflow preserve exit 65 and emitted prefix. No bypass of padding,
+capacity or finalization. Compare parent, candidate, independent Stage0,
+native rebuild, byte/lane/error/grammar oracle. Extend five-rival
+benchmark with optional parent binary, randomized interleaved samples
+on same runner, raw ns, tails, parent and candidate vs minimum rival.
+Only independent minimum-rival ratio is credit; internal timing
+diagnostic only. No frozen acceptance or default promotion.

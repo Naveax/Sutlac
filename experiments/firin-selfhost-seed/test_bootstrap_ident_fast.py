@@ -1,0 +1,71 @@
+"""Slice 68: same native emitter, isolated identifier continuation fast path."""
+import hashlib,pathlib,random,subprocess,sys,tempfile
+from test_bootstrap_slices import MAX,pack,run
+from test_bootstrap_hash_intern import frame,longname,oracle
+from test_full_bootstrap_slice import lex_oracle
+ROOT=pathlib.Path(__file__).parent
+def main():
+    cc=pathlib.Path(sys.argv[1]).resolve();bundle=pathlib.Path(sys.argv[2]).resolve()
+    rng=random.Random(0xB1268)
+    subprocess.run(["sha256sum","--strict","--check","--status","SHA256SUMS"],cwd=bundle,check=True)
+    with tempfile.TemporaryDirectory() as td:
+        t=pathlib.Path(td);em=t/"emitter";old=t/"parent";new=t/"candidate";seed=t/"seed";rebuilt=t/"rebuilt"
+        subprocess.run(["/bin/bash",bundle/"sutlac-bootstrap.sh",bundle,ROOT/"emit_bootstrap_shift_write_io.stc",em],check=True,timeout=65)
+        def put(path,blob):path.write_bytes(blob);path.chmod(0o700)
+        def ir(raw):
+            status,tok=run(bundle/"lexer_bootstrap",pack(len(raw),*raw));assert status==0
+            status,data=run(bundle/"parse_bootstrap_module",tok);assert status==0
+            return data
+        def compile_native(src,dest):
+            status,b=run(em,ir(src.read_bytes()));assert status==0 and b[:4]==b"\x7fELF"
+            put(dest,b)
+        src=ROOT/"lexer_bootstrap_ident_fast.stc"
+        compile_native(ROOT/"lexer_bootstrap_nibble_class.stc",old)
+        compile_native(src,new)
+        subprocess.run([cc,src,"-o",seed,"--wide-live-alloc"],check=True,timeout=180)
+        raw=src.read_bytes()
+        status,tok=run(new,frame(raw));assert status==0
+        assert run(old,frame(raw))==run(seed,frame(raw))==(0,tok)
+        status,d=run(bundle/"parse_bootstrap_module",tok);assert status==0
+        status,b=run(em,d);assert status==0 and b==new.read_bytes()
+        put(rebuilt,b)
+        assert run(rebuilt,frame(raw))==(0,tok)
+        print("IDENT_FAST_REBUILD",len(b),hashlib.sha256(b).hexdigest(),"PASS",flush=True)
+        cases=0
+        def check(payload,want=None):
+            nonlocal cases
+            prev=run(old,payload)
+            if want is not None:assert prev==want,(payload[:80],prev,want)
+            for exe in (new,seed,rebuilt):assert run(exe,payload)==prev,(exe.name,payload[:80],prev[0])
+            cases+=1
+        # All bytes at every input lane and all identifier lengths.
+        for n in range(18):
+            for x in range(256):
+                check(frame(b"a"*n+bytes([x])+b" "))
+        for lane in range(8):
+            for x in range(256):
+                check(frame(b" "*lane+b"abc"+bytes([x])+b" "))
+        # Mixed valid grammar checked by an independent lexer oracle.
+        for _ in range(256):
+            words=[rng.choice([b"let",b"input64",b"foo",b"abc123",b"12345",b"=",b"+",b"\n",b"long_identifier",b"(",b")",b"0",b"^"]) for _ in range(rng.randrange(1,100))]
+            raw=b" ".join(words)
+            check(frame(raw),(0,lex_oracle(raw)))
+        # Prefix failures, numeric overflow, sentinel, capacity, raw frame boundaries.
+        unique=[longname(i) for i in range(2049)]
+        for n in (0,1,31,32,33,128,512,1024,2048,2049):
+            names=unique[:n];raw=b" ".join(names)+(b" " if names else b"")
+            check(frame(raw),oracle(names))
+        for raw in (b"a"*16,b"a"*17,b"12abc",b"18446744073709551616",b"a "*32768,b"a"*65537,b" "*65536,b""):
+            check(frame(raw))
+        payload=frame(b" ".join(unique[:1024])+b" ")
+        for n in (0,1,7,8,9,15,16,4095,4096,4097,8191,8192,8193,len(payload)-1):
+            check(payload[:n])
+        for _ in range(128):
+            raw=bytes(rng.getrandbits(8) for _ in range(rng.randrange(0,100)))
+            check(frame(raw))
+        check(pack(1)+b"a"+b"\0"*6+b"\1")
+        print("IDENT_FAST_ORACLE",cases,"four-engine comparisons PASS",flush=True)
+        if len(sys.argv)==4:
+            subprocess.run([sys.executable,ROOT/"test_intern_rivals.py",bundle,new,old],check=True,timeout=180)
+    print("PRIVATE_STREAM_ONLY; FROZEN_5X NOT_RUN",flush=True)
+if __name__=="__main__":main()

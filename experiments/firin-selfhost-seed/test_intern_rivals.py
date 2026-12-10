@@ -14,10 +14,12 @@ def main():
     subprocess.run(["sha256sum","--strict","--check","--status","SHA256SUMS"],cwd=bundle,check=True)
     with tempfile.TemporaryDirectory() as td:
         t=pathlib.Path(td);paths={k:t/k for k in ("firin",*RIVALS)}
-        if len(sys.argv)==3:
+        if len(sys.argv)>=3:
             paths["firin"]=pathlib.Path(sys.argv[2]).resolve()
         else:
             subprocess.run(["/bin/bash",bundle/"sutlac-bootstrap.sh",bundle,ROOT/"lexer_bootstrap_adaptive_intern.stc",paths["firin"]],check=True,timeout=65)
+        if len(sys.argv)==4:
+            paths["parent"]=pathlib.Path(sys.argv[3]).resolve()
         versions={}
         for k in RIVALS:
             versions[k]=subprocess.check_output([k,"--version"],text=True).splitlines()[0]
@@ -43,7 +45,7 @@ def main():
             names=unique[:n]
             data=frame(b" ".join(names)+b" ");want=oracle(names)
             for k in paths:assert run(paths[k],data)==want,(k,n)
-        wins=five=0
+        wins=five=parentwins=0
         cpu=next((l.split(":",1)[1].strip() for l in pathlib.Path("/proc/cpuinfo").read_text().splitlines() if l.startswith("model name")),"unknown")
         for label,names in fixtures.items():
             data=frame(b" ".join(names)+(b" " if names else b""));want=oracle(names)
@@ -58,6 +60,11 @@ def main():
             best=min(RIVALS,key=lambda k:result[k]["median_ns"])
             a=result["firin"]["median_ns"];b=result[best]["median_ns"]
             win=a<b;gate=5*a<=b;wins+=win;five+=gate
+            if "parent" in result:
+                p=result["parent"]["median_ns"];parentwins+=p<b
+                print("INTERN_PAIRED_DIAGNOSTIC",json.dumps({"fixture":label,"cpu":cpu,"parent_ns":p,"candidate_ns":a,"best_ns":b,"parent_ratio":b/p,"candidate_ratio":b/a,"new_lead":win and p>=b,"lost_lead":p<b and not win,"parent_win":p<b,"candidate_win":win,"parent_p95_ns":result["parent"]["p95_ns"],"candidate_p95_ns":result["firin"]["p95_ns"],"parent_p99_ns":result["parent"]["p99_ns"],"candidate_p99_ns":result["firin"]["p99_ns"]},sort_keys=True),flush=True)
             print("INTERN_RIVAL_SCORE",json.dumps({"sha":os.environ.get("EXPECTED","unknown"),"cpu":cpu,"cc":os.environ.get("CC","unknown"),"fixture":label,"names":len(names),"best_rival":best,"firin_ns":a,"best_ns":b,"ratio":b/a,"win":win,"fivefold":gate,"runtime":result,"frozen_acceptance":False},sort_keys=True),flush=True)
+        if "parent" in paths:
+            print("INTERN_PAIRED_SUMMARY",json.dumps({"parent_wins":parentwins,"candidate_wins":wins,"total":len(fixtures),"includes_empty":True}),flush=True)
         print("INTERN_RIVAL_SUMMARY",json.dumps({"wins":wins,"fivefold":five,"total":len(fixtures),"scope":"long-identifier process","frozen_acceptance":False}),flush=True)
 if __name__=="__main__":main()
