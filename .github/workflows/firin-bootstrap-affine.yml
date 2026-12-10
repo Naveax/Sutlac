@@ -38,6 +38,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_geometric_loop.py /tmp/firin-affine /tmp/affine-bundle
           python3 experiments/firin-selfhost-seed/test_fibonacci_loop.py /tmp/firin-affine /tmp/affine-bundle
           python3 experiments/firin-selfhost-seed/test_affine_recurrence.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_xor_series.py /tmp/firin-affine /tmp/affine-bundle
       - name: Sanitized Stage0 and independent native oracle
         shell: bash
         run: |
@@ -49,3 +50,4 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_geometric_loop.py /tmp/firin-affine-san /tmp/affine-bundle-san
           python3 experiments/firin-selfhost-seed/test_fibonacci_loop.py /tmp/firin-affine-san /tmp/affine-bundle-san
           python3 experiments/firin-selfhost-seed/test_affine_recurrence.py /tmp/firin-affine-san /tmp/affine-bundle-san
+          python3 experiments/firin-selfhost-seed/test_xor_series.py /tmp/firin-affine-san /tmp/affine-bundle-san
