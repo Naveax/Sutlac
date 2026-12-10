@@ -1248,3 +1248,38 @@ cases, 115 program cases, exact fallback, idempotence, independent
 array oracle, Stage0/native rewrite agreement and a 31-sample
 diagnostic comparing direct, DSE and forwarding+DSE.
 No default promotion or frozen acceptance without evidence.
+
+Thirty-sixth slice initial gate FAILED: e9a6c95134877f110ae890cf1b40a64a668e007d,
+run 48511501894, both GCC/Clang failed at test_array_dead_store.py:35
+single-pass idempotence assertion during randomized cases. Each
+normal seed passed 270 boundary cases before the failure. Sanitized
+DSE and performance diagnostic NOT_RUN. No acceptance.
+Correction: reverse scan with cached next-surviving original
+instruction index (reuse mapped before relocation) settles overwrite
+chains across already removed pure stores in O(IR) time. Existing
+idempotence and all runtime oracle assertions retained. New explicit
+chains of 3,4,17,64,1024 overwrites separated by unread array stores.
+New exact SHA requires independent CI; do not reuse failed evidence.
+
+## Thirty-seventh slice candidate: basic-block memory facts
+
+rewrite_array_block_facts.stc tracks literal in-bounds stores within
+a straight-line block. A 4096-entry direct-mapped table stores full
+array ID/index key, u64 value and epoch; hash collisions only forget
+facts, never imply equality. Reset epoch on every incoming branch
+target, branch terminator and any unrecognized STORE (including
+dynamic index, local RHS or effectful expression). No epoch wrap
+under the 8191-op bound. Calls cannot access arrays in the current
+grammar; calls and input/output stay in place. A literal in-bounds
+LOAD with exact current fact replaces index+LOAD by value literal.
+Retain original STORE, allocation and errors; only remove proven
+in-bounds read. Remap global branches and body sizes. Verify original
+and every transformed module independently with pinned emitter.
+Compose with corrected DSE to remove now unobserved stores.
+This is local memory propagation, not general CFG Memory SSA.
+Nested loads may expose new literal indices on later passes; no
+general one-pass idempotence claim. Test explicit shrinking nested
+stages, retained idempotence on existing simple fixtures, branch
+joins, loops, collision keys, unknown writes, OOB/short input,
+120 randomized native oracle programs, and 31-sample diagnostics.
+No default promotion; frozen 5x remains unchanged.
