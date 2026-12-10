@@ -1776,3 +1776,30 @@ and capacity fallbacks. 31 randomized samples on 100k trips compare
 original/compact/period for both modes, including order-15 and
 nilpotent cases. No claim of speed over compact before measured.
 No default driver, canonical main, recovery or frozen ledger change.
+
+## Fifty-first slice candidate: stack-free binary assignment
+
+emit_bootstrap_regexpr.stc independently extends accepted GFNI emitter.
+Match verified complete statement LOAD a, LOAD b, ADD/SUB/MUL/XOR,
+STORE c, beginning at zero expression depth. Preserve original IR
+validation, local initialization, mutable destination and branch
+target checks. Interior ops cannot be branch targets under existing
+empty-stack contract. Emit MOV RAX, a; ALU RAX,b; MOV c,RAX using
+existing register homes R13-R15 in main or RBP-relative stack homes
+(including positive parameter displacement) in functions. RAX is
+scratch; RBX feature cache and R12 array base remain untouched.
+No expression PUSH/POP; alias cases safe because both reads precede
+destination write. Fixed 8-byte blocks, 24 bytes instead of 32;
+skip old arithmetic emission and relocate following offsets by 8.
+Keep prior GFNI/CLMUL, LEA, immediate and all other encodings intact
+outside matched statements. No new opcode, syntax, global allocation,
+or full register-only expression claim. Memory-resident locals still
+require memory operations. Source size 15490 bytes within 16KiB.
+test_bootstrap_regexpr.py gates 1792 paired alias/operand cases,
+196 function cases and exact independent instruction bytes, 154
+mixed/random/effect cases, two malformed IR rejects, three legacy
+ELF identities, Stage0/Stage2/Stage3 equality, and four randomized
+100k-trip diagnostics (31 samples each). No measured speedup or
+default promotion before CI. Dedicated new workflow avoids rerunning
+all prior GF2 gates at this SHA; previous period run tracked separately.
+No frozen five-rival acceptance or main/recovery change.
