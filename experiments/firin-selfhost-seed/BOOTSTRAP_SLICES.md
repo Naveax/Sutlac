@@ -2263,3 +2263,9 @@ Preserve prior routes, relocate all branches and private runtime calls.
 Oracle chains of 2..63 operations, aliases, signed bounds, loop
 relocation, exact fallback bytes, full inherited suite, five rivals.
 No default promotion or frozen acceptance.
+
+Initial exact 91c6c1b6: both normal jobs reached fallback source
+parsing after all chain oracle loops; fixture mixed an unrelated function
+and array declaration, rejected by bootstrap parser. No performance
+measurement or sanitizer acceptance. Isolate the necessary declarations
+per fallback fixture and identify any remaining parser rejection explicitly.

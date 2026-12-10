@@ -194,8 +194,11 @@ def main():
                             assert run(base,pack(x,y,x^y))==run(fast,pack(x,y,x^y))==want
                             chaincases+=1
         for expr in ("a+(b*c)","(a+b)%3","a+input64+1","a+4294967296+b","a+arr[0]+b","a+f(b)+1"):
-            raw=f"fn f(x)\nreturn x+1\nend\narray arr[1]\nlet a=input64\nlet b=input64\nset a={expr}\nwrite64 a\nexit 0\n"
-            d=ir(raw);a,b=build(d);assert elf(parent_emitter,d)==b,expr
+            prefix="array arr[1]\n" if "arr[" in expr else ("fn f(x)\nreturn x+1\nend\n" if "f(" in expr else "")
+            raw=prefix+f"let a=input64\nlet b=input64\nset a={expr}\nwrite64 a\nexit 0\n"
+            try:d=ir(raw)
+            except AssertionError as exc:raise AssertionError(("fallback source rejected",expr,raw)) from exc
+            a,b=build(d);assert elf(parent_emitter,d)==b,expr
         # Exercise repeated loop entry/exit with removed ALU slots.
         raw="let a=input64\nlet n=input64\nlet i=0\nwhile i<n\nset a=((a*17)+i)^7\nset i=i+1\nend\nwrite64 a\nexit 0\n"
         build(ir(raw))
