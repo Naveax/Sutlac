@@ -2491,3 +2491,36 @@ head/tail loops, three extra scalar locals. Inherited 9825 four-engine
 cases plus delimiter/lane/length matrix and mixed-alphabet oracle.
 Same-run candidate and S71 parent against all five independent
 references, raw samples and tails. No default or frozen promotion.
+
+Seventy-second slice correctness accepted: 31aa350c9eeb7ea086653410afa26ab76388a8c8, run 48566315526,
+GCC/Clang normal and ASan/UBSan SUCCESS; 11169 cases each; rebuilt
+lexer 5560 B SHA256
+51d7836bc15e66d6cacfeb90c1049bfbb4b2fdde653d9e94be75e19bb1b7e867.
+Paired minimum-rival ratios parent -> candidate:
+Intel Xeon 6975P-C Clang / Intel Xeon Platinum 8370C GCC:
+128 1.84682->1.88003 / 1.74268->1.72136;
+512 1.43447->1.57682 / 1.39888->1.48738;
+1024 1.21457->1.46496 / 1.15156->1.26956;
+2048 0.97736->1.18096 / 0.91811->1.03580;
+repeat 0.98943->1.19370 / 0.90436->1.02659;
+mixed 0.98702->1.19973 / 0.89433->1.07342.
+Excluding empty: 18/24 ->24/24 median leads; six new Intel leads,
+zero fivefold. No AMD evidence for this exact, and some tail
+regressions (8370C collision P99 924193->1428953 ns).
+Lexer grows 720 B. No default promotion or frozen credit.
+
+## Seventy-third candidate: single-predicate identifier class range
+
+Keep exact S70 emitter. Re-encode internal byte classes from
+0/1/2/3/4 (blank/identifier/digit/punctuation/invalid) to
+3/1/2/4/5. EOF sentinel is blank 3. All packed table constants
+are transformed nibble-wise from the previous table; public token
+kinds remain 1/2/3 and terminator 0. An active identifier can
+accept both continuation classes by one t<3 predicate without
+mutating t; inner lookahead needs only 2<kind to stop.
+Use cached edge<i to recognize long identifiers at finalization.
+No new arena or scalar state. Preserve all existing token boundaries,
+invalid-byte prefix, packed word truncation and padding behavior.
+Inherited 11169 cases plus lexical-state byte matrix and explicit
+punctuation/whitespace oracle. Same-run parent and candidate against
+all five native rivals. No default/frozen promotion.
