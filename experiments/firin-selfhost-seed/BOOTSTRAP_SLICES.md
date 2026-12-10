@@ -1987,3 +1987,18 @@ Clang AMD EPYC 9V45 176675/195162,2202778/1630482,
 Small and collision median regressions; GCC collision P99 regression.
 No automatic promotion, new CLI integration, or frozen independent credit.
 See V117_RIVAL_CPU_SNAPSHOT.md for separate historical five-rival data.
+
+## Fifty-ninth candidate: adaptive identifier interning and independent rival gate
+
+At fewer than 32 distinct long identifiers, scan the existing keys; at
+32, populate the hash table once before next lookup, then use exact
+collision-checked probing. Preserve first-seen IDs and existing limits.
+Test threshold edges, capacity and collisions, native self-rebuild and
+legacy byte identity. Keep parent timings diagnostic only.
+New bounded long-identifier-stream reference suite compiles independent
+C17/C++20/Rust implementations using all five rival toolchains. Same
+packed input and token output, 31 randomized measured process launches
+plus five warmups per engine. Report ratio to minimum rival median,
+individual lead and 5x criterion; no frozen credit. This is not a full
+lexer grammar benchmark or a compile-time comparison.
+See PERFORMANCE_ACCEPTANCE.md for the governing rule.
