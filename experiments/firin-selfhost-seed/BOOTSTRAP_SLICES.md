@@ -868,3 +868,57 @@ compare both parents and combined on 490 held-out inputs and four
 same-host performance diagnostics. Neither new path changes the
 pinned recovery bundle or default selection. No full SSA or frozen
 five-rival acceptance claim.
+
+Twenty-seventh slice accepted for correctness: exact
+bcc6ec184088cb1adb69ac04acabfedcafb6e4bb, run 48498184007,
+GCC/Clang SUCCESS normal and sanitized seeds. Each configuration:
+fold 980 paired boundary cases, 360 tree cases, max IR 8190,
+10 source fixtures and 6 malformed rejects; strength_update 490
+three-backend cases. Both Stage2/3 byte-identical:
+fold 27088 B 887261582ea9d4cbba77cd9f2796688a896c955e1bedee172f5e4d798ba73ae2
+strength_update 26048 B f0cfa8728f4ec38b34f695a6da6c9c637651181fd42ee4f66fb732c7d7af480a.
+Normal GCC EPYC 9V74 fold 491761 -> 433362 ns; normal Clang
+EPYC 7763 757782 -> 636764 ns, ELF 536 -> 496 bytes.
+Combined-loop normal GCC strength/main_update/union medians
+510940/388174/379381 ns; normal Clang 789822/584217/558198 ns.
+Other workloads mixed, no global default promotion. No change
+to independent frozen five-rival acceptance.
+
+## Twenty-eighth slice candidates: conservative facts and identity removal
+
+emit_bootstrap_propagate.stc derives from the accepted fold emitter.
+Pre-read each bounded body into existing IR arrays, collect whether
+any branch exists and which local slots are assigned by STORE.
+Reset a 192-word facts table per body (known/value/mutation).
+A declaration or straight-line assignment establishes a constant
+only if its initializer is a verified pure constant expression.
+In bodies with any branch, never establish facts for any slot
+written by STORE anywhere in that body, including unreachable
+stores. Branches cannot target the declaration prefix; consequently
+known immutable initialized locals remain invariant for the body.
+Functions cannot access caller locals or arrays in this grammar;
+parameters never receive speculative facts. Existing verifier
+validates all original operations before publication. Replace known
+LOADs with exact literals and fold their pure arithmetic subtrees,
+including shifts 0..63 on known inputs. No removal of STORE or
+effectful operations; zero divisors remain runtime errors.
+Fact tracking is conservative, not general CFG dataflow or SSA.
+Pre-reading a complete bounded body may change rejection precedence
+for simultaneously malformed and truncated IR; neither can publish
+ELF. Sixteen arrays, 28 main locals, source 13042 bytes, 5422 tokens,
+within current expanded Stage0 and bootstrap capacities.
+Tests cover 1280 shift cases, 188 paired program cases, eight
+rejects, branch/loop mutation, sequential updates, call isolation,
+exact self-rebuild, and an invariant-expression runtime diagnostic.
+
+emit_bootstrap_identity.stc is an independent candidate from accepted
+strength. Remove the already-fused eight-byte operation for
+x+0, x-0, x^0, x*1 and literal shifts by zero. The evaluated LHS
+and its stack result stay intact. Original validation, error order,
+branch-entry contract, and other operations unchanged. No elimination
+of x*0 or x%1 via this identity rule. Tests require exact ELF
+equality with original input-only expression, 264 paired boundary
+and chained cases, ten source fixtures, five malformed rejects,
+self-rebuild and a same-host diagnostic. No general dead-code
+elimination, automatic promotion, or independent frozen acceptance.
+Recovery path unchanged.
