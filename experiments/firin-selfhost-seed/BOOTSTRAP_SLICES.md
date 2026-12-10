@@ -2401,3 +2401,31 @@ build fails solely with the identified feature warning, retry with
 -Wno-error=invalid-feature-combination, log both argv and diagnostics,
 still require native execution against the independent oracle.
 No missing rival, no changed workload, no acceptance for failed build.
+
+Sixty-ninth slice correctness accepted: 004ce9195b1fd91e76d46e8e6bd67bbda8af33d3, run 48564228900,
+GCC/Clang normal and ASan/UBSan SUCCESS; 8568 cases each, rebuilt
+lexer 4760 B SHA256
+2b4ae20fb8c5d8b1d53418e803f174520aea73ef7ceae34d271454fe782df289.
+Paired fastest-rival ratios parent -> candidate AMD EPYC 7763 / Intel Xeon 6975P-C:
+128 1.72729->1.73250 / 1.80981->1.87287;
+512 1.34180->1.47405 / 1.36067->1.44354;
+1024 1.15788->1.19877 / 1.09546->1.12859;
+2048 0.87674->0.97569 / 0.82420->0.89789;
+repeat 0.87577->0.97065 / 0.83037->0.87901;
+mixed 0.87181->0.98265 / 0.83142->0.89065.
+18/24 ->18/24 leads, zero fivefold; no new wins, some tail regressions.
+Both builds succeeded without retry on these hosts. No frozen credit.
+
+## Seventieth candidate: direct scalar masked assignment
+
+Use existing validated powmark recognition for power-of-two constants
+1..2^32. Admit zero-depth LOAD local, marked CONST, marked MOD,
+STORE local. Direct RAX load, AND EAX immediate, store; same-home
+assignment reduces to AND r8d/r9d/r10d immediate (zero extends exactly).
+Keep existing literal and MOD size accounting; eliminate two additional
+8-byte slots only for same-home. Other modulo/traps and all earlier
+routes unchanged. Main-only. All masks, aliases, spill/register,
+zero/nonpower/wide fallbacks, branch relocation, previous native and
+lexer oracle suites; compare exact S69 lexer with same source under
+S67 and S70 emitters on same runner against five independent rivals.
+No default promotion or frozen credit.
