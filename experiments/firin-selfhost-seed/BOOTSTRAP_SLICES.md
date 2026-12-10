@@ -2201,3 +2201,22 @@ All other patterns remain exact prior emission. Relocate main branches
 and runtime calls. Test aliasing, signed immediate bounds, fallback,
 prior native/rebuild checks and independent fastest-rival benchmark.
 No default or frozen acceptance.
+
+Sixty-fourth slice correctness accepted: 61f7e6ddd3c3505a6c07bfdb1c283854961d6233, run 48555364279,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration 5880 direct
+assignment independent cases, savings 0/8/24 bytes, 3737 lexer streams,
+35 home cases, 583 modulo and five branch cases, inherited I/O guards.
+Self-rebuilt emitter 23568 B SHA256
+3e4708f531ffed556b7876cfe9c17ea586b797290c47b9fa367c23899083d23b.
+Fastest-rival ratios Intel Xeon 6975P-C GCC / AMD EPYC 9V74 Clang:
+1 2.16593/2.10545; 8 2.10054/2.13971; 31 1.95892/2.08576;
+32 1.92086/2.08272; 33 1.91491/1.90563; 128 1.66807/1.73706;
+512 1.11539/1.27340; 1024 0.80183/0.95305; 2048 0.58249/0.68168;
+repeat 0.57819/0.68555; collision 1.67811/1.80051;
+mixed 0.59304/0.69692. Excluding empty: 16/24 leads, 0/24 fivefold.
+No additional independent lead or frozen acceptance. Same CPU model
+as previous for each vendor, but different hosted runs; no paired
+causal speedup claim. Emitter grows by 4336 B; no default promotion.
+Next: extend guarded stack-free expression lowering to complete pure
+local arithmetic trees and comparisons, or reduce byte-loop overhead;
+test exact independent rivals before acceptance.
