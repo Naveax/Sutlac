@@ -994,3 +994,44 @@ huge cases (arbitrary u64), five mixed/nested/function programs,
 seven exact fallbacks, three literal-path identities, and three
 same-host runtime diagnostics. No general loop optimizer or frozen
 5x acceptance claimed. Existing recovery components unchanged.
+
+Thirtieth slice accepted: bc98c20f654667f2591459c3ab85127dea521eab,
+run 48501916632 GCC/Clang SUCCESS normal and sanitized Stage0.
+Per configuration: 900 paired bounded inputs, 540 huge inputs,
+five changed programs, seven exact fallbacks, three legacy byte
+identities. Normal GCC Xeon 6975P-C median ns base -> series:
+invariant ADD 2580077 -> 175120; indexed ADD 2623608 -> 178496;
+indexed SUB 2620300 -> 176187. Normal Clang EPYC 9V45:
+1626054 -> 142544, 1606705 -> 142695, 1598683 -> 142614.
+Same-host internal process-wall diagnostic, not independent rival
+acceptance. Series literal and invariant forms accepted; indexed
+function sums remain unsupported due to shift restriction.
+
+## Thirty-first slice candidate: geometric recurrence
+
+rewrite_geometric_loop.stc independently targets exact verified
+unsigned unit-step loops i<n; x=x*C; i=i+1. C is a literal or an
+invariant local/parameter (may equal the bound but not accumulator
+or counter); no extra effects, aliases or interior branch entries.
+Guard zero-trip, compute k=n-i, replace x by x*pow(C,k) modulo
+2^64 and counter by n. A single shared 44-instruction helper is
+inserted as function 0 only when at least one loop is admitted.
+All existing function IDs in CALL are shifted by one and all branch
+targets are relocated from the original global instruction indices.
+The helper starts result=1, base=C, bit=1; for each active bit of
+k, multiply result by base, square base and double bit.
+For bit<2^63, k%(2*bit)>=bit tests the bit without relying on a
+function shift opcode; handle bit63 separately before doubling.
+Stop when k<bit. At most 64 bit iterations, wrapping u64 arithmetic,
+no zero divisor. This is binary exponentiation in Z/(2^64);
+0^0=1, original zero-trip guard remains. The helper must not
+execute when no rewrite is admitted. Global capacity cost is 44+1
+for the first rewrite, +1 for each additional rewrite. If already
+64 functions or insufficient IR capacity, retain original IR.
+Original and rewritten IR independently verified by pinned emitter;
+the rewriter is not a standalone verifier or a default driver.
+Tests compare native self-hosted and Stage0-built rewriters, Python
+pow(c,k,2^64), 936 paired bounded cases, 1008 huge cases, five
+changed programs, nine exact fallbacks, idempotence and three
+same-host one-million-iteration diagnostic workloads. No frozen
+five-rival acceptance or universal speedup until exact evidence.
