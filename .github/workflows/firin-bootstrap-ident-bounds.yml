@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
-      - name: Exact native identifier bounds and paired five-rival gate
+      - name: Exact native identifier bounds and audited five-rival feature discovery
         shell: bash
         run: |
           set -euo pipefail

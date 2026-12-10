@@ -28,7 +28,19 @@ def main():
             else:
                 cpp="++" in k
                 cmd=[k,"-O3","-march=native","-Wall","-Wextra","-Werror","-x","c++" if cpp else "c","-std=c++20" if cpp else "-std=c17",ROOT/"intern_reference.c","-o",paths[k]]
-            subprocess.run(cmd,check=True,timeout=180)
+            # Preserve native ISA and strict source diagnostics. On hosts
+            # where Clang's native feature discovery reports the documented
+            # AVX10.1-256 promotion warning as an error, retry only that
+            # diagnostic as a warning. Never skip a rival or reduce its ISA.
+            completed=subprocess.run(cmd,capture_output=True,text=True,timeout=180)
+            print("INTERN_RIVAL_BUILD",json.dumps({"rival":k,"argv":[str(x) for x in cmd],"returncode":completed.returncode,"stdout":completed.stdout,"stderr":completed.stderr}),flush=True)
+            if completed.returncode and k in ("clang","clang++"):
+                errors=[line for line in completed.stderr.splitlines() if "error:" in line]
+                if errors and all("invalid feature combination" in line and "avx10.1-256" in line and "avx10.1-512" in line and "-Winvalid-feature-combination" in line for line in errors):
+                    cmd=[cmd[0],"-Wno-error=invalid-feature-combination",*cmd[1:]]
+                    completed=subprocess.run(cmd,capture_output=True,text=True,timeout=180)
+                    print("INTERN_RIVAL_BUILD_RETRY",json.dumps({"rival":k,"argv":[str(x) for x in cmd],"returncode":completed.returncode,"stdout":completed.stdout,"stderr":completed.stderr}),flush=True)
+            completed.check_returncode()
         print("INTERN_RIVAL_VERSIONS",json.dumps(versions),flush=True)
         unique=[longname(i) for i in range(2049)]
         fixtures={str(n):unique[:n] for n in (0,1,8,31,32,33,128,512,1024,2048)}

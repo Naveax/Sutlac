@@ -2389,3 +2389,15 @@ rebuild, previous complete lexer suite plus explicit all start lanes,
 lengths, suffixes and near-64KiB boundaries. Same-run randomized five
 independent rivals, raw samples and tails. No frozen credit or default
 promotion without independent evidence.
+
+Initial exact d2a46399d89b825760e194b289f1d9b6ed0ce4e9, run 48563784363: GCC normal and sanitized
+SUCCESS, Intel Xeon 6975P-C paired 9/12 -> 9/12 leads, zero fivefold;
+Clang normal correctness 8568 cases and exact 4760 B rebuild PASS,
+but benchmark's Clang -march=native failed with AVX10.1-256 promotion
+to AVX10.1-512 under -Werror. Sanitizer step skipped in that job.
+No two-host acceptance. Correct only the exact diagnostic: retain
+native ISA, -O3, -Wall, -Wextra and -Werror; if the initial Clang/Clang++
+build fails solely with the identified feature warning, retry with
+-Wno-error=invalid-feature-combination, log both argv and diagnostics,
+still require native execution against the independent oracle.
+No missing rival, no changed workload, no acceptance for failed build.
