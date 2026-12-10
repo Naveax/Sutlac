@@ -1,6 +1,7 @@
 array head[2048]
 array tail[2048]
 array slots[4096]
+array cls[128]
 let n=input64
 let i=0
 let c=0
@@ -21,6 +22,43 @@ let cl=0
 if 65536<n
 set err=65
 else
+set h=0
+while h<128
+if h%16==0
+if h<64
+if h<32
+if h<16
+set cl=4901115980090197060
+else
+set cl=4919131752989213764
+end
+else
+if h<48
+set cl=4914327913671967792
+else
+set cl=4914346531783582242
+end
+end
+else
+if h<96
+if h<80
+set cl=1229782938247303444
+else
+set cl=1383784934880121105
+end
+else
+if h<112
+set cl=1229782938247303444
+else
+set cl=4919128234552004881
+end
+end
+end
+end
+set cls[h]=cl%16
+set cl=shr64(cl,4)
+set h=h+1
+end
 while i<n+1
 if i<n
 if i%8==0
@@ -33,36 +71,7 @@ set c=256
 end
 set t=4
 if c<128
-if c<64
-if c<32
-if c<16
-set cl=4901115980090197060
-else
-set cl=4919131752989213764
-end
-else
-if c<48
-set cl=4914327913671967792
-else
-set cl=4914346531783582242
-end
-end
-else
-if c<96
-if c<80
-set cl=1229782938247303444
-else
-set cl=1383784934880121105
-end
-else
-if c<112
-set cl=1229782938247303444
-else
-set cl=4919128234552004881
-end
-end
-end
-set t=shr64(cl,(c%16)*4)%16
+set t=cls[c]
 end
 if c==256
 set t=0

@@ -2141,3 +2141,10 @@ constants, exact original classes, sentinel 256 unchanged. Same long-id
 intern algorithm, framing and bounded stream contract. Full native oracle,
 branch relocation, byte lanes and contexts, self-rebuild, all prior private
 I/O checks and five-rival process benchmark. No frozen credit or promotion.
+
+First exact b87a146a: Clang normal passed native rebuild, 41 I/O cases,
+583 modulo and five branch cases; parser rejected dynamic shift in lexer.
+Correction: expand packed 64-bit nibble constants into a 128-entry u64
+classification table once using immediate shifts; direct lookup per ASCII
+byte. Additional 1024 bytes arena. No grammar extension or acceptance
+credit from the failed initial run; new exact workflow required.
