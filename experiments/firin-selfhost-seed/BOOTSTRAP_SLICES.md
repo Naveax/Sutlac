@@ -1576,3 +1576,45 @@ nine legacy identities, short-input behavior and diagnostics
 1k/10k with 31 randomized samples. Report hardware feature
 availability separately from fallback success. No default
 promotion or frozen 5x acceptance.
+
+Forty-fourth slice accepted: c0eb6cff241560386f201e254373111c94bc3298,
+run 48529117912 GCC/Clang SUCCESS normal/sanitized Stage0.
+Each config 7900 three-path cases, 100 mixed cases, 4 rejects,
+9 legacy identities. Self-rebuild 33808 B SHA256
+6bccba0babb8a544f1a901ef71424076e99ba7f1c037c2135804ab6614c0497a.
+GCC Xeon 6975P-C host exposed GFNI: 10k normal median ns
+scalar/forced/auto 841675/840556/200455 (4.20x vs scalar).
+Clang EPYC 7763 host lacked GFNI: 1001979/1005536/1002310,
+real unsupported-feature fallback passed. ELF auto 776/scalar 688 B.
+Internal process-wall diagnostic; no frozen acceptance.
+
+## Forty-fifth and forty-sixth slice candidates: GFNI source and composition
+
+parse_bootstrap_gfni.stc extends accepted CLMUL parser with
+gfni8(x,m) and gfnis8(x,m), opcode 30 modes 0/1. Reserve these
+two identifiers only in this experimental grammar; exact binary
+arity and nested call markers 326/327. Pinned default unchanged.
+test_bootstrap_gfni_source.py gates 7900 paired cases, seven
+mixed programs, 26 rejects, nine parent IR identities, exact
+source IR, self-rebuild and native CLMUL/GFNI composition.
+
+rewrite_gfni_compose.stc matches contiguous literal matrix
+and op30 pairs of the same mode. A followed by B becomes B*A
+in GF(2); compute each packed output row as XOR of rows of A
+selected by the corresponding B row. Eight rows by eight bits
+with explicit u64 rotations; no hardware dependency in rewriter.
+Keep first input expression and mode; collapse entire eligible
+chain in one pass, remove two IR ops per additional matrix.
+No removal of input reads, traps or calls producing x.
+Exclude incoming branch entries at every interior instruction;
+do not merge runtime matrices or different modes. Relocate
+body counts and global branch targets. Original and rewritten
+IR independently verified by GFNI emitter; no default promotion.
+Local JS equivalent formula vs independent parity oracle:
+8192 full-u64 cases PASS; this is not a native rewriter test.
+test_gfni_compose.py gates 3072 paired cases across 128 chains
+per mode, independent basis-vector composition oracle, four
+changed and four exact fallback programs, native/Stage0 equality,
+idempotence, short input and effect ordering. Diagnostics 10k
+trips, 31 randomized samples per path. No general matrix
+recurrence, independent frozen acceptance or recovery change.
