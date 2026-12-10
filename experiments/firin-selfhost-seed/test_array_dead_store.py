@@ -88,6 +88,18 @@ def main():
         # Unreachable read is still conservatively counted.
         raw=framed([4],[],[(1,3),(1,7),(23,0),(16,7),(1,3),(22,0),(9,0),(1,0),(10,0)])
         d,f,fd,_=check(raw,[],(0,b""));assert d==raw
+        # Regression: deleting an unread-array store can expose another
+        # overwrite. A reverse pass must settle the full chain at once.
+        for count in (3,4,17,64,1024):
+            ops=[]
+            for j in range(count):
+                ops.extend([(1,0),(1,j),(23,0),(1,0),(1,j),(23,1)])
+            ops.extend([(1,0),(22,0),(9,0),(1,0),(10,0)])
+            raw=framed([1,1],[],ops)
+            d,f,fd,_=check(raw,[],(0,pack(count-1)))
+            assert d==framed([1,1],[],[(1,0),(1,count-1),(23,0),
+                                      (1,0),(22,0),(9,0),(1,0),(10,0)])
+        print("ARRAY_DSE_FIXED_POINT",5,"chain regression cases PASS",flush=True)
         for _ in range(100):
             state=[[0]*8,[0]*9];lines=["array a[8]","array b[9]"];output=[]
             for j in range(20):
