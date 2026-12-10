@@ -1972,3 +1972,18 @@ lexer/CLI unchanged. Test exact legacy and independent symbol streams,
 capacity, deliberate bucket-0/4095 collisions, byte lanes, native source,
 Stage0/rebuild equality and randomized 31-sample wall-time diagnostics.
 No new language syntax or frozen independent credit.
+
+Fifty-eighth slice accepted: 2bf01d4e7d68ec76a126ccb751b4c3c996624742,
+run 48547341388, GCC/Clang normal and ASan/UBSan SUCCESS.
+Each configuration: 143 symbol streams, 2048 byte lanes, 64 native cases,
+exact collision/capacity oracle, malformed frame and legacy checks.
+Rebuilt lexer 5128 B, SHA256
+414da09b4596d43dffb3fb66f9a64a12e309be3b8fb219e9a3f48c3b6b52456f.
+Normal median ns linear/hash, fixtures small/512/2048/repeat/collision:
+GCC AMD EPYC 7763 325336/350834,3204932/2189009,
+21099503/7709785,14745113/7697402,682051/696027.
+Clang AMD EPYC 9V45 176675/195162,2202778/1630482,
+12680278/5814627,9540446/5636580,430625/437985.
+Small and collision median regressions; GCC collision P99 regression.
+No automatic promotion, new CLI integration, or frozen independent credit.
+See V117_RIVAL_CPU_SNAPSHOT.md for separate historical five-rival data.
