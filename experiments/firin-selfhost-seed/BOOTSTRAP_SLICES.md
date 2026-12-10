@@ -1113,3 +1113,56 @@ rather than emitted right-to-left affine composition. Diagnostic
 1m iterations with 31 randomized process-wall samples each.
 No generalized multi-state recognition, array elimination, or
 independent frozen 5x acceptance claimed.
+
+Thirty-third slice accepted: 9e5ad7c3f22f8e78be64792cd7bb84749a7aab51,
+run 48509155611 GCC/Clang SUCCESS normal and sanitized Stage0.
+Per configuration: 4884 paired bounded, 2664 huge cases, four
+changed programs, eleven exact fallbacks. Normal GCC EPYC 9V45
+base -> affine ns: C=3,D=17 2069550 -> 163053; C=D=MAX
+2073847 -> 166828; C=0,D=7 1993146 -> 152948.
+Normal Clang EPYC 9V74: 3033122 -> 244283, 3531213 -> 257964,
+3533136 -> 256391. ELF 728 -> 1232 B. Same-host internal
+diagnostics, not frozen rival acceptance.
+
+## Thirty-fourth slice candidate: branchless indexed XOR series
+
+rewrite_xor_series.stc extends accepted arithmetic series only for
+main-body x=x^i; i=i+1 under existing exact unsigned i<n pattern,
+distinct slots and no interior entry/effects. Let P(t)=XOR of
+[0,t). For t mod 4 = 0,1,2,3 respectively P(t)=0,t-1,1,t.
+Equivalent branchless expression:
+P(t)=((t XOR 1)*(t mod 2)) XOR ((t SHR 1) mod 2).
+Then x'=x XOR P(n) XOR P(i), i'=n when i<n. No n+1 overflow;
+all u64 boundaries exact, zero-trip unchanged. Existing strength
+emitter can lower mod 2 to mask and constant arithmetic without
+DIV. Original and rewritten IR must independently verify.
+34 replacement ops versus 13 original, +21 capacity budget.
+Functions retain existing fallback (shift limitation); previous
+literal/invariant/arithmetic-series rewrites remain identical.
+Local independent iterative prefix check 65536 values PASS;
+not native CI acceptance. test_xor_series.py compares original,
+rewritten pinned and strength-emitted binaries on bounded and
+arbitrary-u64 cases, independent mod-4 oracle, exact fallback,
+legacy IR identity, and raw 31-sample diagnostics at 1k/1m trips.
+
+## Microarchitecture research admission policy
+
+Prioritize exact algorithmic elimination, verified native register-only
+recurrences, array producer-consumer fusion, reciprocal arithmetic,
+LEA forms, bounded superoptimization, GFNI/PCLMUL with exact feature
+checks and portable fallbacks. Model latency/throughput and dependency
+chains independently from instruction counts. SIMD/SWAR only for
+matching lane widths and proven cross-lane carry semantics. CPUID
+and OS extended-state checks required before optional vector ISA.
+Macro-fusion/alignment/prefetch must be same-host A/B measured; no
+unconditional 64-byte alignment or universal port claims. VM aliasing
+is appropriate only for proven ring/view semantics; page mapping,
+TLB and pointer work have nonzero costs. JIT only as explicit
+separate experiment with RW->RX publication, no RWX, safe code lifetime,
+synchronization and setup costs included. Do not substitute approximate
+floating-point Binet for exact wrapping u64. Pisano period for 2^64
+is 3*2^63, not a small LUT. GFNI byte matrix, carryless multiplication
+and AES operations do not implement arbitrary integer matrix multiply.
+No benchmark-specific precomputed answer tables, no timing-boundary
+changes. No default or recovery modifications. GPU/OCAK remains
+outside this CPU slice. Frozen ledger remains 292/2700.
