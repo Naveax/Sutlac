@@ -1803,3 +1803,28 @@ ELF identities, Stage0/Stage2/Stage3 equality, and four randomized
 default promotion before CI. Dedicated new workflow avoids rerunning
 all prior GF2 gates at this SHA; previous period run tracked separately.
 No frozen five-rival acceptance or main/recovery change.
+
+Fifty-first slice accepted: 3c3187ef7aadd1c51ec38004c54467d45dac906e, run 48541410688,
+GCC/Clang normal and sanitized Stage0 SUCCESS. Per configuration:
+1792 alias pairs, 196 function cases, 154 programs, 2 rejects.
+Self-rebuild 36560 B SHA256 1e03c82a96418ce6437ead3f6a9fa27fa22f1883b377e3dee8e187ac180a23ef.
+Normal 100k median ns old/new (ADD/SUB/MUL/XOR):
+GCC Xeon 6975P-C 497617/443879,493962/444852,470515/444520,492626/444353;
+Clang EPYC 9V45 379081/329677,386873/331630,378100/335546,407394/349797.
+ELF 552/544 B. No frozen credit.
+
+## Fifty-second isolated candidate: left-fold register chains
+
+Generalize stack-free binary assignment to complete zero-depth
+LOAD a (LOAD b ALU)+ STORE c statements. Walk backwards from
+verified STORE, match only LOAD and op2..5, and require zero-depth
+boundary at the first load. No partial fusion or reordered reads.
+RAX accumulator, existing homes; RBX/R12 and ABI untouched.
+Exactly 8 bytes eliminated per ALU (one per chain already eliminated
+in the parent for length 1). Interior targets prohibited by original
+empty-stack verifier; adjust cumulative size and STORE offset once.
+Other source and emitter paths unchanged. Independent native oracle,
+function opcode bytes, long random chains, loop/feature/array coexistence,
+legacy fallback and invalid targets; randomized process-wall diagnostics.
+Separate branch avoids concurrent automation writes. Hosted gate pending.
+No default promotion, full register allocation or frozen 5x credit.
