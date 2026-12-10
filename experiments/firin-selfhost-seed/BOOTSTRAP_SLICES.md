@@ -1495,3 +1495,39 @@ assembly bytes, source emitter self-rebuild, 128 function and
 cases. 31 randomized samples for 1k/100k trips comparing
 separate and paired auto/scalar. No default promotion or
 independent frozen 5x acceptance.
+
+Forty-second slice initial gate FAILED: exact
+440fd2131ac48d6e06cb76697ea213de0de8da5d, run 48517680852,
+both GCC/Clang normal Stage0. Pair emitter self-rebuild passed
+31400 B SHA256 e86154119e80686be4e5b305ddb9d216e18842d1c9f55b34a1aa1b0c266443b5.
+Failure in test_bootstrap_clmul_pair.py exact size assertion
+before runtime boundary cases. Original auto blocks 72+80
+plus two eliminated local loads 16 minus pair block 88 = 80
+bytes saved; scalar 48+48+16-48 = 64. Correct incorrect
+88/72 expected values to 80/64, retain exact byte assertions
+and every runtime oracle. Full pair acceptance NOT_RUN at failed
+SHA. No change to pair emitter or rewriter for this correction.
+
+## Forty-third slice candidate: opt-in GF2 source intrinsics
+
+parse_bootstrap_clmul.stc derives independently from pinned
+bootstrap parser. Four reserved identifiers clmullo(a,b),
+clmulhi(a,b), clmulslo(a,b), clmulshi(a,b) map respectively
+to op27/28 mode0 and op27/28 mode1. Exactly two expressions
+required; reject empty, missing/extra operands and reserved
+name collisions in functions, params, locals or arrays.
+Reuse nested call-expression stack markers 322..325, separate
+from function IDs 256..319, shifts 320..321 and array markers
+512+. Supports main and function bodies. No new lexer token,
+tuple ABI, implicit reordering or unchecked hardware path.
+Opt-in grammar intentionally reserves four formerly usable
+identifiers; pinned original parser and driver unchanged.
+Existing shift, function and array paths retained. Source-to-IR
+gate verifies exact opcode streams and independently verifies
+unfused then fused IR. Stage0/native parser outputs agree;
+self-rebuild from own source using pinned emitter. 6208 paired
+operand cases, seven mixed source programs, 52 malformed source
+rejections, five legacy IR identity fixtures. Explicit
+short-input and modulo-by-zero ordering. Existing pair correction
+and source gate both require exact fresh CI. No independent
+frozen 5x credit, no default driver promotion.
