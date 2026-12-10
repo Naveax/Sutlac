@@ -2235,3 +2235,31 @@ wide constant, call, array and trap fallbacks unchanged. Exact previous
 test suite plus independent unsigned comparison oracle, all immediate
 bounds, aliases, branch offsets and five-rival process benchmark.
 No general I/O/default promotion or frozen acceptance.
+
+Sixty-fifth slice correctness accepted: 44436da294e94ed320d1b730038670019cf58790, run 48556333599,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration 5292
+unsigned comparison oracle cases, 5880 direct ALU cases, 3737 lexer
+streams and inherited guards. Emitter 25288 B SHA256
+1fc8cd239d1d60f432309bc83847f1964129aede217ba1fec266d79b6701ccd4.
+Fastest-rival ratios AMD EPYC 9V74 GCC / Intel Xeon 6975P-C Clang:
+1 2.10117/2.12060; 8 2.10061/2.15797; 31 2.07727/1.98619;
+32 2.10159/2.08406; 33 1.90857/1.88425; 128 1.80280/1.74059;
+512 1.49622/1.26339; 1024 1.21233/0.96326; 2048 0.93789/0.69490;
+repeat 0.94013/0.69030; collision 1.82527/1.72698;
+mixed 0.92807/0.70427. Excluding empty 17/24 leads, 0/24 fivefold.
+Separate hosted runs; no causal paired speedup or frozen credit.
+
+## Sixty-sixth candidate: guarded left-fold ALU chains with private I/O
+
+After existing validated assignment/comparison fusion, match main
+zero-depth pure scalar left folds with at least two ADD/SUB/MUL/XOR
+operations and final local STORE. Each operand is initialized local
+or sign-extended imm32. Reuse existing native RAX load, direct ALU
+and store emission markers; each eliminated ALU slot saves 8 bytes.
+No regrouping or operand reordering, no interior branch entry,
+nontrapping modulo-2^64 arithmetic only. Reject nonleft folds, wide
+immediates, calls, arrays and dynamic I/O from this optimization.
+Preserve prior routes, relocate all branches and private runtime calls.
+Oracle chains of 2..63 operations, aliases, signed bounds, loop
+relocation, exact fallback bytes, full inherited suite, five rivals.
+No default promotion or frozen acceptance.
