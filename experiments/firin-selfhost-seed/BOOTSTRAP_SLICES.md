@@ -2080,3 +2080,19 @@ speedup claim from cross-run absolute times. No AMD measurement.
 No general I/O or default promotion, no frozen ledger change.
 Blocking private record contract only. Next: bounded bulk input/output
 with exact error-prefix semantics, not general syscall reordering.
+
+## Sixty-first candidate: bounded private-stream native buffered I/O
+
+Separate emitter keeps original validation and fixed instruction sizes;
+append audited relocation-free 192-byte x86-64 runtime, reserve 8192
+additional arena bytes (two 4096-byte buffers), initialize r13/r14/r15/rbx.
+Input helper retains incomplete word bytes and retries EINTR, output helper
+flushes on full buffer, normal exit and read/mod/array failure, retries
+positive short writes/EINTR; errors report exit 74. Main/branch/function
+layout remains fixed except added mmap/init and appended helper. Existing
+Stage0, module emitter and batch candidate untouched. Private finite
+blocking streams only; read-ahead/flush timing and partial-failure semantics
+are not general interactive/nonblocking I/O equivalence. Test exact byte
+assembly, native rebuild, boundaries, fragmented pipe, truncation/error
+prefix, /dev/full, and actual adaptive lexer with five independent rivals.
+No frozen credit, no default promotion.
