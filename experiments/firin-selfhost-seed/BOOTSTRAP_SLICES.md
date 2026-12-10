@@ -1660,3 +1660,42 @@ gate plus 31 randomized samples at 100/100000 trips, both
 hardware-auto and scalar modes. No benchmark results claimed
 before exact CI. Runtime matrix powers/general recurrence
 and independent frozen five-rival acceptance remain open.
+
+Forty-seventh slice accepted: 9876139fd8ee6f17e2a634298e2190fd9f553101,
+run 48533775786, GCC/Clang SUCCESS normal/sanitized Stage0.
+Each configuration 800 bounded pairs, 560 huge cases, four changed,
+five exact fallbacks, one capacity case. Normal 100k median ns
+base/power: GCC Xeon 6975P-C auto 560382/165406, scalar
+7018951/188700; Clang EPYC 9V74 auto 501701/218307,
+scalar 6462300/245527. ELF auto 752/15480 B and scalar
+664/13376 B. Code-size regression significant. No default
+promotion or frozen independent acceptance.
+
+## Forty-eighth slice candidate: compact repeated-square matrix stages
+
+rewrite_gfni_power_compact.stc preserves exact admitted loop pattern,
+zero-trip guard, counter restoration, full u64 count, modes and
+branch exclusion of accepted power pass. At compilation, collect
+M^(2^j) until the first exact repeated full 64-bit packed matrix
+or 64 distinct powers. Squaring is deterministic: a repeated power
+implies the subsequent sequence repeats with the same period.
+Emit only distinct stages, each retaining its bit test, guarded
+matrix application, remaining-count shift and early zero exit.
+If a cycle was found, append a backward branch to its first stage;
+otherwise all 64 stages suffice. Runtime still visits at most
+64 stages and performs popcount(k) matrix transforms. No truncated
+period assumption, no hash collision, no exponent-specific answer
+table. Rewriter uses bounded pooled powers, per-loop bases/stages/
+cycle metadata and exact expansion accounting 17*s-3+(has_cycle).
+For identity s=1, expansion is 15 rather than 1085 IR ops.
+No new source syntax or runtime allocation. Original and transformed
+IR must independently verify. No change to previous unrolled pass.
+Test independent column-vector repeat detection, exact output length,
+800 bounded three-way pairs, 560 huge pairs against unrolled/compact,
+short-input and control-flow fixtures, all eight identity expansions
+fit, full 8191-op module retains original, Stage0/native rewriter
+equality and idempotence. Diagnostics compare original/unrolled/
+compact on 100 and 100000 trips, both modes, 31 randomized samples.
+Not a profitability decision; measure code-size and runtime before
+promotion. Runtime-matrix power, general matrix recurrence and
+independent frozen acceptance remain open.
