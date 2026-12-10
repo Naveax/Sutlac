@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
-      - name: Exact native ALU chain and isolated fallback five-rival lowering
+      - name: Exact native ALU chain and independent fallback five-rival lowering
         shell: bash
         run: |
           set -euo pipefail

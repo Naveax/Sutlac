@@ -195,10 +195,14 @@ def main():
                             chaincases+=1
         for expr in ("a+(b*c)","(a+b)%3","a+input64+1","a+4294967296+b","a+arr[0]+b","a+f(b)+1"):
             prefix="array arr[1]\n" if "arr[" in expr else ("fn f(x)\nreturn x+1\nend\n" if "f(" in expr else "")
-            raw=prefix+f"let a=input64\nlet b=input64\nset a={expr}\nwrite64 a\nexit 0\n"
+            raw=prefix+f"let a=input64\nlet b=input64\nlet c=input64\nset a={expr}\nwrite64 a\nexit 0\n"
             try:d=ir(raw)
             except AssertionError as exc:raise AssertionError(("fallback source rejected",expr,raw)) from exc
             a,b=build(d);assert elf(parent_emitter,d)==b,expr
+            for x,y,z in [(0,0,0),(MAX,MAX,MAX),(1<<63,1,3),(17,29,31)]:
+                want={"a+(b*c)":x+y*z,"(a+b)%3":((x+y)&MAX)%3,"a+input64+1":x+z+1,"a+4294967296+b":x+4294967296+y,"a+arr[0]+b":x+y,"a+f(b)+1":x+y+2}[expr]&MAX
+                payload=pack(x,y,z,*([z] if "input64" in expr else []))
+                assert run(base,payload)==run(fast,payload)==(0,pack(want)),(expr,x,y,z)
         # Exercise repeated loop entry/exit with removed ALU slots.
         raw="let a=input64\nlet n=input64\nlet i=0\nwhile i<n\nset a=((a*17)+i)^7\nset i=i+1\nend\nwrite64 a\nexit 0\n"
         build(ir(raw))

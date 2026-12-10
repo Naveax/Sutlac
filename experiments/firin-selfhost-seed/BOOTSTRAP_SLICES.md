@@ -2269,3 +2269,9 @@ parsing after all chain oracle loops; fixture mixed an unrelated function
 and array declaration, rejected by bootstrap parser. No performance
 measurement or sanitizer acceptance. Isolate the necessary declarations
 per fallback fixture and identify any remaining parser rejection explicitly.
+
+Second exact 8bac9c6c failed at the first fallback fixture `a+(b*c)`:
+actual log establishes undeclared `c`, not a declaration ordering issue.
+Define c in all fixtures; retain byte-identical fallback assertion and
+add 24 independent native fallback outputs including unsigned wrap.
+No acceptance from failed runs 48556955129 or 48557239649.
