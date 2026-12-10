@@ -1166,3 +1166,48 @@ and AES operations do not implement arbitrary integer matrix multiply.
 No benchmark-specific precomputed answer tables, no timing-boundary
 changes. No default or recovery modifications. GPU/OCAK remains
 outside this CPU slice. Frozen ledger remains 292/2700.
+
+Thirty-fourth slice accepted: 320b09109fd65fd9bb7259143ea9fc176a33ff77,
+run 48509942451 GCC/Clang SUCCESS normal and sanitized Stage0.
+Each configuration: 1633 three-way bounded, 1325 huge cases,
+three changed programs, six exact fallbacks, six legacy identities.
+Normal GCC Xeon 6975P-C 1m median ns base/rewritten/strength
+2775566/171796/161470; normal Clang 2703188/180414/179611.
+ELF 600/864/720 B. Internal diagnostic only.
+
+## Thirty-fifth slice candidates: direct array access and forwarding
+
+emit_bootstrap_array_direct.stc independently extends accepted
+strength. For validated literal index within declared array length,
+LOAD replaces literal push + 32-byte checked access with eight-byte
+PUSH qword [r12+disp32]. STORE with literal index and a single literal
+or local LOAD value replaces index push and checked store with
+eight-byte POP qword [r12+disp32], retains RHS evaluation. Max
+displacement (16*8192-1)*8=1048568; fits signed disp32.
+No stack-base addressing ambiguity: array base is r12, not rsp.
+Preserve original IR depth and validation, adjust native offsets;
+branch entry at first index literal retains original native address.
+Other indices/expressions and all potentially OOB accesses retain
+original checked instructions, preserving runtime error precedence.
+Array allocation and mmap failure behavior unchanged. Eligible read
+or store saves 32 bytes of encoding. Not a universal latency claim.
+
+rewrite_array_forward.stc independently scans verified module IR
+for adjacent literal index, pure literal/local value, STORE, same
+literal index, same array LOAD. Require in-bounds index and no
+incoming edge to either instruction of the read. Replace read by
+a copy of the pure value producer; remove only LOAD, retain STORE
+and allocation. Local value cannot change between adjacent operations.
+No dynamic indices, alias speculation, forwarding across writes or
+calls, or elimination of observable errors. Global branch targets
+and body lengths remapped. Original and transformed IR must both
+pass pinned verifier. Not general memory SSA, dead store elimination,
+or full array materialization removal.
+
+test_array_direct_forward.py validates exact instruction bytes,
+all array sizes up to 8192 and 16-array displacement, OOB/short
+input ordering, distinct arrays, branch entry, 80 independent
+random array programs, six malformed cases, exact Stage0/native
+rewriter agreement and direct emitter self-rebuild. Three-way
+strength/direct/forward runtime diagnostic on 100000 iterations,
+31 randomized samples. No default promotion or frozen 5x claim.
