@@ -1035,3 +1035,42 @@ pow(c,k,2^64), 936 paired bounded cases, 1008 huge cases, five
 changed programs, nine exact fallbacks, idempotence and three
 same-host one-million-iteration diagnostic workloads. No frozen
 five-rival acceptance or universal speedup until exact evidence.
+
+Thirty-first slice accepted: a97fde8d629b4d137f835ec1ad50ee0790c6e1d3,
+run 48503506585 GCC/Clang SUCCESS normal and sanitized Stage0.
+Per configuration: 936 paired bounded inputs, 1008 huge exponent
+cases, five changed programs, nine exact fallbacks, idempotence.
+Normal GCC/EPYC 7763 median ns base -> geometric:
+C=3 3421485 -> 288158; C=UINT64_MAX 3432726 -> 288869;
+C=0 3439780 -> 292005. Normal Clang/Xeon 6975P-C:
+2492846 -> 161347; 2683902 -> 162023; 2749717 -> 161348.
+ELF 656 -> 1080 B. Same-host process-wall internal diagnostic,
+not independent five-rival acceptance.
+
+## Thirty-second slice candidate: guarded Fibonacci recurrence
+
+rewrite_fibonacci_loop.stc independently admits precisely the
+verified 17-op loop i<n; t=a+b; a=b; b=t; i=i+1 with five
+distinct initialized slots (including bound), mutable a,b,t,i,
+unit counter and no interior branch entry. Preserve zero-trip
+behavior including old t. For k=n-i>0, exponentiate the symmetric
+matrix [[0,1],[1,1]] modulo 2^64 and apply it to the original
+vector [a,b]. The 112-op helper takes k,a,b,selector; it returns
+the selected component. Starting p=0,q=r=1, matrix squaring
+updates p'=p*p+q*q, q'=q*(p+r), r'=q*q+r*r from old values.
+Selected powers update the vector with a temporary. Bit testing
+and high-bit handling follow the accepted geometric helper;
+at most 64 iterations per call. Compute new a into t first,
+compute new b from original a,b, then assign a=t,t=b,i=n.
+Two helper calls avoid adding a new tuple-return ABI. This is
+O(log k), not a general matrix or recurrence recognizer.
+Insert one helper at function ID 0 only if admitted; shift old
+CALL IDs and remap global branch targets. Expansion 112+9 for
+first loop, +9 thereafter; exact fallback at function/IR limits.
+Original and transformed IR must independently pass pinned emitter.
+No default driver changes. Tests compare native self-hosted and
+Stage0 rewriter bytes, independent Python fast doubling, 840 paired
+bounded cases, 896 huge cases, four mixed programs, eleven exact
+fallbacks, short input and idempotence. 31 randomized paired
+samples for 1k and 1m iteration diagnostics. Small-loop overhead
+may outweigh benefit; no universal speedup or frozen acceptance.
