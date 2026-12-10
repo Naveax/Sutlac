@@ -1828,3 +1828,21 @@ function opcode bytes, long random chains, loop/feature/array coexistence,
 legacy fallback and invalid targets; randomized process-wall diagnostics.
 Separate branch avoids concurrent automation writes. Hosted gate pending.
 No default promotion, full register allocation or frozen 5x credit.
+
+Fifty-second slice accepted: 56e42870c7103c44de0f993ee7901222d6e9dd60, run 48543030783,
+jobs 149139799181 and 149139799546, GCC/Clang normal and
+ASan/UBSan Stage0 SUCCESS. Each configuration: 7168 alias,
+49 function, 128 random chains, 147 mixed ISA/loop,
+4 byte-identical fallbacks, 3 malformed rejects.
+Self-rebuild 36784 B, SHA256
+c36ff116aa04857200fbeb70a42916f04d103eb684c5b8adf1836c1fb340e127.
+Normal process-wall 100k median ns parent/candidate width 2/4/8/16:
+GCC EPYC 9V45: 422428/376721, 502868/404031,
+633362/473534, 909573/623127.
+Clang Xeon 6973P-C: 597834/494741, 953772/557141,
+1365223/634767, 2627126/833335.
+ELF parent/candidate 568/552,600/568,664/600,792/664 B.
+Raw 31 samples, MAD, P95 and P99 in exact job logs.
+Sanitized GCC width 8 has worse tail latency despite improved median.
+This is restricted left-fold fusion; general allocator, complete self-host,
+independent five-rival 5x acceptance remain NOT_RUN. No default promotion.
