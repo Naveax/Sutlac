@@ -2648,3 +2648,34 @@ hash overhead is an explicit tradeoff, not presumed improvement.
 Inherit S76 correctness cases, add early collision and mixed short/long
 oracle. Paired S74 versus S77 on same runner and five independent
 rivals, no change to fixed acceptance ledger or default.
+
+Seventy-seventh slice correctness accepted: 8a3d31042aa8b78c8bdc823278b83aa61878258a, run 48570221225,
+GCC/Clang normal and ASan/UBSan SUCCESS; 14217 cases each, rebuilt
+lexer 4608 B SHA256
+e406c0338da69be46712acf294308c0c6b6dde49d775b8038e98dcc9fcc65b87.
+Paired S74 -> S77 minimum-rival ratios, Intel Xeon 6975P-C GCC / Clang:
+32 2.18296->2.00872 / 2.13482->1.96565;
+512 1.62075->1.64366 / 1.64871->1.65950;
+1024 1.43848->1.41665 / 1.45771->1.45435;
+2048 1.21806->1.20914 / 1.20523->1.20468;
+repeat 1.22565->1.20509 / 1.22516->1.21009;
+collision 1.94375->1.84092 / 1.90070->1.92808;
+mixed 1.26141->1.23225 / 1.26921->1.26675.
+24/24 ->24/24 median leads excluding empty, zero fivefold.
+752 B smaller, but median and tail regressions; no AMD result.
+S77 not promoted; frozen ledger unchanged.
+
+## Seventy-eighth candidate: shared identifier accumulator
+
+Fork S74, preserve exact S70 emitter, adaptive intern table and
+classification. Use v as a common active accumulator in both
+identifier halves; on the first admitted ninth byte only, save
+the completed head in low and reset v, then append to v. The shared
+bounded continuation loop replaces the duplicate head/tail loops.
+At long-token finalization use (low,v) in the existing hash,
+full comparisons and stored (head,tail); at <=8 bytes v remains
+the original inline token, numeric behavior unchanged. No additional
+locals, arrays or reads. Preserve error prefixes, 16-byte identifier
+limit, framing, and exact first-seen IDs. Inherit S77 correctness
+suite plus 577 transition/mixed/state cases. Same-run S74/S78 vs
+all five rivals. No default or frozen credit before evidence.
