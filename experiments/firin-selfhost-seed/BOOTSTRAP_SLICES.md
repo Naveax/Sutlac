@@ -2836,3 +2836,25 @@ programs and existing wide integrated fixed-point rebuilds.
 Seed remains bounded old STC compiler; no C invoked after seed.
 No launcher promotion until new binary pin is validated; S81
 launcher preserved. Capability gate, no independent speed claim.
+
+Eighty-second slice exact 63942b323cc9305ee56d3e50fcd711acb09ae571, run 48642526170:
+GCC/Clang normal and ASan/UBSan SUCCESS. 84 exact rebuilds,
+76 token/stack/IR boundary cases, 376 program cases and 76 explicit
+rejects; token cap 32768, stack 8192, IR 8191. Parser 23896 B SHA256
+d0033545b6c6340328907f4c9453d6e8557f9cc898b011196ba8b6e00fae6639.
+No new rival performance acceptance, no standalone driver, no
+historical C credit. Main and old pinned launcher unchanged.
+
+## Eighty-third candidate: direct STC operator tables
+
+Remove precedence and instruction helper functions from S82 parser.
+Two zero-initialized 256-element arrays, five exact entries each,
+preserve all mappings and the zero default. Explicitly reject
+out-of-range punctuation in operator position; stop precedence
+pop at non-operator markers before indexing. All other opmap
+accesses follow existing pop bounds. Keep checked stack/IR capacity,
+token/source caps, function markers, reserved lookup and emitted IR.
+Integrated native rebuild and inherited capacity suite; exact paired
+IR/error comparisons, independent arithmetic oracle, forged values
+and same-run raw ns/P95/P99 parser timing. Internal diagnostic only,
+no independent five-rival claim or frozen ledger credit.
