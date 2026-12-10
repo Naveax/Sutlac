@@ -1889,3 +1889,23 @@ Test Stage0/native rebuild identity, 128 legacy streams, exact 16KiB and
 frames, overflowed/overlapping token positions, 8192-token cap and
 31-sample unchanged-input lexer diagnostics. No claim of increased IR
 or token capacity, wide-source pinned CLI, full self-host, or 5x acceptance.
+
+Fifty-fourth slice accepted: 7dfbaeaaf17505b8bcf9dc0bc07506d65a45af01, run 48544674306,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration:
+128 legacy streams, 12 boundary positions, 12 native outputs, 13 rejects.
+Wide lexer 4576 B SHA256 d405feee453776fc3002e78bb97501f5f78fc42ec4a5764de62e52f2ece6dd28.
+Wide parser 25984 B SHA256 da5e3715d63fca697dcb35ad136b26ff6c02e639d8606ca54d96ef04a6e280dc.
+Normal 16033-byte lexer median ns old/new GCC 4176261/4188145,
+Clang 3233415/3225401. Raw tail metrics in exact logs; no speed claim.
+
+## Fifty-fifth candidate: pinned 64 KiB Python-free CLI
+
+Separate wide-source driver with the exact accepted lexer and parser hashes,
+unchanged emitter hash, snapshot/exclusive publication and failure guards.
+Raise only source snapshot/length ceiling. Original CLI and pins unchanged.
+Rebuild all three components with the wide driver, verify byte identity,
+remove Stage2, execute Stage3 at 16KiB/64KiB edges and >16KiB native programs,
+rebuild padded regfold source, reject overcapacity, damaged pins and
+occupied output; require exclusive competing-writer behavior and cleanup.
+No Stage0 or Python invoked by the driver, no single-native-executable claim.
+31 samples on unchanged 16033-byte input; frozen independent gate untouched.
