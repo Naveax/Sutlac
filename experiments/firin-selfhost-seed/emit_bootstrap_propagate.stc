@@ -1,0 +1,1043 @@
+array code[8192]
+array args[8192]
+array offsets[8192]
+array meta[195]
+array boundary[8192]
+array arrays[32]
+array score[64]
+array homes[64]
+array fastmod[8192]
+array magic[8192]
+array imm[8192]
+array mulkind[8192]
+array foldmark[8192]
+array foldval[8192]
+array roots[64]
+array facts[192]
+let na=input64
+let nf=0
+let total=0
+let f=0
+let n=0
+let i=0
+let k=0
+let count=0
+let argc=0
+let op=0
+let v=0
+let d=0
+let size=184
+let err=0
+let disp=0
+let target=0
+let nv=0
+let prefix=0
+let cmp=0
+let first=0
+let start=0
+let endpos=0
+let short=0
+let condition=0
+let rank=0
+let best=0
+let bestscore=0
+let q=0
+if 16<na
+set err=65
+end
+set i=0
+while i<na
+if err!=0
+break
+end
+set v=input64
+if v==0
+set err=65
+end
+if 8192<v
+set err=65
+end
+if err==0
+set arrays[i]=v
+set arrays[i+16]=total
+set total=total+v
+end
+set i=i+1
+end
+if err==0
+set nf=input64
+if 64<nf
+set err=65
+end
+end
+while f<nf+1
+if err!=0
+break
+end
+set argc=input64
+set count=input64
+if 16<argc
+set err=65
+end
+if f==nf
+if argc!=0
+set err=65
+end
+end
+if count==0
+set err=65
+end
+if 8191-n<count
+set err=65
+end
+if err!=0
+break
+end
+set meta[f*3]=argc
+set meta[f*3+1]=n
+set meta[f*3+2]=size
+set size=size+16
+if f==nf
+if na!=0
+set size=size+56
+end
+end
+set start=n
+set i=0
+while i<192
+set facts[i]=0
+set i=i+1
+end
+set endpos=0
+set i=start
+while i<start+count
+set op=input64
+set v=input64
+set code[i]=op
+set args[i]=v
+if op==8
+if v<64
+set facts[128+v]=1
+end
+end
+if op==15
+set endpos=1
+end
+if op==16
+set endpos=1
+end
+set i=i+1
+end
+set first=n
+set nv=argc
+set prefix=1
+set cmp=0
+set k=0
+set d=0
+while k<count
+if err!=0
+break
+end
+set op=code[n]
+set v=args[n]
+set offsets[n]=size
+if d==0
+set boundary[n]=1
+end
+if cmp==1
+if op!=15
+set err=65
+break
+end
+end
+if op==24
+if d<2
+set err=65
+end
+if v!=0
+set err=65
+end
+set d=d-1
+set short=0
+if err==0
+if start<n
+if code[n-1]==1
+set q=args[n-1]
+if q!=0
+if q<2147483649
+set best=1
+while best<q
+set best=best*2
+end
+if best==q
+set fastmod[n-1]=q
+set fastmod[n]=q
+set short=1
+if q<2147483648
+set size=size-8
+else
+set size=size-24
+end
+set offsets[n]=size
+else
+if q<2147483648
+set best=0
+set bestscore=1
+set rank=0
+while rank<64
+set best=best*2
+set bestscore=bestscore*2
+if bestscore<q
+else
+set bestscore=bestscore-q
+set best=best+1
+end
+set rank=rank+1
+end
+set magic[n]=best
+set fastmod[n-1]=q
+set fastmod[n]=q
+set short=2
+set size=size-8
+set offsets[n]=size
+end
+end
+end
+end
+end
+end
+end
+if short==1
+set size=size+8
+else
+if short==2
+set size=size+48
+else
+set size=size+32
+end
+end
+else
+if op==25
+if f!=nf
+set err=65
+end
+if d==0
+set err=65
+end
+if 63<v
+set err=65
+end
+set size=size+8
+else
+if op==26
+if f!=nf
+set err=65
+end
+if d==0
+set err=65
+end
+if 63<v
+set err=65
+end
+set size=size+8
+else
+if op==22
+if f!=nf
+set err=65
+end
+if na<v+1
+set err=65
+end
+if 15<v
+set err=65
+end
+if d==0
+set err=65
+end
+set size=size+32
+else
+if op==23
+if f!=nf
+set err=65
+end
+if na<v+1
+set err=65
+end
+if 15<v
+set err=65
+end
+if d!=2
+set err=65
+end
+set prefix=0
+set d=0
+set size=size+32
+else
+if op==1
+set d=d+1
+set short=0
+if v<2147483648
+set short=1
+end
+if 18446744071562067967<v
+set short=1
+end
+if short==1
+set size=size+8
+else
+set size=size+24
+end
+else
+if op==6
+if nv<v+1
+set err=65
+end
+if 63<v
+set err=65
+end
+set d=d+1
+set size=size+8
+else
+if op==7
+if prefix!=1
+set err=65
+end
+if v!=nv
+set err=65
+end
+if nv==64
+set err=65
+end
+if d!=1
+set err=65
+end
+if err==0
+set facts[v]=0
+set short=0
+if endpos==0
+set short=1
+end
+if facts[128+v]==0
+set short=1
+end
+if short==1
+if roots[0]!=0
+set facts[v]=1
+set facts[v+64]=foldval[shr64(roots[0],13)]
+end
+end
+end
+set nv=nv+1
+set first=n+1
+set d=0
+set size=size+8
+else
+if op==8
+if v<argc
+set err=65
+end
+if nv<v+1
+set err=65
+end
+if 63<v
+set err=65
+end
+if d!=1
+set err=65
+end
+if err==0
+set facts[v]=0
+set short=0
+if endpos==0
+set short=1
+end
+if facts[128+v]==0
+set short=1
+end
+if short==1
+if roots[0]!=0
+set facts[v]=1
+set facts[v+64]=foldval[shr64(roots[0],13)]
+end
+end
+end
+set prefix=0
+set d=0
+set size=size+8
+else
+if op==11
+if f!=nf
+set err=65
+end
+if v!=0
+set err=65
+end
+set d=d+1
+set size=size+48
+else
+if op==17
+if f<v+1
+set err=65
+end
+if 63<v
+set err=65
+end
+if err==0
+set target=meta[v*3]
+if d<target
+set err=65
+else
+set d=d-target+1
+set size=size+16
+end
+end
+else
+if op==18
+set prefix=0
+if f==nf
+set err=65
+end
+if v!=0
+set err=65
+end
+if d!=1
+set err=65
+end
+if k+1!=count
+set err=65
+end
+set d=0
+set size=size+8
+else
+if op==9
+set prefix=0
+if f!=nf
+set err=65
+end
+if v!=0
+set err=65
+end
+if d!=1
+set err=65
+end
+set d=0
+set size=size+48
+else
+if op==10
+set prefix=0
+if f!=nf
+set err=65
+end
+if v!=0
+set err=65
+end
+if d!=1
+set err=65
+end
+if k+1!=count
+set err=65
+end
+set d=0
+set size=size+8
+else
+if 11<op
+if op<15
+if d!=2
+set err=65
+end
+if v!=0
+set err=65
+end
+set prefix=0
+set d=1
+set cmp=1
+else
+if op==15
+if d!=1
+set err=65
+end
+if cmp!=1
+set err=65
+end
+set cmp=0
+set prefix=0
+set d=0
+set size=size+16
+else
+if op==16
+if d!=0
+set err=65
+end
+set prefix=0
+set size=size+8
+else
+set err=65
+end
+end
+end
+else
+if op<2
+set err=65
+end
+if 5<op
+set err=65
+end
+if v!=0
+set err=65
+end
+if d<2
+set err=65
+else
+set d=d-1
+set size=size+8
+if err==0
+if op==4
+if start<n
+if code[n-1]==1
+set q=args[n-1]
+set short=0
+set best=1
+set rank=0
+while best<q
+if rank==63
+break
+end
+set best=best*2
+set rank=rank+1
+end
+if best==q
+set short=rank+1
+else
+if q<128
+set short=100
+end
+if 18446744073709551487<q
+set short=100
+end
+end
+if short!=0
+set mulkind[n-1]=255
+set mulkind[n]=short
+if q<2147483648
+set size=size-8
+set offsets[n]=offsets[n]-8
+else
+if 18446744071562067967<q
+set size=size-8
+set offsets[n]=offsets[n]-8
+else
+set size=size-24
+set offsets[n]=offsets[n]-24
+end
+end
+end
+end
+end
+end
+if op!=4
+if start<n
+if code[n-1]==1
+set q=args[n-1]
+set short=0
+if q<2147483648
+set short=1
+end
+if 18446744071562067967<q
+set short=1
+end
+if short==1
+set imm[n-1]=1
+set imm[n]=1
+set size=size-8
+set offsets[n]=offsets[n]-8
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
+if 64<d
+set err=65
+end
+if err==0
+if d!=0
+if op==1
+set roots[d-1]=n*8192+n+1
+set foldval[n]=v
+else
+if op==6
+set roots[d-1]=0
+if facts[v]==1
+set q=facts[v+64]
+set foldmark[n]=2
+set foldval[n]=q
+set roots[d-1]=n*8192+n+1
+set size=offsets[n]+24
+if q<2147483648
+set size=offsets[n]+8
+end
+if 18446744071562067967<q
+set size=offsets[n]+8
+end
+end
+else
+if op==25
+set short=1
+else
+set short=0
+if op==26
+set short=1
+end
+end
+if short==1
+if roots[d-1]!=0
+set rank=shr64(roots[d-1],13)
+set best=roots[d-1]%8192-1
+set q=foldval[rank]
+set i=0
+while i<v
+if op==25
+set q=q*2
+else
+set q=shr64(q,1)
+end
+set i=i+1
+end
+set foldmark[rank]=1
+set foldmark[n]=2
+set foldval[n]=q
+set roots[d-1]=n*8192+best+1
+set offsets[n]=offsets[best]
+set size=offsets[best]+24
+if q<2147483648
+set size=offsets[best]+8
+end
+if 18446744071562067967<q
+set size=offsets[best]+8
+end
+end
+else
+set short=0
+if 1<op
+if op<6
+set short=1
+end
+end
+if op==24
+set short=1
+end
+if short==1
+if roots[d-1]==0
+set short=0
+end
+if roots[d]==0
+set short=0
+end
+if short==1
+set rank=shr64(roots[d-1],13)
+set target=shr64(roots[d],13)
+set q=foldval[rank]
+set bestscore=foldval[target]
+if op==24
+if bestscore==0
+set short=0
+end
+end
+if short==1
+set best=roots[d-1]%8192-1
+if op==2
+set q=q+bestscore
+end
+if op==3
+set q=q-bestscore
+end
+if op==4
+set q=q*bestscore
+end
+if op==5
+set q=q^bestscore
+end
+if op==24
+set q=q%bestscore
+end
+set foldmark[rank]=1
+set foldmark[target]=1
+set foldmark[n]=2
+set foldval[n]=q
+set roots[d-1]=n*8192+best+1
+set offsets[n]=offsets[best]
+set size=offsets[best]+24
+if q<2147483648
+set size=offsets[best]+8
+end
+if 18446744071562067967<q
+set size=offsets[best]+8
+end
+end
+end
+end
+if short==0
+set roots[d-1]=0
+end
+end
+end
+end
+end
+end
+set k=k+1
+set n=n+1
+end
+if err!=0
+break
+end
+if f<nf
+if op!=18
+set err=65
+end
+else
+if op!=10
+set err=65
+end
+end
+if d!=0
+set err=65
+end
+if cmp!=0
+set err=65
+end
+set i=start
+while i<n
+if err!=0
+break
+end
+if code[i]==15
+set target=1
+else
+set target=0
+if code[i]==16
+set target=1
+end
+end
+if target==1
+set v=args[i]
+if v<first
+set err=65
+end
+if n<v+1
+set err=65
+end
+if 8190<v
+set err=65
+end
+if err==0
+if boundary[v]!=1
+set err=65
+end
+end
+end
+set i=i+1
+end
+set f=f+1
+end
+if err==0
+set i=meta[nf*3+1]
+while i<n
+set op=code[i]
+set v=args[i]
+if op==6
+set score[v]=score[v]+1
+end
+if op==7
+set score[v]=score[v]+1
+end
+if op==8
+set score[v]=score[v]+1
+end
+set i=i+1
+end
+set rank=1
+while rank<4
+set best=0
+set bestscore=1
+set i=0
+while i<64
+if bestscore<score[i]
+set best=i
+set bestscore=score[i]
+end
+set i=i+1
+end
+if bestscore==1
+break
+end
+set homes[best]=rank
+set score[best]=0
+set rank=rank+1
+end
+write64 282584257676671
+write64 0
+write64 4299030530
+write64 4194480
+write64 64
+write64 0
+write64 15762873573703680
+write64 2
+write64 21474836481
+write64 0
+write64 4194304
+write64 4194304
+write64 size
+write64 size
+write64 4096
+write64 27455186257
+write64 0
+write64 0
+write64 0
+write64 0
+write64 0
+write64 16
+set disp=meta[nf*3+2]-184
+write64 3918565520+disp*4294967296
+set f=0
+set i=0
+while f<nf+1
+set argc=meta[f*3]
+write64 66570244592322645
+write64 10416984888673566722
+if f<nf
+set target=meta[(f+1)*3+1]
+else
+set target=n
+if na!=0
+write64 13762772862337288632
+write64 4097398800384+total*8
+write64 5260204365351371008
+write64 3550525356228198599
+write64 898961279308599241
+write64 20194730067377336
+write64 10431613583607398400
+end
+end
+while i<target
+if foldmark[i]==1
+set i=i+1
+continue
+end
+if foldmark[i]==2
+set v=foldval[i]
+set short=0
+if v<2147483648
+set short=1
+end
+if 18446744071562067967<v
+set short=1
+end
+if short==1
+write64 10416984267782357096+(v%4294967296)*256
+else
+write64 13279022451876991120
+write64 v
+write64 10416984888683040848
+end
+set i=i+1
+continue
+end
+set op=code[i]
+set v=args[i]
+if op==24
+if fastmod[i]==0
+write64 13262104511084255321
+write64 83283710836796
+write64 17435484549990911744
+write64 10416984888683040850
+else
+if magic[i]==0
+write64 606372168+(fastmod[i]-1)*4294967296
+else
+write64 205925454006360+(magic[i]%65536)*281474976710656
+write64 17818773400668078080+(shr64(magic[i],16)%281474976710656)
+write64 3530115299+(fastmod[i]%4294967296)*4294967296
+write64 142443812038984+((0-fastmod[i])%65536)*281474976710656
+write64 1071615836160+(shr64((0-fastmod[i]),16)%65536)+(fastmod[i]%16777216)*1099511627776
+write64 10416915858668341248+(shr64(fastmod[i],24)%256)
+end
+end
+end
+if op==25
+write64 10416913902808942680+v*4294967296
+end
+if op==26
+write64 10416913902943160408+v*4294967296
+end
+if op==22
+write64 8214565720327800920+arrays[v]*16777216
+write64 5530138867438237708
+write64 13042214535870545920
+write64 10416984267782357188+arrays[v+16]*8*256
+end
+if op==23
+write64 1028151385+arrays[v]*4294967296
+write64 13763000462262930546
+write64 9892443618478653516
+write64 10416825938108007564+arrays[v+16]*8*65536
+end
+if op==1
+if mulkind[i]==0
+if fastmod[i]==0
+if imm[i]==0
+set short=0
+if v<2147483648
+set short=1
+end
+if 18446744071562067967<v
+set short=1
+end
+if short==1
+write64 10416984267782357096+(v%4294967296)*256
+else
+write64 13279022451876991120
+write64 v
+write64 10416984888683040848
+end
+end
+end
+end
+end
+if op==2
+if imm[i]==0
+write64 10416984422602590297
+else
+write64 604275016+(args[i-1]%4294967296)*4294967296
+end
+end
+if op==3
+if imm[i]==0
+write64 10416984422605211737
+else
+write64 606896456+(args[i-1]%4294967296)*4294967296
+end
+end
+if op==4
+if mulkind[i]==0
+write64 10399024497218312281
+else
+if mulkind[i]==100
+write64 10416913902266435672+(args[i-1]%256)*4294967296
+else
+write64 10416984268388745544+(mulkind[i]-1)*4294967296
+end
+end
+end
+if op==5
+if imm[i]==0
+write64 10416984422605736025
+else
+write64 607420744+(args[i-1]%4294967296)*4294967296
+end
+end
+if op==6
+set short=0
+if f==nf
+set short=homes[v]
+end
+if short!=0
+write64 10416984888683025473+short*256
+else
+if v<argc
+write64 10416825938108003839+(16+(argc-1-v)*8)*65536
+else
+set disp=(0-(v-argc+1)*8)%4294967296
+write64 10416825938108003839+disp*65536
+end
+end
+end
+if op==7
+set short=0
+if f==nf
+set short=homes[v]
+end
+if short!=0
+write64 10416984888683027521+short*256
+else
+set disp=(0-(v-argc+1)*8)%4294967296
+write64 2240366680+disp*4294967296
+end
+end
+if op==8
+set short=0
+if f==nf
+set short=homes[v]
+end
+if short!=0
+write64 10416984888683027521+short*256
+else
+set disp=(0-(v-argc+1)*8)%4294967296
+write64 2240366680+disp*4294967296
+end
+end
+if op==11
+write64 790423700296
+write64 9892156581519343360
+write64 364510094840871654
+write64 4375260730496680776
+write64 321032028160
+write64 10416984888683005199
+end
+if op==17
+set disp=(meta[v*3+2]-offsets[i]-8)%4294967296
+write64 3901788304+disp*4294967296
+write64 5764607523047113032+meta[v*3]*134217728
+end
+if op==18
+write64 10416984888686397784
+end
+if op==9
+write64 491481697616312
+write64 2457299122126848
+write64 646410891873419264
+write64 13763000462262930548
+write64 9459816579274375242
+write64 10416984888683006148
+end
+if op==10
+write64 364510094844278879
+end
+if op==12
+set condition=131
+end
+if op==13
+set condition=133
+end
+if op==14
+set condition=132
+end
+if op==15
+set disp=(offsets[args[i]]-offsets[i]-11)%4294967296
+write64 17352628918361+condition*281474976710656+(disp%256)*72057594037927936
+write64 10416984888673566720+shr64(disp,8)
+end
+if op==16
+set disp=(offsets[args[i]]-offsets[i]-8)%4294967296
+write64 3918565520+disp*4294967296
+end
+set i=i+1
+end
+set f=f+1
+end
+end
+exit err
