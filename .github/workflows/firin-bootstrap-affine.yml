@@ -52,6 +52,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_bootstrap_gfni_source.py /tmp/firin-affine /tmp/affine-bundle
           python3 experiments/firin-selfhost-seed/test_gfni_compose.py /tmp/firin-affine /tmp/affine-bundle
           python3 experiments/firin-selfhost-seed/test_gfni_power.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_gfni_power_compact.py /tmp/firin-affine /tmp/affine-bundle
       - name: Sanitized Stage0 and independent native oracle
         shell: bash
         run: |
@@ -77,3 +78,4 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_bootstrap_gfni_source.py /tmp/firin-affine-san /tmp/affine-bundle-san
           python3 experiments/firin-selfhost-seed/test_gfni_compose.py /tmp/firin-affine-san /tmp/affine-bundle-san
           python3 experiments/firin-selfhost-seed/test_gfni_power.py /tmp/firin-affine-san /tmp/affine-bundle-san
+          python3 experiments/firin-selfhost-seed/test_gfni_power_compact.py /tmp/firin-affine-san /tmp/affine-bundle-san
