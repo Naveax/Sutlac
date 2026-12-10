@@ -2220,3 +2220,18 @@ causal speedup claim. Emitter grows by 4336 B; no default promotion.
 Next: extend guarded stack-free expression lowering to complete pure
 local arithmetic trees and comparisons, or reduce byte-loop overhead;
 test exact independent rivals before acceptance.
+
+## Sixty-fifth candidate: guarded direct unsigned comparison
+
+After existing validation and assignment fusion, match main zero-depth
+two pure scalar operands (initialized local or sign-extended imm32),
+comparison op12/13/14 and conditional branch op15. Load first operand
+into RAX, compare directly against memory/register/imm32, then emit
+inverse condition rel32 Jcc. No stack push/pop or intervening flag
+clobber; preserve operand order and unsigned less-than. The comparison
+IR slot remains zero bytes; shorten Jcc from 16 to 8 bytes and relocate
+all branch destinations and private runtime calls. Existing expression,
+wide constant, call, array and trap fallbacks unchanged. Exact previous
+test suite plus independent unsigned comparison oracle, all immediate
+bounds, aliases, branch offsets and five-rival process benchmark.
+No general I/O/default promotion or frozen acceptance.
