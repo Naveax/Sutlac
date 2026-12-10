@@ -2587,3 +2587,34 @@ Inherited 13953 cases plus migration thresholds, repeated hits,
 collision/wraparound and full capacity prefix oracle. Same-run
 candidate and parent against all five rivals. No frozen credit or
 default promotion without exact evidence.
+
+Seventy-fifth slice correctness accepted: f5f6c49765c1ecbc68a6ae6f2b94ae0f9bef911b, run 48568717816,
+GCC/Clang normal and ASan/UBSan SUCCESS; 14117 cases each, rebuilt
+lexer 5336 B SHA256
+6ce35f21da4fdae77ef197b870cd04798b6fddbf5c43cefbcf2ebc07f0991e21.
+Paired minimum-rival ratios parent -> candidate:
+AMD EPYC 9V74 GCC / Intel Xeon 6975P-C Clang:
+128 1.90840->1.87716 / 1.91721->1.88458;
+512 1.73500->1.67365 / 1.55869->1.59314;
+1024 1.58854->1.52064 / 1.43911->1.41808;
+2048 1.41170->1.37507 / 1.21962->1.20396;
+repeat 1.41254->1.38204 / 1.24226->1.21593;
+collision 1.90642->1.92680 / 1.87052->1.95368;
+mixed 1.39784->1.40524 / 1.24765->1.25633.
+24/24 ->24/24 median leads, zero fivefold, no new lead. Larger
+workload median regressions and some tail regressions. Retain S75
+as correctness-verified experiment, not performance baseline.
+
+## Seventy-sixth candidate: collision-adaptive odd-stride double hashing
+
+Fork S74 lexer source (not S75, because of larger-workload regressions),
+same exact S70 emitter. Retain hash mix and high 12-bit primary bucket.
+On collision derive odd step = 2*(hash mod 2048)+1, and probe modulo
+4096. Coprimality ensures all buckets are reachable. Migration and
+lookup must use identical step; no extra step computation on initial
+empty bucket or first-probe exact hit. Full head/tail comparisons,
+first-seen IDs, cap 2048, grammar, framing and error prefix preserved.
+One extra scalar, no extra arrays. Inherit all S75 tests plus actual
+same-primary/same-stride pairs, odd-step period proof and head/tail
+variation. Paired S74 vs S76 and five independent rivals; no changed
+benchmark fixture, no default promotion or frozen acceptance.
