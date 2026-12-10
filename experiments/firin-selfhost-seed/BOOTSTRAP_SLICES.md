@@ -1909,3 +1909,24 @@ rebuild padded regfold source, reject overcapacity, damaged pins and
 occupied output; require exclusive competing-writer behavior and cleanup.
 No Stage0 or Python invoked by the driver, no single-native-executable claim.
 31 samples on unchanged 16033-byte input; frozen independent gate untouched.
+
+Fifty-fifth slice accepted: e38cd0c5b271d7fa1f6afd746b37aac5477144c0, run 48545026540,
+GCC/Clang normal and ASan/UBSan SUCCESS. Each configuration:
+3 byte-identical pinned components, 22 programs, 11 rejects and
+exclusive output race. Normal old/wide CLI median ns on 16033 B:
+GCC 55167404/55231042; Clang 50418927/50416246.
+No frozen independent credit or native single executable.
+
+## Fifty-sixth candidate: packed raw-source lexer framing
+
+Opt-in lexer uses little-endian u64 length followed by ceil(n/8)
+raw words, final zero padding. Read one word per eight source bytes;
+extract bytes in original order, reject nonzero unused tail bytes.
+Preserve lexer classification, token positions, identifier intern table,
+64 KiB source and existing parser limits. Like the original frame reader,
+extra trailing whole words are outside the admitted framing contract.
+Do not change pinned CLI before exact native hash acceptance.
+Gate differential old/new/Stage0/rebuilt lexer bytes for 2048 byte lanes,
+270 streams, seven malformed frames, 12 native execution cases,
+self-rebuild equality and 31-sample wall time at three source sizes.
+No default promotion or frozen acceptance.
