@@ -2429,3 +2429,34 @@ zero/nonpower/wide fallbacks, branch relocation, previous native and
 lexer oracle suites; compare exact S69 lexer with same source under
 S67 and S70 emitters on same runner against five independent rivals.
 No default promotion or frozen credit.
+
+Seventieth slice correctness accepted: 3842851bac9dcabfae834bb409e3910d045df2b9, run 48564730769,
+GCC/Clang normal and ASan/UBSan SUCCESS; each configuration 2394
+direct mask cases and four loop cases, inherited full native oracle
+suite and 3737 lexer streams. Emitter 33144 B SHA256
+44c4abc5953c92c483fd8180e7eacfe650de298c0bbeb4b0c43c1224d5571be4.
+Same-run paired fastest-rival ratios parent -> candidate:
+Intel Xeon 6975P-C Clang / Intel Xeon Platinum 8573C GCC:
+128 1.84705->1.85414 / 1.81460->1.80115;
+512 1.40235->1.48831 / 1.43213->1.44994;
+1024 1.14664->1.15238 / 1.13961->1.13149;
+2048 0.90038->0.90437 / 0.87201->0.88181;
+repeat 0.89221->0.88769 / 0.86234->0.85522;
+mixed 0.88612->0.88199 / 0.87182->0.87824.
+18/24 ->18/24 leads, zero fivefold; no AMD evidence, no new lead,
+some tail regressions, emitter grows 1936 B. No default/frozen credit.
+
+## Seventy-first candidate: direct byte classifier and refill cursor
+
+Use S70 emitter for both S69 source and candidate. Expand class table
+from 128 to 257 u64 entries, explicitly initialize 128..255 invalid
+class 4 and sentinel 256 class 0. Input byte remains word%256, so
+table index provably 0..256. Remove per-byte range and sentinel
+branches. Replace i%8==0 with absolute nextread cursor initialized
+zero and advanced by eight only after each actual packed read.
+No reads at EOF, same final word padding/error prefix, exact
+65536 limit; 1032 additional arena bytes and one scalar. Preserve
+hash/interning and identifier bounds. Inherited 8568 cases plus
+refill/truncation/invalid-byte/padding boundary matrix, independent
+Stage0 and native rebuild, paired strongest-rival measurements.
+No default or frozen acceptance.
