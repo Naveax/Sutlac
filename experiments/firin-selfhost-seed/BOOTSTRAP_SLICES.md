@@ -2275,3 +2275,22 @@ actual log establishes undeclared `c`, not a declaration ordering issue.
 Define c in all fixtures; retain byte-identical fallback assertion and
 add 24 independent native fallback outputs including unsigned wrap.
 No acceptance from failed runs 48556955129 or 48557239649.
+
+Sixty-sixth slice correctness accepted: 85924abfb92fa9534739023cc9461a3996645b8d, run 48560078384,
+GCC/Clang normal and ASan/UBSan SUCCESS. Each configuration: 2016
+mixed left-fold native oracle cases (2..63 ALU operations), six exact
+fallbacks with 24 independent output cases, five loop cases, 5880
+direct assignment, 5292 compare, 3737 lexer streams, inherited guards.
+Self-rebuilt emitter 27248 B SHA256
+d69c531d668097450392cd0bbcb8f30f2f24c2714e1bb8c604fe5c79cb1d2a5a.
+Fastest-rival ratios AMD EPYC 9V74 Clang / Intel Xeon 6975P-C GCC:
+1 2.15266/2.13081; 8 2.16235/2.11331; 31 2.08960/2.07683;
+32 2.08463/2.04123; 33 1.91378/1.93554; 128 1.79796/1.72331;
+512 1.51899/1.28609; 1024 1.21906/0.97262; 2048 0.96250/0.72424;
+repeat 0.95924/0.73155; collision 1.81439/1.81628;
+mixed 0.96652/0.73977. Excluding empty: 17/24 leads, 0/24 fivefold.
+No new independent lead vs slice 65 and no frozen credit. Different
+hosted runs are not paired causal evidence. Emitter grows 1960 bytes.
+No default promotion. Next: pure scalar shift chains and direct
+local writes, or byte-loop specialization, under the same oracle and
+five-rival acceptance contract.
