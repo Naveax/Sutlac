@@ -2294,3 +2294,17 @@ hosted runs are not paired causal evidence. Emitter grows 1960 bytes.
 No default promotion. Next: pure scalar shift chains and direct
 local writes, or byte-loop specialization, under the same oracle and
 five-rival acceptance contract.
+
+## Sixty-seventh candidate: direct constant shifts, local copies and output
+
+Post-validation, zero-depth main LOAD local plus immediate SHL/SHR
+and STORE local maps to RAX load/shift/store; same register-home
+source/destination maps to one 8-byte native instruction. LOAD local
+followed by WRITE uses direct RAX load and call to existing buffered
+helper, eliminating stack operations without changing output ordering.
+LOAD/STORE local copies use RAX or direct register move; self-copy
+removed. No change to array, trap, function or runtime contracts.
+All surviving code slots and branch/runtime relocations recomputed.
+Inherited tests plus all 64 shift counts, aliases, register/spill
+combinations, flush/error prefix and independent five-rival gate.
+No default promotion or frozen acceptance.
