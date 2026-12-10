@@ -1863,3 +1863,29 @@ ABI change, default promotion, or frozen acceptance. Native gate
 checks 6804 aliases, function bytes, random chains, mixed ISA,
 exact fallbacks, invalid targets and randomized process-wall samples.
 Source 16384 B, within pinned 16 KiB parser capacity.
+
+Fifty-third slice accepted: c5629b9c8dcc733814697f394bc298b8923980a3, run 48544222373,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration:
+6804 alias, 49 function, 128 random chains, 147 mixed ISA/loop,
+10 byte-identical fallbacks and 3 malformed rejects.
+Self-rebuild 38632 B SHA256
+ac0a5bff404c130fdc7c8f48353c2dd69cb78fa22af9e787ecece70944fd00fb.
+Normal 100k median ns parent/candidate width 2/4/8/16:
+GCC Xeon 6975P-C 551876/472826,683738/520817,890836/627064,1373630/852556;
+Clang EPYC 9V74 443625/397887,521670/445026,677891/510924,1001368/664621.
+ELF 568/552,600/568,664/600,792/664 B. Raw samples in jobs.
+Clang normal width2 P99 and sanitized width8 P99 regressions observed.
+No default promotion or independent frozen credit.
+
+## Fifty-fourth candidate: opt-in 64 KiB frontend source positions
+
+The regfold emitter reaches the existing 16384-byte lexer/driver limit.
+Separate wide-source lexer and parser retain all token formats, identifier,
+IR, symbol, stack, and array limits. Raise only byte count and checked
+position/length ceiling to 65536; subtraction after range check prevents
+wraparound. Existing pinned driver, component hashes and defaults unchanged.
+Test Stage0/native rebuild identity, 128 legacy streams, exact 16KiB and
+64KiB position edges, >16KiB non-padding programs, malformed/truncated
+frames, overflowed/overlapping token positions, 8192-token cap and
+31-sample unchanged-input lexer diagnostics. No claim of increased IR
+or token capacity, wide-source pinned CLI, full self-host, or 5x acceptance.
