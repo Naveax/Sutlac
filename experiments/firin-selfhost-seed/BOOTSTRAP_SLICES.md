@@ -1950,3 +1950,25 @@ residue, 64 KiB cap, native programs, malformed sources, custody/race,
 three component rebuild identities, and full CLI diagnostics against
 accepted expanded wide CLI with identical parser/emitter and inputs.
 No default promotion or frozen independent credit.
+
+Fifty-seventh slice accepted: 384ba148c34eba440f2739c024cc5ee3354c470e, run 48546455278,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration:
+3 byte-identical components, 38 native programs, 11 rejects, exclusive race.
+Normal old/packed CLI median ns 65536 B: AMD EPYC 7763 GCC
+208588214/37599162; Intel Xeon 6975P-C Clang 143879581/24887187.
+Small input P99 regressions possible. No default promotion or frozen credit.
+
+## Fifty-eighth candidate: exact hash-indexed identifier interning
+
+Replace linear scans of long identifier pairs with zero-initialized
+4096-slot open addressing at <=50% load, preserving 2048 unique cap,
+first-seen numerical IDs and exact two-u64 equality. Slot stores id+1,
+0 means empty. Multiplicative hash is only an index; collisions probe
+with wraparound, never substitute hash equality for symbol equality.
+At least 2048 slots always empty, so termination follows from invariant.
+Adds 32768 bytes of zero-initialized table memory. Adversarial collisions
+may remain quadratic; no worst-case constant-time claim. Original packed
+lexer/CLI unchanged. Test exact legacy and independent symbol streams,
+capacity, deliberate bucket-0/4095 collisions, byte lanes, native source,
+Stage0/rebuild equality and randomized 31-sample wall-time diagnostics.
+No new language syntax or frozen independent credit.
