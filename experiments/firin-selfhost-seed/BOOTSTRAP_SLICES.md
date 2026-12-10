@@ -1531,3 +1531,48 @@ rejections, five legacy IR identity fixtures. Explicit
 short-input and modulo-by-zero ordering. Existing pair correction
 and source gate both require exact fresh CI. No independent
 frozen 5x credit, no default driver promotion.
+
+Forty-second corrected and forty-third slices accepted:
+21fbca2787e25aa0171231c091939a16d62b6b9b, run 48528156877,
+GCC/Clang SUCCESS normal/sanitized Stage0.
+Per configuration: pair 49664 native cases, 128 function,
+576 mixed constant/local, four fallbacks, five rejects; source
+6208 paired cases, seven programs, 52 rejects, five legacy identities.
+Self-rebuild pair 31400 B SHA256
+e86154119e80686be4e5b305ddb9d216e18842d1c9f55b34a1aa1b0c266443b5;
+parser 27432 B SHA256
+d97858f5948fc2ed9ae70c58c71470c787745fc3b99bb57305e72d681b78d562.
+Normal 100k process-wall median ns separate0/pair0/separate1/pair1:
+GCC Xeon 6975P-C 759552/685742/20332259/10005205;
+Clang EPYC 7763 1068544/872550/21560765/11538135.
+ELF 816/736/744/680 B. No frozen independent acceptance.
+
+## Forty-fourth slice candidate: packed GFNI byte matrix
+
+emit_bootstrap_gfni.stc adds opcode 30, two u64 operands x,m
+and one u64 result. For each of eight independent bytes of x,
+output bit i is parity(input byte AND matrix byte 7-i);
+same 8x8 GF(2) matrix for every byte. Zero affine bias only.
+Mode 0 uses guarded legacy XMM GF2P8AFFINEQB, mode 1 scalar
+parity algorithm; other modes rejected. No AVX state use.
+If any auto GFNI op exists, startup checks CPUID max leaf,
+leaf1 ECX bit1 and leaf7 subleaf0 ECX bit8; preserve PCLMUL
+flag in EBX low bits, GFNI at RBX bit40. Existing PCLMUL tests
+EBX only; GFNI tests bit40. Reserve RBX across emitted code.
+Uniform 56-byte entry shift keeps body-relative offsets.
+When no auto GFNI op exists, previous startup and all old
+encodings remain identical. Linux x86-64 uniform CPU feature
+assumption retained. Independent GNU assembly reference:
+56/96/64 bytes init/auto/scalar. Scalar executes eight rows
+per byte with parity and rotates; no memory tables. No source
+intrinsic yet, no general integer matrix or AVX512 claim.
+Local actual host exposes PCLMUL but not GFNI. W^X execution
+7900 operand pairs, 15800 forced-absent/scalar results PASS
+against independent parity oracle. GFNI hardware path NOT_RUN
+locally; no unsafe forced hardware. CI requires exact reference
+bytes, emitter self-rebuild, 7900 three-path cases, 100 mixed
+GFNI/PCLMUL cases with independent feature flags, four rejects,
+nine legacy identities, short-input behavior and diagnostics
+1k/10k with 31 randomized samples. Report hardware feature
+availability separately from fallback success. No default
+promotion or frozen 5x acceptance.
