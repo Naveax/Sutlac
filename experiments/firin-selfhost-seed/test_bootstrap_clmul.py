@@ -38,6 +38,12 @@ def main():
             put(path,b);return b
         reference=t/"reference";put(reference,elf(old,ir((ROOT/"gf2_carryless128.stc").read_bytes())))
         paths={k:t/k for k in ("auto","scalar")}
+        reference_obj=t/"encoding.o";reference_bin=t/"encoding.bin"
+        subprocess.run(["as","--64",ROOT/"clmul_encoding_reference.S","-o",reference_obj],check=True)
+        subprocess.run(["objcopy","-O","binary","-j",".text",reference_obj,reference_bin],check=True)
+        encoding=reference_bin.read_bytes()
+        assert len(encoding)==280
+        chunks=((encoding[:88],encoding[88:184]),(encoding[184:232],encoding[232:280]))
         blobs={}
         for mode,name in enumerate(paths):
             data=framed([],[],[(11,0),(7,0),(11,0),(7,1),
@@ -46,6 +52,7 @@ def main():
             blobs[name]=build(data,paths[name])
             assert (b"\x66\x0f\x3a\x44\xc1\x00" in blobs[name])==(mode==0)
             assert (b"\x0f\xa2" in blobs[name])==(mode==0)
+            assert all(chunk in blobs[name] for chunk in chunks[mode])
         vals=[0,1,2,3,1<<63,MAX,0x5555555555555555,0xaaaaaaaaaaaaaaaa]+[1<<i for i in range(64)]
         pairs=[(a,b) for a in vals for b in vals]+[(rng.getrandbits(64),rng.getrandbits(64)) for _ in range(1024)]
         for i,(a,b) in enumerate(pairs):
