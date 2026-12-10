@@ -2811,3 +2811,28 @@ hashes. Test 14 file/limit/reject/exclusive/hash/self-compile cases.
 No C or Python during launcher invocation; Bash/coreutils remain
 host dependencies. Standalone STC CLI and full-language parity are
 still unimplemented, so no full self-host or default promotion.
+
+Eighty-first slice exact f25f135ae756ade1b91e682f8735972752ac573b, run 48580169773:
+GCC/Clang normal and ASan/UBSan SUCCESS. 36 generation rebuilds
+plus 48 padded emitter rebuilds, 376 program oracle runs, 76
+explicit rejects, 56 launcher cases. Integrated parser 22936 B
+SHA256 4a8fcc56045d441e01d3900f194d0630a19228265f30bfbea860206c46591907.
+Lexer 5208 B, emitter 34440 B unchanged. Source cap 65536;
+no Stage0 after seed; pinned Bash host launcher validated.
+No standalone STC driver, full-language parity, performance
+acceptance or frozen credit.
+
+## Eighty-second candidate: separate parser token budget
+
+New STC parser derived from accepted wide parser. Increase scalar
+token-record counter limit (including EOF) from 8192 to 32768.
+Source remains 65536, IR remains at most 8191, operator arrays
+remain 8192. Explicit pre-write guards at every operator-stack
+push and every IR code append, rejecting with 65 before exceeding
+physical arrays or admitted IR count; no changed opcode/IR format.
+Test exact token counts using newline records, deeply nested
+parentheses up to physical stack bound, independent write/IR limit
+programs and existing wide integrated fixed-point rebuilds.
+Seed remains bounded old STC compiler; no C invoked after seed.
+No launcher promotion until new binary pin is validated; S81
+launcher preserved. Capability gate, no independent speed claim.
