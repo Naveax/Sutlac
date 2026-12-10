@@ -1618,3 +1618,45 @@ changed and four exact fallback programs, native/Stage0 equality,
 idempotence, short input and effect ordering. Diagnostics 10k
 trips, 31 randomized samples per path. No general matrix
 recurrence, independent frozen acceptance or recovery change.
+
+Forty-fifth and forty-sixth slices accepted:
+95d99bdae16d5fc882939b0f93bb3891e9ead989, run 48530167957,
+GCC/Clang SUCCESS normal/sanitized Stage0. Each config
+7900 source pairs, seven programs, 26 rejects, nine legacy
+identities; 3072 composition pairs, four changed/four fallbacks.
+Parser self-rebuild 27888 B SHA256
+596a482b3b2594fbf245c0d128b06566948143b777ba1f02c7824b5d8bb7608e.
+Normal Xeon 6975P-C 10k median ns base/compose:
+GCC auto 207429/200623, scalar 1553812/865866;
+Clang auto 207994/204917, scalar 1559755/861448.
+ELF auto 776/656 B, scalar 656/568 B.
+No independent frozen acceptance.
+
+## Forty-seventh slice candidate: constant GFNI matrix power
+
+rewrite_gfni_power.stc targets the exact verified main-body
+13-op loop i<n; x=gfni8(x,literal_matrix); i=i+1 (or scalar
+gfnis8 mode). Distinct counter, bound, accumulator, no interior
+incoming branch, unit step, literal matrix, original effects
+outside loop preserved. Guard zero-trip, replace counter with
+k=n-i, precompute 64 powers M^(2^j) in rewriter using exact
+packed-row squaring, apply only selected powers at runtime,
+shift remaining count by one, early exit when zero, restore
+counter to original n. Wrapping unsigned semantics, maximum
+64 selected matrix transforms, no runtime matrix squaring.
+No new helper, allocation, or source grammar. Both input and
+output independently verify with GFNI emitter. Only main body
+because shift IR currently restricted. Each replacement is
+1098 IR ops vs 13 (+1085), conservatively retain original
+loop when 8191 global limit would be exceeded. Significant
+code-size tradeoff; small-trip workloads may regress. No
+automatic profitability selection or default promotion.
+test_gfni_power.py compares Stage0 and native rewriter bytes,
+independent column-vector powering and iterative parity,
+800 bounded pairs, 560 huge cases, four changed programs,
+five exact fallbacks, seven-of-eight expansion capacity,
+short input and idempotence. Normal and sanitized Stage0
+gate plus 31 randomized samples at 100/100000 trips, both
+hardware-auto and scalar modes. No benchmark results claimed
+before exact CI. Runtime matrix powers/general recurrence
+and independent frozen five-rival acceptance remain open.
