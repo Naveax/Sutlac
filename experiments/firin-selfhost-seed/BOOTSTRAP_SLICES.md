@@ -2372,3 +2372,20 @@ Raw randomized samples in INTERN_RIVAL_SCORE. No default promotion,
 no robust claim from narrow lead, no frozen credit. Next: eliminate
 remaining identifier byte-loop overhead or direct mask assignment,
 using the paired gate and independent rivals.
+
+## Sixty-ninth candidate: precomputed identifier boundaries
+
+Keep exact S67 emitter and S68 grammar, hash table, framing and
+private buffered stream. Cache absolute start+8 and start+16
+positions when an identifier begins, and n+1 once for the byte loop.
+Continuation checks become pure scalar comparisons rather than
+subtraction/comparison per character. In the generic path an
+identifier-class byte necessarily starts a new identifier (continuation
+already takes the fast path, number->identifier rejects); initialize
+head directly to the byte. Preserve overflow and invalid-byte prefix,
+padding, sentinel and first-seen interning behavior. Three extra
+scalar locals. Compare parent S68 and candidate with Stage0 and native
+rebuild, previous complete lexer suite plus explicit all start lanes,
+lengths, suffixes and near-64KiB boundaries. Same-run randomized five
+independent rivals, raw samples and tails. No frozen credit or default
+promotion without independent evidence.
