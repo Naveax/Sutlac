@@ -1211,3 +1211,40 @@ random array programs, six malformed cases, exact Stage0/native
 rewriter agreement and direct emitter self-rebuild. Three-way
 strength/direct/forward runtime diagnostic on 100000 iterations,
 31 randomized samples. No default promotion or frozen 5x claim.
+
+Thirty-fifth slice accepted for correctness: exact
+6ee122eee4da68dafcb51e1da43ef3a593aa18f6, run 48510829445,
+GCC/Clang SUCCESS normal and sanitized Stage0. Per configuration:
+504 three-way boundary cases, 93 programs, six malformed rejects.
+Direct emitter self-rebuild 26064 B, SHA256
+91a9e47308b9658756aa68edde1ae853ced8af8707c4003584ec27eb02c9c821.
+Normal GCC Xeon 6975P-C 100k iterations median ns
+strength/direct/forward: 538433/585559/618714.
+Normal Clang EPYC 9V45: 443300/543999/448057.
+ELF 624/560/560 B. Smaller encoding did not improve this workload;
+do not promote either optimizer by default. No frozen acceptance.
+
+## Thirty-sixth slice candidate: dead array store elimination
+
+rewrite_array_dead_store.stc independently consumes verified IR.
+Main-body arrays cannot escape or be read by functions in the current
+grammar. Conservatively mark every LOAD of each array, reachable
+or not. Remove a complete three-op STORE statement only when
+its index is a literal strictly inside the declared array length,
+its RHS is exactly one pure literal/local LOAD, and either the
+array has no reads anywhere or the immediately following complete
+pure store overwrites the identical cell. No intervening instruction
+or observation. Exclude interior branch entry; incoming edge to
+the removed statement head relocates to its surviving successor.
+All dynamic indices, potentially OOB accesses, calls, input,
+arithmetic RHS and their effects remain. Retain every array
+declaration and original mmap allocation, including failure behavior.
+Relocate global branch targets and body lengths. Original and
+each intermediate/transformed IR must pass pinned emitter.
+Compose independently accepted forwarding before DSE to eliminate
+the now-unobserved pure stores. No global memory SSA, array allocation
+elimination or speculative aliasing. Test 270 three-way boundary
+cases, 115 program cases, exact fallback, idempotence, independent
+array oracle, Stage0/native rewrite agreement and a 31-sample
+diagnostic comparing direct, DSE and forwarding+DSE.
+No default promotion or frozen acceptance without evidence.
