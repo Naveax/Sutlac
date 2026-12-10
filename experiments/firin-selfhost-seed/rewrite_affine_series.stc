@@ -134,14 +134,14 @@ if code[i+2]==12
 if code[i+3]==15
 if code[i+4]==6
 if code[i+5]==1
-set match=1
+set next=1
 else
-set match=0
+set next=0
 if code[i+5]==6
-set match=1
+set next=1
 end
 end
-if match==1
+if next==1
 if code[i+7]==8
 if code[i+8]==6
 if code[i+9]==1
