@@ -63,7 +63,9 @@ def main():
                 new,a,b=build(data,base,fast)
                 assert new==framed([],[],prefix+[(6,0),(6,1),(29,mode),(op,0)]+tail)
                 assert chunks[mode] in b
-                assert len(a)-len(b)==(88 if mode==0 else 72)
+                # Removed two 8-byte local loads and two old blocks;
+                # auto: 16+72+80-88=80; scalar: 16+48+48-48=64.
+                assert len(a)-len(b)==(80 if mode==0 else 64),(mode,len(a),len(b))
                 paths=[base,fast]
                 if mode==0:
                     assert b[176:192]==a[176:192] and b.count(b"\x0f\xa2")==1
