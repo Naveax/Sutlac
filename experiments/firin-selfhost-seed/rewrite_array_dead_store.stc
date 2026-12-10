@@ -131,8 +131,10 @@ end
 end
 set i=i+1
 end
-set i=start
-while i+2<n
+set i=n
+while start<i
+set i=i-1
+if i+2<n
 set match=0
 if code[i]==1
 if code[i+2]==23
@@ -153,15 +155,22 @@ set match=0
 if reads[args[i+2]]==0
 set match=1
 end
-if i+5<n
-if code[i+3]==1
-if code[i+5]==23
-if args[i]==args[i+3]
-if args[i+2]==args[i+5]
-if code[i+4]==1
+set j=i+3
+while j<n
+if marks[j]==0
+break
+end
+set j=j+1
+end
+if j+2<n
+if code[j]==1
+if code[j+2]==23
+if args[i]==args[j]
+if args[i+2]==args[j+2]
+if code[j+1]==1
 set match=1
 end
-if code[i+4]==6
+if code[j+1]==6
 set match=1
 end
 end
@@ -179,10 +188,9 @@ if match==1
 set marks[i]=1
 set marks[i+1]=1
 set marks[i+2]=1
-set i=i+2
 end
 end
-set i=i+1
+end
 end
 set f=0
 set outn=0
