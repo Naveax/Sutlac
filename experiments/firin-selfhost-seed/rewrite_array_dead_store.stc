@@ -156,11 +156,10 @@ if reads[args[i+2]]==0
 set match=1
 end
 set j=i+3
-while j<n
-if marks[j]==0
-break
+if j<n
+if marks[j]!=0
+set j=mapped[j]
 end
-set j=j+1
 end
 if j+2<n
 if code[j]==1
@@ -188,6 +187,9 @@ if match==1
 set marks[i]=1
 set marks[i+1]=1
 set marks[i+2]=1
+set mapped[i]=j
+set mapped[i+1]=j
+set mapped[i+2]=j
 end
 end
 end
