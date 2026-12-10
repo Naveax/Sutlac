@@ -1846,3 +1846,20 @@ Raw 31 samples, MAD, P95 and P99 in exact job logs.
 Sanitized GCC width 8 has worse tail latency despite improved median.
 This is restricted left-fold fusion; general allocator, complete self-host,
 independent five-rival 5x acceptance remain NOT_RUN. No default promotion.
+
+## Fifty-third candidate: pure right-fold register chains
+
+Match complete depth-zero LOAD^(n+1) ALU^n STORE, n>=2.
+Allow innermost ADD/SUB/MUL/XOR; every outer operator must
+be commutative ADD/MUL/XOR under u64 wrapping. After validation,
+permute only pure initialized local-load operands: first the inner
+pair in original order, then outer operands inside-out. Keep code,
+branch boundaries, local use counts and store target unchanged.
+The existing RAX register-chain emission and 8-byte size accounting
+eliminate all expression stack transfers. No new scratch registers,
+no reorder of calls, input, array accesses, traps or subtraction.
+At most 63 ALUs under existing depth limit. No generalized DAG,
+ABI change, default promotion, or frozen acceptance. Native gate
+checks 6804 aliases, function bytes, random chains, mixed ISA,
+exact fallbacks, invalid targets and randomized process-wall samples.
+Source 16384 B, within pinned 16 KiB parser capacity.
