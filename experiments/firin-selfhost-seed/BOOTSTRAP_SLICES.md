@@ -1283,3 +1283,44 @@ stages, retained idempotence on existing simple fixtures, branch
 joins, loops, collision keys, unknown writes, OOB/short input,
 120 randomized native oracle programs, and 31-sample diagnostics.
 No default promotion; frozen 5x remains unchanged.
+
+Thirty-sixth corrected and thirty-seventh slices accepted: exact
+e9ac44457ae4aa3c32a3920a9f589611505a5ff4, run 48512294817,
+GCC/Clang SUCCESS normal and sanitized Stage0.
+Per configuration: DSE 270 boundary, 5 fixed-point chains, 115
+program cases; block facts 135 programs and 3 nested stages.
+Normal GCC Xeon 6975P-C DSE median ns direct/dse/forward_dse
+581199/580775/451693; Clang EPYC 9V45 529574/528001/336094.
+ELF 560/560/544 B. Block facts GCC base/facts/facts_dse
+771881/664421/525427; Clang 490025/462223/385888.
+ELF 600/584/568 B. Internal same-host 100k process-wall
+diagnostics, not independent frozen acceptance.
+
+## Thirty-eighth slice candidate: versioned local-value memory facts
+
+rewrite_array_version_facts.stc extends accepted block facts to
+in-bounds literal-index stores with a single local LOAD RHS.
+Table entries include full array cell key, epoch, producer kind,
+literal or local slot, and saved version of the local. Each
+validated DECL/STORE to a local advances its version. Replace a
+known array LOAD by the original local LOAD only while versions
+match; literal facts unaffected by unrelated local writes.
+Epoch reset on branches, targets and unrecognized array stores
+as before. No version/epoch overflow under 8191-op bound. Calls
+cannot mutate caller locals or arrays in current grammar.
+Retain all allocation, stores, dynamic bounds, input and failures.
+No snapshot reconstruction, speculative alias, global CFG merge,
+or general Memory SSA. Original and every intermediate module
+must verify independently. Same full-key collision protection.
+
+New integration fixture is a real optimization chain:
+array store of runtime-invariant c; accumulate x+=array[k];
+unit counter. Version facts replace read with c; DSE removes
+unread pure store; accepted affine series eliminates the loop.
+No relaxation of original input/output verifier or allocation
+header. Four-way native comparison on 175 program fixtures,
+280 bounded loop cases, 160 huge closed-form cases, short
+input and original literal-only pass fallback. 31 samples per
+stage for 1m trip diagnostic. The composed path is experimental;
+do not claim runtime gain until native acceptance. No frozen
+five-rival workload credit, no default/recovery changes.
