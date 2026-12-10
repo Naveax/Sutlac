@@ -1406,3 +1406,48 @@ machine bytes, Stage0/Stage2/Stage3 self-rebuild, 31 randomized
 process-wall samples at 1k and 100k dependent products.
 No full GFNI matrix, source parser integration, feature cache,
 or independent frozen 5x acceptance claim. No default promotion.
+
+Fortieth slice correctness accepted: 137621bf5e0de721d5fa85fdd03d82d452a17060,
+run 48515737765 GCC/Clang SUCCESS normal/sanitized Stage0.
+Each configuration: 6208 operand pairs, 128 call cases, eight
+rejects, three legacy identities; exact self-rebuild 29872 B
+SHA256 2687a68a58db5c9a5a167b48da5be8032171c989c2fcc037c50af72375680648.
+Normal 100k trip median ns scalar -> per-operation CPUID:
+GCC EPYC 7763 21758501 -> 149241553;
+Clang Xeon 6975P-C 20407500 -> 183901487.
+Severe regression despite instruction acceleration. Not default.
+No independent frozen acceptance.
+
+## Forty-first slice candidate: process-entry cached GF2 dispatch
+
+emit_bootstrap_clmul_cached.stc preserves new opcode semantics
+and forced scalar path. If any mode-0 GF2 operation exists in
+any verified body, emit one 16-byte CPUID prologue at ELF entry,
+before initial JMP. Reserve EBX/RBX for ECX bit 1 (0 or 2) across
+all generated code; existing scalar/array/syscall/LEA/call paths
+do not allocate or mutate RBX. No external ABI calls or threads
+in current grammar. Linux x86-64 baseline assumes uniform
+exposed PCLMUL feature across CPUs on which process can run.
+All original bodies and their native offsets shift uniformly
+by 16 bytes, so internal relative jump/call displacements remain
+valid; initial JMP relative displacement unchanged. ELF entry
+stays at offset176, file and memory size each grow 16. No prefix
+for modules without auto GF2, preserving original binary identity
+including scalar-only modules. Auto operation tests EBX then
+runs PCLMUL or scalar fallback, 72/80 bytes versus 88/96.
+No RWX or runtime rewriting. Reference assembly emits exact
+264 bytes including 16-byte init and 72/80/48/48 blocks.
+Local W^X isolated native test on PCLMUL-capable host: 9280
+pairs x four cached/forced-absent low/high blocks, 37120 PASS.
+CI requires native emitter self-rebuild, exact independent
+assembly bytes, one CPUID in controlled auto fixtures, no CPUID
+in scalar, original scalar binary identity, 6208 pairs against
+auto/scalar/test-only forced-absent ELF, 128 call fixtures plus
+64 forced-absent call checks, arrays, syscalls, live locals,
+eight malformed IR cases and legacy identities. Test-only copy
+replaces startup with XOR EBX,EBX and NOPs before execution;
+no executable page writes and no unsafe force-hardware mode.
+Benchmark 1k/100k trips, 31 randomized samples each: cached,
+forced scalar, forced absent branch, original per-op CPUID.
+No non-PCLMUL physical CPU test, parser integration or GFNI yet.
+No default promotion or independent frozen 5x acceptance.
