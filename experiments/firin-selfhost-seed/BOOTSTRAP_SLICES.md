@@ -1699,3 +1699,42 @@ compact on 100 and 100000 trips, both modes, 31 randomized samples.
 Not a profitability decision; measure code-size and runtime before
 promotion. Runtime-matrix power, general matrix recurrence and
 independent frozen acceptance remain open.
+
+Forty-eighth slice accepted: 7cf338c14d7fcc611e0bc22d69a1c466cee24b16,
+run 48536890836 GCC/Clang SUCCESS normal/sanitized Stage0.
+Each config 800 bounded triples, 560 huge pairs, four changed,
+five exact fallbacks, two capacity cases. Normal 100k median ns
+base/unrolled/compact: GCC Xeon 6975P-C auto 542686/158162/155747,
+scalar 7020748/170851/165760; Clang EPYC 7763 auto
+7343589/284842/284861, scalar 7330805/289781/286876.
+ELF auto 752/15480/1104 B; scalar 664/13376/984 B.
+No default promotion or frozen independent acceptance.
+
+## Forty-ninth slice candidate: exact special GF2 matrix powers
+
+rewrite_gfni_special.stc independently derives from compact loop
+matcher. For positive k=n-i and literal packed matrix M, compute
+M^2 exactly at compile time using the accepted row algorithm.
+Classify M=I, M^2=M, or M^2=I (in that order).
+Identity: eliminate every matrix application; preserve x.
+Idempotent: apply M once for any positive exponent.
+Involution: apply M only when k mod 2=1. All cases restore
+i=n; zero-trip guard retains original x/i. No approximation,
+no small-order assumption for other matrices, no runtime
+matrix squaring or changes to array/allocation behavior.
+Replacement counts 6/10/18 versus original 13 IR ops.
+Involution requires five available IR slots, conservatively
+budgeted without crediting earlier shrinkage. Original and
+transformed IR must pass GFNI emitter; all other matrices
+and functions retain original IR. Main-only inherited matcher,
+no new opcode/grammar, no pipeline default change.
+test_gfni_special.py constructs independent block projections
+and involutions and classifies via column-vector squaring.
+Compares original, accepted compact and candidate native results
+for bounded trips; huge trips use independent exponentiation and
+compact comparison. Checks exact IR count, smaller ELF than
+compact, short input, arbitrary non-special fallback, nested
+control, capacity-full shrink versus rejected expansion, interior
+entry, Stage0/native rewriter equality, idempotence. Benchmarks
+identity/zero/bit-reversal in both modes with 31 randomized
+process-wall samples, 100k trips. No independent frozen credit.
