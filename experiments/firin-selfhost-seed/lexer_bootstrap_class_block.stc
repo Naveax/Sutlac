@@ -1,0 +1,265 @@
+array head[2048]
+array tail[2048]
+array slots[4096]
+array cls[257]
+let n=input64
+let i=0
+let c=0
+let k=0
+let s=0
+let v=0
+let t=0
+let err=0
+let low=0
+let nn=0
+let j=0
+let token=0
+let word=0
+let idx=0
+let ready=0
+let h=0
+let cl=0
+let edge=0
+let lim=0
+let endpos=0
+let nextread=0
+let stop=0
+let peek=0
+let kind=0
+if 65536<n
+set err=65
+else
+set h=0
+while h<128
+if h<64
+if h<32
+if h<16
+set cl=4505867370102784
+else
+set cl=0
+end
+else
+if h<48
+set cl=9607678634491937
+else
+set cl=9570515712038229
+end
+end
+else
+if h<96
+if h<80
+set cl=4919131752989213760
+else
+set cl=4764848281379685444
+end
+else
+if h<112
+set cl=4919131752989213760
+else
+set cl=4691249611844
+end
+end
+end
+set stop=h+16
+while h<stop
+set cls[h]=cl%16
+set cl=shr64(cl,4)
+set h=h+1
+end
+end
+set cls[256]=1
+set endpos=n+1
+while i<endpos
+if i<n
+if i==nextread
+set word=input64
+set nextread=nextread+8
+end
+set c=word%256
+set word=shr64(word,8)
+else
+set c=256
+end
+set t=cls[c]
+if t==0
+set err=65
+end
+if k==4
+if 3<t
+if i<edge
+set v=v*256+c
+set i=i+1
+set stop=edge
+if nextread<stop
+set stop=nextread
+end
+if n<stop
+set stop=n
+end
+while i<stop
+set peek=word%256
+set kind=cls[peek]
+if kind<4
+break
+end
+set v=v*256+peek
+set word=shr64(word,8)
+set i=i+1
+end
+else
+if i<lim
+set low=low*256+c
+set i=i+1
+set stop=lim
+if nextread<stop
+set stop=nextread
+end
+if n<stop
+set stop=n
+end
+while i<stop
+set peek=word%256
+set kind=cls[peek]
+if kind<4
+break
+end
+set low=low*256+peek
+set word=shr64(word,8)
+set i=i+1
+end
+else
+set err=65
+set i=n+1
+end
+end
+continue
+end
+end
+if k==5
+if t==4
+set err=65
+end
+end
+if err==0
+if k!=0
+if k!=t
+set token=v
+if k==4
+if edge<i
+if ready==0
+if nn==32
+set h=0
+while h<nn
+set j=shr64(head[h]*11400714819323198485+tail[h]*14029467366897019727,52)
+while slots[j]!=0
+set j=(j+1)%4096
+end
+set slots[j]=h+1
+set h=h+1
+end
+set ready=1
+end
+end
+set idx=0
+if ready==0
+set j=0
+while j<nn
+if head[j]==v
+if tail[j]==low
+set idx=j+1
+break
+end
+end
+set j=j+1
+end
+else
+set j=shr64(v*11400714819323198485+low*14029467366897019727,52)
+set idx=slots[j]
+while idx!=0
+if head[idx-1]==v
+if tail[idx-1]==low
+break
+end
+end
+set j=(j+1)%4096
+set idx=slots[j]
+end
+end
+if idx==0
+if nn==2048
+set err=65
+else
+set head[nn]=v
+set tail[nn]=low
+set nn=nn+1
+set idx=nn
+if ready==1
+set slots[j]=idx
+end
+end
+end
+set token=9223372036854775808+idx-1
+end
+end
+if err==0
+write64 k-3
+write64 s
+write64 i-s
+write64 token
+end
+set k=0
+set v=0
+set low=0
+end
+end
+if t==2
+write64 3
+write64 i
+write64 1
+write64 c
+end
+if t==4
+set k=4
+set s=i
+set edge=i+8
+set lim=i+16
+set v=c
+end
+if t==5
+if k==0
+set k=5
+set s=i
+set v=0
+end
+if 1844674407370955161<v
+set err=65
+else
+if v==1844674407370955161
+if 53<c
+set err=65
+end
+end
+end
+if err==0
+set v=v*10+c-48
+end
+end
+end
+if err!=0
+set i=n
+end
+set i=i+1
+end
+end
+if err==0
+if word!=0
+set err=65
+end
+end
+if err==0
+write64 0
+write64 n
+write64 0
+write64 0
+end
+exit err

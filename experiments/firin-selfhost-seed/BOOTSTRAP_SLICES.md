@@ -2524,3 +2524,35 @@ invalid-byte prefix, packed word truncation and padding behavior.
 Inherited 11169 cases plus lexical-state byte matrix and explicit
 punctuation/whitespace oracle. Same-run parent and candidate against
 all five native rivals. No default/frozen promotion.
+
+Seventy-third slice correctness accepted: 7fd4eff09cfb140c3772fe3dcf7234004673b77a, run 48567299907,
+GCC/Clang normal and ASan/UBSan SUCCESS; 13063 cases each, rebuilt
+lexer 5432 B SHA256
+b04836418359167881555e4ee91e18d693a04f82b49a1bbb899336e09a7da37f.
+Paired minimum-rival ratios parent -> candidate:
+AMD EPYC 7763 Clang / Intel Xeon 6975P-C GCC:
+128 1.77705->1.78223 / 1.92777->1.90055;
+512 1.57521->1.60681 / 1.59724->1.62665;
+1024 1.37495->1.43865 / 1.38318->1.41596;
+2048 1.15655->1.21967 / 1.17144->1.22783;
+repeat 1.17232->1.21942 / 1.23062->1.22846;
+mixed 1.17600->1.22192 / 1.23058->1.26755.
+24/24 ->24/24 median leads excluding empty, zero fivefold. No new
+lead; tail regressions include Intel 2048 P99 526549->1686431 ns.
+Both vendors measured. No promotion or frozen credit.
+
+## Seventy-fourth candidate: zero-invalid class and block initialization
+
+Retain exact S70 emitter and S73 private stream, framing, interning.
+Internal classes invalid=0, blank/EOF=1, punctuation=2, identifier=4,
+digit=5; active state k=4/5, emit k-3 so public token kinds unchanged.
+Continuation accepts class>3 with one comparison. Anonymous arena is
+zero-initialized by existing native allocation; no stores to high
+byte class entries 128..255. Explicit ASCII table expansion: select
+packed word once per 16 entries, then run bounded nibble expansion.
+Avoid modulo and selection branch on every initializer iteration.
+Same 257-entry arena and scalar count, preserve source capacity,
+error prefix and sentinel. Inherited 13063 cases plus legal starts,
+transition and fresh zero-state invalid-byte coverage. Exact native
+rebuild and same-run five independent rivals, no default promotion
+or frozen credit before verified evidence.
