@@ -922,3 +922,37 @@ and chained cases, ten source fixtures, five malformed rejects,
 self-rebuild and a same-host diagnostic. No general dead-code
 elimination, automatic promotion, or independent frozen acceptance.
 Recovery path unchanged.
+
+## Twenty-ninth slice candidate: bounded affine loop rewrite (R08/B12)
+
+rewrite_affine_loop.stc is an opt-in native IR-to-IR pass. Its input
+MUST first be accepted by the pinned native emitter; its output
+MUST independently pass that same verifier before publication.
+Not a standalone verifier or production driver. It preserves module
+framing and all unrecognized instructions; relocates global jump
+indices and per-body instruction counts. Admitted loop has precisely
+unsigned i<n, x=x+C/x-C/x^C, i=i+1 and unconditional backedge,
+with distinct initialized x,i,n slots, immutable bound within the
+loop, literal C, and no external branch into interior instructions.
+Counter and accumulator must be mutable, bound may be a parameter.
+No calls, array access, syscalls, traps, or other effects in the body.
+If i<n, k=n-i is exact and cannot underflow; unit counter reaches n
+without wrapping, even when n=UINT64_MAX. Add/sub use x +/- k*C
+modulo 2^64; XOR uses x XOR ((k%2)*C). Set i=n. Otherwise both
+locals remain unchanged. All outer control flow and incoming head
+edges are preserved. Capacity expansion +1/+3 IR instructions;
+fall back unchanged if insufficient global capacity. This is a
+restricted semantic rewrite, not a general loop optimizer or a
+benchmark-specific answer table. Unsupported/aliased/effectful loops
+and external interior entry must retain identical IR and native ELF.
+Tests use both native self-hosted pass and independent Stage0-built
+pass, original/transformed verification, Python closed-form oracle,
+bounded native comparison, huge-count correctness only, multi-body
+relocation, exact fallback and 31 randomized paired runtime samples.
+A dedicated workflow avoids rerunning the active propagation/identity
+matrix; it rebuilds the pinned recovery components as a prerequisite.
+No frozen acceptance credit until independent five-rival workload
+measurements on exact candidate. Current frozen ledger remains
+288 compile PASS, 4/804 body PASS, 0/804 native process PASS,
+0/804 Python subprocess PASS. The process-launch floor is a distinct
+feasibility question, not justification to change the scored boundary.
