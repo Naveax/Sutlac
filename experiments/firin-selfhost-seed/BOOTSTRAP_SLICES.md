@@ -2795,3 +2795,19 @@ binary to the previously verified fixed point before seeding the
 integrated generations. No change to compiler source. Original run
 48579261290 retained as separate evidence; corrected SHA gets only its
 own push-triggered run, never a duplicate run of the original SHA.
+
+S81 corrected run 48579385804 both jobs reached exact wide parser
+22936 B SHA256 4a8fcc56045d441e01d3900f194d0630a19228265f30bfbea860206c46591907
+and all three integrated generations, 12 padded emitter rebuilds,
+24 large-program oracle runs and 7 parser rejects before a final
+framing assertion failed. The fixture pack(65536,32) is not a
+whitespace-only word: it contains seven NUL bytes and should fail
+lexically with 65 before EOF. Keep exact 74 for an all-space first
+word followed by EOF, missing word and short word, add explicit
+expected output and diagnostic tuple. No compiler source changes.
+Add separate hash-pinned 64 KiB transitional host launcher, based
+on the existing packed CLI, using exact integrated generation
+hashes. Test 14 file/limit/reject/exclusive/hash/self-compile cases.
+No C or Python during launcher invocation; Bash/coreutils remain
+host dependencies. Standalone STC CLI and full-language parity are
+still unimplemented, so no full self-host or default promotion.

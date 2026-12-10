@@ -107,9 +107,15 @@ def main():
         st,crowded=run(active/"lexer",frame(b"\n"*8192+small));assert st==0
         bad.append(crowded)
         for data in bad:assert run(active/"parser",data)==(65,b"")
-        for payload,status in ((pack(65537),65),(pack(MAX),65),(pack(65536,32),74),(frame(b"\xff"),65)):
-            assert run(active/"lexer",payload)[0]==status
-        print("STC_WIDE_BOUNDARIES",json.dumps({"padded_emitter_byte_identical":large_rebuilds,"large_program_oracle":large_programs,"forged_or_capacity_rejects":len(bad)+4,"source_limit":65536,"token_limit":8192,"ir_limit":8191}),flush=True)
+        # A word containing zero bytes is invalid before EOF; a complete
+        # whitespace word must reach the next read and report truncation.
+        framing_cases=((pack(65537),65),(pack(MAX),65),(pack(65536,32),65),
+                       (pack(65536,0x2020202020202020),74),(pack(8),74),
+                       (pack(1)+b" ",74),(frame(b"\xff"),65))
+        for payload,status in framing_cases:
+            actual=run(active/"lexer",payload)
+            assert actual==(status,b""),(payload.hex(),status,actual)
+        print("STC_WIDE_BOUNDARIES",json.dumps({"padded_emitter_byte_identical":large_rebuilds,"large_program_oracle":large_programs,"forged_or_capacity_rejects":len(bad)+len(framing_cases),"source_limit":65536,"token_limit":8192,"ir_limit":8191}),flush=True)
         # Lexer and parser rejection: no ELF output should be published.
         rejects=0
         for raw in (b"\xff",b"let abcdefghijklmnopq=1\nexit 0\n",b"exit missing\n",b"let x=1\n",b""):
@@ -119,5 +125,44 @@ def main():
                 if st==0:st,_=run(active/"emitter",ir)
             assert st!=0,(raw,st)
             rejects+=1
+        # Exercise pinned host launcher on actual files. The compiler
+        # components are precisely the independently rebuilt generation 4.
+        # The launcher is transitional Bash, not an STC-native CLI.
+        source=t/"source with spaces.stc";target=t/"output with spaces"
+        driver=ROOT/"sutlac-bootstrap-integrated-wide.sh"
+        def cli(raw,status,components=active,clear=True):
+            source.write_bytes(raw)
+            if clear:target.unlink(missing_ok=True)
+            p=subprocess.run(["/bin/bash",driver,components,source,target],
+                             capture_output=True,timeout=65)
+            assert p.returncode==status,(status,p.returncode,p.stderr)
+            assert not p.stdout
+            if status==0:
+                assert not p.stderr and target.stat().st_mode&0o777==0o700
+                assert target.read_bytes()==compile_stc(active,raw)
+            elif clear:assert not target.exists()
+            assert not list(t.glob(".sutlac-bootstrap.*"))
+        cli_cases=0
+        for size in (16384,16385,32768,65536):
+            raw=b" "*(size-len(small))+small
+            cli(raw,0);assert run(target,pack(MAX))==(0,pack(0));cli_cases+=1
+        cli(b" "*65537,65);cli_cases+=1
+        cli(b"exit missing\n",65);cli_cases+=1
+        cli(b"\xff",65);cli_cases+=1
+        target.write_bytes(b"preserve")
+        cli(small,73,clear=False);assert target.read_bytes()==b"preserve";cli_cases+=1
+        target.unlink()
+        target.symlink_to(t/"absent")
+        cli(small,73,clear=False);assert target.is_symlink();target.unlink();cli_cases+=1
+        damaged=t/"damaged";damaged.mkdir()
+        for name in sources:put(damaged/name,expected[name])
+        (damaged/"parser").write_bytes(expected["parser"]+b"\0")
+        cli(small,65,damaged);cli_cases+=1
+        (damaged/"parser").unlink()
+        cli(small,66,damaged);cli_cases+=1
+        # All components compile their own source through the exact launcher.
+        for name,raw in sources.items():
+            cli(raw,0);assert target.read_bytes()==expected[name];cli_cases+=1
+        print("STC_WIDE_CLI",json.dumps({"cases":cli_cases,"stage0_calls":0,"pinned_components":3,"host_launcher":"bash","standalone_stc_cli":False}),flush=True)
         print("STC_WIDE_ACCEPT",json.dumps({"native_components":3,"byte_identical_rebuilds":9,"program_oracle_cases":len(fixtures),"rejects":rejects,"stage0_invocations_after_seed":0,"source_limit":65536,"scope":"bounded Linux x86-64 native bootstrap","full_language":False,"standalone_driver":False}),flush=True)
 if __name__=="__main__":main()
