@@ -2127,3 +2127,17 @@ Different hosted runs are not causal paired internal speedup evidence.
 Private finite blocking streams only; no default/general I/O promotion.
 Frozen V117 remains 292/2700. Next priority: register-resident lexer,
 lower constant modulo and classification overhead; measure before claims.
+
+## Sixty-second candidate: guarded power-of-two remainder and nibble classifier
+
+Separate buffered emitter after original validation: only main op24 with
+immediately preceding literal 1..2^32 power-of-two, remove literal slot
+and use pop rax / and eax, imm32 / push rax / nop. Zero-extension is exact
+for all admitted masks; zero, dynamic, nonpower and wider divisors retain
+original trap-capable path. Update all main offsets and ELF size; function
+bodies unchanged. No branch can enter literal inside live expression.
+Separate lexer replaces ASCII classify call with eight packed 64-bit nibble
+constants, exact original classes, sentinel 256 unchanged. Same long-id
+intern algorithm, framing and bounded stream contract. Full native oracle,
+branch relocation, byte lanes and contexts, self-rebuild, all prior private
+I/O checks and five-rival process benchmark. No frozen credit or promotion.
