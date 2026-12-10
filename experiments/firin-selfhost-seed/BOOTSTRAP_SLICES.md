@@ -2051,3 +2051,32 @@ Three token-record groups in adaptive lexer; exact byte-output oracles,
 branch, effect, trap, malformed IR and native rebuild checks. Independent
 same 13-fixture five-rival benchmark uses actual coalesced native binary;
 zero performance credit for internal timings, no frozen ledger changes.
+
+Sixtieth slice correctness accepted: f632d50b3358f7ea7c569cc6e7ed4b73afe414fb, run 48549166653,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration:
+784 arithmetic/output oracle cases, 3 branch entries, 5 effect fallbacks,
+5 loop cases, 2 malformed rejects, 2187 lexer differential cases.
+Self-rebuilt emitter 18840 B SHA256
+5ddc5df7793bc445af8b559d8c7ceae734574b68f3a97a7f8ade70ff9e26a66c.
+Independent scoped five-rival benchmark (normal only), both Intel Xeon
+6975P-C; minimum-rival/candidate ratios GCC/Clang bootstrap:
+0 (empty calibration) 2.11508 / 2.20935
+1 2.09993 / 2.13003
+8 1.86447 / 2.00445
+31 1.71814 / 1.64661
+32 1.59494 / 1.69671
+33 1.58255 / 1.56267
+128 1.07388 / 1.05109
+512 0.46663 / 0.44797
+1024 0.27661 / 0.27107
+2048 0.17236 / 0.17029
+repeat 0.17298 / 0.16735
+collision 1.08041 / 1.15980
+mixed 0.17528 / 0.17340.
+Excluding empty calibration: 14/24 independent leads, 0/24 at 5x,
+10/24 losses. Two new passing workload types (128 and collision)
+on both runners vs prior diagnostic; different hosted runs, no causal
+speedup claim from cross-run absolute times. No AMD measurement.
+No general I/O or default promotion, no frozen ledger change.
+Blocking private record contract only. Next: bounded bulk input/output
+with exact error-prefix semantics, not general syscall reordering.
