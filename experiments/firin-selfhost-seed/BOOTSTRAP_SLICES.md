@@ -2344,3 +2344,31 @@ benchmark with optional parent binary, randomized interleaved samples
 on same runner, raw ns, tails, parent and candidate vs minimum rival.
 Only independent minimum-rival ratio is credit; internal timing
 diagnostic only. No frozen acceptance or default promotion.
+
+Sixty-eighth slice correctness accepted: 1b7accc8fc661153daf135d08dfc6ad3c6183fec, run 48562185537,
+GCC/Clang normal and ASan/UBSan SUCCESS. 7073 four-engine comparisons
+per configuration including all identifier lengths/byte values, lane,
+valid grammar, capacity, truncation and malformed frames. Rebuilt lexer
+4928 B SHA256
+4cd8ead59595cec9cff0c3fd7c1e66f1a9c44c48b9ba9dcbf756dff6f77ddbc5.
+Same-run randomized paired minimum-rival ratios parent -> candidate:
+Intel Xeon Platinum 8573C (GCC):
+1 2.14551->2.10213; 8 2.18186->2.21735; 31 2.10149->2.11956;
+32 2.13178->2.12899; 33 1.89643->1.91837; 128 1.71431->1.80560;
+512 1.24802->1.34073; 1024 0.94802->1.01572; 2048 0.68658->0.78665;
+repeat 0.69043->0.78895; collision 1.68693->1.77705;
+mixed 0.70728->0.78867.
+AMD EPYC 7763 (Clang):
+1 2.04028->2.02049; 8 1.99681->1.99141; 31 1.96740->1.97087;
+32 1.94522->2.00949; 33 1.81279->1.83521; 128 1.68914->1.73319;
+512 1.32910->1.40787; 1024 1.05302->1.13922; 2048 0.80376->0.89507;
+repeat 0.79822->0.88535; collision 1.73624->1.75628;
+mixed 0.80522->0.89426.
+Excluding empty, paired parent 17/24 -> candidate 18/24 median leads,
+one new Intel 1024 lead, no lost leads, 0/24 fivefold. Intel new
+lead only 1.57%; tails regress on some fixtures (AMD repeat p99
+1266107->2274922 ns; Intel 31 p99 383443->1338946 ns).
+Raw randomized samples in INTERN_RIVAL_SCORE. No default promotion,
+no robust claim from narrow lead, no frozen credit. Next: eliminate
+remaining identifier byte-loop overhead or direct mask assignment,
+using the paired gate and independent rivals.
