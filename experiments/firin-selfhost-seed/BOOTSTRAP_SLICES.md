@@ -956,3 +956,41 @@ measurements on exact candidate. Current frozen ledger remains
 288 compile PASS, 4/804 body PASS, 0/804 native process PASS,
 0/804 Python subprocess PASS. The process-launch floor is a distinct
 feasibility question, not justification to change the scored boundary.
+
+Twenty-ninth slice accepted: ee52a4d8069229c808d68ca4b8ceced0215259ac,
+run 48501134379 GCC/Clang SUCCESS normal and sanitized Stage0.
+Per configuration: 972 paired bounded cases, 324 huge closed-form
+cases, five changed programs, eight exact fallbacks.
+Normal GCC Xeon 6975P-C median ns baseline -> affine:
+ADD 3391660 -> 160126; SUB 3487262 -> 161409; XOR 3483003 -> 162675.
+Normal Clang EPYC 7763:
+ADD 3740510 -> 287456; SUB 3743216 -> 287347; XOR 3737304 -> 283790.
+Same-host process-wall internal diagnostics (including launch),
+NOT independent frozen five-rival acceptance.
+
+## Thirtieth slice candidate: invariant runtime delta and arithmetic series
+
+rewrite_affine_series.stc extends the accepted bounded loop pass,
+retaining its original input/output verifier requirement. In addition
+to literal RHS, admits a LOAD of a slot distinct from accumulator
+and counter (may equal immutable-in-loop bound or parameter).
+Original loop only writes accumulator and unit counter; this RHS
+is therefore invariant. Same guarded k=n-i, wrapping k*C or parity
+for XOR, final counter n, exact fallback and global relocation.
+If RHS is the counter itself, admit only ADD/SUB in main (where
+literal shifts are supported). For k=n-i>0, h=floor(k/2),
+sum_{j=i}^{n-1} j = h*(i+n-1)+(k%2)*(i+h).
+Pairs and possible odd middle term prove equality over integers;
+each addition and multiplication can wrap modulo 2^64. Crucially
+divide k before multiplying, never divide a wrapped product.
+All intermediate subtraction/shift operations are safe; preserve
+zero-trip behavior. Original input/effects outside loop unchanged.
+Series rewrite emits 32 IR instructions vs original 13, budget
++19; invariant delta +1/+3. Reject accumulator alias, indexed XOR,
+function indexed sums, interior branch targets and any unmatched
+suffix/body. Legacy literal rewrite remains byte-identical.
+test_affine_series.py independently validates 900 bounded and 540
+huge cases (arbitrary u64), five mixed/nested/function programs,
+seven exact fallbacks, three literal-path identities, and three
+same-host runtime diagnostics. No general loop optimizer or frozen
+5x acceptance claimed. Existing recovery components unchanged.
