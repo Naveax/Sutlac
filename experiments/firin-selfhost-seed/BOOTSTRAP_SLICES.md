@@ -1361,3 +1361,48 @@ length checks, 99 source programs, four malformed cases, six
 same-host 100k-loop diagnostics with 31 randomized samples.
 No general instruction selector or automatic microarchitecture
 cost model yet. No default promotion, no frozen 5x credit.
+
+Thirty-ninth slice accepted: b01f31467a807da4b6b2c1d69198b95c63a93fa5,
+run 48513675933 GCC/Clang SUCCESS normal/sanitized Stage0.
+Each configuration 19220 paired cases, 99 source cases, four
+rejects, exact self-rebuild 26696 B SHA256
+6287a9561045cffe2371cbd0b08fb098efb93b0bf8c9289b5b59ad241f8e06fc.
+Normal GCC Xeon 6975P-C fused 3/5/9 median ns strength -> LEA:
+469453 -> 442820, 464083 -> 442530, 463988 -> 439690.
+Normal Clang EPYC 9V74: 414377 -> 398833, 414656 -> 397821,
+418042 -> 405273. Unfused cases mixed, no general LEA preference.
+No independent frozen acceptance change.
+
+## Fortieth slice candidate: GF(2) carry-less native IR primitives
+
+emit_bootstrap_clmul.stc extends LEA emitter with opt-in IR opcodes
+27 (low 64 bits), 28 (high 64 bits) of unsigned 64x64 polynomial
+multiplication over GF(2), unreduced 128-bit result. Both consume
+two u64 operands and push one u64. Mode 0 checks CPUID leaf 1 ECX
+bit 1 for legacy PCLMULQDQ, using XMM0/XMM1 and preserving RBX.
+Linux x86-64 SSE2 baseline; no AVX/AVX512 or XGETBV requirement.
+When feature absent, scalar SHLD/SHL/SHR and XOR convolution,
+at most 64 iterations. Mode 1 emits scalar-only block, for
+portable fallback and forced-path differential; any other mode
+rejected. No unchecked hardware mode. CPUID per auto operation
+is intentionally retained and included in timing; not yet a
+cached dispatch, and may regress dense repeated products.
+Both variants preserve RBP, R12-R15, RBX and expression stack.
+Clobber only scratch registers/flags. Existing IR operations
+and source parser unchanged; no source-level clmul syntax yet.
+All four code blocks independently reproduced by GNU assembler
+clmul_encoding_reference.S; 88/96/48/48 bytes. Reference assembly
+is test provenance only, never linked to self-hosted compiler.
+Local x86-64 host reported pclmulqdq. W^X isolated native execution
+checked 9280 operand pairs x four blocks = 37120 results against
+independent Python polynomial convolution, PASS. A genuinely
+non-PCLMUL host was not tested; forced scalar mode is not that test.
+
+Native CI gate: 6208 auto/scalar pairs per configuration, existing
+portable source implementation cross-check every 16th pair,
+128 function/array/live-local cases, eight malformed IR cases,
+three legacy ELF identities, short input, exact assembled
+machine bytes, Stage0/Stage2/Stage3 self-rebuild, 31 randomized
+process-wall samples at 1k and 100k dependent products.
+No full GFNI matrix, source parser integration, feature cache,
+or independent frozen 5x acceptance claim. No default promotion.
