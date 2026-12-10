@@ -2889,3 +2889,25 @@ parser SHA, preserve S81 launcher, test exclusive output, tamper,
 self-compile and new token-cap boundaries. Bash/coreutils remain
 temporary host dependencies; no standalone STC CLI claim.
 No promotion, frozen credit or C compiler source changes.
+
+Eighty-fourth slice exact 15c23e8ad7ba876f130667f5b6cf9c261879f09f, run 48648287470:
+GCC/Clang normal and sanitized Stage0/oracle SUCCESS. Four
+configurations each 3009 exact IR/error cases including 2390 reserved
+key cases; total 12036, reserved subset 9560. 84 exact rebuilds,
+76 capacity cases, 376 program oracle cases, 72 S82 launcher cases.
+Source-level independent interval-partition proof covers all u64
+values: 23 disjoint leaves, exact 23 accepted keys, max six comparisons,
+all unrelated parser source byte-identical. Parser 24936 B SHA256
+9147a5bfec09ae1dca95ee3818f2b2d70731f84efa257612a194d79c13fc9cc3.
+Paired S82/S84 process median ns GCC / Clang:
+small 307044->307666 / 175399->176257;
+compiler 757326->755502 / 621624->624376;
+arithmetic 772073->748168 / 622280->627758;
+parentheses 930018->966337 / 854968->866116;
+declarations 342280->329206 / 185905->186530.
+Mixed median/tail regressions, 1040 B growth. No speed promotion.
+S82 pinned transitional launcher now independently verified with
+32768-token capacity and exact component hashes; no C or Python
+at launcher invocation, Bash/coreutils remain. Standalone STC CLI,
+full-language parity and independent 5x STC acceptance still open.
+No historical C ledger credit. Main unchanged.
