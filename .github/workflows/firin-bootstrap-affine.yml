@@ -48,6 +48,7 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_bootstrap_clmul_cached.py /tmp/firin-affine /tmp/affine-bundle
           python3 experiments/firin-selfhost-seed/test_bootstrap_clmul_pair.py /tmp/firin-affine /tmp/affine-bundle
           python3 experiments/firin-selfhost-seed/test_bootstrap_clmul_source.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_bootstrap_gfni.py /tmp/firin-affine /tmp/affine-bundle
       - name: Sanitized Stage0 and independent native oracle
         shell: bash
         run: |
@@ -69,3 +70,4 @@ jobs:
           python3 experiments/firin-selfhost-seed/test_bootstrap_clmul_cached.py /tmp/firin-affine-san /tmp/affine-bundle-san
           python3 experiments/firin-selfhost-seed/test_bootstrap_clmul_pair.py /tmp/firin-affine-san /tmp/affine-bundle-san
           python3 experiments/firin-selfhost-seed/test_bootstrap_clmul_source.py /tmp/firin-affine-san /tmp/affine-bundle-san
+          python3 experiments/firin-selfhost-seed/test_bootstrap_gfni.py /tmp/firin-affine-san /tmp/affine-bundle-san
