@@ -66,6 +66,15 @@ def main():
         # Branch target at a literal index starts a new block.
         raw=framed([8],[],[(16,4),(1,7),(1,19),(23,0),(1,7),(22,0),(9,0),(1,0),(10,0)])
         f,d,_=check(raw,[],(0,pack(0)));assert f==raw
+        # Nested LOADs can expose new literal indices only on a subsequent
+        # verified pass. No claim of general single-pass idempotence.
+        raw=ir("array a[8]\nset a[1]=3\nset a[3]=19\nwrite64 a[a[1]]\nexit 0\n")
+        first=rewrite(facts,raw);second=rewrite(facts,first)
+        assert len(raw)>len(first)>len(second) and rewrite(facts,second)==second
+        for i,data in enumerate((raw,first,second)):
+            p=t/("nested_"+str(i));p.write_bytes(elf(emit,data));p.chmod(0o700)
+            assert run(p,b"")== (0,pack(19))
+        print("ARRAY_BLOCK_FACTS_NESTED",3,"verified stages PASS",flush=True)
         for _ in range(120):
             a=[0]*17;b=[0]*19;lines=["array a[17]","array b[19]"];out=[];inputs=[]
             for j in range(36):
