@@ -1738,3 +1738,41 @@ control, capacity-full shrink versus rejected expansion, interior
 entry, Stage0/native rewriter equality, idempotence. Benchmarks
 identity/zero/bit-reversal in both modes with 31 randomized
 process-wall samples, 100k trips. No independent frozen credit.
+
+Forty-ninth slice accepted: 887dcce8b4c99938e593556520237e5272e9e129,
+run 48538818876 GCC/Clang SUCCESS normal/sanitized Stage0.
+Each config 74 matrices, 1332 bounded triples, 888 huge pairs,
+40 non-special cases, seven programs, four capacity/entry cases.
+Both normal hosts EPYC 7763 (GFNI absent). Clang normal auto
+100k median ns base/compact/special: identity 7354391/290641/287865,
+idempotent 7413160/286343/293967, involution 7341477/287865/291181.
+ELF 752/872/544, 736/856/720, 752/1104/792 bytes respectively.
+Special wins versus original; not consistently faster than compact.
+No default promotion or independent frozen acceptance.
+
+## Fiftieth slice candidate: bounded eventual matrix-power period
+
+rewrite_gfni_period.stc independently uses admitted exact main-body
+13-op constant matrix loop matcher. Compute consecutive full matrices
+I,M,M^2,...,M^16 at compile time; accept only an exact first repeat
+M^(mu+lambda)=M^mu with 3<=mu+lambda<=16. Determinism of multiplication
+implies all future powers repeat with that period, including singular
+matrices with transient prefix. Exclude the already-covered three
+special classes (first repeat by 2). For positive k=n-i, replace k
+by k if k<mu, otherwise mu+(k-mu)%lambda. Nonzero lambda, guarded
+subtraction, residual in [0,15]. Execute only residual transforms,
+restore i=n, preserve zero trip, mode and external effects. No new
+locals, functions, runtime tables or allocation. Replacement 36 IR
+ops (+23), exact conservative global capacity gate; unknown period,
+runtime matrix, function body, interior entry and effects retain original.
+Both original and transformed IR independently verify. No universal
+period<=16 assumption, no approximate lookup or input-answer caching.
+Local equivalent mathematical model: 6144 cases across 512 matrix
+instances, mixed transient period (1,15) confirmed, PASS. Not native CI.
+test_gfni_period.py uses independent column oracle, permutations,
+nilpotent and mixed matrices, exact first repeat at 16, bounded and
+huge unsigned counts, Stage0/native equality, idempotence, control
+and capacity fallbacks. 31 randomized samples on 100k trips compare
+original/compact/period for both modes, including order-15 and
+nilpotent cases. No claim of speed over compact before measured.
+No default driver, canonical main, recovery or frozen ledger change.
