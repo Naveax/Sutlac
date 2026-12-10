@@ -1,0 +1,188 @@
+"""Private blocking framed-stream native I/O: buffered input/output and error prefixes."""
+import hashlib,json,os,pathlib,random,struct,subprocess,sys,tempfile,time
+from test_bootstrap_slices import MAX,pack,run
+from test_full_bootstrap_slice import framed
+from test_bootstrap_hash_intern import frame,longname,oracle,bucket
+ROOT=pathlib.Path(__file__).parent
+HELPER=bytes.fromhex("4983ff08733b4c89fa4b8d7435004c89ef4889d1fcf3a44531f631c031ff4b8d743d00ba001000004c29fa0f054883f8fc74e74885c07e174901c74983ff0872d94b8b4435004983c6084983ef08c3bf4a000000eb164989841d001000004883c3084881fb001000007411c357e80a0000005fb83c0000000f050f0b4885db742b498db5001000004889dab801000000bf010000000f054883f8fc74ee4885c07e0b4801c64829c275e131dbc3bf4a000000b83c0000000f050f0b0f1f440000")
+def main():
+    cc=pathlib.Path(sys.argv[1]).resolve();bundle=pathlib.Path(sys.argv[2]).resolve()
+    rng=random.Random(0xB1264)
+    subprocess.run(["sha256sum","--strict","--check","--status","SHA256SUMS"],cwd=bundle,check=True)
+    with tempfile.TemporaryDirectory() as td:
+        t=pathlib.Path(td);old=bundle/"emit_bootstrap_module";new=t/"buffer";seed=t/"seed"
+        obj=t/"io.o";raw=t/"io.bin"
+        subprocess.run(["as","--64",ROOT/"private_stream_io.s","-o",obj],check=True)
+        subprocess.run(["objcopy","-O","binary","-j",".text",obj,raw],check=True)
+        assert raw.read_bytes()==HELPER
+        assert "There are no relocations" in subprocess.check_output(["readelf","-r",obj],text=True)
+        src=ROOT/"emit_bootstrap_direct_alu_io.stc"
+        subprocess.run(["/bin/bash",bundle/"sutlac-bootstrap.sh",bundle,src,new],check=True,timeout=65)
+        subprocess.run([cc,src,"-o",seed,"--wide-live-alloc"],check=True,timeout=180)
+        def ir(raw):
+            if isinstance(raw,str):raw=raw.encode()
+            st,tok=run(bundle/"lexer_bootstrap",pack(len(raw),*raw));assert st==0
+            st,d=run(bundle/"parse_bootstrap_module",tok);assert st==0
+            return d
+        def elf(e,d):
+            st,b=run(e,d);assert st==0 and b[:4]==b"\x7fELF"
+            assert struct.unpack_from("<QQ",b,96)==(len(b),len(b));return b
+        def put(p,b):p.write_bytes(b);p.chmod(0o700)
+        own=ir(src.read_bytes());s2=t/"s2";s3=t/"s3"
+        a=elf(new,own);put(s2,a);put(s3,elf(s2,own))
+        assert a.endswith(HELPER) and a==s3.read_bytes()==elf(seed,own)
+        print("DIRECT_ALU_BOOTSTRAP",len(a),hashlib.sha256(a).hexdigest(),"byte-identical PASS",flush=True)
+        base=t/"base";fast=t/"fast"
+        def build(d):
+            a,b=elf(old,d),elf(s3,d)
+            for e in (new,seed,s2):assert elf(e,d)==b
+            assert b.endswith(HELPER)
+            put(base,a);put(fast,b);return a,b
+        source="let n=input64\nlet i=0\nwhile i<n\nwrite64 input64\nset i=i+1\nend\nexit 0\n"
+        build(ir(source))
+        cases=0
+        for n in (0,1,2,511,512,513,1023,1024,1025,2048,8192):
+            values=[rng.getrandbits(64) for _ in range(n)]
+            assert run(base,pack(n,*values))==run(fast,pack(n,*values))==(0,pack(*values))
+            cases+=1
+            if n:
+                for cut in (0,1,7):
+                    payload=pack(n,*values[:-1])+pack(values[-1])[:cut]
+                    want=74,pack(*values[:-1])
+                    assert run(base,payload)==run(fast,payload)==want
+                    cases+=1
+        # Positive partial read across arbitrary non-word boundaries on private pipes.
+        values=[rng.getrandbits(64) for _ in range(1025)];payload=pack(len(values),*values)
+        p=subprocess.Popen([fast],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        import threading
+        def writer():
+            with p.stdin:
+                for i in range(0,len(payload),13):
+                    p.stdin.write(payload[i:i+13]);p.stdin.flush()
+        th=threading.Thread(target=writer);th.start()
+        got=p.stdout.read();th.join(timeout=10);assert not th.is_alive()
+        assert p.wait(timeout=10)==0 and p.stderr.read()==b"" and got==pack(*values)
+        print("DIRECT_ALU_BOUNDARIES",cases,"plus fragmented pipe PASS",flush=True)
+        traps=[
+            ("write64 1\nwrite64 2\nwrite64 input64\nexit 0\n",b"",74,pack(1,2)),
+            ("write64 1\nwrite64 2\nwrite64 3%0\nexit 0\n",b"",75,pack(1,2)),
+            ("array a[1]\nwrite64 1\nwrite64 2\nwrite64 a[1]\nexit 0\n",b"",76,pack(1,2)),
+            ("array a[1]\nwrite64 1\nwrite64 2\nset a[1]=4\nexit 0\n",b"",76,pack(1,2)),
+            ("array a[2]\nset a[1]=input64\nwrite64 a[1]%3\nexit 7\n",pack(11),7,pack(2)),
+            ("fn f(x)\nreturn x%3\nend\nwrite64 9\nwrite64 f(input64)\nexit 0\n",pack(11),0,pack(9,2))]
+        for raw,payload,status,want in traps:
+            build(ir(raw));assert run(base,payload)==run(fast,payload)==(status,want)
+        # /dev/full makes the buffered flush fail; report I/O error, not successful exit.
+        build(ir("write64 7\nexit 0\n"))
+        with open("/dev/full","wb") as sink:
+            p=subprocess.run([fast],input=b"",stdout=sink,stderr=subprocess.PIPE,timeout=10)
+            assert p.returncode==74 and p.stderr==b""
+        for d in ([(1,0),(9,0),(9,0),(1,0),(10,0)],[(1,1),(7,0),(16,4),(1,1),(1,2),(2,0),(9,0),(1,0),(10,0)]):
+            for e in (old,new,seed,s2,s3):assert run(e,framed([],[],d))==(65,b"")
+        print("DIRECT_ALU_GUARDS",len(traps),"trap/effect cases; full sink; 2 rejects PASS",flush=True)
+        # Full-width arithmetic; literal power of two only, dynamic and nonpower fallbacks.
+        maskcases=0
+        for divisor in [1<<k for k in range(33)]+[0,3,7,255,4095,4294967297,1<<63,MAX]:
+            source=f"let x=input64\nwrite64 17\nwrite64 x%{divisor}\nexit 0\n"
+            a,b=build(ir(source))
+            for x in [0,1,MAX,1<<63,(1<<63)-1]+[rng.getrandbits(64) for _ in range(9)]:
+                want=(0,pack(17,x%divisor)) if divisor else (75,pack(17))
+                assert run(base,pack(x))==run(fast,pack(x))==want,(divisor,x)
+                maskcases+=1
+        for divisor in (1,2,3,256,4096,1<<32,1<<63,MAX,0):
+            build(ir("let x=input64\nlet d=input64\nwrite64 7\nwrite64 x%d\nexit 0\n"))
+            want=(0,pack(7,MAX%divisor)) if divisor else (75,pack(7))
+            assert run(base,pack(MAX,divisor))==run(fast,pack(MAX,divisor))==want
+            maskcases+=1
+        # Exact backward/forward branch relocation around removed literal slots.
+        build(ir("let x=input64\nlet i=0\nwhile i<x\nif i%2==0\nwrite64 i%256\nelse\nwrite64 i%4096\nend\nset i=i+1\nend\nexit 0\n"))
+        for n in (0,1,2,17,513):
+            assert run(base,pack(n))==run(fast,pack(n))==(0,pack(*[i%(256 if i%2==0 else 4096) for i in range(n)]))
+        print("DIRECT_ALU_MASK",maskcases,"plus 5 branch cases PASS",flush=True)
+        # Register homes survive I/O, helper flushes, functions and branch joins.
+        parent_emitter=t/"parent-emitter"
+        subprocess.run(["/bin/bash",bundle/"sutlac-bootstrap.sh",bundle,ROOT/"emit_bootstrap_register_io.stc",parent_emitter],check=True,timeout=65)
+        regcases=0
+        for nlocals in (1,2,3,4,8,16,24):
+            raw="fn mix(a,b)\nreturn a*b+b\nend\n"
+            raw+="".join(f"let x{i}=input64\n" for i in range(nlocals))
+            raw+="let n=input64\nlet i=0\nwhile i<n\n"
+            for j in range(nlocals):
+                raw+=f"set x{j}=mix(x{j},i+{j+1})\n"
+            raw+="set i=i+1\nend\n"
+            raw+="".join(f"write64 x{i}\n" for i in range(nlocals))+"exit 0\n"
+            d=ir(raw);a,b=build(d)
+            prev=elf(parent_emitter,d)
+            assert len(prev)>=len(b)
+            assert any(bytes([0x41,0x50+i])+b"\x90"*6 in b for i in range(3))
+            for n in (0,1,3,17,513):
+                xs=[rng.getrandbits(64) for _ in range(nlocals)]
+                want=xs[:]
+                for i in range(n):
+                    want=[(v*(i+j+1)+(i+j+1))&MAX for j,v in enumerate(want)]
+                assert run(base,pack(*xs,n))==run(fast,pack(*xs,n))==(0,pack(*want))
+                regcases+=1
+        print("DIRECT_ALU_HOMES",regcases,"function/branch/live-home cases PASS",flush=True)
+        # Check all direct forms, aliasing, signed-32 immediate boundaries and full u64 wraps.
+        vals=[0,1,MAX,1<<63,(1<<63)-1,0x5555555555555555,0xaaaaaaaaaaaaaaaa]
+        operations={"+":lambda a,b:a+b,"-":lambda a,b:a-b,"*":lambda a,b:a*b,"^":lambda a,b:a^b}
+        directcases=0
+        savings=set()
+        for sign,calc in operations.items():
+            for dest in ("a","b","c"):
+                for rhs in ("a","b","c","0","1","2147483647","18446744071562067968","18446744073709551615","2147483648","4294967296"):
+                    raw=f"let a=input64\nlet b=input64\nlet c=input64\nset {dest}=a{sign}{rhs}\nwrite64 a\nwrite64 b\nwrite64 c\nexit 0\n"
+                    d=ir(raw);a,b=build(d);prev=elf(parent_emitter,d);savings.add(len(prev)-len(b))
+                    for x in vals:
+                        for y in vals:
+                            env={"a":x,"b":y,"c":x^y}
+                            r=env[rhs] if rhs in env else int(rhs)
+                            want=env.copy();want[dest]=calc(env["a"],r)&MAX
+                            expect=0,pack(want["a"],want["b"],want["c"])
+                            assert run(base,pack(x,y,x^y))==run(fast,pack(x,y,x^y))==expect,(sign,dest,rhs,x,y)
+                            directcases+=1
+        assert {0,8,24}.issubset(savings),savings
+        # Exact loop offsets and no change for non-admitted input/mod/array/call expressions.
+        for raw in ("let a=input64\nset a=input64\nwrite64 a\nexit 0\n",
+                    "let a=input64\nset a=a%7\nwrite64 a\nexit 0\n",
+                    "array arr[1]\nlet a=input64\nset a=arr[0]+a\nwrite64 a\nexit 0\n"):
+            d=ir(raw);a,b=build(d);assert elf(parent_emitter,d)==b
+        print("DIRECT_ALU_ALIAS",directcases,"independent executions; savings",sorted(savings),"PASS",flush=True)
+        # Compare classifier candidate against original lexer across all lanes and prefixes.
+        d=ir((ROOT/"lexer_bootstrap_adaptive_intern.stc").read_bytes())
+        a=elf(old,d);put(base,a)
+        d=ir((ROOT/"lexer_bootstrap_nibble_class.stc").read_bytes())
+        b=elf(s3,d)
+        for e in (new,seed,s2):assert elf(e,d)==b
+        put(fast,b)
+        lexer=t/"lexer";put(lexer,b)
+        parent=t/"parent";put(parent,elf(s3,ir((ROOT/"lexer_bootstrap_adaptive_intern.stc").read_bytes())))
+        unique=[longname(i) for i in range(2049)]
+        for n in (0,1,8,31,32,33,128,512,1024,2048,2049):
+            names=unique[:n];payload=frame(b" ".join(names)+(b" " if names else b""))
+            assert run(base,payload)==run(fast,payload)==oracle(names)
+        for lane in range(8):
+            for x in range(256):
+                payload=frame(b" "*lane+bytes([x])+b"\n")
+                assert run(base,payload)==run(fast,payload)
+        for _ in range(128):
+            raw=b" ".join(rng.choices([b"let",b"long_variable",b"123",b"=",b"\n",b"x",b"18446744073709551615",b"^",b"@"],k=rng.randrange(1,100)))
+            payload=frame(raw);assert run(base,payload)==run(fast,payload)
+        # Truncate packed frames in the middle of multiple input/output refill boundaries.
+        payload=frame(b" ".join(unique[:1024])+b" ")
+        for n in (0,1,7,8,9,15,16,4095,4096,4097,8191,8192,8193,len(payload)-1):
+            assert run(base,payload[:n])==run(fast,payload[:n]),n
+        # Exhaustively exercise every byte after identifiers, digits and punctuation.
+        for prefix in (b"",b"a",b"12",b"long_variable",b"=",b" "):
+            for value in range(256):
+                payload=frame(prefix+bytes([value])+b" ")
+                assert run(base,payload)==run(fast,payload)==run(parent,payload)
+        raw=(ROOT/"lexer_bootstrap_nibble_class.stc").read_bytes()
+        st,tok=run(fast,frame(raw));assert st==0
+        st,d=run(bundle/"parse_bootstrap_module",tok);assert st==0
+        assert elf(s3,d)==b
+        print("DIRECT_ALU_LEXER",3737,"differential cases PASS",flush=True)
+        if len(sys.argv)==4:
+            subprocess.run([sys.executable,ROOT/"test_intern_rivals.py",bundle,lexer],check=True,timeout=180)
+    print("PRIVATE_STREAM_ONLY; GENERAL_IO_PROMOTION NOT_RUN; FULL_SELF_HOST NOT_RUN; FROZEN_5X NOT_RUN",flush=True)
+if __name__=="__main__":main()

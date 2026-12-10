@@ -2175,3 +2175,29 @@ bytes from each main read/write call and recompute branch/ELF offsets.
 Test previous full oracle suite and additional multi-local call/loop
 fixtures, exact slot size, native rebuild, independent five-rival
 benchmark. No general I/O promotion or frozen credit.
+
+Sixty-third slice correctness accepted: a3ecb27ef2ffc1d17127c3ee74c134d6df936267, run 48554590119,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration 35 register
+home cases, 3737 lexer streams, 583 modulo cases and inherited I/O guards.
+Emitter 19232 B SHA256 a7b9826726d3ae51d3f49572398f150ae2ea42e42d3afaafbe3db7d1499e9978.
+Fastest-rival ratios AMD EPYC 9V74 GCC / Intel Xeon 6975P-C Clang:
+1 2.11438/2.09719; 8 2.15455/2.07615; 31 2.03170/1.94663;
+32 2.06254/2.02256; 33 1.83595/1.81135; 128 1.69057/1.59951;
+512 1.26339/1.11055; 1024 0.93859/0.80441; 2048 0.67308/0.57886;
+repeat 0.67750/0.57424; collision 1.74993/1.60818;
+mixed 0.68246/0.59427. Excluding empty 16/24 leads, 0/24 fivefold.
+Different CPUs from slice 62; no causal comparison or frozen credit.
+
+## Sixty-fourth candidate: guarded direct assignment ALU
+
+After full validated IR and home assignment, match main zero-depth
+LOAD local, LOAD local or signed-32 CONST, ADD/SUB/MUL/XOR, STORE local.
+No calls, array effects, shifts, traps or interior branch entry; no
+reordering of subtraction. Emit RAX load, native ALU with memory/register
+or immediate RHS, and RAX store; remove one 8-byte slot. A same-home
+assignment with signed-32 constant becomes a single direct register
+instruction, removing three slots. Preserve exact u64 wrap and aliasing.
+All other patterns remain exact prior emission. Relocate main branches
+and runtime calls. Test aliasing, signed immediate bounds, fallback,
+prior native/rebuild checks and independent fastest-rival benchmark.
+No default or frozen acceptance.
