@@ -2002,3 +2002,35 @@ plus five warmups per engine. Report ratio to minimum rival median,
 individual lead and 5x criterion; no frozen credit. This is not a full
 lexer grammar benchmark or a compile-time comparison.
 See PERFORMANCE_ACCEPTANCE.md for the governing rule.
+
+Fifty-ninth slice correctness accepted: d570193421ee64260df59b3ffed1fb432854a2d6, run 48548123684,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration:
+150 symbol streams, 2048 byte lanes, 64 native cases, threshold and
+capacity/collision checks. Rebuilt lexer 6048 B SHA256
+7ab8be6a57940152c89eec3d7af50a95affa0963352cdb59a19254324a379679.
+Independent scoped five-rival benchmark (normal jobs only), both hosts
+Intel Xeon 6975P-C, GCC 13.3, Clang 18.1.3, rustc 1.98:
+fixture / GCC-bootstrap ratio / Clang-bootstrap ratio, minimum rival:
+0 (empty calibration) 2.14376 / 2.16414
+1 2.10538 / 2.14466
+8 1.86369 / 1.79988
+31 1.46549 / 1.41458
+32 1.45175 / 1.39595
+33 1.39553 / 1.40605
+128 0.76486 / 0.76071
+512 0.28489 / 0.29342
+1024 0.17016 / 0.17102
+2048 0.10626 / 0.10457
+repeat 0.10526 / 0.10529
+collision 0.89610 / 0.92301
+mixed 0.10789 / 0.10761.
+Including empty: 12/26 independent wins; excluding empty calibration:
+10/24 wins, 0/24 at 5x, 14/24 losses. No general lexer or frozen
+acceptance, no AMD measurement for this exact candidate. Native CI
+success is correctness, NOT a performance gate pass. No promotion.
+Internal small-case parent timing is diagnostic only.
+Recovery priority: reduce per-u64 read/write syscalls; source inspection
+shows 4 write64 per token record and per-word input64. This is a
+hypothesis requiring syscall profiling and a semantics-preserving
+opt-in record/buffer implementation, not an already measured cause.
+Frozen ledger stays 292/2700; no main changes.
