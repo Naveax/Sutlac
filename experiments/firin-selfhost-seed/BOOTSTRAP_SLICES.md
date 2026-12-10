@@ -2460,3 +2460,34 @@ hash/interning and identifier bounds. Inherited 8568 cases plus
 refill/truncation/invalid-byte/padding boundary matrix, independent
 Stage0 and native rebuild, paired strongest-rival measurements.
 No default or frozen acceptance.
+
+Seventy-first slice correctness accepted: d2eba6444cbf633ad0e83205e2e9f3bebcd64580, run 48565456713,
+GCC/Clang normal and ASan/UBSan SUCCESS; 9825 cases each; rebuilt
+lexer 4840 B SHA256
+ba291115c0a06023dc101a72ebd8daedd4803b339eefa5b0a709509bcbb68045.
+Paired minimum-rival ratios parent -> candidate:
+AMD EPYC 9V74 GCC / AMD EPYC 7763 Clang:
+128 1.88695->1.88702 / 1.77005->1.73766;
+512 1.61562->1.68466 / 1.51260->1.52712;
+1024 1.43111->1.47057 / 1.24475->1.29442;
+2048 1.22208->1.26721 / 0.98284->1.04066;
+repeat 1.22269->1.26517 / 1.00164->1.03813;
+mixed 1.20132->1.28631 / 1.00708->1.05234.
+Excluding empty: 23/24 ->24/24 median leads, one new AMD 7763 lead,
+zero fivefold. Both hosts AMD; no Intel exact evidence. Tail
+regressions (e.g. AMD 9V74 1024 P99 448796->1469170 ns), so no
+default promotion; no frozen credit.
+
+## Seventy-second candidate: bounded identifier continuation runs
+
+Keep exact S70 emitter and S71 lexer grammar/arena/framing. After
+accepting an identifier continuation, consume additional bytes within
+the already-read packed word until min(nextread,n,edge or lim).
+Lookahead classification accepts only class 1/2; do not advance the
+word or source cursor for delimiters/invalid bytes. Generic next
+iteration retains exact transition and error handling. No extra reads,
+no bypass of length/padding checks or interning capacity. Separate
+head/tail loops, three extra scalar locals. Inherited 9825 four-engine
+cases plus delimiter/lane/length matrix and mixed-alphabet oracle.
+Same-run candidate and S71 parent against all five independent
+references, raw samples and tails. No default or frozen promotion.
