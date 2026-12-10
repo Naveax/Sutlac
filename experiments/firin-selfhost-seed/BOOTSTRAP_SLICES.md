@@ -2148,3 +2148,30 @@ Correction: expand packed 64-bit nibble constants into a 128-entry u64
 classification table once using immediate shifts; direct lookup per ASCII
 byte. Additional 1024 bytes arena. No grammar extension or acceptance
 credit from the failed initial run; new exact workflow required.
+
+Sixty-second slice correctness accepted: 789f7f295809be818951dee84653dc2836f1bc1e, run 48553827673,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration: 583 mask
+cases, five branch cases, 41 boundary cases, 3737 lexer differential
+cases, previous trap/pipe/sink guards. Emitter 22240 B SHA256
+efeed276d7c6755ed875750ff4c27c058c061693c7bbe6e835ea760c3a538418.
+Both normal hosts AMD EPYC 9V45. Fastest-rival ratios GCC/Clang:
+1 2.63512/2.56472; 8 2.58061/2.58646; 31 2.50111/2.51244;
+32 2.51609/2.44842; 33 2.25105/2.25402; 128 2.03984/2.06507;
+512 1.50661/1.49057; 1024 1.13316/1.13300; 2048 0.81628/0.79488;
+repeat 0.81130/0.78659; collision 2.15377/2.09560;
+mixed 0.82006/0.81760. Excluding empty calibration: 18/24 leads,
+0/24 fivefold. Prior slice used Intel; no paired causal speedup claim.
+No frozen credit or promotion.
+
+## Sixty-third candidate: buffered register homes and compact I/O calls
+
+After original IR validation, choose up to three main locals by static
+load/declare/store frequency (stable lower-index tie break), assign r8,
+r9, r10. Existing private I/O helpers, syscall ABI, pure module
+functions and trap blocks preserve these registers; mmap initialization
+precedes main locals. Function homes stay stack-based. Keep original
+frame and instruction slot widths for local operations; remove 40 NOP
+bytes from each main read/write call and recompute branch/ELF offsets.
+Test previous full oracle suite and additional multi-local call/loop
+fixtures, exact slot size, native rebuild, independent five-rival
+benchmark. No general I/O promotion or frozen credit.
