@@ -2096,3 +2096,34 @@ are not general interactive/nonblocking I/O equivalence. Test exact byte
 assembly, native rebuild, boundaries, fragmented pipe, truncation/error
 prefix, /dev/full, and actual adaptive lexer with five independent rivals.
 No frozen credit, no default promotion.
+
+Sixty-first slice correctness accepted: 268c914ece5dab65034686442b39b64d1b70e28e, run 48550673993,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration:
+41 boundary/truncation cases, fragmented private pipe, six trap/effect
+cases, /dev/full, two invalid IR rejects, 2201 lexer differential cases.
+Independent assembly-byte/no-relocation and self-rebuild checks pass.
+Self-rebuilt emitter 21232 B SHA256
+66925a7334dd51e58ccee8adbd66bda08e5d58e2fbb87a09e7b3be79bd674cfb.
+Independent five-rival scoped process benchmark, normal only; both hosts
+Intel Xeon 6975P-C. Minimum-rival/candidate ratios GCC/Clang bootstrap:
+0 (empty calibration) 2.08733 / 2.08847
+1 2.10686 / 2.10770
+8 2.07660 / 2.09508
+31 1.90528 / 1.96390
+32 1.89469 / 1.95261
+33 1.82136 / 1.75365
+128 1.55487 / 1.52409
+512 0.95386 / 0.95233
+1024 0.64007 / 0.64071
+2048 0.44783 / 0.44889
+repeat 0.45265 / 0.44747
+collision 1.53014 / 1.55704
+mixed 0.45600 / 0.45646.
+Excluding empty: 14/24 independent leads, 0/24 at 5x, 10/24 losses.
+No new independent lead vs slice 60; no additional performance acceptance.
+2048 case still needs about 2.23x improvement to match the fastest rival,
+about 11.16x to reach 5x. No AMD evidence for this exact candidate.
+Different hosted runs are not causal paired internal speedup evidence.
+Private finite blocking streams only; no default/general I/O promotion.
+Frozen V117 remains 292/2700. Next priority: register-resident lexer,
+lower constant modulo and classification overhead; measure before claims.
