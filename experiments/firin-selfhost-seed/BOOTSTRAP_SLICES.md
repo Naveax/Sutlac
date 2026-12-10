@@ -1930,3 +1930,23 @@ Gate differential old/new/Stage0/rebuilt lexer bytes for 2048 byte lanes,
 270 streams, seven malformed frames, 12 native execution cases,
 self-rebuild equality and 31-sample wall time at three source sizes.
 No default promotion or frozen acceptance.
+
+Fifty-sixth slice accepted: 35c61313ece1f1ad201a85c75f25699ab6591865, run 48546094409,
+GCC/Clang normal and ASan/UBSan SUCCESS. Per configuration:
+2048 byte lanes, 270 streams, 7 rejects, 12 native execution cases.
+Packed lexer 4776 B SHA256 e5324984b2bccbcf567cc3bc22053025dea22557d4a996128275ca0088c9d898.
+Normal 65536-byte lexer medians old/packed ns GCC 26944457/5282676,
+Clang 12709431/3174671. Raw 31 samples and tail metrics in exact logs.
+Independent frozen credit remains zero for this slice.
+
+## Fifty-seventh candidate: packed source pinned CLI
+
+Separate driver pins accepted packed lexer and unchanged wide parser/emitter.
+Bash emits exactly eight header bytes from printable octal escapes,
+copies private source snapshot verbatim and pads at most seven zero bytes.
+No per-source-byte od/awk expansion. Preserve hash checks, resource limits,
+private workspace, exclusive publication and cleanup. Verify every padding
+residue, 64 KiB cap, native programs, malformed sources, custody/race,
+three component rebuild identities, and full CLI diagnostics against
+accepted expanded wide CLI with identical parser/emitter and inputs.
+No default promotion or frozen independent credit.
