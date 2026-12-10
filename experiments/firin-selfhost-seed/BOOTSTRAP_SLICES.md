@@ -2788,3 +2788,10 @@ cap alone increases 16 KiB to 64 KiB in integrated path.
 Original pinned CLI unchanged; new standalone STC driver requires
 file/process intrinsics not yet admitted. No new performance
 measurement or frozen credit in this capability-only gate.
+
+S81 initial harness correction: invoke the wide test with the bundle
+argument only, and explicitly rebuild the initial STC-emitted S80
+binary to the previously verified fixed point before seeding the
+integrated generations. No change to compiler source. Original run
+48579261290 retained as separate evidence; corrected SHA gets only its
+own push-triggered run, never a duplicate run of the original SHA.
