@@ -1074,3 +1074,42 @@ bounded cases, 896 huge cases, four mixed programs, eleven exact
 fallbacks, short input and idempotence. 31 randomized paired
 samples for 1k and 1m iteration diagnostics. Small-loop overhead
 may outweigh benefit; no universal speedup or frozen acceptance.
+
+Thirty-second slice accepted: 922e569ee0c0a25866b883a57d75c7e8f7d5b5d1,
+run 48505962719 GCC/Clang SUCCESS normal and sanitized Stage0.
+Per configuration: 840 paired bounded inputs, 896 huge cases,
+four changed programs, eleven exact fallbacks. Normal GCC Xeon
+6975P-C 1m median 3097776 -> 169758 ns; normal Clang on Xeon
+3063943 -> 180876 ns. At 1k iterations 158760 -> 157596 ns
+(GCC) and 159979 -> 158674 ns (Clang). ELF 856 -> 1896 B.
+Two helper calls, no tuple ABI. Same-host internal process-wall
+diagnostics, no independent five-rival acceptance.
+
+## Thirty-third slice candidate: affine multiply-add composition
+
+rewrite_affine_recurrence.stc independently targets exact 15-op
+verified loop i<n; x=x*C+D; i=i+1. C and D independently literal
+or invariant slots, possibly equal each other or bound but neither
+accumulator nor counter. Original verifier must validate all input;
+no interior entry, effects, extra writes, nonunit counter or alias.
+For positive k=n-i, T(x)=C*x+D modulo 2^64. Compose T with itself:
+C'=C*C, D'=D*(C+1). Binary exponentiation applies selected powers
+to the original x. This holds for every C including 0,1, even and
+odd; no division by C-1 or modular inverse assumption. Same
+geometric bit test and high-bit special case, at most 64 iterations.
+Single 56-op helper, four immutable parameters k,C,D,x; four
+private mutable locals. One helper call, preserve final i=n and
+zero-trip behavior. Replacement 14 IR ops versus original 15;
+conservatively require 56 free IR slots and one function slot
+before first rewrite, even if multiple rewrites could free space.
+All original CALL IDs shift by one only if helper inserted,
+global jumps relocated; exact fallback otherwise. Both original
+and transformed IR verified with pinned emitter. No default
+promotion. Test matrix: 111 coefficient pairs x four operand
+forms x 11 bounded inputs = 4884 paired cases, 2664 huge cases,
+four mixed programs, eleven exact fallbacks, short input and
+idempotence. Independent left-to-right generic 2x2 matrix oracle
+rather than emitted right-to-left affine composition. Diagnostic
+1m iterations with 31 randomized process-wall samples each.
+No generalized multi-state recognition, array elimination, or
+independent frozen 5x acceptance claimed.
