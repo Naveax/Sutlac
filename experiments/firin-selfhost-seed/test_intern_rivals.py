@@ -14,7 +14,10 @@ def main():
     subprocess.run(["sha256sum","--strict","--check","--status","SHA256SUMS"],cwd=bundle,check=True)
     with tempfile.TemporaryDirectory() as td:
         t=pathlib.Path(td);paths={k:t/k for k in ("firin",*RIVALS)}
-        subprocess.run(["/bin/bash",bundle/"sutlac-bootstrap.sh",bundle,ROOT/"lexer_bootstrap_adaptive_intern.stc",paths["firin"]],check=True,timeout=65)
+        if len(sys.argv)==3:
+            paths["firin"]=pathlib.Path(sys.argv[2]).resolve()
+        else:
+            subprocess.run(["/bin/bash",bundle/"sutlac-bootstrap.sh",bundle,ROOT/"lexer_bootstrap_adaptive_intern.stc",paths["firin"]],check=True,timeout=65)
         versions={}
         for k in RIVALS:
             versions[k]=subprocess.check_output([k,"--version"],text=True).splitlines()[0]

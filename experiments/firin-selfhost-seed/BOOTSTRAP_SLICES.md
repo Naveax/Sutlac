@@ -2034,3 +2034,20 @@ shows 4 write64 per token record and per-word input64. This is a
 hypothesis requiring syscall profiling and a semantics-preserving
 opt-in record/buffer implementation, not an already measured cause.
 Frozen ledger stays 292/2700; no main changes.
+
+## Sixtieth candidate: opt-in four-word blocking record writes
+
+Separate native module emitter: validate original IR first; mark all
+main branch destinations; group four writes only when intervening
+operations are pure nontrapping constants, initialized loads, ADD/SUB/
+MUL/XOR. Any target or other opcode resets grouping. Leave first three
+values on expression stack; final block reverses four words, issues one
+32-byte write and requires exact byte count, then restores stack.
+No branch targets within the group. Recompute all main offsets and ELF
+length; no function or original emitter changes. Valid blocking private
+streams only; arbitrary nonblocking/short-write partial-output behavior
+is not equivalent to four independent writes. Do not promote generally.
+Three token-record groups in adaptive lexer; exact byte-output oracles,
+branch, effect, trap, malformed IR and native rebuild checks. Independent
+same 13-fixture five-rival benchmark uses actual coalesced native binary;
+zero performance credit for internal timings, no frozen ledger changes.
