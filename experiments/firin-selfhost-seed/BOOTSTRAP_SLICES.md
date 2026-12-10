@@ -2679,3 +2679,28 @@ locals, arrays or reads. Preserve error prefixes, 16-byte identifier
 limit, framing, and exact first-seen IDs. Inherit S77 correctness
 suite plus 577 transition/mixed/state cases. Same-run S74/S78 vs
 all five rivals. No default or frozen credit before evidence.
+
+Seventy-eighth slice correctness accepted: 1c699e671b53a77adc1eeba777bc60e0f382ac20, run 48571255144,
+GCC/Clang normal and ASan/UBSan SUCCESS; 14794 four-engine cases
+each; lexer 5120 B SHA256
+b15dea254402920bf47b449a01ac21b3a1e420d8b31ba64c1d7a79a13c628efa.
+AMD EPYC 7763 and Intel Xeon Platinum 8573C, 24/24 median leads,
+0/24 fivefold; larger mixed regressions and tails. Keep S74 baseline.
+
+## Seventy-ninth candidate: native home compare and STC-only ledger
+
+Retain S70 emitter features. Main-only validated compare/branch fusion
+can omit the first RAX load if LHS has register home and RHS is another
+home or sign-extended 32-bit immediate. Emit CMP r64,r64 or CMP r64,imm32
+directly, with existing unsigned condition and branch relocation.
+Existing marker 17 removes the load slot; marker 23 emits comparison.
+All other forms retain prior routes. Source limit 16384 enforced.
+Inherited native tests plus 1050 exact new cases with homes/spills.
+Paired S74 lexer under S70/S79; new independent STC arithmetic process
+suite, branch/chain/dual, six iteration counts, exact output oracle,
+31 randomized samples per engine, raw ns, P95/P99 and ELF/source hashes.
+Native STC-generated binaries, not C Stage0 measurements. Stage0 only
+builds bootstrap seed and independent oracle; Python only test harness.
+V117 historical C compiler ledger remains separately frozen 292/2700,
+not STC acceptance. New STC process scores cannot be substituted for
+body-only or cold compile metrics. No default promotion or frozen credit.
