@@ -680,8 +680,8 @@ end
 set i=meta[nf*3+1]
 while i<n
 set op=code[i]
-if first<=i
-if i<=endpos
+if first<i+1
+if i<endpos+1
 if 8<op
 if op<12
 set short=0
@@ -696,20 +696,20 @@ if op==15
 set target=args[i]
 if i<first
 if first<target
-if target<=endpos
+if target<endpos+1
 set short=0
 end
 end
 end
 if endpos<i
 if first<=target
-if target<=endpos
+if target<endpos+1
 set short=0
 end
 end
 end
-if first<=i
-if i<=endpos
+if first<i+1
+if i<endpos+1
 if target<first
 set short=0
 end
@@ -720,20 +720,20 @@ if op==16
 set target=args[i]
 if i<first
 if first<target
-if target<=endpos
+if target<endpos+1
 set short=0
 end
 end
 end
 if endpos<i
 if first<=target
-if target<=endpos
+if target<endpos+1
 set short=0
 end
 end
 end
-if first<=i
-if i<=endpos
+if first<i+1
+if i<endpos+1
 if target<first
 set short=0
 end
