@@ -4505,3 +4505,46 @@ Initial failed run 48788261743 was test-only baseline
 size expectation (existing S107 fused 24B rather than
 unfused32B), corrected. Main and S107 remain unchanged.
 Production NO-GO.
+
+## S113 candidate: same-runner S112 vs S107 vs five real optimizing compiler rivals
+
+S112 pure STC spilled-variable INC/DEC emulator has accepted GCC/
+Clang correctness, byte-different S110 code, 16-byte shrink per
+single-instruction transformation, but mixed process-speed results
+and is NOT promoted as the default. S113 fork accepted S110
+five-independent-rival oracle, altering ONLY test/provenance to
+build a genuine candidate native STC S112 worker plus exact
+accepted S107 STC native worker on the SAME runner.
+
+S113 uses S107 bootstrap to build pure STC S112 emitter, then
+2 full native self-rebuilds to exact fixed point. It produces
+a native emitter process executable from S112-generated ELF
+for the unmodified STC E104 pipe emission source. The S107
+seven-argument anonymous O_TMPFILE/pipe/linkat STC native
+driver invokes either the original S107 emitter or S112 worker,
+plus the same S104 parser/lexer and framer. Both compile
+identical branch/chain/dual STC source to exact independent
+ELF bytes expected from their respective native selfhosts.
+Both program outcomes must match independent precise u64 oracle.
+
+Five independent external rivals remain unchanged:
+GCC C -O3 -march=native, Clang C -O3 -march=native,
+G++ C++ -O3 -march=native, Clang++ C++ -O3 -march=native,
+Rust opt-level3 target-cpu=native. Seven generated executables
+per profile on same runner: STC S112, STC S107 and 5 rivals.
+Three workloads times n=0,1,127,20000,100000 =15 profiles,
+5 warmup +26 measured random-interleaved native subprocess
+executions per compiled executable and source/input; exactly
+15*7*26=2730 timed processes, 525 warmups and 525 boundary
+exact checks per GCC or Clang runner; 5460 timed, 1050 warmups
+and 1050 boundary exact runs across two runners. Full process
+launch+framed IO, NOT a microkernel-only claim. All seven tools
+must return exact 24B math output every time. Reports medians,
+P95/P99/MAD, raw ns, same-runner S107/S112 ratio, and fastest
+of five external rivals per profile with 5x threshold explicit.
+All exact output provenance and optimized rival versions are
+pinned in CI logs. ASan/UBSan Stage0 performs native integrity,
+S112 selfhost and smoke without expensive rival benchmarks.
+This remains exploratory and never counts historical V110/V117
+fixed 2700-case C benchmark wins toward STC 5x acceptance.
+Production NO-GO and main untouched. PREPARED until exact CI.
