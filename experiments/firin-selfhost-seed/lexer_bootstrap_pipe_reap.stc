@@ -26,9 +26,9 @@ let nextread=0
 let stop=0
 let peek=0
 let kind=0
-let pipe_started=0
+let pactive=0
 if err==0
-set pipe_started=1
+set pactive=1
 set n=input64
 end
 if 65536<n
@@ -267,7 +267,7 @@ write64 n
 write64 0
 write64 0
 end
-if pipe_started==1
+if pactive==1
 if err!=0
 set c=input8
 while c<256

@@ -38,9 +38,9 @@ let q=0
 let best=0
 let bestscore=0
 let pipemode=0
-let pipe_started=0
+let pactive=0
 if err==0
-set pipe_started=1
+set pactive=1
 set na=input64
 end
 if 16<na
@@ -1666,7 +1666,7 @@ write64 21039996193595765
 write64 1080863911587610624
 write64 74900187057925
 end
-if pipe_started==1
+if pactive==1
 if err!=0
 set v=input8
 while v<256
