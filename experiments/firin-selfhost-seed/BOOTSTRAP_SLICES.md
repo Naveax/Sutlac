@@ -3378,3 +3378,30 @@ oracle and direct executable ELF. This is not an immutable code
 signing/trust mechanism; generated executable trust still belongs to
 caller. No general filesystem sandbox, no independent fivefold
 competitor acceptance, production NO-GO. PREPARED.
+
+S97 verified exact source 163316c2dae60cf955b6fd3de0c352fd26494c5d,
+tree 22f2826fb294916bfbbe7830c60b05fcbf6a0c34, workflow 48773248769
+GCC/Clang normal and ASan/UBSan Stage0/native oracle 2/2 SUCCESS.
+Four configs each 23 newly defined security/ELF cases,
+4 old-source behavior parity comparisons, 6 exact native self-rebuilds
+after one bootstrap prologue transition. 92 checks/16 behavior parity/
+24 fixed-point rebuilds PASS; previous S96 native pipeline gates also
+repeated but not counted as new. Exact four config SHA256:
+lexer 5400 B ae56875a6123a7e06d7085498f0b9ab119cabc4a5e4c3baef556d579ac11108b;
+parser 26712 B f3654f01cdcfadca4c65813d1b35ace40e50b4ac70ec5a0c3a8c5eb3dc98d4d5;
+emitter 44600 B 4996772ba62a0b21a4f0a0647a1f45ce4166e1a75b8a3e6fe82e1283029483d8.
+Total native compiler components 76712 B.
+Native S97 fileout opcode 240 B, native sealexe opcode 72 B.
+Fileout sets an 8-byte-mmap-resident provenance flag when a new
+exclusive FD1 was successfully created. Sealexe accepts only flag1,
+flushes outstanding stdout, invokes fchmod(fd1,0700), then marks flag2
+or returns 65/74. Four independently compiled native STC output
+binaries execute directly, without test-side chmod. Temporary stages
+remain 0600. First CI 48772959968 failed expected cross-generation
+hash equality because mmap allocation changed; deliberate bootstrap
+generation added. Second test failure was incorrect variable-form
+IR reference, corrected to canonical write64 intrinsic IR.
+No weakened fixed-point or byte-code oracle. No output atomicity,
+no safe temp cleanup, no write-after-seal enforcement or immutable
+publish. Not a security sandbox. Frozen 5x independent rival acceptance
+still open. PRODUCTION NO-GO.
