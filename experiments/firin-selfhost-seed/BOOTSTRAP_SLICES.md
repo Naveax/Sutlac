@@ -5504,3 +5504,52 @@ external S123 competitor acceptance is still PENDING.
 Frozen V110/V117 fivefold criterion remains unearned.
 S122 retained as accepted isolated experiment only;
 default/main untouched, PRODUCTION NO-GO.
+
+## S123 candidate — 12 independent native executables vs S122 CMOV
+
+S122 exact native pure STC acceptance CI 48801255808
+GCC/Clang normal and ASan/UBSan 2/2 SUCCESS. S122
+emitter matches a single pure register-arithmetic
+if/else and lowers to 24B x86-64 RAX/RCX scratch plus
+CMOV inverse-branch condition, preserving syscall-safe
+R11 and old control-flow fallback. Exact independently
+selfhosted emitter71192B and 540/540 u64 alias cases
+across four configs; byte-identical fallback for I/O
+and CALL cases, branch program generated native ELF
+shrinks 8B and other arithmetic kinds ELF unchanged.
+At n100000 S122 branch relative to S120 native paired
+process+I/O median: AMD EPYC9V45 2.130922x,
+Intel Xeon6975P-C 2.105352x. 5x external competitor
+credit still unearned. Production NO-GO.
+
+S123 extends independently accepted S121 external
+rival harness with exact native S122 emitter itself
+(in own pipein/pipewait/error-drain wrapper), independently
+selfhosts an accepted S120 emitter control from its
+own exact STC source. Both are invoked by identical
+S107 native O_TMPFILE anonymous-safe 7-argv driver
+with same framer, lexer, parser, and zero staged files.
+S107,S112,S114,S116,S118 remain independent genuine
+native STC emitter workers and exact ELF hash controls,
+so seven STC codegen versions in total:
+S122/S120/S118/S116/S114/S112/S107.
+Five external unchanged GCC/Clang/G++/Clang++/Rust
+optimized -O3 native compilers; 12 total distinct native
+executables per profile. All programs must match exact
+independent 64-bit arithmetic oracle for 15 profiles:
+branch/chain/dual x n0,1,127,20000,100000, every run.
+Each runner 15*12*26=4680 measured full native subprocess
+and framed input/output process durations, 900 warmups,
+900 independent boundary oracle tests; both GCC/Clang
+seeded runners 9360 timed,1800 warmups,1800 exact
+boundary cases. Raw per-compiler medians/P95/P99/MAD,
+CPU model, toolchain version and executable SHA256
+recorded for honest independent rival comparison.
+S122/S120 same-runner ratio distinct from fastest
+external-to-S122 ratio; 5x claimed ONLY if true
+against fastest of five rivals, no CPU cross-runner
+causal comparison and no frozen V110/V117 C code
+credit. Native self-host exact fixed-point + pipe
+smoke independently checked under sanitizer Stage0.
+No default/main promotion, production NO-GO.
+S123 PREPARED, exact CI pending.
