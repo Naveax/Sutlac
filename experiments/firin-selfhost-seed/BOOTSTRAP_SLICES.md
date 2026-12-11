@@ -3914,3 +3914,33 @@ frozen 5x GCC/Clang/G++/Clang++/Rust work remains independent.
 Security limitations: no inode fd-bound publication, external
 untrusted executable pathname allowlisting or proof of killing
 stuck child under all signals; production NO-GO.
+
+## S106 candidate — paired whole-compiler native STC speed comparison
+
+Fork accepted S105 two-generation selfhost native pipeline, and
+S100 accepted native file-staged pipeline, without altering any
+compiler/STC source. Dedicated exact-output Python oracle measures
+five actual existing STC source files that BOTH S100 and S105 can
+compile: S100 lexer, S100 parser, S100 emitter, S100 driver and
+native STC framer. Time the full native compiler subprocess,
+including startup, 0700 sealexe fsync/fchmod/close, atomic
+renameat2 NOREPLACE and directory fsync. Use S100 native filesystem
+driver for baseline and exact accepted S105 generation2 selfhost
+native pipe worker graph for candidate. For EACH of five source
+profiles and EACH GCC/Clang runner: five warmup PAIRS and 21
+measured PAIRS of interleaved randomized order with deterministic
+seed. 5*21*2 =210 measured native executions per runner plus
+5*5*2=50 warmups, 420 measured and 100 warmups across both.
+Every single generated final ELF verified byte-exact against
+independently built S100 compiler ELF, with no named intermediate
+or staging files remaining, before sample inclusion. Exclude
+source setup, ELF verification and cleanup from timed duration.
+Record medians and p95 nanoseconds per engine and S100/S105 ratio;
+do NOT pretend these are external GCC/Clang optimizing compilers.
+The C Stage0 bootstrap remains only harness preparation, not
+native runtime. S105 full selfhost correctness and security tests
+also rerun for regular and ASan/UBSan stages but timing only during
+normal Stage0 runner, to keep timing free from sanitizer startup
+distortion. Production NO-GO, no frozen 5x GCC/Clang/G++/Clang++/
+Rust competitor acceptance, no inode-bound publication security.
+PREPARED; CI evidence required.
