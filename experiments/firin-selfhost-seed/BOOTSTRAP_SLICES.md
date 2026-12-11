@@ -5274,3 +5274,51 @@ Rejected S120 CI attempts 48798153803 parser unsupported
 48798497355 overstrict loop lifetime before CFG closure,
 none counted as acceptance. Exact only terminal
 success 48798667591 is authoritative.
+
+## S121 candidate — eleven same-runner native executable external audit
+
+S120 pure STC fourth R11 home exact accepted at source
+45c501ec98d50c25e3d1a679e462e85b9c3fcfa7, CI
+48798667591 GCC/Clang normal+ASan/UBSan2/2 SUCCESS.
+All valid STC programs remain exact, new lifetime pure-IR
+loop with R11 differs, rejects unsafe input64/write64/function
+call within candidate lifetime, 24 exact custom independent
+u64 cases/configuration, 3 unsafe ELF parity/configuration,
+all selfhost fixed point. S120 n100000 speed ratios vs
+accepted S118 on paired same machine: Intel 6975P-C
+branch1.025515,chain1.055849,dual1.053660; AMD EPYC7763
+branch1.010024,chain1.023340,dual1.009140.
+Historical fivefold target still open.
+
+S121 forks S119 exact external opponent harness,
+and uses the actual pure STC S120 emitter with its OWN
+error-draining pipein/pipewait wrapper compiled into a
+native executable, then emits exact STC arithmetic
+branch/chain/dual ELFs through accepted S107 7-argv
+anonymous O_TMPFILE native driver, not stale prior codegen.
+S118 (previous baseline) is independently re-selfhosted
+and built from its own pure STC source and native pipe worker;
+so are S116,S114,S112, and S107 base. All generated binaries
+must match corresponding native compiler's independent
+SHA256 ELF; S120 vs S118 changes code and reduces each
+of the three actual arithmetic programs exactly 8 bytes.
+Five C/C++/Rust rivals optimized with same S119 flags
+and exact independent 64-bit arithmetic oracle.
+
+11 actual native executables per profile (S120,S118,S116,
+S114,S112,S107,GCC,Clang,G++,Clang++,rustc).
+3 real arithmetic sources times n0,1,127,20k,100k
+=15 profiles per independent CPU runner. Randomized
+interleaved 5 warmups +26 full native process+framed IO
+timed executions per binary/profile, per runner
+15*11*26=4290 timed and825 warmups,825 independent
+boundary oracle executions. Across GCC/Clang seeded
+runners 8580 timed,1650 warmups,1650 exact boundary
+tests. Raw ns and SHA256 provenance, fastest independently
+optimized EXTERNAL rival, same-runner S118/S120 ratio,
+all other STC control timings, 5x threshold all reported
+as outcome not assumed. ASan/UBSan Stage0 retests
+native selfhosting and pipe smoke. No frozen historical
+V110/V117 C-language code acceptance transfer.
+No main or production promotion, PRODUCTION NO-GO.
+S121 PREPARED until exact CI terminal and raw log audit.
