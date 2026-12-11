@@ -2925,3 +2925,32 @@ change to IR wire format, pinned S82 launcher, old source, or C recovery.
 Gate checks native fixed points, old exact parity, arena limits, IR limits,
 forward/backward branches, break fixups and independent output. Status:
 PREPARED; no acceptance or performance claim until exact CI evidence.
+
+S85/S86 exact source a251a2e32d6562d4ce83ab41ca4651207c38c5f6,
+tree b68410ba2bb567f19d94f7a0a8159ca9a514e13a, run 48763634390:
+GCC and Clang normal and sanitized Stage0/oracle SUCCESS.
+Four configurations, each 57 capacity/native/error checks, 10 old
+exact IR/ELF parity cases, and 9 byte-identical component rebuilds.
+Totals 228 checks, 40 exact parity, 36 rebuilds. All four configurations
+agree on hashes. S85 parser 24136 B f7b092092307abba91259b88baec360c60c11750d616a44b18ead85d436abaa5;
+S85 emitter 34504 B d56a1238db5898ca7f2e0405210268d211a4cc0ecb0ce58a357e0606b4ea9438.
+S86 parser 24136 B 70dc5e6e74a9dc36446c0278cf508db8543e2a541bf67f37218dc838a9f70248;
+S86 emitter 34504 B b7153f8f1b2c048cf52e621a0a702bb942bcf3f74c00b89dc12a4b255b7a8aee.
+Lexer unchanged 5208 B. S86 total 63848 B, 304 B larger than S82/S80.
+Capacity gate VERIFIED, not performance promotion. Existing launcher pins
+unchanged; no native CLI, independent five-rival or frozen C credit.
+
+## Eighty-seventh candidate: native raw byte input and source framing
+
+Fork S86. Add main-only reserved input8 expression, IR opcode 27 with
+zero argument; emitter checks depth, scope and operand. Inline Linux
+x86-64 read(0, stack_byte, 1): return 0..255, EOF=256, retry EINTR,
+exit 74 on other errors. 64-byte exact block, no changes to existing
+input64, helper offsets, arena or callee-saved register homes. Raw STC
+source frame adapter buffers up to 65536 bytes and writes canonical
+length + little-endian padded words only after EOF; overflow rejects
+with no stdout. One syscall per byte is a bounded foundation, not a
+performance claim. Exact self-rebuild, byte domain, EOF, error,
+effect order, old binary parity, forged IR and framing gate PREPARED.
+Dynamic EINTR injection, argv, pathname, file opening, process/pipe,
+publication, hashing and full native CLI remain open.

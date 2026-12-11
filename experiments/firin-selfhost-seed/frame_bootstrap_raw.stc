@@ -1,0 +1,39 @@
+array words[8192]
+let count=0
+let index=0
+let acc=0
+let factor=1
+let slot=0
+let byte=input8
+let err=0
+let i=0
+while byte<256
+if count==65536
+set err=65
+break
+end
+set acc=acc+byte*factor
+set factor=factor*256
+set slot=slot+1
+set count=count+1
+if slot==8
+set words[index]=acc
+set index=index+1
+set acc=0
+set factor=1
+set slot=0
+end
+set byte=input8
+end
+if err==0
+write64 count
+if slot!=0
+set words[index]=acc
+set index=index+1
+end
+while i<index
+write64 words[i]
+set i=i+1
+end
+end
+exit err
