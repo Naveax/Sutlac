@@ -5322,3 +5322,58 @@ native selfhosting and pipe smoke. No frozen historical
 V110/V117 C-language code acceptance transfer.
 No main or production promotion, PRODUCTION NO-GO.
 S121 PREPARED until exact CI terminal and raw log audit.
+
+S121 EXACT same-runner native S120 external-rival AUDIT
+ACCEPTED source 7c26a62f2601f2f2d2011884f874a8c275061818, tree 1d20557754352bc2f53ec9fa8a32e63aa979f72c,
+CI 48799152897: GCC/Clang normal and ASan/UBSan Stage0 2/2 SUCCESS.
+11 independent native executable processes per STC workload:
+S120 syscall-guarded R11 home, S118 rel8 JMP, S116 short
+CMP+Jcc, S114 direct register/home arithmetic, S112
+spilled INC/DEC, S107 accepted native anon tmpout baseline,
+plus GCC C -O3, Clang C -O3, G++ C++ -O3,
+Clang++ C++ -O3, rustc opt-level3 target-cpu=native.
+All six native STC emitters selfhost their ACTUAL distinct
+pure STC sources and full pipe error cleanup, not stale
+code compiled with a newer compiler. Exact compiled
+program ELF independently matched each corresponding
+native STC emitter, including 8B smaller S120 relative
+to S118 for branch,chain,dual. Four-stage framer/lexer/
+parser/emitter runs via S107 O_TMPFILE->sealexe->pubtmp,
+no runtime host C/Python/Bash, and no named intermediate
+stage. Full independent exact 24B u64 outputs all matched.
+
+Two independent GitHub runners each 15 profiles (branch,
+chain, dual x n0,1,127,20000,100000), 11 executables,
+5 randomized warmups+26 randomized timed full subprocess
+and framed IO measurements per tool/profile. Per runner
+4290 timed,825 warmups,825 exact boundary oracle runs,
+combined 8580 timed,1650 warmups,1650 exact oracles.
+All raw ns, exact SHA and tool versions in CI job logs.
+GCC seeded runner Intel Xeon 6975P-C; Clang seeded runner
+Intel Xeon 6973P-C; NO AMD external S121 claims.
+
+GCC seeded n100000 native process paired median ns:
+branch S120 531497 vs S118 537940 (S118/S120 1.01212x),
+fastest external G++ 432856, external fastest ratio0.814409 LOSS.
+chain S120 375993 vs S118 395104.5 (1.05083x),
+fastest external G++468888, ratio1.247066 WIN.
+dual S120425195.5 vs S118455151.5 (1.07045x),
+fastest external GCC494496, ratio1.162985 WIN.
+Clang seeded n100000:
+branch S120516724.5 vs S118528018 (1.021856x),
+fastest external GCC422314, ratio0.817290 LOSS.
+chain S120416365 vs S118437278 (1.050228x),
+fastest GCC501772, ratio1.205125 WIN.
+dual S120468993 vs S118479724.5 (1.022882x),
+fastest GCC516940, ratio1.102234 WIN.
+
+S120 beats FASTEST among five externally optimized rivals
+in 14/15 profiles per runner, 28/30 aggregate;
+fivefold successes **0/30**. Do not infer hardware/compiler
+causality from different hosted CPUs; do not promote
+original C historical frozen V110/V117 5x success into STC.
+S120 improved S118 at n100000 in all three groups on
+both CPUs, but long branch still materially slower than
+external fastest. S121 accepted as independent audit only,
+S120 remains isolated experiment and NOT DEFAULT,
+main unchanged and PRODUCTION NO-GO.
