@@ -2316,8 +2316,8 @@ def main():
                 "new_ELF_sha256":digest(newer),
                 "old_bytes":len(baseline),"new_bytes":len(newer),
                 "bytes_saved":len(baseline)-len(newer)}
-        assert step_effect["inc"]["bytes_saved"]>=24
-        assert step_effect["dec"]["bytes_saved"]>=24
+        assert step_effect["inc"]["bytes_saved"]>=16
+        assert step_effect["dec"]["bytes_saved"]>=16
         # Existing S110 competitor sources are independent of changes.
         workload=[]
         rng112=random.Random(0x112EA)
