@@ -3679,3 +3679,38 @@ Test exact native ELF matches accepted S101 independent codegen,
 final collision, no intermediate stage files; GCC/Clang regular
 and sanitized Stage0 must pass before S102 acceptance. Separate
 frozen 5x rival ledger remains open. PREPARED.
+
+S102 exact accepted source 6e2cb27833e1e03c8228cf95050db0ee90719816,
+tree 665a02f22289a0f018608ccb214b4bce6caf18ae, CI 48778298518
+GCC/Clang normal and ASan/UBSan native oracle 2/2 SUCCESS.
+Four configurations: each 15 newly defined native pipe-chain
+checks and 7 independent exact ELF matches; aggregate 60/60
+checks, 28/28 native ELF matches. S101 inherited tests also PASS;
+no extra counts were invented. All four configs identical native:
+wrapper lexer 5968 B SHA256 eb120c6c0a8525c48a65248b58b1e5176685f1683238b9305f03036dafd69a23;
+wrapper parser 28584 B SHA256 858cfc7b58607bd8b1cc269181a11a19e223a34af42b1ebf49d047b32bc7a78a;
+wrapper emitter 52416 B SHA256 0322b89c97fdcad20a7d88a7467691d2ffd22375a1c473b8158732f5f71b9fdf;
+native driver 1680 B SHA256 9323a99300ddf8d1a90b78a99aa365cd133802e23a699f1658afd2df0ca3e286;
+native framer 1704 B SHA256 db7c5235430dbe3903381b544683956da365d0fe54c2f8389005c612b38c2935.
+Total S102 native compiler worker components 86968 B
+(5968+28584+52416), driver+framer 3384 B.
+Nested single-child processes are framer->lexer->parser->emitter
+with anonymous pipe2(O_CLOEXEC) data handoff at each adjacent
+stage, no framed/token/IR named artifacts, and no shell/Python/C
+at runtime. Driver creates a 0600 exclusive staging ELF, sealexe
+fsync/fchmod0700/close, and publish renameat2 no-replace with
+directory fsync. No remaining intermediate stage name after
+success or failure in tested scenarios. Seven final ELF outputs
+match independent accepted S101 native compiler byte-for-byte,
+including 64KiB valid source. Bad syntax/source size, missing
+compiler workers, destination collision and invalid driver argc
+fail closed without publishing or overwriting existing targets.
+Earlier S102 run 48778061620 failed parser65 compiling lexer
+wrapper because nested exit inside an if was unsupported by STC.
+Corrected by guarding the initial input64 with if err==0, preserving
+top-level-only exit. Final exact CI success.
+Caveats: no rigorously proven full reaping of early-failing children
+after premature unread-input guard, no inode-capability binding to
+defeat same-user pathname replacement, no cross-filesystem publish,
+and no frozen external 5x competitor performance acceptance.
+Production remains NO-GO; main unchanged; no duplicate CI.
