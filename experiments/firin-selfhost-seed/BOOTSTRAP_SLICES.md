@@ -4232,3 +4232,43 @@ processes, fsync under real sudden power loss, actual unsupported
 filesystems beyond injected errno, or same-user post-publication
 directory interference. No GCC/Clang/G++/Clang++/Rust frozen 5x
 credit. main remains frozen. Production remains NO-GO.
+
+## S110 candidate — exact native STC vs five independent compiler rivals
+
+After S109 full kernel fault test acceptance, the next priority is
+independent performance analysis, not another intra-STC benchmark.
+S110 test uses the REAL S107 native pure STC selfhosting driver
+with O_TMPFILE, nested four-stage STC workers and native pubtmp,
+compiles three existing arithmetic STC workloads (branch, chain,
+dual) as native executable ELF. Confirms exact ELF equality
+against independent accepted STC lexer/parser/emitter.
+The same runtime-input 64-bit wrapping semantics is generated for
+five independent external baselines: C GCC -O3 -march=native,
+C Clang -O3 -march=native, C++ G++ -O3 -march=native,
+C++ Clang++ -O3 -march=native, Rust rustc -C opt-level=3
+-C target-cpu=native. External compiler binaries are benchmark
+rivals only, never the FIRIN compiler or native STC production
+runtime. Enforce all compilers present or return FAIL, not SKIP.
+3 workloads * 5 iteration counts (0,1,127,20000,100000) =15
+workload profiles per runner. For each profile, verify five
+boundary/random input triples and exact full 24-byte output across
+all six compilers, then 5 warmup + 26 measured subprocess native
+process executions per tool, seeded randomized order, exact output
+rechecked per run. 15*6*26=2340 timed native runs per runner,
+plus 15*6*5=450 warmup runs, and 15*5*6=450 independent
+premeasurement correctness checks. Per runner report exact source
+and ELF SHA256, tool version, CPU, Linux kernel, raw timing ns
+samples, median/P95/P99/MAD from existing stats utility, fastest
+of all five external compilers, STC speed ratio and per-profile
+5x check. Include real zero-iteration calibration as its OWN
+category. No kernel-only timing inference from process times.
+Two runners GCC/Clang compile initial Stage0 separately; OS CPU
+models may differ, so do not infer causal CPU effects from their
+different runners. Sanitized Stage0 S107 correctness runs
+separately without expensive timing.
+This is an EXPLORATORY new STC independent competitor ledger,
+not the full frozen 2700-case historical C V117 ledger and not
+the whole frozen V110/V117 5x acceptance gate. Any slowdown
+is reported honestly, without changing competitor optimization
+flags or tuning to known benchmark input. PRODUCTION NO-GO.
+S110 PREPARED, exact CI and raw results pending.
