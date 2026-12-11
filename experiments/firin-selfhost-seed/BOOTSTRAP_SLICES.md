@@ -3511,3 +3511,38 @@ STC source compile oracle, runtime no shell/Python/C. Three 0600 stage
 files retained; no automatic cleanup. This is not inode capability
 anchored against same-user external interference. No main merge, no
 independent 5x competitor gate acceptance. Production NO-GO.
+
+## S100 candidate: ownership-bound temporary stage cleanup
+
+S100 source extends accepted S99 with main-only dropout opcode36
+(184 native x86-64 bytes), no pathname parameter. Only a stage
+opened through fileout is eligible: low provenance byte status 1
+(owned, still open) or 2 (owned and sealed), whose saved argv index
+in the upper 56 bits is used to recover exactly that source path.
+A successfully published output status3 or already removed stage
+status4 cannot be unlinked. The syscall is
+unlinkat(AT_FDCWD, saved_owned_basename, 0) with EINTR retry.
+After unlink, status4 prevents duplicate cleanup; open "." as a
+directory, fsync and close to persist directory metadata.
+A fsync failure after unlink returns74 while file may already
+be gone; unlink errors return66; unowned targets return65.
+No general unlink command, no deletion of user-supplied arbitrary
+path. Symlink/path replacement by hostile same-user processes
+is still possible: this is NOT inode-capability security.
+Native S100 STC driver uses dropout after opening each 0600
+intermediate input fd0 (fd remains valid even after pathname
+unlink). Thus successful compilation eliminates framed, token and
+IR pathname artifacts; final sealed staging file is already renamed
+to final via S99 no-replace atomics. On error, best-effort cleanup
+attempts the last owned stage, while preserving original error code.
+A collision at an existing final destination cleans sealed staging
+and never overwrites the existing final. An existing stage file
+rejected by O_EXCL remains unmodified/unlinked.
+No external cleanup program, Python, Bash or C in runtime. Test
+compiles S100 native lexer/parser/emitter from accepted S99, enforces
+two exact native rebuilds, independently pins 184-byte GNU as
+opcode SHA256, rejects invalid IR, validates no old binary drift,
+tests full 64 KiB and source failure scenarios, zero visible temporary
+files after successes and failures, and preserves unrelated files.
+PREPARED; CI proof not yet available. No standalone release or
+frozen fivefold competitor acceptance.
