@@ -5794,3 +5794,8 @@ Corrected exact source 87a018a06733798cdd498254b3f49af797c418c1, tree 3ab16d6397
 ## S132 prepared — fixed V110/V117 native STC compatibility census
 
 Unmodified 130 classic fixture sources and same six final inputs per case (preserve RNG draw order), separately compiled native S131 from pinned Stage0 ladder; independent ordinary C reference with GCC/Clang. 4 shards per seed, report per exact fixture stage and input/output hashes. GF2 original 15 frozen rows, independent matrix oracle checks frozen checksums, actual native executions capped at 2^20 iterations; larger rows explicitly BLOCKED, never credited. No classical or GF2 timing, no all-five-rival or body/compile/native-process acceptance. Census CI success only means complete reporting, not correctness or production GO. Next use uncovered rows to direct native compiler/algorithm port.
+
+
+## S132 fixed classic correctness accepted; GF2 bounded only
+
+Source c85c955f89fca762de3bf8d8f2ae51241e5b5fc0 tree 994901404e932138286c5a64801ad6e228419a6c CI 48812999755 8/8 SUCCESS. All 130 original fixture sources compiled in GCC and Clang seed configurations, 780/780 final input oracle checks each, 1560/1560 total, no missing fixture indices, no mismatch. AMD EPYC7763/9V74 and Intel Xeon6975P-C/6973P-C. GF2 8/15 per seed passed; 7/15 each BLOCKED_FULL_WIDTH_LOOP_BUDGET. No speed acceptance. S133 introduces strict single-output xorshift IR guard, native STC polynomial jump kernel, 64 mathematically derived powers tested against all basis vectors, byte-preserving fallback; separate native rewrite stage, not default compiler integration. No claims before CI.
