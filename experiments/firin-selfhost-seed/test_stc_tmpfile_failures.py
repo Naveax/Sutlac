@@ -2259,9 +2259,9 @@ def main():
         from test_stc_seccomp_faults import fault_filter
         native_fault=t/"s109-fault-native"
         put(native_fault,compile_stc(s107,
-            b"let s=tmpout\\nif s==0\\nwrite8 65\\n"
-            b"set s=sealexe\\nend\\n"
-            b"if s==0\\nset s=pubtmp[1]\\nend\\nexit s\\n"))
+            b"let s=tmpout\nif s==0\nwrite8 65\n"
+            b"set s=sealexe\nend\n"
+            b"if s==0\nset s=pubtmp[1]\nend\nexit s\n"))
         def fault_run(stage,name,error=errno.EIO,action="errno",target=native_fault):
             q=subprocess.run([str(target),name],cwd=t,
                 stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
@@ -2331,7 +2331,7 @@ def main():
         # emitter -> tmpout -> pubtmp native compiler under the same
         # failure filters, rather than relying solely on a toy opcode.
         sourcefile=t/"s109-real-program.stc"
-        sourcefile.write_bytes(b"write8 90\\nexit 0\\n")
+        sourcefile.write_bytes(b"write8 90\nexit 0\n")
         full_checks=0
         for number,stage in enumerate(
                 ("tmpfile_open","seal_fsync","fchmod","linkat",
@@ -2356,8 +2356,8 @@ def main():
         # test observation that tmpout has actually executed.
         block_prog=t/"s109-block-before-publish"
         put(block_prog,compile_stc(s107,
-            b"let s=tmpout\\nlet b=0\\n"
-            b"if s==0\\nset b=input8\\nend\\nexit s\\n"))
+            b"let s=tmpout\nlet b=0\n"
+            b"if s==0\nset b=input8\nend\nexit s\n"))
         before_name="s109_external_kill_before"
         proc=subprocess.Popen([str(block_prog),before_name],cwd=t,
                      stdin=subprocess.PIPE,stdout=subprocess.PIPE,
@@ -2386,10 +2386,10 @@ def main():
         # after crash is NOT claimed.
         after_prog=t/"s109-block-after-publish"
         put(after_prog,compile_stc(s107,
-            b"let s=tmpout\\nlet b=0\\n"
-            b"if s==0\\nwrite8 65\\nset s=sealexe\\nend\\n"
-            b"if s==0\\nset s=pubtmp[1]\\nend\\n"
-            b"if s==0\\nset b=input8\\nend\\nexit s\\n"))
+            b"let s=tmpout\nlet b=0\n"
+            b"if s==0\nwrite8 65\nset s=sealexe\nend\n"
+            b"if s==0\nset s=pubtmp[1]\nend\n"
+            b"if s==0\nset b=input8\nend\nexit s\n"))
         after_name="s109_external_kill_after"
         proc=subprocess.Popen([str(after_prog),after_name],cwd=t,
                     stdin=subprocess.PIPE,stdout=subprocess.PIPE,
