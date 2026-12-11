@@ -5839,3 +5839,8 @@ Source 332f2012d58669285e9d532d9385a7d1b4a29496 tree 8098127266891e8e182c720fc8a
 ## S139 failed — preserve exact rejection
 
 Source 01e58ddee1d444085bf3ee136f92beafd43dfea2 tree 2285225002162d34c776675d9fb6d85c69515f83 CI 48883501586 0/2. Both seeds fail first full floor path n=256, words (256,6250411408478653282,974152318281172293,3841895690148760537,17472591755428379324); stride=1, expected 0. No S139 acceptance or performance credit. Independent authoring-side arithmetic simulation of exact limb and restoring division returns zero; native differential root cause unresolved. S140 diagnostic compares exact S107/S131, fuse-disabled, homes-disabled, both-disabled, and power-mask-disabled emitters; logs native actual/status and per-bit trace. Diagnostic-only, not a production emitter or optimizer promotion. Main untouched.
+
+
+## S140 exact fault isolation accepted (diagnostic only)
+
+Source 97bd4239ea17a92497d576d2f94bead10e235b6c tree 37dc580cda9da1091f35d7dad834d44e6e58e01e CI 48889852174 2/2 SUCCESS. S131 0/18 native probes, SIGSEGV for all; S107/nofuse/nohome/raw/nopow each 18/18 PASS, 90/90 across controls. Raw and nopow 129-word traces exact on both seeds; S131 zero output. Root candidate found by source inspection: fuse28/29 short comparison matcher verifies right register home but not left; fuse28 lowering computes homes[left]-1, thus zero home underflows into invalid ModRM encoding. S141 adds both-home predicate in ordinary, pipe and timing emitter; exact S139 fault replay and mixed stack/register comparison regression; all frozen floor cases and prior outputs; same-runner body/process rivals. No production promotion before CI.
