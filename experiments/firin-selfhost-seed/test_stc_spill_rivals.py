@@ -2263,7 +2263,7 @@ def main():
         candidate_worker=t/"s113-emitter-worker"
         put(candidate_worker,compile_stc(s113,source(E104)))
         smoke=t/"s113-smoke.stc"
-        smoke_raw=b"let n=input64\\nlet i=0\\nwhile i<n\\nset i=i+1\\nend\\nwrite64 i\\nexit 0\\n"
+        smoke_raw=b"let n=input64\nlet i=0\nwhile i<n\nset i=i+1\nend\nwrite64 i\nexit 0\n"
         smoke.write_bytes(smoke_raw)
         smoke_name="s113-smoke-final"
         smoke_q=subprocess.run([driver,candidate_worker,workers["parser"],
