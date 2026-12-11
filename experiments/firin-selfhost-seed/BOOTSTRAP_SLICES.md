@@ -3161,3 +3161,40 @@ to 24 but incorrectly declared 24, leaving negative 16-byte
 effective offset. Correct declaration is 64 (=24+40).
 Fix isolated to opcode9 declared width, with existing 40-byte
 compaction and all S92 compatibility retained. New exact SHA required.
+
+S93 final source c8779a17dc40862e9951fc7ef65649f2e670edc1,
+tree 054e411a0d395fb6bf1f0bd184f2f4494e35afbb,
+workflow run 48768752799 GCC/Clang normal and sanitized
+Stage0/independent native oracle 2/2 SUCCESS.
+Four configurations, each 4401 independent output/byte/word/copy
+correctness checks, 4 byte-exact unchanged ELF parity checks,
+6 exact self-hosting rebuilds after one explicit bootstrap transition.
+Total 17604 checks, 16 old exact parity, 24 fixed-point rebuilds PASS.
+GCC/Clang and sanitized/normal native component SHA256 identical:
+lexer 5400 B SHA256 f778885b5a18178f66328de18d34065a482fba8d6e772fdb119c373237b8450e;
+parser 25728 B SHA256 0335a70be548e963f0fcd7d34026ebcf44ba52bb01c3dda8fbd0a7723857436b;
+emitter 40608 B SHA256 85687d451ab3b2fff51f5f0bd7943a581edb940cd8409da35080c1283f53be67.
+Total components 71736 B. Native raw copy 1120 B SHA256
+62e2c4b9843e71c0ed8bb100b0dd49e8e4a701c66af0a9cf4f83fe52a83d5bfb.
+102 independent paired process launches per side including warmup?
+Precisely 101 measured paired samples + 5 warmup, random interleaved
+native source file copy against S92, Intel Xeon 6975P-C:
+GCC: 0B 113407/113050 ns 1.00316x; 1B 116770/116790 ns
+0.99983x; 4096B 1375383/154804 ns 8.88467x;
+65536B 20133547/338958 ns 59.39835x.
+Clang: 0B 110748/112195 ns 0.98710x;
+1B 115447/113803 ns 1.01445x;
+4096B 1343623/167060 ns 8.04276x;
+65536B 19316423/318711 ns 60.60796x.
+Internal S92/S93 speed, no independent-rival fivefold credit.
+S93 corrections and negative CI evidence:
+initial run 48767899677 failed ELF size;
+run 48768165841 still failed due old legacy fused write64
+using eight bytes while new declared 24 and bypassing preflush.
+run 48768503572 isolated 80 B = five unsafe fused writes;
+run 48768615855 confirmed exact generations and failed due test
+program's late let declaration; run 48768752799 fixed that test
+without dropping all 4096 positions. Legacy code6/write64 fusion
+disabled for safety: every write64 now gets crossing guard.
+No C calls after native seed; remains not standalone, no release.
+No independently rerun old frozen V110/V117 5x competitor ledger.
