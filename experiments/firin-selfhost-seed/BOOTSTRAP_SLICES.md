@@ -3316,3 +3316,36 @@ wrong argc, missing/malformed/oversize source, executable failures,
 exclusive output collision and shell-less PATH-empty runtime.
 PREPARED; exact CI required before acceptance. Fivefold independent
 compiler competitor ledger remains open; no performance promotion.
+
+S96 exact source e37645cd994a06cff81f273a46d806ada12dc0cc,
+tree dc970dc6e7238d19901ac8b5834876d166cd70b6,
+run 48771735632 GCC/Clang normal and sanitized Stage0/native oracle
+2/2 SUCCESS. Each config 22 new native pipeline cases and 5
+independent exact output ELF comparisons within those cases:
+88/88 checks and 20/20 generated ELF byte-exact comparisons over
+all four configs. All previous S95/S94/S93 checks also executed
+as inherited regressions, not counted as new cases.
+Four configs produced native driver 3320 B SHA256
+95602d58cb812c240f2f6ff63dd1ee736d64e337224ebadd0127fd13569db31a;
+framer 1704 B SHA256
+2fcd8912ba8031c8c4a25fbdc944c4d4a0bf1fb984bef60abf90ccfffce027a4.
+Native STC compiler baseline remains S95 lexer 5400 B,
+parser 26384 B, emitter 43792 B (total 75576 B).
+Max valid source 65536 bytes; 65537 rejected. Five exact output
+ELF files verified; failures for missing/bad/oversized source,
+wrong argc, missing executable, existing staged/final target stop
+before later stages; existing target preserved. Four temporary
+stage files mode 0600, no shell/Python/C/PATH at RUNTIME.
+The CI test setup still uses initial C Stage0 and Python oracle,
+not part of the native driver runtime.
+Critical S96 intermediate commit ad83e51402df2401ea97385fda4e4f4f68d56a32
+mistakenly used stale S94 base tree and dropped four S95 source files.
+Immediately repaired with fast-forward commit
+0b4ea20b8ebe480c8400498a850841c139e82e10 using exact accepted
+S95 tree 83659fa75731bd2857f9fd4fbf41c6ebb838bdad and two S96
+new files. Independent GitHub compare afterwards showed ONLY two S96
+added files before CI additions, no S95 files changed/deleted.
+No force push, no main change, no duplicate CI.
+NO release: final ELF mode 0600 needs chmod to execute; no native
+pipe, safe cleanup or atomic publish. No 5x independent GCC/G++/
+Clang/Clang++/Rust benchmark promotion. Production NO-GO.
