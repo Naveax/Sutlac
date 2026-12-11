@@ -3546,3 +3546,34 @@ tests full 64 KiB and source failure scenarios, zero visible temporary
 files after successes and failures, and preserves unrelated files.
 PREPARED; CI proof not yet available. No standalone release or
 frozen fivefold competitor acceptance.
+
+S100 final accepted source bf047c4e8c25b2297a3688e36734d2db43f7a985,
+tree 34a43c63a67daf3cd0c93c59f0708885c4c2df09,
+CI 48776261765 GCC/Clang normal + ASan/UBSan Stage0/native
+2/2 SUCCESS. Four configs each 23 S100-specific checks, four
+old no-dropout exact binary parity and six STC fixed point rebuilds;
+combined 92/92 new checks, 16/16 old ELF parity, 24/24 rebuilds.
+S99 and all prior gates also reexecuted, not reclassified as
+additional S100 cases. Four identical component hashes:
+lexer 5400 B SHA256 ae56875a6123a7e06d7085498f0b9ab119cabc4a5e4c3baef556d579ac11108b;
+parser 27368 B SHA256 6123754778bcd745030c69fa3753c875aedc6a2f95c560f788b36df06daacdfa;
+emitter 48024 B SHA256 b802d7198f20e0b4ffc187b2697c59ceb84aa8ff4bae5bb9e94a21ea2d7a7e81.
+Native compiler total 80792 B. Exactly 184-byte native dropout
+bytecode, machine SHA256 310f6083d8266fa9a2bd0bc7db7f1986fc74486909b533d912954cd5d7bfb5f2
+verified independently against GNU as.
+Main-only dropout can unlink only a saved, successfully created
+fileout basename in state1 or sealed state2; state3 published and
+state4 already cleaned reject. The unlinkat syscall retries EINTR;
+a successful delete is followed by directory fsync and close.
+The S100 native driver drops framed, tokens, IR only after parent has
+opened each stage via filein; inherited fd0 remains valid when stage
+pathname is unlinked. On successful 64 KiB and other compilations,
+visible temporary artifacts count ZERO and final executable ELF
+matches independent compiler output byte-for-byte. Error paths
+(malformed and oversized source, pre-existing stage or final) do
+not touch unrelated files or leak newly created stages in the test.
+No runtime C/Python/shell and no repeated CI.
+Caveat: same-UID external pathname replacement is not yet defended
+with inode-bound O_TMPFILE handles. No arbitrary filesystem sandbox,
+no portable standalone release, no independent frozen 5x competitor
+achievement. PRODUCTION NO-GO.
