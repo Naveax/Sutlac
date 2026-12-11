@@ -3814,3 +3814,39 @@ This is not inode capability security, a general filesystem
 sandbox or full production process-supervisor acceptance.
 External frozen 5x compiler competitor target remains open.
 PREPARED until exact CI success.
+
+S104 exact accepted source 0e126d08e92b3f59dd5f6e33f011733dea82c306,
+tree 7aa1979c6ec424f53862b455b5dea941107c3746, CI 48780042297
+GCC and Clang each normal and ASan/UBSan Stage0/native execution
+2/2 SUCCESS. Four configs each 25 new S104 failure-path
+checks, seven byte-identical ELF outputs versus accepted S101
+compiler, 12 successful completion markers from an invalid-header
+then 262144-byte native producer, and 3 original-stdin-open
+invalid-pipein startup checks. Totals: 100/100 new checks,
+28/28 exact ELF comparisons, 48/48 child completion markers,
+12582912 native error-stream bytes across 4 configs.
+S102 and earlier inherited regression gates also executed; not
+added to new check totals. Every config produced exact identical
+components: lexer 6264 B SHA256
+81a074aa5e9a777a702f0baa19be571f2bc4d4c6d1d7d60d1fd70b45d95510ad;
+parser 28840 B SHA256
+2dac66388681f01a9288726e16f9273aceb1a070dfe6903e555177b14ff41de0;
+emitter 52704 B SHA256
+38d34a844460b47ae14047b4cf09ab4fdf3f15dd62aa2f8d1c30ee322ba68681;
+driver 1680 B SHA256
+9323a99300ddf8d1a90b78a99aa365cd133802e23a699f1658afd2df0ca3e286;
+framer 1704 B SHA256
+db7c5235430dbe3903381b544683956da365d0fe54c2f8389005c612b38c2935.
+Worker components total 87808 B; with driver/framer 91192 B.
+S104 has no core emitter/parser opcode change: STC wrapper sources
+drain residual pipe input to EOF after processing failure, then
+call pipewait for the actual started child. On failed initial pipein,
+original stdin (kept open during tests) remains untouched.
+The completion-marker test confirms full producer output occurred
+before wrapper returned even under backpressure, but there was no
+independent syscall trace of wait4; do NOT claim complete process
+supervision under external signals or stuck/malicious children.
+Failed processing errors retain precedence; successful processing
+propagates child status. Native STC pipeline remains shell/Python/C
+free in runtime. No inode capability binding or frozen external
+5x competitor acceptance. Production NO-GO.
