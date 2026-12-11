@@ -3615,3 +3615,32 @@ a full four-stage pipe compiler driver, NOT proof of a zero-temp
 pipe architecture yet. Existing S100 file pipeline remains
 production NO-GO. No inode-capability safety claim; no 5x rival
 performance acceptance. PREPARED until verified CI.
+
+S101 exact accepted source 4b9981541dec2524ce0a3dd9aecb7d894d5bfe23,
+tree 54b5d8c841febd8022c9ba13e06554471c6f4050, CI 48777390795
+GCC/Clang normal and ASan/UBSan native oracle 2/2 SUCCESS.
+Each configuration: 40 newly defined pipe checks, 5 exact
+legacy no-pipe ELF parity, 6 native fixed point rebuilds after
+one initial bootstrap transition. Totals 160/160 new checks,
+20/20 exact old ELF parity, 24/24 self-rebuild. Inherited S100
+gates executed but not counted as new cases.
+Four configurations exactly match native component SHA256:
+lexer 5400 B ae56875a6123a7e06d7085498f0b9ab119cabc4a5e4c3baef556d579ac11108b;
+parser 28024 B 7f649757e54aa73902e160355b8e76f3aa287552ae390b9ef7b14033b0ced14e;
+emitter 51824 B 8f6f18f0158cbf1e3e216523ffeb1a04b9d3d0644274e15b93a108dfd01ba51b.
+Total S101 native compiler 85248 bytes. New x86_64 pipein
+392 B and pipewait144 B machine-code oracles with rel32 helper
+patch, independent GNU as SHA256 match. Native pipe2(O_CLOEXEC),
+fork/execve without PATH or shell, parent reader fd0, checked
+unread input and single-child guard, wait4(EINTR retry) and
+child-exit propagation all PASS. Each of four configs streamed
+373142 bytes total over 17 sizes including 131072 bytes max;
+no named child-output intermediate. A native STC pipe relayed a
+valid independent ELF, which was sealed and atomically published
+and then directly executed, with no runtime Bash/Python/C.
+Still one pipe child per program; full framer->lexer->parser->
+emitter in-memory streaming graph NOT YET accepted.
+Input pipe life and child PID slot use conditional mmap +8,
+leaving no-pipe binary bit-identical. External attacker inode
+replacement not solved by name-based prior stages. Production
+NO-GO; independent frozen 5x performance competitor ledger open.
