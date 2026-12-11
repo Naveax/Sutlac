@@ -4798,3 +4798,56 @@ Both S107 and S112 are real same-runner native STC controls.
 S115 ACCEPTED as independent exploratory benchmark/audit.
 S114 emitter remains experimental, no main/default promotion or
 production release. PRODUCTION NO-GO. No duplicate CI.
+
+## S116 EXPERIMENT — guarded cmp+short Jcc fusion for near forward branches
+
+S115 independent eight-executable external audit (S114,S112,S107,
+GCC,Clang,G++,Clang++,Rust) is ACCEPTED on exact source
+89345bafe6e7a80b472d7c47e5285fa26e0e082e,
+CI 48790297412 GCC/Clang 2/2 SUCCESS, 6240 timed executions
++1200 boundary oracle cases, fastest external rival beaten 28/30
+exploratory profiles, 5x wins 0/30. Underlying main and accepted
+baseline unchanged. Specifically n=100000 branch remained slower:
+Intel Xeon 6975P-C GCC-seeded S114 462310.5 ns versus fastest G++
+441837 ns, ratio .955715; Clang-seeded S114 466165 ns vs G++
+450660 ns, ratio .966739. These are actual same-runner medians.
+
+S116 introduces pure STC experimental
+emit_bootstrap_branch_near.stc forked S114 source, retaining
+all S107 safety and S112/S114 arithmetic transforms. It attempts
+a conservative and general branch-specific codegen reduction,
+no benchmark names/hardcoded inputs. Existing main-function
+IR fusion: main boundary, getlocal lhs, getlocal rhs,
+one validated comparison (<,==,!=), forward conditional
+branch, with fuse states 17/23/11/12, both operand homes in the
+three R8/R9/R10 register homes; target forward and original
+unoptimized static offset displacement positive below 96B.
+Then replace separate 8B padded register CMP and 8B padded
+0F 8x rel32 Jcc with ONE 8B padded sequence:
+4D 39 C0+regreg, short Jcc opcode 73/75/74, rel8, 3 NOPs.
+Saves exact 8 code bytes per eligible branch and removes a
+32-bit displacement/long conditional jump when safe. Extra
+fuse29 suppresses original Jcc emission and increases ELF
+offset reduction by 8; all branch target offsets are recalculated
+in the existing single pass. Far, backward, nonreg comparisons
+retain old 32-bit path. The bound is conservative by design,
+because shortening intervening instructions in forward span
+can only move its target closer, not farther. Unconditional
+backward loop edges are unchanged; no unproven range relaxation.
+S116 uses existing locals, opcodes and STC->ELF abi; no new C
+compiler or runtime dependence after existing Stage0 seed.
+
+Dedicated test_stc_branch_near.py reuses S114 exact full native
+selfhost, 36 direct-register opcode plus 180 alias-oracle tests,
+spilled INC/DEC, independent arithmetic 64-bit boundary/random
+oracle and 12-profile randomized paired full native process
+timings. Additionally builds accepted pure S114 as a same-runner
+control from exact source and checks 3 conditional operators
+(<,==,!=), 37 exact runtime input triples per operator including
+u64 boundary and deterministic pseudorandom, independent
+unsigned oracle; exact cmp/Jcc short opcode templates; 8B
+program-size reduction and far-forward exact ELF parity.
+The benchmark baseline for S116 is S114 (not older S107) to
+prevent crediting historical work. GCC and Clang native plus
+ASan/UBSan Stage0 jobs. No external 5x or production claims.
+S116 PREPARED, exact CI pending. Do not promote before proof.
