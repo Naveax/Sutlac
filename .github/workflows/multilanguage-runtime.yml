@@ -1,0 +1,77 @@
+name: Multilanguage runtime research v0
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/multilanguage/**'
+      - '.github/workflows/multilanguage-runtime.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify exact checkout
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
+      - name: Install isolated pinned Rust and verify compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          export RUSTUP_HOME="$RUNNER_TEMP/sutlac-bench-rustup-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          export RUSTUP_TOOLCHAIN=1.98.0
+          rustup toolchain install 1.98.0 --profile minimal --component rustfmt --component clippy
+          RUSTC_REAL="$(rustup which --toolchain 1.98.0 rustc)"
+          CARGO_REAL="$(rustup which --toolchain 1.98.0 cargo)"
+          export RUSTC="$RUSTC_REAL"
+          export PATH="$(dirname "$RUSTC_REAL"):$PATH"
+          "$RUSTC_REAL" -Vv
+          "$CARGO_REAL" -V
+          "$CARGO_REAL" generate-lockfile --offline
+          "$CARGO_REAL" build --release --offline --locked -p evo-cli
+          printf 'n = input_int\nx = n + 1\nprint x\n' > "$RUNNER_TEMP/sutlac-preflight.evo"
+          target/release/evo build "$RUNNER_TEMP/sutlac-preflight.evo" "$RUNNER_TEMP/sutlac-preflight" --no-cache
+          test "$(printf '41\n' | "$RUNNER_TEMP/sutlac-preflight")" = 42
+          printf 'RUSTUP_HOME=%s\nRUSTUP_TOOLCHAIN=%s\nRUSTC=%s\n' "$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" "$RUSTC_REAL" >> "$GITHUB_ENV"
+          dirname "$RUSTC_REAL" >> "$GITHUB_PATH"
+      - name: Optional distro toolchains
+        run: |
+          sudo apt-get update || true
+          for pkg in nim ldc elixir libgcc-11-dev; do
+            sudo apt-get install -y "$pkg" || echo "Unavailable: $pkg"
+          done
+      - name: Compare equivalent workloads
+        run: python3 benchmarks/multilanguage/run.py
+      - name: Preserve raw results and sources
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multilanguage-runtime-v0
+          path: |
+            target/multilanguage-runtime-v0/report.json
+            target/multilanguage-runtime-v0/**/*.evo
+            target/multilanguage-runtime-v0/**/*.rs
+            target/multilanguage-runtime-v0/**/*.cpp
+            target/multilanguage-runtime-v0/**/*.py
+            target/multilanguage-runtime-v0/**/*.go
+            target/multilanguage-runtime-v0/**/*.ts
+            target/multilanguage-runtime-v0/**/*.zig
+            target/multilanguage-runtime-v0/**/*.swift
+            target/multilanguage-runtime-v0/**/*.kt
+            target/multilanguage-runtime-v0/**/*.nim
+            target/multilanguage-runtime-v0/**/*.jl
+            target/multilanguage-runtime-v0/**/*.mojo
+            target/multilanguage-runtime-v0/**/*.v
+            target/multilanguage-runtime-v0/**/*.d
+            target/multilanguage-runtime-v0/**/*.cs
+            target/multilanguage-runtime-v0/**/*.exs
+            target/multilanguage-runtime-v0/**/*.carbon
+            !target/multilanguage-runtime-v0/toolchains/**
+          if-no-files-found: warn
