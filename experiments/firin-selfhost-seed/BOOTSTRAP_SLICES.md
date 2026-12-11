@@ -3577,3 +3577,41 @@ Caveat: same-UID external pathname replacement is not yet defended
 with inode-bound O_TMPFILE handles. No arbitrary filesystem sandbox,
 no portable standalone release, no independent frozen 5x competitor
 achievement. PRODUCTION NO-GO.
+
+## S101 candidate — native single-child pipe streaming
+
+Fork exact accepted S100 (run 48776261765). Preserve existing
+fileout / sealexe / publish / dropout instructions and the native
+S100 file-based compiler driver. Add only a new native pipe path:
+reserved main-only pipein[index] opcode37 and pipewait opcode38.
+Input argv index checked unsigned <argc, unread parent input buffer
+R15 must be zero, and at most one active pipe child is allowed.
+Before forking, pipein flushes parent stdout through existing checked
+helper. pipe2(O_CLOEXEC), fork, child dup2 pipe-write onto stdout
+and execve original argv[index:] with unchanged environment and
+original inherited stdin; parent closes pipe-write, dup2 pipe-read
+onto fd0 and resets stdin buffering (r14/r15). No Bash, PATH lookup
+or C runtime in generated native code. pipewait closes pipe FD0,
+wait4 for EXACT saved child pid with EINTR retry, and returns exit
+code 0..255 or 128+signal. A premature pipewait with unread parent
+stdin bytes returns65 without consuming the active child, while
+a second pipein/pipewait is rejected. Both preserve r10 register
+homes through wait4, return74 on syscall errors and 66 if the child
+execve fails. New 8-byte PID slot mapped at [r13+8200] ONLY for
+programs with pipein/wait; absence of either instruction preserves
+exact old executable bytecode including mmap size.
+Intrinsic native size: pipein392 B (patched rel32 to existing checked
+flush helper at offset41), pipewait144 B. Offline independent GNU-as
+normalized SHA256 pinned in CI test: pipein
+5b644b36f343e46c37d23a757b9e98574f245c81b086ffdb92fc10de1601a0f1;
+pipewait
+0d688878fa30540f58e31b3ee2acad0a48b7fb2d24de80689df2b704fc4d2129.
+CI includes exact native STC fixed point, old ELF parity,
+empty/binary/131072-byte streams through a real child with no
+named intermediary, invalid path, buffered-input/duplicate-child/
+early-wait recovery, child status and independent ELF publication
+using data arriving via native pipe. This is groundwork toward
+a full four-stage pipe compiler driver, NOT proof of a zero-temp
+pipe architecture yet. Existing S100 file pipeline remains
+production NO-GO. No inode-capability safety claim; no 5x rival
+performance acceptance. PREPARED until verified CI.
