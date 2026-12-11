@@ -2917,8 +2917,8 @@ def main():
             "independent_u64_cases":lea_cases,"lea_shapes":lea_shapes,
             "mov_shapes":mov_shapes,"shrunk_shapes":shrunk_shapes,
             "exact_S128_fallbacks":exact_shapes,
-            "native_emitter_bytes":s131["emitter"].stat().st_size,
-            "native_emitter_sha256":digest(s131["emitter"].read_bytes()),
+            "native_emitter_bytes":(s131 / "emitter").stat().st_size,
+            "native_emitter_sha256":digest((s131 / "emitter").read_bytes()),
             "production":False}),flush=True)
         # Explicit fallback when the immediate is outside signed32,
         # when an arithmetic operator is not supported, or memory

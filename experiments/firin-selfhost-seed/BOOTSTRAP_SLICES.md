@@ -5776,3 +5776,12 @@ Exact source eb978ffecd0fc7b7443abeaade8bf23fe9c93d11, tree 7d50d31f25f680385281
 ## S130 prepared — actual packed R11 instruction audit
 
 Force fourth home, compare exact S125 for aliases and wide immediates, require full packed R11 IMUL imm8+ADD eight-byte opcode at imm0/1/17/127; require 128/INT32_MAX byte-identical S125 fallback. Clobber tests reject both wide and packed R11 forms across syscalls/calls. Correct inherited misleading imm32 log label in new test. Acceptance pending CI.
+
+
+## S130 exact packed R11 audit accepted
+
+Source ceffb98ece78ac0a72a1e983635cd10630938582 tree 7f5703ad632ed3f3269159702d5284f00fce5a02; CI 48811997217 GCC/Clang 2/2 SUCCESS including sanitized seeds. 192 actual packed R11 imm8+ADD shapes, 96 exact wide fallback,192 exact alias fallback,2400 independent u64 cases,36 clobber cases across 4 configurations. No production promotion.
+
+## S131 prepared: MOV/LEA strength reduction
+
+Candidate source introduced at eb731f099894a71b28ffbd4a21586e8057002ca8, tree b09aaee2acda51bf99332b7d4856f53dc0ed04cc. Replace direct alias-safe IMUL for 0/1/2/4/8 by MOV or scaled LEA; optionally pack XOR in same 8B slot. Other expressions retain S128 exact bytes. Initial CI 48812220041 0/2 because report indexed pathlib.Path instead of joining path; both jobs reached the final S131 report after self-rebuild, opcode and oracle assertions, but initial run is NOT accepted. Fix report only, rerun via new source SHA. No performance claims yet.
