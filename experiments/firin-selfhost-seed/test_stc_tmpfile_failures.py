@@ -2256,17 +2256,20 @@ def main():
         # is installed *only* in preexec_fn; no generated program uses
         # Python/C runtime or unsafe LD_PRELOAD syscall interposition.
         import errno, signal
-        from test_stc_seccomp_faults import fault_filter
+        from test_stc_seccomp_faults import fault_filter, publisher_fsync_return_address
         native_fault=t/"s109-fault-native"
         put(native_fault,compile_stc(s107,
             b"let s=tmpout\nif s==0\nwrite8 65\n"
             b"set s=sealexe\nend\n"
             b"if s==0\nset s=pubtmp[1]\nend\nexit s\n"))
+        native_pub_fsync_ip=publisher_fsync_return_address(native_fault.read_bytes())
+        driver_pub_fsync_ip=publisher_fsync_return_address(driver.read_bytes())
         def fault_run(stage,name,error=errno.EIO,action="errno",target=native_fault):
             q=subprocess.run([str(target),name],cwd=t,
                 stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,timeout=25,
-                preexec_fn=fault_filter(stage,error,action))
+                preexec_fn=fault_filter(stage,error,action,
+                    native_pub_fsync_ip if stage=="dir_fsync" else None))
             return q.returncode,q.stdout,q.stderr
         # Deliberate aborts before linkat must not publish a final
         # basename. The kernel reclaims the unnamed inode when all
@@ -2340,7 +2343,8 @@ def main():
             q=subprocess.run([driver,workers["emitter"],workers["parser"],
                  workers["lexer"],native_framer,sourcefile,name],
                  cwd=t,env=env,capture_output=True,timeout=45,
-                 preexec_fn=fault_filter(stage))
+                 preexec_fn=fault_filter(stage,syscall_ip=(
+                      driver_pub_fsync_ip if stage=="dir_fsync" else None)))
             assert q.returncode==(74 if stage!="linkat" else 66),(
                 stage,q.returncode,q.stderr)
             assert q.stdout==q.stderr==b""
