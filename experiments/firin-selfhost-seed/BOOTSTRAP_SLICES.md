@@ -3198,3 +3198,25 @@ without dropping all 4096 positions. Legacy code6/write64 fusion
 disabled for safety: every write64 now gets crossing guard.
 No C calls after native seed; remains not standalone, no release.
 No independently rerun old frozen V110/V117 5x competitor ledger.
+
+## S94 candidate — bounded exclusive native output
+
+Fork S93 accepted exact native compiler. Main-only reserved fileout[index]
+opcode32, 232-byte Linux x86_64 block. Checks argv index and basename
+byte length 1..255 with no '/' (prevents absolute and parent paths);
+returns 65 for invalid index/name. Flush existing stdout buffer to
+original destination BEFORE any creation. On success openat(AT_FDCWD,
+basename,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK,0600),
+retry EINTR, dup2 to fd1, close temp. If open returned fd1, clear
+FD_CLOEXEC with fcntl. Status 0 success, 66 preexisting/open failure,
+74 post-open setup failure. Preserves R8/R9/R10 homes and shared buffer.
+Exclusive means no overwriting existing regular files or symlinks;
+parent pathname traversal rejected. Not a full sandbox; post-open setup
+failure might leave a newly created empty file, without risky unlink.
+Preflush failure must not create a target. No general fd or process API.
+Separate STC-only copy_bootstrap_exclusive.stc from native filein/input8
+to fileout/write8. Tests include exact 232 B machine-code oracle and
+fixed rel32, two fixed-point recompilations, old ELF parity, 128-file
+low-limit fd leak check, 4095-byte preflush, fd1 closed, symlink FIFO,
+invalid/traversal target protection, permissions, 64KiB+ copy.
+Stage0 C remains seed only. PREPARED; CI not accepted yet.

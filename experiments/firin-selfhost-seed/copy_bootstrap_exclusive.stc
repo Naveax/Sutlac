@@ -1,0 +1,18 @@
+let err=0
+let byte=256
+if argcount==3
+set err=filein[1]
+if err==0
+set err=fileout[2]
+end
+else
+set err=64
+end
+if err==0
+set byte=input8
+end
+while byte<256
+write8 byte
+set byte=input8
+end
+exit err
