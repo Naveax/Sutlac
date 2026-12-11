@@ -4042,3 +4042,40 @@ four-stage pipe compile, 64 KiB accepted source, failed input
 and existing final non-overwrite. GCC and Clang normal plus
 ASan/UBSan test matrix. No external frozen 5x competitor
 credit, no production release. PREPARED for CI.
+
+S107 exact accepted source fadbf991e0217357412f4a13068949d92deef4dd,
+tree 0a00e65ea50f955b4e3da843ebbd8d5b900d58c7,
+CI 48783307169 GCC/Clang normal and ASan/UBSan 2/2 SUCCESS.
+Per config 34 new inode-output tests, five legacy exact ELF
+parity cases and six exact native rebuilds. Combined 136/136
+new checks, 20/20 old binary byte parity, 24/24 self-rebuilds,
+16/16 real native pipe output ELF matches. Source and compiled
+component hashes identical across all four configs:
+lexer 5400 B ae56875a6123a7e06d7085498f0b9ab119cabc4a5e4c3baef556d579ac11108b;
+parser 28680 B 37152e81de47bc28f1032803e99c51207bcd1b2ea7c762ee17c85372db0206bd;
+emitter 55720 B 41245c196073ed5d0886c9a42d95dde7f5a8954608395a87e9dc14c2efe9bd5b;
+total 89800 B. tmpout opcode39 exactly 264 bytes,
+pubtmp opcode40 exactly 288 bytes, independent GNU as SHA256
+normalized rel32: 29e2b6c4335c5b0d07b3f91280e45733aaf092aae3411d28e246021d0984d06c
+and 967f7cb57874d2e28fb03f6f670871d84f0fd44b5339669ae9a0f7352a793dda.
+tmpout opens anonymous O_TMPFILE under current directory, retains
+FD>=3 with F_DUPFD_CLOEXEC at mmap +8208, dup2/FD1-CLOEXEC
+handling; sealexe checks provenance and fsync/fchmod/close FD1.
+pubtmp allows only verified saved inode FD in state2, links via
+linkat AT_EMPTY_PATH into a never-replaced final basename, then
+fsyncs directory. No named staging file exists even during compile;
+kernel reclaims unlinked anonymous inode on failed processes.
+Eight concurrent calls exactly one success and seven EEXIST 66;
+old stdout mode preserved, sealed final 0700, target symlink and
+preexisting path protected, malformed and oversize sources fail.
+Filesystem O_TMPFILE support required; lack of support is error,
+not an insecure pathname fallback. Not a general file sandbox,
+not protection against a same-UID process changing the published
+directory after commit. Stage0 C remains an initial bootstrap
+dependency; native compiler runtime shell/Python/C free.
+Initial CI 48782685588 failed stale tmpout machine signature test,
+fixed in 48782906286; that run failed a reused S97 unsealed fixture
+name. CI 48783115067 then failed an inherited stage_ fixture
+collision. Final successful 48783307169 fixes fixture isolation;
+all corrections were test-only, core S107 STC source unchanged.
+External frozen competitor 5x remains open. Production NO-GO.
