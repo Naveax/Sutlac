@@ -4,6 +4,8 @@ on:
     branches: [experiment/bootstrap-s52-regchain-3c3187e]
     paths:
       - '.github/workflows/firin-bootstrap-output-buffer.yml'
+      - 'experiments/firin-selfhost-seed/emit_bootstrap_buffered_output.stc'
+      - 'experiments/firin-selfhost-seed/test_stc_output_buffer.py'
 permissions:
   contents: read
 concurrency:
