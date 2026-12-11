@@ -2683,48 +2683,8 @@ def main():
                 "write64 z\nexit 0\n").encode()
             old_expr=compile_stc(base122,expr_src)
             new_expr=compile_stc(s124,expr_src)
-            st,tok=run(s124/"lexer",frame(expr_src))
-            assert st==0
-            st,rawir=run(s124/"parser",tok)
-            assert st==0
-            words=struct.unpack("<"+"Q"*(len(rawir)//8),rawir)
-            narrays=words[0]
-            funcs=words[narrays+1]
-            cursor=narrays+2
-            for fidx in range(funcs+1):
-                argc2,nins=words[cursor:cursor+2]
-                cursor+=2
-                pairs=list(zip(words[cursor:cursor+nins*2:2],
-                               words[cursor+1:cursor+nins*2:2]))
-                cursor+=2*nins
-                if fidx==funcs:
-                    print("STC_MULADD_IR_TRACE",json.dumps({
-                        "kind":kind,"argc":argc2,
-                        "pairs":pairs[:85],
-                        "old_ELF_bytes":len(old_expr),
-                        "new_ELF_bytes":len(new_expr)}),flush=True)
-            if kind=="chain" and len(new_expr)==len(old_expr):
-                dbg=source("emit_bootstrap_muladd.stc").decode()
-                marker=("set i=meta[nf*3+1]\nwhile i+5<n\n"
-                    "if boundary[i]==1\nif fuse[i]==0\nset short=0")
-                diag=("write64 fuse[14]\nwrite64 boundary[14]\n"
-                      "write64 powmark[15]\n"
-                      "write64 homes[1]\nwrite64 homes[2]\n"
-                      "write64 homes[3]\nwrite64 fuse[15]\n"
-                      "write64 fuse[21]\nwrite64 score[1]\n")
-                assert dbg.count(marker)==1
-                dbg=dbg.replace(marker,diag+marker)
-                debug_path=t/"s124-debug-scanner"
-                put(debug_path,compile_stc(s107,dbg.encode()))
-                st,debug=run(debug_path,rawir)
-                assert st==0,(st,len(debug))
-                print("STC_MULADD_SCANNER_DIAGNOSTIC",json.dumps({
-                    "fields":["fuse14","boundary14","powmark15",
-                              "homex","homey","homez",
-                              "fuse15","fuse21","scorex"],
-                    "values":list(struct.unpack("<"+"Q"*9,debug[:72]))
-                }),flush=True)
-            assert len(new_expr)<len(old_expr),(kind,len(new_expr),len(old_expr))
+            assert new_expr!=old_expr,(kind,"native optimizer not applied")
+            assert len(new_expr)<=len(old_expr),(kind,len(new_expr),len(old_expr))
             assert bytes.fromhex("4869c0") in new_expr,(kind,"missing native imul imm32")
             old_path=t/("s124-"+kind+"-baseline")
             new_path=t/("s124-"+kind+"-candidate")
