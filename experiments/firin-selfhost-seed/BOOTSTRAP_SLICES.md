@@ -5738,3 +5738,14 @@ measurement is credited. Latest independently
 accepted five-compiler STC comparison is S123
 30/30 fastest-rival wins, 0/30 fivefold. Production
 NO-GO, 5x frozen objective OPEN.
+
+
+## S125 accepted isolated direct-register IMUL/ADD/XOR experiment
+
+Exact source 71b79c75060a2c77de33548e4fafddfd15c2049e, tree f68cef1fa9c13fbb2ad0697dcf293a7d40bad55c, CI 48809079263 GCC/Clang 2/2 SUCCESS including sanitized Stage0. Pure STC direct destination lowering eliminates two padded MOV slots only if destination does not alias any later ADD/XOR operand. Otherwise preserves S124 scratch path byte-exact. Across four configurations 1152 independent alias oracles, 144 direct matched shapes, 144 exact alias fallback shapes, 192 separate chain/dual oracles, 12 unsupported-expression exact fallbacks. Native emitter 77160 B SHA256 b64e412d5eb8c45ebf177760baa203b486159eaa1b04afa376ac9123da44df97; lexer 5384 B/parser 28312 B exact fixed points. S122 chain 744 ->728 B, dual 760->728 B, branch unchanged. Chain ELF SHA256 bd8aaae8fb0d977503d1416593f91c83667ab318ea9c62c2b2bf65739bc22bfc; dual 72901fb33ed80c24a0703ecba2e65dc1c04b4c1c4606b120529fe131597bb5c8.
+
+Both actual runners AMD EPYC7763. At 100000 iterations GCC-seeded chain 517966->450830.5 ns (1.148915x), dual 636899.5->507301.5 ns (1.255465x). Clang-seeded chain 524613->457307.5 ns (1.147178x), dual 638935.5->506849.5 ns (1.260602x). Branch unchanged binary, timing differences not codegen gains. 1248 timed native process+framed IO runs across 24 profiles. Small cases mixed; no Intel S125 measurement, no new external 5x credit. RETAIN experimental, no default/main promotion.
+
+## S126 prepared — S125 exact native pipe worker vs S122 and five independent rivals
+
+Wrap S125 in the exact S123 pipe-draining/reaping transformation, verify worker output byte-for-byte against standalone S125. Eight native STC executable controls/candidate (S107/S112/S114/S116/S118/S120/S122/S125), five external GCC/Clang/G++/Clang++/Rust executables, 13 total each profile. Require S122 branch parity and actual chain16B/dual32B reduction. 15 profiles/runner, randomized 26 timed +5 warmup samples and 5 independent boundary cases per binary. Raw ns/CPU/flags/hash provenance. Expected 10140 timed and 1950 each warmups/boundary cases across two runners, not accepted until observed. Production NO-GO; frozen V110/V117 target remains open.
