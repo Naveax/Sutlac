@@ -6,6 +6,7 @@ on:
       - '.github/workflows/firin-bootstrap-spill-rivals.yml'
       - 'experiments/firin-selfhost-seed/test_stc_spill_rivals.py'
       - 'experiments/firin-selfhost-seed/emit_bootstrap_spill_step.stc'
+      - 'experiments/firin-selfhost-seed/emit_bootstrap_spill_step_pipe_reap.stc'
 permissions:
   contents: read
 concurrency:

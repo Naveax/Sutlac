@@ -2261,7 +2261,7 @@ def main():
         s113=exact_rebuild(s113,t/"s113-rebuild",(LEX,P107,ename))
         s113=exact_rebuild(s113,t/"s113-rebuild2",(LEX,P107,ename))
         candidate_worker=t/"s113-emitter-worker"
-        put(candidate_worker,compile_stc(s113,source(E104)))
+        put(candidate_worker,compile_stc(s113,source("emit_bootstrap_spill_step_pipe_reap.stc")))
         smoke=t/"s113-smoke.stc"
         smoke_raw=b"let n=input64\nlet i=0\nwhile i<n\nset i=i+1\nend\nwrite64 i\nexit 0\n"
         smoke.write_bytes(smoke_raw)
