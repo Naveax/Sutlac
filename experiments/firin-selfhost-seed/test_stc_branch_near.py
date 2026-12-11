@@ -2339,12 +2339,12 @@ def main():
         near_rng=random.Random(0x116A)
         branch_ops=("<", "==", "!=")
         for symbol in branch_ops:
-            source=("let x=input64\nlet y=input64\nlet z=input64\n"
+            near_src=("let x=input64\nlet y=input64\nlet z=input64\n"
                     "write64 x\nwrite64 y\nwrite64 z\n"
                     f"if x{symbol}y\nset x=x+z\nelse\nset x=x^y\nend\n"
                     "write64 x\nexit 0\n").encode()
-            before=compile_stc(base114,source)
-            after=compile_stc(s116,source)
+            before=compile_stc(base114,near_src)
+            after=compile_stc(s116,near_src)
             assert len(after)==len(before)-8,(symbol,len(before),len(after))
             cond={"<":0x73,"==":0x75,"!=":0x74}[symbol]
             # Match a whole padded x86-64 cmp(home,home); short Jcc
