@@ -8,7 +8,7 @@ array powmark[16384]
 array score[64]
 array homes[64]
 array fuse[16384]
-array loopdelta[16384]
+array ldelta[16384]
 let na=input64
 let nf=0
 let total=0
@@ -633,9 +633,9 @@ while i<n
 if code[i]==16
 set v=args[i]
 if v<i
-set loopdelta[v]=loopdelta[v]+1
+set ldelta[v]=ldelta[v]+1
 if i+1<n
-set loopdelta[i+1]=loopdelta[i+1]-1
+set ldelta[i+1]=ldelta[i+1]-1
 end
 end
 end
@@ -644,7 +644,7 @@ end
 set i=meta[nf*3+1]
 set q=0
 while i<n
-set q=q+loopdelta[i]
+set q=q+ldelta[i]
 set op=code[i]
 if 5<op
 if op<9
