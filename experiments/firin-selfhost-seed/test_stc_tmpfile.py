@@ -2049,7 +2049,7 @@ def main():
         assert parser(s107,raw_tmp)==(0,pack(0,0,0,4,39,0,9,0,1,0,10,0))
         assert parser(s107,raw_pub)==(0,pack(0,0,0,5,1,1,40,0,9,0,1,0,10,0))
         elf=compile_stc(s107,raw_tmp)
-        head=bytes.fromhex("4180bd00200000000f85ea0000004983")
+        head=bytes.fromhex("4180bd00200000000f85ed0000004983")
         assert elf.count(head)==1
         off=elf.index(head)
         block=bytearray(elf[off:off+264])
