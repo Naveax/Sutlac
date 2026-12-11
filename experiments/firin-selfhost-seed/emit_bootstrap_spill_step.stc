@@ -1088,11 +1088,11 @@ set v=args[i]
 if fuse[i]!=0
 if fuse[i]==24
 set disp=(0-(v+1)*8)%4294967296
-set short=2
+set short=0
 if code[i+2]==3
-set short=10
+set short=8
 end
-write64 10376293541470355272+short*65536+disp*16777216
+write64 10376293541470404424+short*65536+disp*16777216
 end
 if fuse[i]==1
 set short=homes[v]
