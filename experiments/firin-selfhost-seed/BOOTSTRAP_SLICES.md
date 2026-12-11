@@ -5860,3 +5860,8 @@ S142 first source 5550e6e02d15c8ec5a81ab8a2a8790d91a71596c CI 48890602116 0/2, r
 
 
 S142 second source 10145bff15819ba6f9dbabc68eef99c14b83a2b6 CI 48890796447 0/2: IR2 still invalid because SET (op8) also requires d==1; two sequential SETs cannot consume a depth-two expression. Third candidate combines live sentinel with quotient using XOR (5) to depth one, stores XOR, independently computes quotient/remainder, recovers sentinel via second XOR. All prior valid/invalid division loops retained, intermediate receipt added. Primitive source unchanged. No acceptance until full pass.
+
+
+## S143 prepared — hardware checked quotient floor integration
+
+Exact native parser software kernel 359 IR operations; restoring division region [270,331) replaced by 11 checked quotient and modulo remainder operations (309 total). All incoming branch targets checked and remapped. Quotient is floor((hi*2^64+lo)/m), remainder lo-q*m modulo 2^64, correct since remainder<m. Existing 32-bit limb product retained. Ordinary, pipe and clock emitter integration; same-runner S141 body and native control on all nine large profiles, all frozen original output checks and broad independent oracle; no production promotion. Separate SHA and workflow from S142 correction. S142 acceptance must be checked separately before combined acceptance.
