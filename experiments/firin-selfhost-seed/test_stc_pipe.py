@@ -1635,9 +1635,9 @@ def main():
         # Stale unread pipe buffer prevents an early wait, but the caller
         # may drain it and then wait successfully.
         putprog(b"let a=pipein[1]\nlet b=input8\n"
-                b"let early=pipewait\n"
+                b"let early=pipewait\nlet after=0\n"
                 b"while b<256\nwrite8 b\nset b=input8\nend\n"
-                b"let after=pipewait\nwrite64 early\nexit after\n")
+                b"set after=pipewait\nwrite64 early\nexit after\n")
         putprog(b"write8 65\nwrite8 66\nexit 0\n",child)
         assert invoke([child])==(0,b"AB"+pack(65),b"")
         checks+=1
