@@ -99,7 +99,7 @@ def publisher_fsync_return_address(elf):
     marker=bytes.fromhex("b84a0000008b3c240f05")
     assert elf.count(marker)==1,"unique native pubtmp fsync required"
     file_off=elf.index(marker)+len(marker)
-    assert elf[:4]==b"\\x7fELF"
+    assert elf[:4]==b"\x7fELF"
     phoff=struct.unpack_from("<Q",elf,32)[0]
     phentsize=struct.unpack_from("<H",elf,54)[0]
     count=struct.unpack_from("<H",elf,56)[0]
