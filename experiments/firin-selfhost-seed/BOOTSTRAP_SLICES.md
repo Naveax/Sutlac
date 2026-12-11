@@ -3275,3 +3275,23 @@ rejection, stderr/exit status, parent stream preflush, unread stdin
 guard, fileout integration, 64 fork/wait cycles and rejected IR.
 Only known native STC children and system true/false/env in CI.
 No independent 5x performance promotion. PREPARED.
+
+S95 exact source d78cc597611a09aef3bde048e3cd909423c29707,
+tree 6152fb85114da0879072a2b6626dc500335fe137,
+run 48771067079 GCC/Clang normal and sanitized Stage0/native tests
+2/2 SUCCESS. Each config: 31 new spawn checks, 6 exact previous
+ELF parity, 6 native self-rebuilds, 0 post-seed C calls.
+Totals 124/124 new checks, 24/24 parity, 24/24 rebuilds.
+Inherited S94 and S93 regression gates executed, not counted as new.
+Four configs identical: lexer 5400 B SHA256
+f778885b5a18178f66328de18d34065a482fba8d6e772fdb119c373237b8450e;
+parser 26384 B SHA256
+bd488f2a26175b255eb8189fd6f7ebf2d3dbbe4c087af331a83da3e2db307d54;
+emitter 43792 B SHA256
+57fb32b6c33fd3812083c30c432caf78f287b2f10aabbc9d88ed919666e07f25.
+Compiler native components total 75576 B. Native opcode 184 bytes;
+shell-free fork/execve/wait4 with child exit code and input/output
+guards accepted. No pipes or multi-stage orchestration acceptance;
+not standalone CLI. Dynamic EINTR signal injection untested;
+static wait4 EINTR retry emitted. Production NO-GO, frozen
+independent fivefold GCC/Clang/G++/Clang++/Rust ledger unchanged.
