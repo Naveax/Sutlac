@@ -3850,3 +3850,37 @@ Failed processing errors retain precedence; successful processing
 propagates child status. Native STC pipeline remains shell/Python/C
 free in runtime. No inode capability binding or frozen external
 5x competitor acceptance. Production NO-GO.
+
+## S105 candidate — two-generation exact native STC pipe selfhosting
+
+Fork fully accepted S104 fail-closed pipe wrappers, including their
+normal and sanitized GCC/Clang Stage0 oracle. New independent test
+keeps the exact accepted S101 compiler as the initial bootstrap seed
+and uses that native compiler ONCE to build a five-component STC-only
+four-stage pipe compiler: reaping lexer, reaping parser, reaping
+emitter, STC native driver and STC native framer. The S104 wrapper
+sources remain unchanged for the S105 test. Unlike earlier S102
+validation on small representative programs, this test uses the
+FULL compiler implementation sources as inputs to the pipe graph.
+
+Generation 1: execute the real pure STC native driver and anonymous
+pipe workers to recompile each of these five STC source files, obtain
+five 0700 ELF outputs, and independently compare byte-for-byte
+against the five seed binary bytes and SHA256. The driver uses
+fileout to stage, sealexe fsync/fchmod/close, publish renameat2
+NOREPLACE, and leaves no stage or frame/token/IR named files.
+Generation 2: use only generation1-produced native compiler worker
+binaries to rebuild all five components again; compare exact bytes
+with seed and generation1; no GCC/Clang/native C/host Python/Bash
+calls are made by the generated executable pipeline at RUNTIME.
+After second generation run the second-generation driver/compiler
+on a new independent STC program, execute its ELF and verify byte
+output, fail closed on malformed syntax, and reject pre-existing
+final output without losing the file. Per normal/sanitized runner
+10 exact compiler-component rebuilds plus a new program and
+negative tests. The Python test harness controls paths/comparisons;
+the native compiler runtime does not call it. Bootstrap still
+depends on initial Stage0 C, so do NOT claim a fully seedless build.
+No production release, inode-capability binding, or independent
+frozen GCC/Clang/G++/Clang++/Rust 5x competitor credit. PREPARED;
+only promote after exact CI.
