@@ -1,0 +1,44 @@
+name: Firin STC S136 frozen V110 V117 classical five-rival process audit
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-bootstrap-classic-rivals.yml'
+      - 'experiments/firin-selfhost-seed/test_stc_frozen_classic_rivals.py'
+permissions:
+  contents: read
+concurrency:
+  group: firin-bootstrap-classic-rivals-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      CC: ${{ matrix.cc }}
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 12
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact native STC and five original classic rivals
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_stc_frozen_classic_rivals.py /tmp/affine-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-classic-${{ matrix.cc }}-${{ matrix.shard }}
+          path: /tmp/s136-classic.json
+          if-no-files-found: error
