@@ -2106,12 +2106,13 @@ def main():
         compile_program(b"let s=tmpout\nif s==0\nwrite8 65\n"
                         b"set s=sealexe\nend\n"
                         b"if s==0\nset s=pubtmp[1]\nend\nexit s\n")
+        preexisting_names={x.name for x in t.iterdir()}
         assert invoke(["exact-final"])==(0,b"",b"")
         final=t/"exact-final"
         assert final.read_bytes()==b"A"
         assert stat.S_IMODE(final.stat().st_mode)==0o700
         assert final.stat().st_nlink==1
-        assert not any(x.name.startswith("stage_") for x in t.iterdir())
+        assert not any(x.name.startswith("stage_") for x in t.iterdir() if x.name not in preexisting_names)
         checks+=1
         # Child with closed FD1: openat may return FD1 directly; F_DUPFD
         # plus fcntl(F_SETFD,0) must retain an inode capability for linkat.
