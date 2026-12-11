@@ -5610,3 +5610,62 @@ ASan/UBSan Stage0 PASS. S123 accepted as INDEPENDENT
 PERFORMANCE AUDIT, S122 remains isolated experimental
 codegen candidate, default/main unchanged and
 PRODUCTION NO-GO; 5x objective still OPEN.
+
+## S124 candidate — pure-register immediate MUL+ADD[/XOR] arithmetic IR fusion
+
+S123 independent five-compiler STC audit ACCEPTED exact source
+701838ff8a353e302484a315eb753e37505a2d3c,
+CI48801713548 2/2 GCC/Clang success, 9360 full native
+process timing runs, 1800 exact boundary checks, pure
+STC S122 faster than fastest GCC/Clang/G++/Clang++/Rust
+in 30/30 exploratory profiles, FIVEFOLD 0/30.
+At n100000 S122 vs fastest external:
+Intel Xeon8573C branch1.73036,chain1.28311,dual1.10709;
+AMD EPYC9V45 branch2.08002,chain1.69183,dual1.23447.
+NO production/main or frozen historical 5x acceptance.
+
+S124 forks accepted pure STC S122 branchless emitter and
+retains exact syscall-safe R11/CFG guards, direct home
+arithmetic, 8-byte short JMP, and pure CMOV select.
+NEW general optimizer before legacy right-fold fusion
+matches main-function 6 IR operations:
+GETLOCAL dst, CONST K, MUL, GETLOCAL src, ADD,
+SETLOCAL dst; optionally GETLOCAL xor-src, XOR before
+SETLOCAL giving 8 IR operations. All operand homes must
+be preselected R8/R9/R10/R11; K must be nonnegative
+<=2147483647 (sign-extending native IMUL imm32 exact).
+Any overlapping prior fuse, power-of-two special lowering
+or externally-entering jump label into interior rejects
+the candidate. No benchmark variable-name/input identity
+recognition, no memory/call/input/output side effects.
+S124 writes one 8B padded native x86-64 instruction
+per surviving IR: MOV RAX,regdst; IMUL RAX,RAX,imm32;
+ADD RAX,regsrc; optional XOR RAX,regsrc;
+MOV regdst,RAX. Destination register is not
+modified until all input operands have been sampled,
+so arbitrary aliases are correct with modulo2^64
+wrap. Suppress two/three original opcode8B slots,
+exact code size -16B/-24B per matched expression
+in cumulative offset/ELF calculation; preserve old
+behavior for unrecognized patterns. Previously
+accepted S122 branchless if/else remains untouched.
+This is a genuine native STC compiler transformation
+and has no runtime dependence on host C/Python.
+
+S124 test_stc_muladd.py selfhosts fresh native S124
+through two exact rebuilding generations, separately
+selfhosts accepted S122 baseline, validates actual
+native IMUL imm32 machine code bytes and independently
+checks exact 64-bit wrapping results on S110 chain/dual
+sources with 6 iteration lengths x4 boundary/random
+triples, demands genuine smaller ELF. Three unsupported
+immediate/operation patterns must remain byte-identical
+to S122. Inherits all S122 27 branchless aliases x5
+exact u64 tests, unsafe fallback and S120 R11 safety.
+GCC/Clang normal and ASan/UBSan CI, plus paired 5
+warmups+26 measured full native process+I/O samples
+for all 12 arithmetic profiles on same machine
+against immediate S122 baseline. Results determine
+whether to RETAIN or REJECT the experiment.
+Five independent rival 5x acceptance still UNPROVEN,
+production NO-GO. S124 PREPARED pending actual CI.
