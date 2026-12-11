@@ -4738,3 +4738,63 @@ and native full pipe smoke test, not timed external rivals.
 These are exploratory S115 STC-only metrics, NOT historical
 frozen V110/V117 native-C 2700-case acceptance. Full
 production NO-GO and main unchanged. PREPARED for exact CI.
+
+S115 EXACT independent competitor acceptance source 89345bafe6e7a80b472d7c47e5285fa26e0e082e,
+tree 7659ab8db70be8e3fa66bb37c73d587a3d780275, CI 48790297412
+GCC and Clang independent runners normal and ASan/UBSan native
+Stage0 2/2 SUCCESS. S114 genuine pure-STC source executed as
+a S104-style error-draining pipe-native emitter worker, not a
+different compiler compiling stale source. The S114 self-hosted
+native emitter, S112 self-hosted native emitter and accepted
+S107 native emitter independently produce exact same-source
+arithmetic codegen and byte-exact check against their respective
+independent native STC compiler outputs. Seven? Actually EIGHT
+native executables run per profile: S114, S112, S107, optimized
+C GCC, C Clang, C++ G++, C++ Clang++, optimized Rust.
+All require exact output matching independent u64 arithmetic oracle.
+The S107 native O_TMPFILE -> full framer/lexer/parser/emitter
+anonymous pipe -> fsync/fchmod sealexe -> linkat pubtmp driver
+retains prior native no-filename publishing safety properties.
+S114 emitter selfhosts through native exact fixed point and
+compiled genuine STC native pipe smoke PASS.
+
+Each of two runner jobs: 3 kinds (branch/chain/dual) times
+n=0,1,127,20000,100000, 15 profiles, 8 executables,
+5 warmups+26 measured process+framed IO wall-clock executions
+per profile per executable, exact 24B output every run.
+3120 timed,600 warmups,600 independent boundary oracle executions
+per runner; combined 6240 timed,1200 warmups,1200 boundary
+checks. Both jobs ran on Intel Xeon 6975P-C (distinct hosted
+runners); independent raw ns in CI job logs. Five external rival
+compilers use unmodified GCC/Clang/G++/Clang++/rustc optimized
+-O3/-march=native and Rust opt-level3 target-cpu=native.
+This is separate exploratory STC S115 ledger, NOT frozen historical
+V110/V117 2700-case native C acceptance.
+
+Clang-seeded Intel 6975P-C at n100000 medians ns:
+branch S114 466165, S112 591480, S107 598496,
+fastest external G++ 450660, external ratio0.966739 LOSS;
+chain S114 430197.5, S112 495289, S107 501379,
+fastest G++ 480156.5, external ratio1.116130 WIN;
+dual S114 489036, S112 547688.5, S107 544851,
+fastest G++ 500949, external ratio1.024360 WIN.
+
+GCC-seeded Intel 6975P-C at n100000 medians ns:
+branch S114 462310.5, S112 588048, S107 606288.5,
+fastest G++ 441837, external ratio0.955715 LOSS;
+chain S114 429241, S112 487984.5, S107 491605.5,
+fastest Clang 467343, external ratio1.088766 WIN;
+dual S114 492409.5, S112 534763, S107 550819,
+fastest G++ 503956, external ratio1.023449 WIN.
+S114 now beats ALL FIVE independent optimizing rivals in both
+long-chain and long-dual profiles n100000 on two same-CPU hosted
+runner conditions; branch n100000 remains slower than best.
+Combined exploratory external fastest-rival wins 14/15 per runner,
+28/30, fivefold wins **0/30**. n=0/1 startup calibration
+must not be presented as 100k arithmetic-loop throughput victory.
+No performance claim for AMD from this S115 Intel-only pair,
+and no frozen C historical V110/V117 5x transfer to STC.
+Both S107 and S112 are real same-runner native STC controls.
+S115 ACCEPTED as independent exploratory benchmark/audit.
+S114 emitter remains experimental, no main/default promotion or
+production release. PRODUCTION NO-GO. No duplicate CI.
