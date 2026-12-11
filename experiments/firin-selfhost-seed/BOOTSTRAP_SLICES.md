@@ -3150,3 +3150,14 @@ invalid u64, mixed word byte and long register-home loops, I/O failures,
 native file copy, 101 paired process samples versus S92.
 This is internal STC output performance, not independent 5x rival.
 PREPARED; production and standalone CLI remain gated.
+
+S93 initial source 5c266f63e9976bbce4de24071245e5fb60c9b5cf,
+CI 48767899677: GCC/Clang both failed at first-native emitter
+ELF file-size exact check, no S93 acceptance. Root cause located
+in inherited two-pass width normalization: opcode 9 declares
+48 bytes then subtracts a fixed 40 bytes after fusion to emit
+the original 8-byte word store. S93 changed final emitted width
+to 24 but incorrectly declared 24, leaving negative 16-byte
+effective offset. Correct declaration is 64 (=24+40).
+Fix isolated to opcode9 declared width, with existing 40-byte
+compaction and all S92 compatibility retained. New exact SHA required.

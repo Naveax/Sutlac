@@ -363,7 +363,7 @@ if d!=1
 set err=65
 end
 set d=0
-set size=size+24
+set size=size+64
 else
 if op==10
 set prefix=0
