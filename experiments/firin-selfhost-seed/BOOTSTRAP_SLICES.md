@@ -3220,3 +3220,33 @@ fixed rel32, two fixed-point recompilations, old ELF parity, 128-file
 low-limit fd leak check, 4095-byte preflush, fd1 closed, symlink FIFO,
 invalid/traversal target protection, permissions, 64KiB+ copy.
 Stage0 C remains seed only. PREPARED; CI not accepted yet.
+
+S94 final exact source 848a40b34107b0ca13edfdbdf4a3f9c99e7a3ed1,
+tree c379ae2a224d035eb454d3bc9b6c45e594d4be7f,
+run 48770411857 GCC/Clang normal and sanitized Stage0/native oracle
+2/2 SUCCESS. Four configs each 194 newly defined native fileout checks,
+6 exact old IR/ELF parity and 6 exact self-host rebuilds.
+Totals 776/776 new fileout checks, 24/24 old exact parity,
+24/24 native rebuilds. Additionally inherited S93 4401 checks per
+config (17604 total executions, not 17604 new cases) repeated.
+Exact matching four-config components: lexer 5400 bytes SHA256
+f778885b5a18178f66328de18d34065a482fba8d6e772fdb119c373237b8450e;
+parser 26056 bytes SHA256
+c1f2b33b088dce7f6cc0a949b7756c7e1850fd5f3463f22e8d941a0b55bd1e5f;
+emitter 42344 bytes SHA256
+8702ab31cfd27ddd53087b027decfd6d4baabbfa4eb906850e27efbc2589947e.
+Three native compiler components total 73800 bytes. STC-only
+exclusive file copy 1384 bytes SHA256
+f7e16b1f17bb5f9b19c86139335f30173b775434e107de5dd1945d0a872209e5.
+Source after initial Stage0 seed performs zero C calls.
+Exact 232-byte code + signed rel32, 0600 exclusive single basenames,
+final symlink and preexisting target denial, stdout preflush before
+create, fd1 edge, 128 low-RLIMIT targets, raw copy 0..65537 PASS.
+Initial run 48770131083 failed exact native opcode test because
+the JS source authoring path rounded 64bit decimal constants;
+source repaired using exact decimal strings, never weaken machine-code
+oracle. Run 48770295688 then rejected a test containing illegal STC
+exit inside a while; rewritten to break and final exit while preserving
+128-target coverage. Final run passed without rerunning same SHA.
+Production NO-GO; not standalone shell-free native CLI; no frozen
+V110/V117 competitor 5x promotion.
