@@ -2954,3 +2954,32 @@ performance claim. Exact self-rebuild, byte domain, EOF, error,
 effect order, old binary parity, forged IR and framing gate PREPARED.
 Dynamic EINTR injection, argv, pathname, file opening, process/pipe,
 publication, hashing and full native CLI remain open.
+
+S87 exact source 89a82766c39141f2eb63c1d91b3af9c5aa8df723,
+tree 3ca18d1e1c8f12c254f6b100ae40002b5fd3cceb, run 48764069757:
+GCC/Clang normal and sanitized Stage0/oracle SUCCESS. Four configs
+each 295 native/negative/framing checks and six exact rebuilds:
+1180/1180 checks, 24/24 S87 exact rebuilds. Parser 24464 B SHA256
+20fdfc0e9b9ad4505ce505d3dda3b5028255c9e3286623fad6335c6385f61daa;
+emitter 34936 B SHA256
+32484c9e83ea43c074f4d47218456559bb95262c1c4f3fd2c9818c6b4dd66108.
+Native raw framer 1248 B SHA256
+4fdd480ea290ee2e7f3f380aa2b13abd308fc360770345409beb44ec3fbf65c5.
+All four configurations agree. EOF, byte domain, EBADF/EAGAIN, mixed
+input64 and exact framing through native lexer/parser/emitter passed.
+EINTR retry verified statically only; dynamic signal injection not run.
+No standalone driver or performance claim.
+
+## Eighty-eighth candidate: direct two-home arithmetic update
+
+Fork verified S87 emitter. Existing three register homes only; no general
+allocator claim. When the exact self-update pattern loads two assigned
+homes and applies ADD/SUB/IMUL/XOR, reuse the single-word in-place
+fusion route with register operands instead of moving through RAX.
+Require destination equal first operand; preserve immediate route and
+all cold/spilled cases. Existing verified boundary, side-effect order
+and size-delta rules apply. 36 opcode/pair cases including self-alias,
+wrapping oracle, spill fallback, exact old binary parity and two native
+fixed-point generations. Separate 101-sample paired process benchmark
+against S87 and GCC/Clang/G++/Clang++/rustc, zero-iteration calibration
+separate, raw ns and ELF hashes. PREPARED, no speed promotion.
