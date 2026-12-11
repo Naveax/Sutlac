@@ -1,0 +1,18 @@
+let status=64
+let ignored=0
+if argcount==8
+set status=fileout[6]
+end
+if status==0
+set status=spawn[1]
+end
+if status==0
+set status=sealexe
+end
+if status==0
+set status=publish[7]
+end
+if status!=0
+set ignored=dropout
+end
+exit status
