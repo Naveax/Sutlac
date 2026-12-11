@@ -5058,3 +5058,63 @@ profiles against accepted S116, FULL native process+I/O.
 Sanitized Stage0 jobs perform correctness only. Separate
 independent external five-compiler acceptance remains open.
 CI PREPARED. Production NO-GO.
+
+S118 EXACT native short JMP acceptance source
+26f122c53a9448ad5ef79cacadd186fd07330f2b, tree
+b1dbc0c2dd325a734657775e41ff45fe3b0ea35c,
+run48794990731 GCC/Clang2/2 SUCCESS including ASan/UBSan.
+New emit_bootstrap_short_jump.stc output opcode16 uses
+real final target byte offset, safely emits EB rel8 followed
+by 6 NOPs ONLY for near forward or backward (signed8 in
+range). Otherwise preserves former 3NOP + E9 rel32 8B
+instruction. Independent native short forward/backward 2
+sources changed their emitted ELF with no length change;
+2 long forward/backward programs exactly preserved S116
+ELF; four native CI configs combined 56 exact near JMP
+program output checks, 8 far exact parity matches, 444
+short conditional Jcc exact u64 cases, 720 direct
+register alias oracle, 456 independent arithmetic
+oracle, 20 no-step old-ELF parity and 24 selfhost exact
+native rebuilds. Existing zero-staging O_TMPFILE native
+compiler preserved.
+
+Same-runner paired 5 warmup+26 timed FULL native subprocess
+and IO 12 profiles per runner, total1248 timed executions.
+AMD EPYC9V74 GCC-seeded at n100000:
+branch S116536452.5ns -> S118541319.5ns =0.991x,
+chain385990->372320.5=1.0367x,
+dual407026.5->382846=1.0632x.
+Intel Xeon6975P-C Clang-seeded at n100000:
+branch529720->525859.5=1.0073x,
+chain422712.5->388639.5=1.0877x,
+dual478758.5->449906=1.0641x.
+Separate compiler-seeded runner CPU changes mean only
+within runner paired ratios count. S118 genuinely changes
+chain/dual code, both register and memory transformations
+already accepted; ELF length unchanged. Primary Intel
+branch bottleneck NOT solved, so S118 retained purely as
+verified EXPERIMENT, no production/5x claim and no
+default/main promotion.
+
+## S119 candidate: ten actual native executables and independent rival audit
+S119 prepares native S118 pipe wrapper with its OWN
+pure STC emitter algorithm, child-active sentinel, EOF
+drain, pipewait and no C/Python/shell runtime, using
+shared S107 anon O_TMPFILE driver. Four genuine STC
+controls S116,S114,S112,S107 each built from ITS OWN
+source and compiled into native worker executable, with
+exact generated ELF SHA256 check per same STC workload.
+Five independent optimized external compilers unchanged:
+GCC Clang G++ Clang++ Rust -O3/native.
+Ten separate binary programs per workload; 15 profiles
+3 kinds branch/chain/dual times n0,1,127,20k,100k.
+Each runner 3900 timed,750 warmups,750 independent
+boundary oracle exact executions; combined two runners
+7800 timed,1500 warmups,1500 independent exact checks.
+Randomized interleaved order and raw ns provenance.
+Same-runner S116/S118 ratio determines whether S118
+actually improves hot arithmetic, fastest of five
+external determines direct wins and 5x threshold.
+No frozen historical V110/V117 C 5x credit. S119
+PREPARED until exact CI terminal completion;
+production remains NO-GO, main untouched.
