@@ -3115,3 +3115,38 @@ Gate all 256 bytes, invalid u64, mixed word/byte boundaries, register
 homes, closed stdout, /dev/full, malformed IR, exact old parity,
 native file copy and two fixed points. PREPARED. No throughput claim,
 exclusive file output, process handling or standalone CLI yet.
+
+S92 exact source 7770bed3ce7c9c7864accf7e7197a111c65f137a,
+tree 10ad623625adc33628b8753aaf0b0a61c5a8b432,
+CI 48766698202 GCC/Clang normal and sanitized Stage0/oracle SUCCESS.
+Four configurations each 302 checks, 9 old exact parity and 6
+native rebuilds. Combined 1208 checks, 36 parity, 24 native rebuilds.
+Lexer 5208 B SHA256 9b2e79b4a11e98b7f395a3ec916131e30f985e9786c552489d2e15c9d9d0e30e.
+Parser 25616 B SHA256 c964062909a62932496fcb2b0a4f2d595a43d6825b18a3fa4f1adb77d245c3e4.
+Emitter 37496 B SHA256 2c4c154983285c8af934dff4c5f62c93928f0ee960f9ea578233b7d0f2c031be.
+Native byte copy 1112 B SHA256
+683ffda3369463a2c00cfce419ada9a57202daafb12e7bf585acb366d9badcde.
+All four configs identical. Raw copy verified, but S92 per-byte flush
+is a performance gap; S92 accepted as correct, not as fastest.
+
+## S93 candidate: shared 4KiB buffered byte+word output
+
+Fork S92 parser and language semantics unchanged. Main write8 opcode31
+uses 48 byte native block: range check 0..255, write one byte,
+increment RBX, call existing checked flush helper only at 4096.
+Main write64 opcode9 emits 24 byte block: pop u64, preflush if RBX>4088
+(protect against crossed buffer end), call existing word store helper
+which flushes at exact fill. Both retain 4096-byte shared output ring,
+contiguous raw bytes, old flush's partial-write and EINTR behavior,
+error 74, invalid byte 65 and output on exit. Two rel32 calls to
+fixed legacy native output helpers. Verified with local independent
+assembly of both literal instruction skeletons.
+Earlier write64 ELF representation deliberately changes; require
+functional output equality rather than dishonest whole-binary equality.
+S93 bootstrap first generation may differ; two subsequent independent
+native generations must be byte-identical.
+CI gate: 4096 exact positions with a crossing u64, all 256 bytes,
+invalid u64, mixed word byte and long register-home loops, I/O failures,
+native file copy, 101 paired process samples versus S92.
+This is internal STC output performance, not independent 5x rival.
+PREPARED; production and standalone CLI remain gated.
