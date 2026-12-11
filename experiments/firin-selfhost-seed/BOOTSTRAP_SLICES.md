@@ -5553,3 +5553,60 @@ credit. Native self-host exact fixed-point + pipe
 smoke independently checked under sanitizer Stage0.
 No default/main promotion, production NO-GO.
 S123 PREPARED, exact CI pending.
+
+S123 EXACT native STC independent five-compiler rival acceptance
+source 701838ff8a353e302484a315eb753e37505a2d3c, tree 09e1253a36bc634a8dca10e1e24806118f3218dc, run 48801713548
+GCC/Clang normal + ASan/UBSan Stage0 2/2 SUCCESS.
+Native S122 pure STC CMOV emitter is executed as its OWN
+compile-produced pipe-draining error-reaping worker, not
+merely an older emitter compiled with a new compiler.
+Independent genuine STC sources for S120,S118,S116,
+S114,S112,S107 each compiled to native emitter workers.
+All seven STC versions use SAME anonymous S107 O_TMPFILE
+framer/lexer/parser/emitter/driver chain, exact resulting
+ELF SHA256 and 0700 publish, no named intermediate stage.
+Five external GCC,Clang,G++,Clang++,rustc independent
+optimized C/C++/Rust compilers with exact same S119 flags.
+TWELVE actual native binaries per workload, 15 profiles
+(branch,chain,dual x n0,1,127,20000,100000), each 5
+warmup and 26 randomized timed full native process+I/O
+measurements and independent 64-bit wrapping oracle
+for every execution. Per hosted runner 4680 timed,
+900 warmups,900 exact boundary oracle invocations,
+combined 9360 timed,1800 warmups,1800 exact boundary.
+Every 24B result exact. Job raw ns, SHA and tool versions
+are printed in CI logs and treated as authoritative.
+
+Different CPUs: GCC-seeded Intel Xeon Platinum8573C,
+Clang-seeded AMD EPYC9V45 96-core; not same hardware,
+do not treat seed-CC difference as causal compiler impact.
+At n100000 Intel8573C medians (ns):
+branch S122323866.5 vs S120697979.5 (2.155146x),
+fastest external GCC560407, external ratio1.730364 WIN;
+chain S122472826 vs S120477082.5 (1.009002x),
+fastest Clang606688.5, external ratio1.283112 WIN;
+dual S122592919.5 vs S120607550 (1.024675x),
+fastest GCC656415, external ratio1.107090 WIN.
+At n100000 AMD EPYC9V45:
+branch S122233040.5 vs S120521928 (2.239645x),
+fastest G++484728.5, external ratio2.080018 WIN;
+chain S122310695.5 vs S120317425.5 (1.021661x),
+fastest GCC525644.5, external ratio1.691832 WIN;
+dual S122412947 vs S120414073 (1.002727x),
+fastest GCC509770.5, external ratio1.234470 WIN.
+S122 faster than fastest external rival in EVERY
+one of 15/15 profiles in each runner; combined30/30
+best-external wins, unprecedented exploratory full sweep.
+Mandatory FIVEFOLD wins remain ZERO of 30/30, even
+though external standard baseline is always slower,
+and it is NOT sufficient to transfer historic frozen
+V110/V117 2700-case C benchmark credit into STC.
+S122 has actual codegen benefit for branch source only;
+chain/dual emitted ELF byte-identical to S120, so any
+internal time differences from identical ELF are noise,
+not novel optimization evidence. All 1800 boundary
+oracle cases passed, native selfhost/pipe smoke and
+ASan/UBSan Stage0 PASS. S123 accepted as INDEPENDENT
+PERFORMANCE AUDIT, S122 remains isolated experimental
+codegen candidate, default/main unchanged and
+PRODUCTION NO-GO; 5x objective still OPEN.
