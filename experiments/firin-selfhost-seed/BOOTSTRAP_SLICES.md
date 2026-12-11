@@ -4412,3 +4412,44 @@ Failed S111 runs 48787055912 (test directory reused) and
 48787185503 (lexical rejection incorrectly passed to parser)
 are not acceptance records. Both corrected in test harness.
 No native STC language opcode modifications in this slice.
+
+## S112 candidate — direct memory INC/DEC for spilled STC locals
+
+After S111 acceptance (correctness PASS, no hot-workload codegen
+change and not promoted), S112 forks accepted S107 emitter, NOT the
+S111 register-pressure experiment. New experimental pure STC
+emit_bootstrap_spill_step.stc detects the general main-function
+IR pattern at stack-empty boundary:
+getlocal v [opcode6], const 1 [opcode1], add/sub [opcode2 or3],
+setlocal v [opcode8], with validated same v, and home[v]==0.
+Existing four-op fuse first recognizes the same pattern; now it
+emits a single 8-byte padded x86-64 instruction:
+INC QWORD PTR [rbp+disp32] encoded 48 FF 85 disp32 90 or
+DEC QWORD PTR [rbp+disp32] encoded 48 FF 8D disp32 90.
+Both wrap modulo2^64 identically to original arithmetic.
+The four original IR instructions remain validated by parser,
+are never separately emitted, and the exact 24-byte size delta
+is applied to all subsequent branch/ELF offsets. General
+variable names/loop bounds/source identity are not considered
+in the transform. Programs with no step pattern should remain
+byte identical. Register-resident variables continue using
+accepted S107 fusion rather than forced memory operations.
+Branch flag carry differences irrelevant only because IR branch
+compares set flags explicitly; independent output and branch
+forward/backward regression must verify actual correctness.
+
+Self-host new parser/lexer and S112 pure STC emitter with exact
+native fixed-point rebuilding; run arithmetic 64-bit independent
+oracle on S110 branch/chain/dual with 5 n values and 4 boundary/
+random triples, and targeted spilled induction INC/DEC/underflow
+64-bit tests with independent outcomes and ELF size checks.
+GCC/Clang normal Stage0 performs randomized paired native
+process wall-clock runs for 12 profiles: S107 baseline vs
+candidate S112, 5 warmups +26 measured pairs, full process
+startup+I/O; sanitized ASan/UBSan Stage0 performs same native
+correctness without perf measurements. Require *actual ELF
+difference* to claim any optimizer effect and exact equality
+with baseline for non-affected programs. Even if beneficial,
+independent fixed external GCC/G++/Clang/Clang++/Rust 5x
+acceptance must remain separate. Main unchanged, no release.
+PREPARED, exact CI pending.
