@@ -4,6 +4,10 @@ on:
     branches: [experiment/bootstrap-s52-regchain-3c3187e]
     paths:
       - '.github/workflows/firin-bootstrap-fileout.yml'
+      - 'experiments/firin-selfhost-seed/emit_bootstrap_fileout.stc'
+      - 'experiments/firin-selfhost-seed/parse_bootstrap_fileout.stc'
+      - 'experiments/firin-selfhost-seed/test_stc_fileout.py'
+      - 'experiments/firin-selfhost-seed/copy_bootstrap_exclusive.stc'
       - 'experiments/firin-selfhost-seed/emit_bootstrap_buffered_output.stc'
       - 'experiments/firin-selfhost-seed/test_stc_fileout.py'
 permissions:
