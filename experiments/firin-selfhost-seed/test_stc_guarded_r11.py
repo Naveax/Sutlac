@@ -2388,10 +2388,10 @@ def main():
         baseline120=build(baseline120,t/"s120-s118-native",prior_names)
         baseline120=exact_rebuild(baseline120,t/"s120-s118-fixed",prior_names)
         prelude=(b"let n=input64\nlet a=input64\nlet b=input64\n"
-                 b"let c=input64\n"+
-                 b"write64 a\n"*10+b"write64 b\n"*10+
-                 b"write64 c\n"*10)
-        pure_loop=(b"let i=0\nwhile i<n\n"
+                 b"let c=input64\nlet i=0\n"+
+                 b"set a=a+1\n"*10+b"set b=b+1\n"*10+
+                 b"set c=c+1\n"*10)
+        pure_loop=(b"while i<n\n"
                    b"set a=a+1\nset b=b+3\n"
                    b"set c=c^a\nset i=i+1\nend\n"
                    b"write64 a\nwrite64 b\nwrite64 c\nexit 0\n")
@@ -2411,13 +2411,12 @@ def main():
                           (1<<63,3,7),
                           tuple(rng120.getrandbits(64)
                                 for _ in range(3))):
-                x,y,z=a,b,c
+                x,y,z=((a+10)&MAX,(b+10)&MAX,(c+10)&MAX)
                 for _ in range(n120):
                     x=(x+1)&MAX
                     y=(y+3)&MAX
                     z^=x
-                expected=(pack(*([a]*10),*([b]*10),*([c]*10))
-                          +pack(x,y,z))
+                expected=pack(x,y,z)
                 assert run(path120,pack(n120,a,b,c))==(
                     0,expected),(n120,a,b,c)
                 r11_exact+=1
