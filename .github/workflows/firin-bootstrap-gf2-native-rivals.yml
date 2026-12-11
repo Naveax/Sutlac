@@ -1,0 +1,39 @@
+name: Firin STC S134 native GF2 pipe integration and frozen five-rival process audit
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-bootstrap-gf2-native-rivals.yml'
+      - 'experiments/firin-selfhost-seed/test_stc_gf2_native_rivals.py'
+      - 'experiments/firin-selfhost-seed/rewrite_bootstrap_gf2_jump_pipe.stc'
+      - 'experiments/firin-selfhost-seed/driver_bootstrap_gf2_jump.stc'
+      - 'experiments/firin-selfhost-seed/emit_bootstrap_lea_muladd_pipe_reap.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-bootstrap-gf2-native-rivals-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact native STC pipe, frozen five-rival process audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_stc_gf2_native_rivals.py /tmp/affine-bundle rivals

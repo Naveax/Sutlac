@@ -5799,3 +5799,8 @@ Unmodified 130 classic fixture sources and same six final inputs per case (prese
 ## S132 fixed classic correctness accepted; GF2 bounded only
 
 Source c85c955f89fca762de3bf8d8f2ae51241e5b5fc0 tree 994901404e932138286c5a64801ad6e228419a6c CI 48812999755 8/8 SUCCESS. All 130 original fixture sources compiled in GCC and Clang seed configurations, 780/780 final input oracle checks each, 1560/1560 total, no missing fixture indices, no mismatch. AMD EPYC7763/9V74 and Intel Xeon6975P-C/6973P-C. GF2 8/15 per seed passed; 7/15 each BLOCKED_FULL_WIDTH_LOOP_BUDGET. No speed acceptance. S133 introduces strict single-output xorshift IR guard, native STC polynomial jump kernel, 64 mathematically derived powers tested against all basis vectors, byte-preserving fallback; separate native rewrite stage, not default compiler integration. No claims before CI.
+
+
+## S133 full-width GF2 exact jump accepted
+
+Source 2db5d874b5d71975e2a2243ffb1eb506dc671296 tree 9ecbd992fe44b3b62fa7b2f4221971a9ec234591; CI 48864079775 GCC/Clang 2/2 SUCCESS. All 15 original GF2 rows passed per seed, including seven formerly blocked. 736 boundary/random oracle executions, 8192 polynomial basis checks and 2318 exact nonmatch/truncated/malformed/trailing IR fallbacks across seeds. Native rewrite SHA256 8a97335d0f6a561b7cf29181fcac97e63849240c6808b7dc9b2d46ada3699577; kernel ELF 5320 B SHA256 ced2e34033af9cb68e1ab609f86c108f9fdc63dac6d651ac42e2c2c6fe5770f5, previous loop ELF712 B. 130 classic and 15 GF2 unique fixtures separately correct, not a unified default or 5x acceptance. S134 native pipe integration with atomic publication, exact classic parity and historical strong GF2 rivals; process/native process/compile measured separately, body not yet implemented. No performance promotion.
