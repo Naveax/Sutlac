@@ -2911,3 +2911,17 @@ S82 pinned transitional launcher now independently verified with
 at launcher invocation, Bash/coreutils remain. Standalone STC CLI,
 full-language parity and independent 5x STC acceptance still open.
 No historical C ledger credit. Main unchanged.
+
+## Eighty-fifth and eighty-sixth candidates: bounded wide arena and IR
+
+S85 forks conservative S82 and S80: allow 16384 elements per array, retain
+131072 aggregate elements (previous 16 x 8192 worst case). Parser checks
+aggregate before committing each declaration; emitter independently checks
+remaining budget before accumulating. Existing mmap size and imm32 array
+addressing limits remain unchanged. S86 is built using S85, expanding only
+IR arrays to 16384, admitted count to 16383, break sentinel to 16384,
+and branch target ceiling to 16382. Operator stack remains 8192. No
+change to IR wire format, pinned S82 launcher, old source, or C recovery.
+Gate checks native fixed points, old exact parity, arena limits, IR limits,
+forward/backward branches, break fixups and independent output. Status:
+PREPARED; no acceptance or performance claim until exact CI evidence.
