@@ -4910,3 +4910,48 @@ historical fixed V110/V117 5x credit remains zero.
 S116 EXPERIMENT ACCEPTED for local correctness and
 same-runner branch speedup. Production NO-GO.
 Main not changed and no duplicate run.
+
+## S117 — nine independently executed native binaries on same CI runner
+
+S116 local native GCC/Clang + ASan/UBSan pure STC accepted on
+source 581eb5d635efd66d8335edab5109e40651f5dc93,
+run 48791811462 2/2 SUCCESS, exact new <=96B forward
+CMP+Jcc short correctness; independent no-operator-change
+chain and dual ELF byte parity; branch S114->S116 8B less
+and 100000-iteration full process speedup 1.04355x and
+1.05778x on Intel Xeon 6975P-C across two seeded jobs.
+This is NOT external 5x acceptance.
+
+S117 extends S115's exact native competitor audit. Real
+S116 pure STC short-near-branch emitter is built by S107
+and exact native STC selfhost fixed point, with a genuine
+pipein/pipewait/error-drain source wrapper based on the
+actual S116 emitter codegen (no stale earlier-emitter bug).
+S114 and S112 native pure STC emitter workers are likewise
+built from their own independent accepted STC sources;
+S107 remains the original accepted main/pipe worker.
+Identical source for branch,chain,dual is compiled by all
+four native STC emitters using the existing S107 native
+framer/lexer/parser/anonymous O_TMPFILE driver; emitted ELF
+is independently verified by the correct respective compiler
+and 0700 permissions. Except branch, S116 vs S114 ELFs must
+be byte-identical for chain/dual; branch must be different.
+External rivals GCC, Clang, G++, Clang++ and rustc use same
+S115 exact source, native optimization flags and independent
+math oracle. NINE distinct native executable paths per profile:
+S116, S114, S112, S107, external five.
+
+Two GCC/Clang-seeded Ubuntu x86_64 CI jobs each 3 kinds x
+five n values (0,1,127,20000,100000)=15 profiles.
+Each profile runs 9 binaries in randomized interleaved order
+for five warmups and 26 timed raw ns samples, full native
+subprocess launch and framed input/output, not kernel-only.
+Expected per runner 3510 measured, 675 warmups, 675 exact
+boundary compiler executions; combined 7020 timed,1350
+warmups,1350 boundary u64 oracle checks. External competitor
+winner is fastest of FIVE external compilers only (not
+STC S114), and report same-runner S114 vs S116 ratio and
+fastest-rival ratio with raw samples. 5x unearned unless
+S116 <= fastest external ns/5 on EVERY required frozen
+profile, which is NOT assumed. No promotion or main update.
+CI PREPARED; report only after actual terminal logs.
