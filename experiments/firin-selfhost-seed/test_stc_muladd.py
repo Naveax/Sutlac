@@ -2673,7 +2673,7 @@ def main():
         # independent of S110 input names/loop count or test results.
         from test_stc_arithmetic_rivals import STC as WORKLOADS, oracle as mul_oracle
         add_cases=0
-        rng_mul=random.Random(0x124M0) if False else random.Random(0x124A0)
+        rng_mul=random.Random(0x124A0)
         mul_comparisons={}
         for kind in ("chain","dual"):
             body=WORKLOADS[kind]
