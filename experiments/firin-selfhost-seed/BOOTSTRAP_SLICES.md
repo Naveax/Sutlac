@@ -4108,3 +4108,44 @@ must remain PASS. This is internal STC architecture comparison,
 not GCC/Clang/G++/Clang++/Rust independent frozen 5x acceptance.
 No new compiler or runtime opcode source changes, no release
 claim, production remains NO-GO. PREPARED for CI.
+
+S108 exact accepted source 523e644af6b107d6bba01eda96ebe5543ec2bedc,
+tree da8311b0093ad588d7c39ca14ecd17381721c2a2,
+GitHub run 48783778117 GCC/Clang normal+ASan/UBSan 2/2 SUCCESS.
+Paired exact-output comparison of accepted S105 native STC
+named exclusive staging/publish driver vs S107 native STC O_TMPFILE
+saved inode fd and pubtmp AT_EMPTY_PATH driver. Five true compiler
+source profiles: lexer 2806B, parser 16116B, emitter22494B,
+driver682B, framer565B. Per runner 21 measured pairs and five
+randomized-order warmup pairs PER profile; total 210 measured
+and 50 warmup native compilations per runner, 420 measured
+and 100 warmups across both runners; 520/520 byte-exact ELF
+outputs 0700 and zero named stage residuals. Measurement
+includes process launch, full compiler chain, fsync and atomic
+directory publish, but excludes harness source setup, output
+comparison and cleanup.
+
+GCC AMD EPYC 9V74 80-Core, medians ns named / anonymous, ratio
+(named/anonymous, >1 means anonymous faster):
+lexer 1450602 / 1450623 = 0.99998552
+parser 2236709 / 2252021 = 0.99320077
+emitter 2322917 / 2342577 = 0.99160753
+driver 1392957 / 1354971 = 1.02803455
+framer 1335932 / 1340489 = 0.99660049
+GCC 1/5 profiles favor anonymous; others near parity.
+
+Clang AMD EPYC 7763 64-Core, medians ns named / anonymous:
+lexer 1873973 / 1929287 = 0.97132930
+parser 3124816 / 3055547 = 1.02266992
+emitter 3166714 / 3117092 = 1.01591932
+driver 1719365 / 1741419 = 0.98733562
+framer 1711030 / 1681836 = 1.01735841
+Clang 3/5 profiles favor anonymous. Combined 4/10 medians
+favor anonymous, 6/10 named. Differences by ratio roughly
+0.9713..1.0280 (about -2.87% to +2.80% advantage of anonymous,
+depending on profile), no unsupported overall speedup claim.
+GCC/Clang machines differ, so effects of compiler versus CPU
+cannot be isolated with these CI runner observations alone.
+Not independently frozen V110/V117 GCC/Clang/G++/Clang++/Rust
+competitive 5x acceptance. No algorithm changes in S108;
+production NO-GO, main frozen, external performance gate open.
