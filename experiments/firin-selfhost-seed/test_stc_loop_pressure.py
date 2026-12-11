@@ -2313,7 +2313,41 @@ def main():
         # Reject invalid program and IR with the original compiler rules.
         for invalid in (b"let x=\nexit 0\n",
                         b"while 1\nset x=1\n",b"let x=@\nexit 0\n"):
-            assert parser(s111,invalid)[0]==65
+            lxcode,tokens=run(s111/"lexer",frame(invalid))
+            if lxcode==0:
+                lxcode,_=run(s111/"parser",tokens)
+            assert lxcode==65,(invalid,lxcode)
+        # Show the heuristic is active on non-benchmark-named, general
+        # four-plus-local loops, rather than taking credit for unchanged
+        # branch/chain/dual ELF results.
+        stress=(b"let n=input64\nlet c=input64\nlet x=input64\n"
+                b"let y=input64\nlet z=input64\nlet i=0\n"
+                +b"write64 c\n"*9+
+                b"while i<n\nset x=x+1\nset y=y+3\n"
+                b"set z=z^x\nset i=i+1\nend\n"
+                b"write64 x\nwrite64 y\nwrite64 z\nexit 0\n")
+        old_stress=compile_stc(s107,stress)
+        new_stress=compile_stc(s111,stress)
+        assert old_stress!=new_stress
+        old_path=trials/"general-stress-old";new_path=trials/"general-stress-new"
+        put(old_path,old_stress);put(new_path,new_stress)
+        for iterations in (0,1,127,20000):
+            v=(iterations,12345,4,5,6)
+            expected_x=(4+iterations)&MAX
+            expected_y=(5+iterations*3)&MAX
+            expected_z=6
+            for step in range(1,iterations+1):
+                expected_z^=(4+step)&MAX
+            expected=pack(*([12345]*9),expected_x,expected_y,expected_z)
+            assert run(old_path,pack(*v))==(0,expected)
+            assert run(new_path,pack(*v))==(0,expected)
+        print("STC_LOOP_SELECTION_EFFECT",json.dumps({
+            "generic_loop_elf_changed":True,
+            "generic_loop_old_sha256":digest(old_stress),
+            "generic_loop_new_sha256":digest(new_stress),
+            "branch_chain_dual_changed":sum(
+                (a.read_bytes()!=b.read_bytes()) for _,_,a,b in metrics),
+            "new_default_promotion":False}),flush=True)
         print("STC_LOOP_CORRECTNESS_ACCEPT",json.dumps({
             "no_loop_exact_ELF_parity":exact,
             "arithmetic_exact_oracle_cases":math_checks,
