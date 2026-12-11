@@ -2713,7 +2713,7 @@ def main():
                       "write64 homes[3]\nwrite64 fuse[15]\n"
                       "write64 fuse[21]\nwrite64 score[1]\nexit 0\n")
                 assert dbg.count(marker)==1
-                dbg=dbg.replace(marker,diag+marker)
+                dbg=dbg[:dbg.index(marker)]+diag
                 debug_path=t/"s124-debug-scanner"
                 put(debug_path,compile_stc(s107,dbg.encode()))
                 st,debug=run(debug_path,rawir)
