@@ -2280,7 +2280,7 @@ def main():
             assert parser(s111,src)==parser(s107,src)
             assert compile_stc(s111,src)==compile_stc(s107,src),src
             exact+=1
-        trials=t/"s111-native";trials.mkdir()
+        trials=t/"s111-arithmetic-cases";trials.mkdir()
         rng111=random.Random(0x111A51)
         metrics=[]
         for kind,body in WORKLOADS.items():
