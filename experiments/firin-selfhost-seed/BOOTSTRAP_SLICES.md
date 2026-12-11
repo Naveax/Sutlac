@@ -5118,3 +5118,58 @@ external determines direct wins and 5x threshold.
 No frozen historical V110/V117 C 5x credit. S119
 PREPARED until exact CI terminal completion;
 production remains NO-GO, main untouched.
+
+S119 exact native STC external rival acceptance
+source e0fe6c2b0fae85de9c0568a3ca5d3a6e4b69e682, tree 577350640feeb2d059754449beb619863080142e,
+CI 48795379268, GCC and Clang seeded x86_64 normal +
+ASan/UBSan Stage0 jobs 2/2 SUCCESS. Accepted as
+independent performance AUDIT, not production or default.
+All 10 actual native executables generated and exact-validated:
+pure STC S118 shortJmp, S116 shortJcc, S114 reg-home,
+S112 spilled-step, S107 anon baseline, independent optimizing
+GCC/Clang/G++/Clang++/rustc (C/C++ -O3 -march=native,
+Rust -C opt-level3 target-cpu=native). Each native STC
+emitter worker executes its OWN independently accepted
+STC emitter source in the same S107 O_TMPFILE atomic
+four-stage pipe chain, not a stale emitter compiled by
+a newer code generator. Matching independent compiler
+ELF hashes, executable mode, selfhost native exact
+rebuild and pipe smoke verified; exact 24-byte
+wrapping-u64 output and all boundary vectors verified.
+
+15 profiles/job, 3 true arithmetic kinds (branch,chain,dual)
+x n=0,1,127,20000,100000, ten programs each.
+Each run 5 randomized warmup+26 randomized measured
+native full process+framed IO samples per tool/profile.
+Per runner 3900 timed,750 warmups,750 independent boundary
+oracle checks; aggregate 7800 timed,1500 warmups,1500
+boundary oracle successes. Both jobs ran Intel Xeon 6975P-C
+reported CPUs (different hosted VMs), so no AMD S119
+conclusion, and GCC/Clang seed results cannot be isolated
+as toolchain causal differences.
+
+GCC-seeded n100000 medians ns:
+branch S118538247.5 vs S116544884.5 (1.01233x),
+fastest G++433091.5 => external ratio0.80463 LOSS;
+chain S118390774.5 vs S116424714.5 (1.08685x),
+fastest Clang461434.5 => external ratio1.18082 WIN;
+dual S118451802 vs S116479888 (1.06216x),
+fastest G++491417 => external ratio1.08768 WIN.
+Clang-seeded n100000:
+branch S118 540411.5 vs S116 555978.5 (1.02881x),
+fastest G++447956.5 => ext ratio0.82892 LOSS;
+chain S118 410387.5 vs S116432976.5 (1.05504x),
+fastest G++478113 => ext ratio1.16503 WIN;
+dual S118 466243.5 vs S116486015.5 (1.04241x),
+fastest G++500852 => ext ratio1.07423 WIN.
+S118 wins fastest-of-5 in 14/15 per seeded runner,
+28/30 combined; mandatory fivefold threshold 0/30.
+S118 same-runner beats S116 in 11/15 GCC seeded and
+8/15 Clang seeded, 19/30 overall; no universal dominance.
+All hot-codegen outputs changed by S118 rel8 JMP, unlike
+S111 unchanged ELF timing noise, but run-level jitter
+still means independent median evidence is not proof
+of performance on all platforms. Do not transfer
+legacy frozen V110/V117 C-code 5x acceptance to STC.
+S119 accepted exploratory only, not main, no release,
+PRODUCTION NO-GO, no duplicate CI triggered.
