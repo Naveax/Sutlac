@@ -3016,3 +3016,26 @@ native argument oracle, exact opcodes, forged IR, reserved names,
 non-UTF8 bytes, empty args, boundary offsets, scratch/stack checks,
 old IR/ELF parity and two exact native rebuilds. PREPARED.
 Native CLI still needs file/process/publish operations.
+
+S89 initial exact 7a784ca1cfd6c4b084a9c1f0591f442302194231,
+run 48765188456: both normal jobs failed at mixed input64/input8
+oracle after argv tests. Native components rebuilt byte-identically,
+but no S89 acceptance. Existing S87 input64 helper prefetches up to
+4096 bytes into R13/R14/R15; S87 input8 bypasses that buffer, losing
+already-prefetched bytes. Retain original candidate and failure.
+
+## Ninetieth candidate: shared buffered native byte/word input
+
+Keep S89 parser and argv opcodes. Replace only input8 block in a new
+emitter. Consume the existing input64 unread buffer first; on empty
+refill up to 4096 bytes, reset position, retry EINTR, EOF=256,
+other errors exit 74. No new mmap or buffer allocation. Existing
+input64 helper compacts remaining bytes, so arbitrary byte/word
+interleaving preserves stream order. input8 error retains the previous
+direct exit contract; input64 truncation retains its flush contract.
+80-byte inline block; existing helpers and arena unchanged.
+Gate retains failed argv oracle unchanged, independently checks all
+bytes, mixed order, 4KiB boundaries, truncated words, fragmented pipe,
+invalid descriptors, raw frame parity and exact STC rebuilds.
+Paired S87/S90 framing diagnostics use 101 samples + 5 warmups;
+not independent rivals. PREPARED; dynamic EINTR injection open.
