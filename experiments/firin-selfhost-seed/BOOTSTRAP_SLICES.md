@@ -3428,3 +3428,28 @@ two exact native fixed points, unchanged previous native ELF parity,
 source correctness/permission/no-clobber/closed-FD behavior, and
 direct shell-free output execution under four configs.
 PREPARED, no production release; independent 5x competitor gate open.
+
+S98 exact accepted source 0d5a095917ce9b6f33b27a9f08c24753fdb9efab,
+tree dd5a5a70539eb7d8b07fd56530ea7cabf25fa10a,
+run 48773799340 GCC/Clang normal and ASan/UBSan Stage0/native
+oracle 2/2 SUCCESS. Four configurations each 11 S98-specific
+checks, four byte-for-byte unchanged ELF parity cases, six native
+fixed-point rebuilds: totals 44/44, 16/16, 24/24 PASS.
+The inherited S97, S96, S95, S94, S93 acceptance gates also run,
+but are not counted as newly authored S98 tests. S98 exact matching
+native builds in four configs: lexer 5400 B SHA256
+ae56875a6123a7e06d7085498f0b9ab119cabc4a5e4c3baef556d579ac11108b;
+parser 26712 B SHA256
+f3654f01cdcfadca4c65813d1b35ace40e50b4ac70ec5a0c3a8c5eb3dc98d4d5;
+emitter 44840 B SHA256
+760dca8a43619303f044f1fd1442630d1e8d81c05793e93560b05b2bbcab4f95.
+Total native compiler components 76952 B. Opcode34 sealexe 112 B,
+strict machine/rel32 oracle PASS. Verified buffered stdout flush,
+fsync(fd1) then fchmod(fd1,0700) then close(fd1); post-seal
+write8/write64 returns 74 without changing sealed bytes; another
+exclusive fileout successfully opens a new fd1 if deliberately used.
+Four native STC driver compilations emit executable 0700 ELF and run
+without chmod, shell, Python or C in runtime. Failures do not seal.
+This is not atomic publish, durable directory metadata fsync, or
+automatic temp cleanup; no arbitrary-file chmod, no 5x frozen GCC/
+Clang/G++/Clang++/Rust acceptance. PRODUCTION NO-GO.
