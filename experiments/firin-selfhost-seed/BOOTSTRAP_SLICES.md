@@ -3986,3 +3986,59 @@ INTERNAL STC file-versus-pipe runtime comparison; they do NOT
 satisfy independent frozen V110/V117 5x GCC/Clang/G++/Clang++/
 Rust benchmark acceptance. Production NO-GO, inode-bound
 publication not yet accepted, main unchanged.
+
+## S107 candidate — anonymous inode-bound ELF publication
+
+Fork accepted S106 and S105 native selfhosting, preserve all old
+S100/S101/S104 fileout/pipe/spawn/sealexe/publish/dropout bytecode.
+New main-only intrinsic tmpout (opcode39, 264 native x86_64 bytes)
+and pubtmp[argvindex] (opcode40, 288 bytes). tmpout checks that
+the provenance state is initially zero and that its saved FD slot
+is empty; flushes pending stdout through accepted checked helper;
+openat(AT_FDCWD,".", O_TMPFILE|O_WRONLY|O_CLOEXEC,0600).
+fcntl(F_DUPFD_CLOEXEC, minFD=3) retains a *separate anonymous
+inode handle* in dedicated mmap state [r13+8208]. The open fd is
+then moved onto stdout using dup2, or if openat returns FD1
+directly, its FD_CLOEXEC flag is cleared by fcntl F_SETFD=0 so
+emitter child inherits stdout. This handles stdout-closed corner.
+All EINTR-retry steps are explicit; failures close opened handles
+and return 74, unsupported filesystem returns failure rather than
+falling back to vulnerable pathname-based staging.
+
+Old sealexe opcode34 uses owned provenance byte1 to fsync stdout,
+fchmod 0700 and close FD1; saved CLOEXEC temp inode FD remains
+held in parent with status2 and no discoverable staging pathname.
+pubtmp validates argv target index, single basename 1..255/no
+slash and status2. It loads exactly the saved FD from mmap
+[r13+8208] and linkat(fd,"",AT_FDCWD,target,AT_EMPTY_PATH=0x1000)
+with EINTR retry. Existing path/symlink cannot be replaced
+(linkat returns EEXIST, maps to error66). Successful link marks
+status3, closes saved FD, opens "." as directory and fsyncs
+directory metadata (with EINTR retry) before returning 0.
+Any later publication fails status check65. On process exit
+after a failure before successful linkat, the unlinked inode
+is automatically reclaimed by kernel when final saved FD closes.
+This eliminates stage pathname identity substitution in the
+new driver, but is NOT a general sandbox or protection against
+another same-user process accessing the final published file.
+
+New native STC driver receives 7 argv:
+driver, wrapped-emitter, wrapped-parser, wrapped-lexer, framer,
+source, final. tmpout -> spawn[1] whole anonymous pipe compiler
+graph -> sealexe -> pubtmp[6] -> exit; there is NO staging basename
+argument and no framed/token/IR named files. Old native S105
+path-based staging driver remains unchanged and fully testable.
+Conditional mmap allocation [r13+8208] for fd used only when
+opcode39 or40 is present, so old generated ELF should remain
+byte identical. Pipe PID slot [r13+8200] remains separate.
+The new native compiler parser/emitter are written in STC;
+Stage0 C remains initial seed only. Test gates include exact
+independently GNU-as assembled machine-code SHA256 (264 and
+288 bytes, dynamic rel32 normalization), old output binary parity,
+STC self-rebuild, standalone inode lifecycle, FD1 closed corner,
+malformed basename and symlink collision, eight contending
+anonymous inode publishers with exactly one winner, full STC
+four-stage pipe compile, 64 KiB accepted source, failed input
+and existing final non-overwrite. GCC and Clang normal plus
+ASan/UBSan test matrix. No external frozen 5x competitor
+credit, no production release. PREPARED for CI.
