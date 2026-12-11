@@ -831,7 +831,10 @@ def main():
                          ("parser","bd488f2a26175b255eb8189fd6f7ebf2d3dbbe4c087af331a83da3e2db307d54"),
                          ("emitter","57fb32b6c33fd3812083c30c432caf78f287b2f10aabbc9d88ed919666e07f25")):
             assert digest((s95/name).read_bytes())==pin
-        s97=build(s95,t/"s97",(LEX,P97,E97))
+        s97=build(s95,t/"s97-bootstrap",(LEX,P97,E97))
+        # One intentional prologue transition: old S96 seed allocates the
+        # old mmap length; S97 emits the new 8-byte provenance allocation.
+        s97=build(s97,t/"s97-native",(LEX,P97,E97))
         s97=exact_rebuild(s97,t/"s97-rebuild",(LEX,P97,E97))
         s97=exact_rebuild(s97,t/"s97-rebuild2",(LEX,P97,E97))
         print("STC_SEALEXE_COMPONENTS",json.dumps({
