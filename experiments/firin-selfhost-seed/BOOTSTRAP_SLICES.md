@@ -3349,3 +3349,32 @@ No force push, no main change, no duplicate CI.
 NO release: final ELF mode 0600 needs chmod to execute; no native
 pipe, safe cleanup or atomic publish. No 5x independent GCC/G++/
 Clang/Clang++/Rust benchmark promotion. Production NO-GO.
+
+## S97 candidate — provenance-guarded executable output
+
+Fork S96 accepted exact 2/2 native shell-free driver, S95 process
+spawn, S94 exclusive file creation. Add main-only expression intrinsic
+sealexe opcode 34, 72-byte x86_64 inline. It does NOT take a pathname.
+S97 allocates 8 additional zero-initialized bytes in the existing mmap
+past its two 4096-byte input/output buffers, at [r13+8192].
+Successful exclusive fileout opcode32 now uses 240 bytes (previously
+232) and marks byte state 1 only after successful redirection to FD1;
+failed/ineligible fileout leaves provenance unchanged. The new opcode
+checks state exactly 1, otherwise returns 65 with no fchmod. It uses
+the existing checked output flush helper first; fchmod(1,0700) syscall
+91 retries EINTR, returns 74 on other error, sets state2 after success,
+returns 0. It never opens a pathname or applies chmod to arbitrary
+stdout. Output after seal is not blocked by this prototype: consumer
+must seal only at the end. S97 pure STC driver matches exact S96
+stages and calls sealexe only after emitter exits success. A failed
+emission leaves output nonexecutable mode0600. Stage temp files remain
+0600 and are NOT removed. No atomic rename or output rollback.
+Generated file is directly executable after native STC driver without
+a Python chmod; runtime still needs component filenames and four
+exclusive temp names. Test gate verifies exact machine code 240+72 B
+and rel32 flush offsets, forbidden S97 usage, stdout provenance
+guard, repeated seal, sequential fileout, compile/output byte-exact
+oracle and direct executable ELF. This is not an immutable code
+signing/trust mechanism; generated executable trust still belongs to
+caller. No general filesystem sandbox, no independent fivefold
+competitor acceptance, production NO-GO. PREPARED.
