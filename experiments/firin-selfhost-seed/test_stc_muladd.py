@@ -2711,9 +2711,9 @@ def main():
                       "write64 powmark[15]\n"
                       "write64 homes[1]\nwrite64 homes[2]\n"
                       "write64 homes[3]\nwrite64 fuse[15]\n"
-                      "write64 fuse[21]\nwrite64 score[1]\nexit 0\n")
+                      "write64 fuse[21]\nwrite64 score[1]\n")
                 assert dbg.count(marker)==1
-                dbg=dbg[:dbg.index(marker)]+diag
+                dbg=dbg.replace(marker,diag+marker)
                 debug_path=t/"s124-debug-scanner"
                 put(debug_path,compile_stc(s107,dbg.encode()))
                 st,debug=run(debug_path,rawir)
@@ -2722,7 +2722,7 @@ def main():
                     "fields":["fuse14","boundary14","powmark15",
                               "homex","homey","homez",
                               "fuse15","fuse21","scorex"],
-                    "values":list(struct.unpack("<"+"Q"*(len(debug)//8),debug))
+                    "values":list(struct.unpack("<"+"Q"*9,debug[:72]))
                 }),flush=True)
             assert len(new_expr)<len(old_expr),(kind,len(new_expr),len(old_expr))
             assert bytes.fromhex("4869c0") in new_expr,(kind,"missing native imul imm32")
