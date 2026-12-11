@@ -4955,3 +4955,57 @@ fastest-rival ratio with raw samples. 5x unearned unless
 S116 <= fastest external ns/5 on EVERY required frozen
 profile, which is NOT assumed. No promotion or main update.
 CI PREPARED; report only after actual terminal logs.
+
+S117 EXACT external rival audit ACCEPTED on source 51f63b09ac51d7a7141b34d8de750ce5b3e5602d,
+tree 6f425bc51f222104afe4dfac65619b9704193adb, CI 48792236133,
+GCC/Clang hosted normal + ASan/UBSan Stage0 2/2 SUCCESS.
+S116 uses real pure STC emitter code compiled into a separate
+pipe-reaping worker source
+emit_bootstrap_branch_near_pipe_reap.stc, verifies exact output
+against S116 native selfhost; S114, S112, S107 likewise have
+their OWN native STC compiled emitter source and identical
+shared native O_TMPFILE driver/lexer/parser/framer. Genuine
+native STC compiler, not old native C code or stale codegen.
+Nine actual native executable paths per workload:
+S116,S114,S112,S107,GCC C -O3,Clang C -O3,
+G++ C++ -O3,Clang++ C++ -O3,rustc opt-level3.
+Three exact STC arithmetic sources branch,chain,dual; five
+n=0,1,127,20000,100000. Per runner 15*9*26=3510
+randomized timed process executions; 675 warmups,675
+independent math boundary exact executions; across both
+runner jobs 7020 timed,1350 warmups and1350 boundary
+oracles. All 24B output exact, all ELF provenance hashes
+and raw ns saved to CI logs. Full native process+framed I/O
+timing, not kernel-only. All S116 vs S114 chain/dual ELFs
+byte-identical; branch ELF differs exactly from S114
+due short Jcc. All three control emitters independently
+compiled exact expected ELF bytes.
+
+Different machines: GCC-seeded runner AMD EPYC 9V74 80-Core,
+15/15 fastest-five external wins; Clang-seeded runner Intel
+Xeon 6975P-C, 14/15 fastest-five external wins.
+Overall 29/30 faster than fastest external rivals but
+0/30 fivefold threshold. Do NOT compare runtimes across
+AMD/Intel as if only different seed CC.
+
+n=100000 AMD EPYC 9V74 per-tool medians ns:
+branch S116 722912 vs S114738855.5 (1.02205x),
+fastest G++757688.5 => external ratio1.048106 WIN;
+chain S116 502850.5 vs byte-identical S114487883
+(0.9702x apparent timing noise), fastest G++790306.5,
+external ratio1.571653 WIN;
+dual S116509531 vs byte-identical S114511588.5,
+fastest Clang749561, external ratio1.471080 WIN.
+n=100000 Intel Xeon6975P-C:
+branch S116549216 vs S114566907 (1.03221x),
+fastest G++433521.5 => external ratio0.789346 LOSS;
+chain S116429754.5 vs byte-identical S114419728,
+fastest Clang459262, external ratio1.068661 WIN;
+dual S116484526 vs byte-identical S114479788.5,
+fastest Clang486609.5, external ratio1.004300 WIN.
+No causal compiler-only hardware claim possible; no
+fivefold win and no guarantee on independent frozen
+V110/V117 historical 2700-case 5x acceptance.
+S117 is ACCEPTED as exploratory independent benchmark
+with S116 variant RETAINED but NOT PROMOTED. Main and
+production unchanged; production NO-GO. No duplicate CI.
