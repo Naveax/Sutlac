@@ -1,0 +1,14 @@
+let status=64
+if argcount==10
+set status=tmpout
+end
+if status==0
+set status=spawn[1]
+end
+if status==0
+set status=sealexe
+end
+if status==0
+set status=pubtmp[9]
+end
+exit status

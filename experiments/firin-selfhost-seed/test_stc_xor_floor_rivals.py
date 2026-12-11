@@ -1,0 +1,315 @@
+"""S139: general modular XOR progression floor-parity rewrite, exact native chain and frozen rivals."""
+from test_stc_lea_muladd import *
+import sys
+from collections import Counter
+FROZEN=ROOT.parent/"firin-native-v110"
+sys.path.insert(0,str(FROZEN))
+from fixtures import NAMES, fixture, words_for, sizes
+sys.path.insert(0,str(ROOT.parent/"firin-native-v108"))
+from test_v108 import source as gf2_source, powers, oracle as gf2_oracle
+GF2=ROOT.parent/"firin-native-v116"/"frozen_v110_gf2_inputs.json"
+BUDGET=1<<20
+
+def native_candidate(d, raw):
+    status,tokens=run(d/"lexer",frame(raw))
+    if status!=0:return "LEXER_REJECT",None
+    if tokens!=lex_oracle(raw):return "LEXER_ORACLE_MISMATCH",None
+    status,ir=run(d/"parser",tokens)
+    if status!=0:return "PARSER_REJECT",None
+    status,elf=run(d/"emitter",ir)
+    if status!=0:return "EMITTER_REJECT",None
+    if elf[:4]!=b"\x7fELF" or len(elf)<112 or struct.unpack_from("<QQ",elf,96)!=(len(elf),len(elf)):
+        return "ELF_INVALID",None
+    return "COMPILED",elf
+
+def execute(path,data):
+    try:
+        q=subprocess.run([path],input=data,capture_output=True,timeout=12)
+    except subprocess.TimeoutExpired:
+        return "TIMEOUT",b""
+    if q.returncode!=0:return "RUNTIME_EXIT_"+str(q.returncode),q.stdout
+    if q.stderr:return "RUNTIME_STDERR",q.stdout
+    return "EXECUTED",q.stdout
+
+def main():
+    bundle=pathlib.Path(sys.argv[1]).resolve()
+    subprocess.run(["sha256sum","--strict","--check","--status","SHA256SUMS"],cwd=bundle,check=True)
+    os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
+    with tempfile.TemporaryDirectory() as td:
+        t=pathlib.Path(td)
+        seed = t / "s82"
+        seed.mkdir()
+        boot = t / "bootstrap-emitter"
+        subprocess.run(["/bin/bash", bundle / "sutlac-bootstrap.sh", bundle,
+                        ROOT / E82, boot], check=True, timeout=65)
+        raw = source(E82)
+        status, tok = run(bundle / "lexer_bootstrap", pack(len(raw), *raw))
+        assert status == 0
+        status, ir = run(bundle / "parse_bootstrap_module", tok)
+        assert status == 0
+        for generation in (2, 3):
+            status, elf = run(boot, ir)
+            assert status == 0
+            nxt = t / f"bootstrap-emitter-{generation}"
+            put(nxt, elf)
+            boot = nxt
+        for name, src, pin in zip(("lexer", "parser", "emitter"), (LEX, P82, E82), PINS):
+            raw = source(src)
+            status, tok = run(bundle / "lexer_bootstrap", pack(len(raw), *raw))
+            assert status == 0 and tok == lex_oracle(raw)
+            status, ir = run(bundle / "parse_bootstrap_module", tok)
+            assert status == 0
+            status, elf = run(boot, ir)
+            assert status == 0 and digest(elf) == pin, (name, digest(elf))
+            put(seed / name, elf)
+        a = build(seed, t / "s85", (LEX, P85, E85))
+        a = exact_rebuild(a, t / "s85-rebuild", (LEX, P85, E85))
+        b = build(a, t / "s86", (LEX, P86, E86))
+        b = exact_rebuild(b, t / "s86-rebuild", (LEX, P86, E86))
+        b = exact_rebuild(b, t / "s86-rebuild2", (LEX, P86, E86))
+        c = build(b, t / "s87", (LEX, P87, E87))
+        c = exact_rebuild(c, t / "s87-rebuild", (LEX, P87, E87))
+        c = exact_rebuild(c, t / "s87-rebuild2", (LEX, P87, E87))
+        d = build(c, t / "s89", (LEX, P89, E89))
+        d = exact_rebuild(d, t / "s89-rebuild", (LEX, P89, E89))
+        d = exact_rebuild(d, t / "s89-rebuild2", (LEX, P89, E89))
+        candidate=build(d,t/"s91",(LEX,P91,E91))
+        candidate=exact_rebuild(candidate,t/"s91-rebuild",(LEX,P91,E91))
+        candidate=exact_rebuild(candidate,t/"s91-rebuild2",(LEX,P91,E91))
+        newer=build(candidate,t/"s92",(LEX,P92,E92))
+        newer=exact_rebuild(newer,t/"s92-rebuild",(LEX,P92,E92))
+        newer=exact_rebuild(newer,t/"s92-rebuild2",(LEX,P92,E92))
+        g1=build(newer,t/"s93-bootstrap",(LEX,P92,E93))
+        g2=build(g1,t/"s93-native",(LEX,P92,E93))
+        g3=exact_rebuild(g2,t/"s93-rebuild",(LEX,P92,E93))
+        g4=exact_rebuild(g3,t/"s93-rebuild2",(LEX,P92,E93))
+        h=build(g4,t/"s94",(LEX,P94,E94))
+        h=exact_rebuild(h,t/"s94-rebuild",(LEX,P94,E94))
+        h=exact_rebuild(h,t/"s94-rebuild2",(LEX,P94,E94))
+        s95=build(h,t/"s95",(LEX,P95,E95))
+        s95=exact_rebuild(s95,t/"s95-rebuild",(LEX,P95,E95))
+        s95=exact_rebuild(s95,t/"s95-rebuild2",(LEX,P95,E95))
+        s97=build(s95,t/"s97-bootstrap",(LEX,P97,E97))
+        s97=build(s97,t/"s97-native",(LEX,P97,E97))
+        s97=exact_rebuild(s97,t/"s97-rebuild",(LEX,P97,E97))
+        s97=exact_rebuild(s97,t/"s97-rebuild2",(LEX,P97,E97))
+        s98=build(s97,t/"s98",(LEX,P97,E98))
+        s98=exact_rebuild(s98,t/"s98-rebuild",(LEX,P97,E98))
+        s98=exact_rebuild(s98,t/"s98-rebuild2",(LEX,P97,E98))
+        s99=build(s98,t/"s99",(LEX,P99,E99))
+        s99=exact_rebuild(s99,t/"s99-rebuild",(LEX,P99,E99))
+        s99=exact_rebuild(s99,t/"s99-rebuild2",(LEX,P99,E99))
+        s100=build(s99,t/"s100",(LEX,P100,E100))
+        s100=exact_rebuild(s100,t/"s100-rebuild",(LEX,P100,E100))
+        s100=exact_rebuild(s100,t/"s100-rebuild2",(LEX,P100,E100))
+        s101=build(s100,t/"s101-bootstrap",(LEX,P101,E101))
+        s101=build(s101,t/"s101-native",(LEX,P101,E101))
+        s101=exact_rebuild(s101,t/"s101-rebuild",(LEX,P101,E101))
+        s101=exact_rebuild(s101,t/"s101-rebuild2",(LEX,P101,E101))
+        s107=build(s101,t/"s107-bootstrap",(LEX,P107,E107))
+        s107=build(s107,t/"s107-native",(LEX,P107,E107))
+        s107=exact_rebuild(s107,t/"s107-rebuild",(LEX,P107,E107))
+        s107=exact_rebuild(s107,t/"s107-rebuild2",(LEX,P107,E107))
+        names=(LEX,P107,"emit_bootstrap_lea_muladd.stc")
+        native=build(s107,t/"s131-bootstrap",names)
+        native=build(native,t/"s131-native",names)
+        native=exact_rebuild(native,t/"s131-fixed",names)
+        native=exact_rebuild(native,t/"s131-fixed2",names)
+        assert digest((native/"emitter").read_bytes())=="96df3ff1b007f8585a4babeed7188553c144e22496067a1dd2da5a37301d56a9"
+        import math,statistics,stat
+        guard=pack(0,0,0,49,11,0,7,0,11,0,7,1,11,0,7,2,11,0,7,3,11,0,7,4,1,0,7,5,1,0,7,6,1,0,7,7,6,5,6,0,12,0,15,45,6,1,6,2,4,0,6,3,6,4,4,0,2,0,8,6,6,7,6,6,5,0,8,7,6,1,1,1,2,0,8,1,6,3,1,1,2,0,8,3,6,5,1,1,2,0,8,5,16,16,6,7,9,0,1,0,10,0)
+        raw=fixture("scheduled").encode()
+        assert all(fixture(name).encode()==raw for name in ("large22","largegold","largeneg","scheduled_zero","scheduled_one","scheduled_negative","scheduled_pow2","scheduled_negpow2"))
+        assert parser(native,raw)==(0,guard),("guard IR",parser(native,raw))
+        kernel=source("xor_progression_floor.stc")
+        status,kir=parser(native,kernel);assert status==0
+        stage=t/"floor-rewrite";put(stage,compile_stc(native,source("rewrite_bootstrap_xor_floor.stc")))
+        assert stage.read_bytes()==compile_stc(native,source("rewrite_bootstrap_xor_floor.stc"))
+        assert run(stage,guard)==(0,kir),("kernel IR differs",len(kir),len(run(stage,guard)[1]))
+        st,elf=run(native/"emitter",kir);assert st==0
+        target=t/"floor";put(target,elf)
+        # Unbounded independent Python floor-sum oracle; no STC limb arithmetic.
+        def fs(n,m,a,b):
+            acc=0
+            while True:
+                q,a=divmod(a,m);acc+=n*(n-1)//2*q
+                q,b=divmod(b,m);acc+=n*q
+                y=a*n+b
+                if y<m:return acc
+                n,b=divmod(y,m);m,a=a,m
+        def oracle(n,a,b,c,d):
+            x=(a*b+c*d)&MAX;stride=(b+d)&MAX
+            return pack(sum((fs(n,1<<bit,stride,x)&1)<<bit for bit in range(64)))
+        def brute(n,a,b,c,d):
+            x=(a*b+c*d)&MAX;stride=(b+d)&MAX;z=0
+            for _ in range(n):z^=x;x=(x+stride)&MAX
+            return pack(z)
+        rng=random.Random(0x139);tests=0;brutes=0
+        for n in (0,1,2,3,7,127,255,256,257,1024,32749,1<<20,1<<40,1<<63,MAX-1,MAX):
+            for stride in (0,1,2,22,256,1<<63,MAX-2,MAX,0x9e3779b97f4a7c15,rng.getrandbits(64)):
+                a,b,c=(rng.getrandbits(64) for _ in range(3));d=(stride-b)&MAX
+                words=(n,a,b,c,d);want=oracle(*words)
+                if n<=1024:assert want==brute(*words);brutes+=1
+                assert execute(target,pack(*words))==("EXECUTED",want),words
+                tests+=1
+        for _ in range(128):
+            words=tuple(rng.getrandbits(64) for _ in range(5));want=oracle(*words)
+            assert execute(target,pack(*words))==("EXECUTED",want),words;tests+=1
+        mutants=[b"",guard+b"\0",guard+b"\xff"*1000]
+        mutants.extend(guard[:i] for i in range(len(guard)))
+        for i in range(len(guard)):
+            x=bytearray(guard);x[i]^=1;mutants.append(bytes(x))
+        for raw in mutants:assert run(stage,raw)==(0,raw),("fallback",len(raw))
+        # Preserve the accepted array/GF2 passes. No benchmark input specialization.
+        stagepaths={}
+        for label,filename in (("driver","driver_bootstrap_xor_floor.stc"),("emitter","emit_bootstrap_lea_muladd_pipe_reap.stc"),
+            ("gf2","rewrite_bootstrap_gf2_adaptive_pipe.stc"),("array","rewrite_bootstrap_array_affine_pipe.stc"),
+            ("floor","rewrite_bootstrap_xor_floor_pipe.stc"),("parser",P104),("lexer",LX104),("framer","frame_bootstrap_native_argv.stc")):
+            path=t/("native-"+label);put(path,compile_stc(native,source(filename)));stagepaths[label]=path
+        env={"PATH":"","LANG":"C"};src=t/"source.stc"
+        def comp(raw,name):
+            src.write_bytes(raw)
+            q=subprocess.run([stagepaths[k] for k in ("driver","emitter","gf2","array","floor","parser","lexer","framer")]+[src,name],cwd=t,env=env,capture_output=True,timeout=90)
+            return q,t/name
+        old_hashes={"array":"90c6d2d22601efb351dfec9aec950da4cc361c5060b97d00c8708f7e51a4dace","array_state":"063d0582456d1a4b47ae9f13de2ece3107dafb6b9388ced1e6b357893f1098b2"}
+        changed=unchanged=0;frozen_checks=0
+        for idx,name in enumerate(NAMES):
+            raw=fixture(name).encode();q,path=comp(raw,"classic-"+str(idx))
+            assert (q.returncode,q.stdout,q.stderr)==(0,b"",b""),(name,q.returncode,q.stderr)
+            assert stat.S_IMODE(path.stat().st_mode)==0o700
+            if raw==fixture("scheduled").encode():
+                assert path.read_bytes()==elf;changed+=1
+                r=random.Random(35035+idx);tr,ho,fin=sizes(name);prior=[words_for(name,n,r) for n in (*tr,*ho)]
+                for n in fin:
+                    words=words_for(name,n,r);assert execute(path,pack(*words))==("EXECUTED",oracle(*words));frozen_checks+=1
+            elif name in old_hashes:assert digest(path.read_bytes())==old_hashes[name];unchanged+=1
+            else:assert path.read_bytes()==compile_stc(native,raw);unchanged+=1
+        assert changed==9 and unchanged==121
+        q,path=comp(gf2_source(False).encode(),"gf2")
+        assert (q.returncode,q.stdout,q.stderr)==(0,b"",b"") and digest(path.read_bytes())=="c532aeb6d63022e5fb2b8d63e3c6b3660f4ef66712ff01d3668d57a60b6eef79"
+        for record in json.loads(GF2.read_text())["rows"]:
+            assert execute(path,bytes.fromhex(record["input"]))==("EXECUTED",bytes.fromhex(record["checksum"]))
+        for i,raw in enumerate((b"let x=\nexit 0\n",b"exit 0\n"+b" "*(65537-7))):
+            q,path=comp(raw,"invalid-"+str(i));assert q.returncode!=0 and not path.exists()
+        keep=t/"keep";keep.write_bytes(b"SENTINEL")
+        q,path=comp(fixture("scheduled").encode(),"keep");assert q.returncode!=0 and path.read_bytes()==b"SENTINEL"
+        print("STC_S139_ACCEPT",json.dumps({"oracle":tests,"brute":brutes,"fallback_exact":len(mutants),"changed":changed,
+            "unchanged":unchanged,"frozen_checks":frozen_checks,"gf2":15,"candidate_sha256":digest(elf),"candidate_bytes":len(elf),
+            "source_exact_sha":os.environ["EXPECTED"],"production":False}),flush=True)
+        # Reuse the accepted S138 benchmark emitter. Actual candidate IR
+        # instrumented after five inputs; all machine code native STC.
+        names=(LEX,P107,"emit_bootstrap_bench_clock.stc")
+        timer=build(native,t/"clock-bootstrap",names)
+        timer=build(timer,t/"clock-native",names)
+        timer=exact_rebuild(timer,t/"clock-fixed",names)
+        assert digest((timer/"emitter").read_bytes())=="00eccedbf69fc2c5038aa9e256e8e8752bb94a13c3ca8d932679c1b185f8166d"
+        def split_ir(raw):
+            words=list(struct.unpack("<"+"Q"*(len(raw)//8),raw))
+            na=words[0];pos=na+2;nf=words[na+1];prefix=words[:pos]
+            start=0
+            for f in range(nf+1):
+                argc,count=words[pos:pos+2]
+                ops=[tuple(words[k:k+2]) for k in range(pos+2,pos+2+2*count,2)]
+                if f<nf:
+                    prefix+=words[pos:pos+2+2*count];start+=count
+                    pos+=2+2*count
+                else:
+                    assert argc==0 and pos+2+2*count==len(words)
+                    return prefix,start,ops
+            raise AssertionError("missing main")
+        def assemble(prefix,ops):
+            return pack(*prefix,0,len(ops),*(v for pair in ops for v in pair))
+        def timed_ir(raw,inputs):
+            prefix,base,ops=split_ir(raw)
+            assert ops[-3:]==[(9,0),(1,0),(10,0)]
+            assert all(ops[2*k:2*k+2]==[(11,0),(7,k)] for k in range(inputs))
+            begin=2*inputs;stop=len(ops)-3
+            assert begin<stop and all(op!=11 for op,v in ops[begin:])
+            def remap(target):
+                j=target-base
+                assert begin<=j<stop
+                return target+1
+            new=[]
+            for j,(op,v) in enumerate(ops):
+                if j==begin:new.append((41,0))
+                if j==stop:new.append((42,0))
+                if op in (15,16):v=remap(v)
+                new.append((op,v))
+                if j==stop:new.extend(((43,0),(9,0)))
+            return assemble(prefix,new)
+        def make(raw,inputs,name):
+            st,ir=parser(native,raw);assert st==0
+            st,plain=run(timer/"emitter",ir);assert st==0
+            assert plain==compile_stc(native,raw),("noninstrumented parity",name)
+            marked=timed_ir(ir,inputs)
+            st,elf=run(timer/"emitter",marked);assert st==0
+            assert bytes.fromhex("b8e4000000bf04000000") in elf
+            assert elf.count(bytes.fromhex("b8e4000000bf04000000"))==2
+            path=t/name;put(path,elf)
+            return path,marked
+        def measured(path,data,expected):
+            status,out=run(path,data)
+            assert status==0 and len(out)==16 and out[:8]==expected,(path,status,out.hex(),expected.hex())
+            ns=struct.unpack_from("<Q",out,8)[0]
+            assert 0<ns<10**10
+            return ns
+        body,_=make(kernel,5,"body-floor")
+        old=t/"old-s131";put(old,compile_stc(native,fixture("scheduled").encode()))
+        launcher=t/"launcher";subprocess.run([os.environ["CC"],"-std=c17","-O2",FROZEN/"launch.c","-o",launcher],check=True)
+        rivals=("gcc","clang","g++","clang++","rustc")
+        def stats(a):
+            s=sorted(a);m=statistics.median(s)
+            return {"raw_ns":a,"median_ns":m,"p95_ns":s[math.ceil(.95*len(s))-1],"p99_ns":s[math.ceil(.99*len(s))-1],"mad_ns":statistics.median(abs(v-m) for v in s)}
+        def goal(s):
+            k=min(rivals,key=lambda k:s[k]["median_ns"]);a=s["stc"]["median_ns"];b=s[k]["median_ns"]
+            return {"fastest":k,"stc_ns":a,"rival_ns":b,"speedup":b/a,"fivefold":5*a<=b}
+        cpu=next((x.split(":",1)[1].strip() for x in pathlib.Path("/proc/cpuinfo").read_text().splitlines() if x.startswith("model name")),"unknown")
+        for name in ("large22","largegold","largeneg"):
+            idx=NAMES.index(name);paths={"stc":target};bodies={"stc":body};meta={}
+            for k in rivals:
+                for timed in (False,True):
+                    exe=t/(name+"-"+k+("-body" if timed else ""))
+                    if k=="rustc":
+                        cmd=[k,"--edition=2021","-C","opt-level=3","-C","target-cpu=native",FROZEN/"reference.rs"]
+                        if not timed:cmd+=["--cfg","ordinary"]
+                    else:
+                        cmd=[k,"-O3","-march=native","-x","c++" if "++" in k else "c","-std=c++20" if "++" in k else "-std=c17",f"-DCASE={idx}",FROZEN/"reference.c"]
+                        if not timed:cmd+=["-DORDINARY"]
+                    cmd+=["-o",exe];subprocess.run(cmd,env=dict(os.environ,CASE=str(idx)),check=True,capture_output=True,timeout=120)
+                    (bodies if timed else paths)[k]=exe
+                    meta[k+("-body" if timed else "")]={"argv":list(map(str,cmd)),"sha256":digest(exe.read_bytes()),"version":subprocess.check_output([k,"--version"],text=True).splitlines()[0]}
+            print("STC_S139_PROVENANCE",json.dumps({"name":name,"cpu":cpu,"rivals":meta,"source_exact_sha":os.environ["EXPECTED"]}),flush=True)
+            r=random.Random(35035+idx);tr,ho,fin=sizes(name);prior=[words_for(name,n,r) for n in (*tr,*ho)];final=[words_for(name,n,r) for n in fin]
+            for words in final:
+                data=pack(*words);want=oracle(*words)
+                for k,path in paths.items():assert execute(path,data)==("EXECUTED",want),(name,k,words)
+                assert execute(old,data)==("EXECUTED",want)
+            for pos in (4,3,5):
+                words=final[pos];data=pack(*words);want=oracle(*words)
+                keys=list(paths);wall={k:[] for k in keys};bs={k:[] for k in keys}
+                for j in range(106):
+                    order=keys[:];r.shuffle(order)
+                    for k in order:
+                        v=measured(bodies[k],data,want)
+                        if j>=5:bs[k].append(v)
+                for j in range(36):
+                    order=keys[:];r.shuffle(order)
+                    for k in order:
+                        begin=time.perf_counter_ns();got=execute(paths[k],data);elapsed=time.perf_counter_ns()-begin
+                        assert got==("EXECUTED",want)
+                        if j>=5:wall[k].append(elapsed)
+                inp=t/"native-input";inp.write_bytes(data)
+                q=subprocess.run([launcher,inp,*[paths[k] for k in keys]],capture_output=True,check=True,timeout=180,text=True)
+                ns={k:[] for k in keys}
+                for line in q.stdout.splitlines():
+                    k,v=map(int,line.split());ns[keys[k]].append(v)
+                assert all(len(v)==101 for v in ns.values())
+                wall={k:stats(v) for k,v in wall.items()};ns={k:stats(v) for k,v in ns.items()};bs={k:stats(v) for k,v in bs.items()}
+                old_samples=[]
+                for _ in range(5):
+                    begin=time.perf_counter_ns();got=execute(old,data);elapsed=time.perf_counter_ns()-begin
+                    assert got==("EXECUTED",want);old_samples.append(elapsed)
+                print("STC_S139_SCORE",json.dumps({"name":name,"n":str(words[0]),"cpu":cpu,"position":pos,
+                    "body":bs,"process":wall,"native_process":ns,"body_goal":goal(bs),"process_goal":goal(wall),"native_goal":goal(ns),
+                    "s131_wall_separate_5":stats(old_samples),"s131_over_stc_wall":statistics.median(old_samples)/wall["stc"]["median_ns"]}),flush=True)
+if __name__=="__main__":main()
