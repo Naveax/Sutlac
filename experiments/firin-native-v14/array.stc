@@ -1,0 +1,20 @@
+array a[4096]
+let rounds=input64
+let r=0
+let i=0
+let total=0
+while i<4096
+set a[i]=i*3+rounds
+set i=i+1
+end
+while r<rounds
+set i=0
+while i<4096
+set a[i]=a[i]*3+r
+set total=total+a[i]
+set i=i+1
+end
+set r=r+1
+end
+write64 total
+exit 0

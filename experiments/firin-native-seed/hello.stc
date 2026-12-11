@@ -1,0 +1,2 @@
+print "Hello, SUTLAC!\n"
+exit (2 + 3) * 4 - 7

@@ -1,0 +1,963 @@
+/* Fırın v15 research: typed stack IR -> direct Linux x86-64 ELF. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+enum { SRCMAX=65536, IMAX=8192, CMAX=262144, HDR=176, VMAX=9, SMAX=64, FMAX=16, AMAX=4, FRAME=560, CALLEE_FRAME=640, ARRAYMAX=4, ELEMENTMAX=4096 };
+enum Op { ICON, LOAD, STORE, ADD, SUB, MUL, XOR, MOD, LT, EQ, NE, JZ, JMP, READ, WRITE, EXIT, CALL, RET, END_BODY, BCON, CAST, ALOAD, ASTORE };
+enum Type { U64, BOOL, U8, U16, U32 };
+typedef struct { enum Op op; uint64_t arg; size_t span; } Ins;
+static unsigned char src[SRCMAX+1], code[CMAX], elf[HDR];
+static char names[VMAX][64];
+static enum Type local_types[VMAX];
+static struct {char name[64];size_t length,offset;} arrays[ARRAYMAX];
+static size_t narr, elements;
+static int find_array(const char *s){for(size_t i=0;i<narr;i++)if(!strcmp(s,arrays[i].name))return (int)i;return -1;}
+static Ins main_ir[IMAX], *ir=main_ir;
+typedef struct { char name[64]; size_t argc, count, entry, fast_entry, nlocals, prefix; enum Type types[VMAX], result; Ins body[IMAX]; } Function;
+static Function funcs[FMAX]; static size_t nfunc;
+static int in_function, inline_calls=1;
+static size_t loop_depth, loop_start[SMAX], loop_break[SMAX];
+static struct { size_t at, target; int fast; } calls[IMAX]; static size_t ncalls;
+static size_t prefix;
+static size_t len,pos,ni,n,nv,offsets[IMAX+1];
+static struct { size_t at,target; } fixes[IMAX];
+static size_t nf;
+static int optimize=1, vectorize=1, avx2=1, avx512=1;
+static const unsigned locals[VMAX]={8,9,10,12,13,14,15,3,5};
+static const unsigned scratch[]={0,1,2,6,7};
+static uint64_t pooled[VMAX]; static size_t np;
+static uint64_t mod_bound[IMAX];
+static void fail(const char *s){fprintf(stderr,"FIRIN-V15: byte %zu: %s\n",pos,s);exit(1);}
+static void ws(void){while(src[pos]==' '||src[pos]=='\t'||src[pos]=='\r')pos++;}
+static int alpha(unsigned c){return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||c=='_';}
+static int digit(unsigned c){return c>='0'&&c<='9';}
+static int ident(unsigned c){return alpha(c)||digit(c);}
+static int take(const char *s){ws();size_t k=strlen(s);if(k>len-pos||memcmp(src+pos,s,k))return 0;pos+=k;return 1;}
+static int kw(const char *s){ws();size_t k=strlen(s);if(k>len-pos||memcmp(src+pos,s,k)||ident(src[pos+k]))return 0;pos+=k;return 1;}
+static int peek(const char *s){size_t old=pos;int r=kw(s);pos=old;return r;}
+static void eol(void){ws();if(pos==len)return;if(src[pos++]!='\n')fail("expected end of line");}
+static void blanks(void){ws();while(src[pos]=='\n'){pos++;ws();}}
+static void name(char *s){ws();if(!alpha(src[pos]))fail("expected identifier");size_t k=0;while(ident(src[pos])){if(k==63)fail("identifier too long");s[k++]=(char)src[pos++];}s[k]=0;}
+static int lookup(const char *s){for(size_t i=0;i<nv;i++)if(!strcmp(s,names[i]))return (int)i;return -1;}
+static int reserved(const char *s){const char *k[]={"let","set","while","if","else","end","exit","write64","input64","fn","return","break","continue","true","false","bool","u64","u8","u16","u32","array"};for(size_t i=0;i<sizeof(k)/sizeof(*k);i++)if(!strcmp(s,k[i]))return 1;return 0;}
+static size_t ins(enum Op op,uint64_t a){if(ni==IMAX)fail("IR limit");ir[ni]=(Ins){op,a,pos};return ni++;}
+static int find_function(const char *s){for(size_t i=0;i<nfunc;i++)if(!strcmp(s,funcs[i].name))return (int)i;return -1;}
+static int unsigned_type(enum Type t){return t==U64||t==U8||t==U16||t==U32;}
+static int narrow_type(enum Type t){return t==U8||t==U16||t==U32;}
+static enum Type annotation(void){if(kw("u64"))return U64;if(kw("bool"))return BOOL;if(kw("u8"))return U8;if(kw("u16"))return U16;if(kw("u32"))return U32;fail("expected unsigned integer type or bool");return U64;}
+static void expr(unsigned d);
+static void atom(unsigned d){
+    if(d>=SMAX)fail("expression nesting limit");
+    if(take("(")){expr(d+1);if(!take(")"))fail("expected )");return;}
+    ws();if(digit(src[pos])){uint64_t v=0;do{unsigned x=src[pos++]-'0';if(v>(UINT64_MAX-x)/10)fail("literal overflow");v=v*10+x;}while(digit(src[pos]));ins(ICON,v);return;}
+    if(kw("true")){ins(BCON,1);return;}
+    if(kw("false")){ins(BCON,0);return;}
+    if(kw("input64")){if(in_function)fail("input64 not permitted in function");ins(READ,0);return;}
+    char s[64];name(s);
+    if(take("(")){
+        enum Type cast=BOOL;
+        if(!strcmp(s,"u8"))cast=U8;else if(!strcmp(s,"u16"))cast=U16;else if(!strcmp(s,"u32"))cast=U32;else if(!strcmp(s,"u64"))cast=U64;
+        if(cast!=BOOL){expr(d+1);if(!take(")"))fail("expected ) after cast");ins(CAST,cast);return;}
+        int f=find_function(s);if(f<0)fail("unknown function");size_t argc=0;
+        if(!take(")")){do{if(argc==AMAX)fail("argument limit");expr(d+1);argc++;}while(take(","));if(!take(")"))fail("expected )");}
+        if(argc!=funcs[f].argc)fail("wrong argument count");
+        ins(CALL,(uint64_t)f);return;
+    }
+    if(take("[")){
+        int a=find_array(s);if(in_function||a<0)fail("unknown or inaccessible array");
+        expr(d+1);if(!take("]"))fail("expected ]");ins(ALOAD,(uint64_t)a);return;
+    }
+    int i=lookup(s);if(i<0)fail("unknown variable");ins(LOAD,(uint64_t)i);
+}
+static void product(unsigned d){atom(d);for(;;){if(take("*")){atom(d);ins(MUL,0);}else if(take("%")){atom(d);ins(MOD,0);}else return;}}
+static void sum(unsigned d){product(d);for(;;){if(take("+")){product(d);ins(ADD,0);}else if(take("-")){product(d);ins(SUB,0);}else return;}}
+static void xors(unsigned d){sum(d);while(take("^")){sum(d);ins(XOR,0);}}
+static void expr(unsigned d){xors(d);enum Op op;if(take("=="))op=EQ;else if(take("!="))op=NE;else if(take("<"))op=LT;else return;xors(d);ins(op,0);}
+static void block(unsigned depth){
+    if(depth>=SMAX)fail("block nesting limit");
+    for(;;){blanks();if(pos==len||peek("end")||peek("else")||peek("exit"))return;
+        if(kw("return")){if(!in_function)fail("return outside function");expr(0);ins(RET,0);eol();}
+        else if(kw("break")){if(!loop_depth)fail("break outside loop");size_t j=ins(JMP,loop_break[loop_depth-1]);loop_break[loop_depth-1]=j;eol();}
+        else if(kw("continue")){if(!loop_depth)fail("continue outside loop");ins(JMP,loop_start[loop_depth-1]);eol();}
+        else if(kw("set")){char s[64];name(s);
+            if(take("[")){int a=find_array(s);if(in_function||a<0)fail("unknown or inaccessible array");expr(0);if(!take("]")||!take("="))fail("expected ] =");expr(0);ins(ASTORE,(uint64_t)a);}
+            else {int i=lookup(s);if(i<0)fail("unknown variable");if(!take("="))fail("expected =");expr(0);ins(STORE,(uint64_t)i);}eol();}
+        else if(kw("write64")){if(in_function)fail("write64 not permitted in function");expr(0);ins(WRITE,0);eol();}
+        else if(kw("while")){size_t start=ni;expr(0);size_t j=ins(JZ,0);eol();
+            if(loop_depth==SMAX)fail("loop nesting limit");
+            loop_start[loop_depth]=start;loop_break[loop_depth++]=IMAX;
+            block(depth+1);if(!kw("end"))fail("expected end");eol();ins(JMP,start);ir[j].arg=ni;
+            size_t k=loop_break[--loop_depth];while(k!=IMAX){size_t next=ir[k].arg;ir[k].arg=ni;k=next;}}
+        else if(kw("if")){expr(0);size_t j=ins(JZ,0);eol();block(depth+1);if(kw("else")){eol();size_t end=ins(JMP,0);ir[j].arg=ni;block(depth+1);ir[end].arg=ni;}else ir[j].arg=ni;if(!kw("end"))fail("expected end");eol();}
+        else fail("expected statement (let only in declaration prefix)");
+    }
+}
+static void declarations(void){
+    blanks();while(kw("let")){char s[64];name(s);if(reserved(s)||find_function(s)>=0||find_array(s)>=0||lookup(s)>=0||nv==VMAX)fail("reserved, duplicate or too many variables");enum Type t=take(":")?annotation():U64;if(!take("="))fail("expected =");expr(0);ins(STORE,nv);local_types[nv]=t;strcpy(names[nv++],s);eol();blanks();}
+    prefix=ni;
+}
+static void parse_function(void){
+    if(nfunc==FMAX)fail("function limit");
+    Function *f=&funcs[nfunc];name(f->name);
+    if(reserved(f->name)||find_function(f->name)>=0)fail("reserved or duplicate function");
+    if(!take("("))fail("expected (");
+    nv=0;
+    if(!take(")")){do{char p[64];name(p);if(nv==AMAX||reserved(p)||lookup(p)>=0)fail("invalid parameter");local_types[nv]=take(":")?annotation():U64;strcpy(names[nv++],p);}while(take(","));if(!take(")"))fail("expected )");}
+    f->argc=nv;f->result=take("->")?annotation():U64;eol();
+    in_function=1;ir=f->body;ni=0;declarations();block(0);
+    if(!kw("end")){fail("expected function end");}eol();ins(END_BODY,0);
+    f->count=ni;f->nlocals=nv;f->prefix=prefix;memcpy(f->types,local_types,nv*sizeof(*local_types));ir=main_ir;ni=0;nv=0;in_function=0;nfunc++;
+}
+static void array_declarations(void){
+    while(kw("array")){
+        if(narr==ARRAYMAX)fail("array count limit");
+        char s[64];name(s);if(reserved(s)||find_function(s)>=0||find_array(s)>=0)fail("reserved or duplicate array");
+        if(!take("[")){fail("expected [");}
+        ws();size_t count=0;
+        if(!digit(src[pos]))fail("array length must be literal");
+        while(digit(src[pos])){unsigned v=src[pos++]-'0';if(count>(ELEMENTMAX-v)/10)fail("array length limit");count=count*10+v;}
+        if(!count||!take("]"))fail("invalid array length");
+        strcpy(arrays[narr].name,s);arrays[narr].length=count;arrays[narr++].offset=FRAME+elements*8;elements+=count;
+        eol();blanks();
+    }
+}
+static void parse(void){
+    blanks();while(kw("fn")){parse_function();blanks();}array_declarations();declarations();
+    block(0);if(!kw("exit"))fail("expected final exit");expr(0);ins(EXIT,0);eol();blanks();if(pos!=len)fail("trailing input");
+}
+/* The parser emits a linear typed stack IR. All branch targets must have an
+ * empty expression stack. No declaration is permitted inside a branch. */
+/* All control flow is confined to the body after the initialized declaration
+ * prefix. Function parameters are initialized at entry; calls target earlier
+ * definitions only. This is a bounded structural CFG invariant, not SSA. */
+/* Bounded graph walk: each reachable edge is visited once. No function can
+ * reach its synthetic end marker. Cycles are permitted (termination is not
+ * promised), but every possible normal return must carry the declared type. */
+static void verify_cfg(void){
+    unsigned char seen[IMAX]={0};size_t todo[IMAX],tail=0;
+    seen[0]=1;todo[tail++]=0;
+    for(size_t h=0;h<tail;h++){
+        size_t i=todo[h];Ins x=ir[i];pos=x.span;
+        if(x.op==END_BODY)fail("reachable function end without return");
+        if(x.op==RET||x.op==EXIT)continue;
+        size_t successors[2],count=0;
+        if(x.op==JZ||x.op==JMP)successors[count++]=x.arg;
+        if(x.op!=JMP)successors[count++]=i+1;
+        for(size_t j=0;j<count;j++){size_t k=successors[j];if(k>=ni)fail("CFG edge outside body");if(!seen[k]){seen[k]=1;todo[tail++]=k;}}
+    }
+}
+static void verify_body(size_t argc,size_t limit,int function,const enum Type *types,enum Type result){enum Type st[SMAX];size_t d=0;unsigned init=(1u<<argc)-1;unsigned char boundary[IMAX]={0};
+    for(size_t i=0;i<ni;i++){Ins x=ir[i];pos=x.span;boundary[i]=(d==0);
+        switch(x.op){
+        case ICON:case READ:case LOAD:case BCON:
+            if(function&&x.op==READ)fail("function read");
+            if(x.op==LOAD&&(x.arg>=nv||!(init&(1u<<x.arg))))fail("uninitialized load");
+            if(d==SMAX)fail("IR stack limit");
+            if(x.op==BCON&&x.arg>1)fail("invalid bool literal");
+            st[d++]=x.op==LOAD?types[x.arg]:x.op==BCON?BOOL:U64;break;
+        case ADD:case SUB:case MUL:case XOR:case MOD:case LT:case EQ:case NE:
+            if(d<2)fail("binary stack underflow");
+            if(x.op==EQ||x.op==NE){if(st[d-1]!=st[d-2])fail("comparison type mismatch");}
+            else if(st[d-1]!=st[d-2]||!unsigned_type(st[d-1]))fail("binary operation requires matching unsigned types");
+            --d;
+            /* Arithmetic carries the verified result width into codegen.
+             * Recomputed after inlining; never trust parser annotations. */
+            if(x.op<LT)ir[i].arg=st[d-1];
+            else st[d-1]=BOOL;
+            break;
+        case ALOAD:
+            if(function||x.arg>=narr||!d||st[d-1]!=U64)fail("array index requires u64");
+            st[d-1]=U64;break;
+        case ASTORE:
+            if(function||i<prefix||x.arg>=narr||d!=2||st[0]!=U64||st[1]!=U64)fail("array store requires u64 index and value");
+            d=0;break;
+        case CAST:
+            if(!d||!unsigned_type(st[d-1])||x.arg>U32||!unsigned_type((enum Type)x.arg))fail("cast requires unsigned integer");
+            st[d-1]=(enum Type)x.arg;break;
+        case CALL:{
+            if(x.arg>=limit)fail("bad function index");
+            size_t argc=funcs[x.arg].argc;if(d<argc)fail("call stack underflow");
+            for(size_t j=0;j<argc;j++)if(st[d-argc+j]!=funcs[x.arg].types[j])fail("call argument type mismatch");
+            d-=argc;if(d==SMAX)fail("call stack limit");st[d++]=funcs[x.arg].result;break;
+        }
+        case STORE:case WRITE:case EXIT:case RET:
+            if(d!=1)fail("statement requires one value");
+            if(x.op==STORE){if(x.arg>=nv||st[0]!=types[x.arg])fail("local type mismatch");}else if(x.op==RET){if(st[0]!=result)fail("return type mismatch");}else if(st[0]!=U64)fail("statement requires u64");
+            d=0;if(x.op==STORE){if(x.arg>=nv)fail("bad local");unsigned bit=1u<<x.arg;if(i<prefix){if(init&bit)fail("duplicate initialization");init|=bit;}else if(!(init&bit))fail("store before initialization");}
+            if(function&&(x.op==EXIT||x.op==WRITE))fail("function I/O or exit");
+            if(x.op==RET&&(!function||i<prefix))fail("invalid return");
+            if(x.op==EXIT&&(function||i+1!=ni))fail("invalid exit");
+            break;
+        case JZ:if(d!=1||st[0]!=BOOL)fail("condition requires bool comparison");d=0;break;
+        case JMP:if(d)fail("nonempty jump stack");break;
+        case END_BODY:if(d||!function||i+1!=ni)fail("invalid body end");break;
+        default:fail("unknown IR operation");
+        }
+    }
+    if(d||!ni||init!=(1u<<nv)-1||ir[ni-1].op!=(function?END_BODY:EXIT))fail("invalid IR termination");
+    for(size_t i=0;i<ni;i++)if(ir[i].op==JZ||ir[i].op==JMP){if(i<prefix||ir[i].arg<prefix||ir[i].arg>=ni||!boundary[ir[i].arg])fail("invalid branch target");}
+    verify_cfg();
+}
+static void verify(void){
+    size_t main_count=ni,main_locals=nv,main_prefix=prefix;
+    for(size_t f=0;f<nfunc;f++){ir=funcs[f].body;ni=funcs[f].count;nv=funcs[f].nlocals;prefix=funcs[f].prefix;verify_body(funcs[f].argc,f,1,funcs[f].types,funcs[f].result);}
+    ir=main_ir;ni=main_count;nv=main_locals;prefix=main_prefix;verify_body(0,nfunc,0,local_types,U64);
+}
+/* Bounded symbolic inlining: only total wrapping arithmetic and typed comparisons, no I/O,
+ * control flow, traps or calls left in the template. Local assignments
+ * become pure expressions of entry arguments. */
+enum { TMAX=64, INLINE_BUDGET=256 };
+typedef struct { size_t count; Ins code[TMAX]; } Template;
+static Template templates[FMAX], sym[VMAX], eval[SMAX];
+static Ins expanded[IMAX];
+static size_t remap[IMAX+1];
+static unsigned char target[IMAX+1];
+static int total_op(enum Op op){return op==ADD||op==SUB||op==MUL||op==XOR||op==LT||op==EQ||op==NE;}
+static int template_for(size_t f){
+    Function *fn=&funcs[f];size_t d=0;
+    memset(sym,0,sizeof(sym));
+    for(size_t j=0;j<fn->argc;j++){sym[j].count=1;sym[j].code[0]=(Ins){LOAD,j,0};}
+    for(size_t i=0;i<fn->count;i++){
+        Ins x=fn->body[i];
+        if(x.op==ICON||x.op==BCON){eval[d].count=1;eval[d++].code[0]=x;}
+        else if(x.op==LOAD){if(!sym[x.arg].count)return 0;eval[d++]=sym[x.arg];}
+        else if(total_op(x.op)){
+            Template *a=&eval[d-2],*b=&eval[d-1];
+            if(a->count+b->count+1>TMAX)return 0;
+            memcpy(a->code+a->count,b->code,b->count*sizeof(Ins));a->count+=b->count;a->code[a->count++]=x;d--;
+        }else if(x.op==CAST){
+            Template *a=&eval[d-1];if(a->count==TMAX)return 0;a->code[a->count++]=x;
+        }else if(x.op==STORE){sym[x.arg]=eval[--d];}
+        else if(x.op==RET){templates[f]=eval[d-1];return 1;}
+        else return 0;
+    }
+    return 0;
+}
+static size_t inline_body(Ins *body,size_t count,size_t *start){
+    size_t out=0,d=0,extra=0;memset(target,0,sizeof(target));target[*start]=1;
+    for(size_t i=0;i<count;i++)if(body[i].op==JZ||body[i].op==JMP)target[body[i].arg]=1;
+    for(size_t i=0;i<count;){
+        remap[i]=out;size_t consumed=0;
+        /* Only literal/local arguments can be substituted or discarded.
+         * Their evaluation is total, has no effects, and cannot mutate a local. */
+        for(size_t a=0;a<=AMAX&&i+a<count;a++){
+            if(a&&(target[i+a]||(body[i+a-1].op!=ICON&&body[i+a-1].op!=BCON&&body[i+a-1].op!=LOAD)))break;
+            Ins call=body[i+a];if(call.op!=CALL||funcs[call.arg].argc!=a)continue;
+            Template *t=&templates[call.arg];if(!t->count)continue;
+            size_t peak=0,depth=0;
+            for(size_t k=0;k<t->count;k++){
+                enum Op op=t->code[k].op;if(op==ICON||op==BCON||op==LOAD){depth++;if(depth>peak)peak=depth;}else if(op!=CAST)depth--;
+            }
+            if(d+peak>SMAX||out+t->count+count-i-a-1>IMAX)continue;
+            size_t growth=t->count>a+1?t->count-a-1:0;
+            if(extra+growth>INLINE_BUDGET)continue;
+            extra+=growth;
+            for(size_t k=0;k<t->count;k++){
+                Ins x=t->code[k];if(x.op==LOAD)x=body[i+x.arg];x.span=call.span;expanded[out++]=x;
+            }
+            consumed=a+1;d++;break;
+        }
+        if(consumed){i+=consumed;continue;}
+        Ins x=body[i++];expanded[out++]=x;
+        switch(x.op){
+        case ICON:case BCON:case LOAD:case READ:d++;break;
+        case ADD:case SUB:case MUL:case XOR:case MOD:case LT:case EQ:case NE:d--;break;
+        case CALL:d=d-funcs[x.arg].argc+1;break;
+        case STORE:case WRITE:case EXIT:case RET:case JZ:d--;break;
+        case ASTORE:d-=2;break;
+        case JMP:case END_BODY:case CAST:case ALOAD:break;
+        }
+    }
+    remap[count]=out;
+    for(size_t i=0;i<out;i++)if(expanded[i].op==JZ||expanded[i].op==JMP)expanded[i].arg=remap[expanded[i].arg];
+    *start=remap[*start];memcpy(body,expanded,out*sizeof(Ins));return out;
+}
+static void inline_ir(void){
+    if(!optimize||!inline_calls)return;
+    for(size_t f=0;f<nfunc;f++){
+        Function *fn=&funcs[f];fn->count=inline_body(fn->body,fn->count,&fn->prefix);
+        (void)template_for(f);
+    }
+    ni=inline_body(main_ir,ni,&prefix);
+}
+static void emit(unsigned v){if(n==CMAX)fail("code limit");code[n++]=(unsigned char)v;}
+static void le(unsigned char *p,uint64_t v,size_t k){for(size_t i=0;i<k;i++){p[i]=(unsigned char)v;v>>=8;}}
+static void imm(uint64_t v,size_t k){for(size_t i=0;i<k;i++){emit((unsigned)v);v>>=8;}}
+#define OP(...) do{const unsigned char b[]={__VA_ARGS__};for(size_t z=0;z<sizeof(b);z++)emit(b[z]);}while(0)
+static void rex(unsigned r,unsigned b){emit(0x48|((r>>3)<<2)|(b>>3));}
+static void rr(unsigned op,unsigned dst,unsigned src_reg){rex(src_reg,dst);emit(op);emit(0xc0|((src_reg&7)<<3)|(dst&7));}
+static void mov(unsigned dst,unsigned r){if(dst!=r)rr(0x89,dst,r);}
+/* Canonical zero-extended unsigned representation. A 32-bit register
+ * write clears the upper half on x86-64; smaller widths use a mask. */
+static void normalize(unsigned r,enum Type t){
+    if(t==U32){if(r>=8)emit(0x45);emit(0x89);emit(0xc0|((r&7)<<3)|(r&7));}
+    else if(t==U8||t==U16){if(r>=8)emit(0x41);emit(0x81);emit(0xe0|(r&7));imm(t==U8?255:65535,4);}
+}
+static void constant(unsigned r,uint64_t v){if(v<=UINT32_MAX){if(r>=8)emit(0x41);emit(0xb8|(r&7));imm(v,4);}else{rex(0,r);emit(0xb8|(r&7));imm(v,8);}}
+/* Hoist large loop literals into otherwise unused local registers. All local
+ * registers survive syscalls; the pool is read-only and disjoint from locals. */
+static void literal_to(unsigned r,uint64_t v){
+    for(size_t i=0;i<np;i++)if(pooled[i]==v){mov(r,locals[nv+i]);return;}
+    constant(r,v);
+}
+static void prepare_pool(void){
+    np=0;if(!optimize)return;
+    for(size_t i=0;i<ni && nv+np<VMAX;i++){
+        if(ir[i].op!=ICON||ir[i].arg<=INT32_MAX)continue;
+        int loop=0,seen=0;
+        for(size_t j=i+1;j<ni;j++)if(ir[j].op==JMP&&ir[j].arg<=i){loop=1;break;}
+        for(size_t j=0;j<np;j++)if(pooled[j]==ir[i].arg)seen=1;
+        if(loop&&!seen)pooled[np++]=ir[i].arg;
+    }
+}
+static void emit_pool(void){for(size_t i=0;i<np;i++)constant(locals[nv+i],pooled[i]);}
+/* The bounded expression stack uses five registers, then fixed slots at rsp.
+ * r11 is scratch only; syscalls clobber rcx/r11, so READ saves all live temps. */
+static void stackmem(unsigned opcode,unsigned r,size_t disp){rex(r,4);emit(opcode);emit(0x84|((r&7)<<3));emit(0x24);imm(disp,4);}
+static void put(size_t d,unsigned r){if(d<5)mov(scratch[d],r);else stackmem(0x89,r,(d-5)*8);}
+static unsigned get(size_t d,unsigned temp){if(d<5)return scratch[d];stackmem(0x8b,temp,(d-5)*8);return temp;}
+static void jump(unsigned condition,size_t target){if(condition){emit(0x0f);emit(condition);}else emit(0xe9);fixes[nf].at=n;fixes[nf++].target=target;imm(0,4);}
+static void syscall_io(unsigned writing,size_t d){
+    /* Save live scratch registers in a disjoint reserved region. */
+    for(size_t i=0;i<d&&i<5;i++)stackmem(0x89,scratch[i],480+i*8);
+    constant(0,writing?1:0);constant(7,writing?1:0);OP(0x48,0x8d,0xb4,0x24);imm(520,4);constant(2,8);OP(0x0f,0x05);
+    OP(0x48,0x83,0xf8,8,0x74,12);constant(0,60);constant(7,74);OP(0x0f,0x05);
+    for(size_t i=0;i<d&&i<5;i++)stackmem(0x8b,scratch[i],480+i*8);
+}
+/* If-convert a bounded pure assignment diamond. No read, write, division,
+ * trapping arithmetic or other side effect is allowed in either arm. */
+static int leaf(Ins x){return x.op==LOAD||x.op==ICON;}
+static int pure(Ins x){return x.arg==U64&&(x.op==ADD||x.op==SUB||x.op==MUL||x.op==XOR);}
+static void leaf_reg(Ins x,unsigned r){if(x.op==LOAD)mov(r,locals[x.arg]);else literal_to(r,x.arg);}
+static void pure_reg(Ins x,unsigned l,unsigned r){if(x.op==MUL){rex(l,r);OP(0x0f,0xaf);emit(0xc0|((l&7)<<3)|(r&7));}else rr(x.op==ADD?0x01:x.op==SUB?0x29:0x31,l,r);}
+static void return_rax(void){for(size_t j=0;j<nv+np;j++)stackmem(0x8b,locals[j],560+j*8);OP(0x48,0x81,0xc4);imm(CALLEE_FRAME,4);emit(0xc3);}
+static int diamond(size_t i){
+    if(i+13>=ni||!leaf(ir[i])||!leaf(ir[i+1])||ir[i+2].op<LT||ir[i+2].op>NE||ir[i+3].op!=JZ||ir[i+3].arg!=i+9||!leaf(ir[i+4])||!leaf(ir[i+5])||!pure(ir[i+6])||(ir[i+7].op!=STORE&&ir[i+7].op!=RET)||ir[i+8].op!=JMP||ir[i+8].arg!=i+13||!leaf(ir[i+9])||!leaf(ir[i+10])||!pure(ir[i+11])||ir[i+12].op!=ir[i+7].op||ir[i+7].arg!=ir[i+12].arg)return 0;
+    for(size_t k=0;k<ni;k++)if((ir[k].op==JZ||ir[k].op==JMP)&&ir[k].arg>i&&ir[k].arg<i+13&&k!=i+3)return 0;
+    leaf_reg(ir[i+4],0);leaf_reg(ir[i+5],1);pure_reg(ir[i+6],0,1);
+    leaf_reg(ir[i+9],2);leaf_reg(ir[i+10],1);pure_reg(ir[i+11],2,1);
+    leaf_reg(ir[i],6);leaf_reg(ir[i+1],7);rr(0x39,6,7);
+    /* select false result in rdx when condition is false */
+    rex(0,2);OP(0x0f);emit(ir[i+2].op==LT?0x43:ir[i+2].op==EQ?0x45:0x44);emit(0xc2);
+    if(ir[i+7].op==RET)return_rax();else mov(locals[ir[i+7].arg],0);return 1;
+}
+/* Modulo uses exact u64 arithmetic. Zero divisor exits 75. Hardware div is
+ * the baseline; constant divisors use powers of two or a floor reciprocal.
+ * q=high(x*floor(2^64/m)) is floor(x/m) or one smaller, so r=x-q*m
+ * is exact after at most one conditional subtraction. No trapping op is
+ * speculated by if-conversion. */
+static void save_live(size_t d){for(size_t i=0;i<d&&i<5;i++)stackmem(0x89,scratch[i],480+i*8);}
+static void restore_live(size_t d){for(size_t i=0;i<d&&i<5;i++)stackmem(0x8b,scratch[i],480+i*8);}
+static void mod_zero(void){constant(0,60);constant(7,75);OP(0x0f,0x05);}
+static void emit_remainder(size_t d){
+    save_live(d);mov(11,get(d+1,11));mov(0,get(d,0));
+    rr(0x85,11,11);OP(0x75,12);mod_zero();
+    OP(0x31,0xd2,0x49,0xf7,0xf3);mov(11,2);
+    restore_live(d);put(d,11);
+}
+/* The declaration prefix initializes each local exactly once. Accept a
+ * recurrence only if every later store to that local matches the same
+ * modulo invariant, including stores in branches. No aliases exist in v2.
+ * No assumptions about the loop count or runtime inputs are made. */
+static void prove_bounds(void){
+    if(!optimize)return;
+    for(size_t v=0;v<nv;v++){
+        uint64_t init=0,modulus=0;size_t stores=0;int ok=1;
+        for(size_t i=0;i<ni;i++)if(ir[i].op==STORE&&ir[i].arg==v){
+            if(!stores++) {if(!i||ir[i-1].op!=ICON||(i>1&&ir[i-2].op!=STORE)){ok=0;break;}init=ir[i-1].arg;continue;}
+            if(i<7||ir[i-7].op!=LOAD||ir[i-7].arg!=v||ir[i-6].op!=ICON||ir[i-5].op!=MUL||ir[i-4].op!=ICON||ir[i-3].op!=ADD||ir[i-2].op!=ICON||ir[i-1].op!=MOD){ok=0;break;}
+            uint64_t a=ir[i-6].arg,b=ir[i-4].arg,m=ir[i-2].arg;
+            if(m<2||m>INT32_MAX||init>=m||(modulus&&modulus!=m)||b>INT32_MAX||a>(INT32_MAX-b)/(m-1)){ok=0;break;}
+            modulus=m;
+        }
+        if(!ok||stores<2)continue;
+        for(size_t i=7;i<ni;i++)if(ir[i].op==STORE&&ir[i].arg==v&&ir[i-1].op==MOD&&ir[i-2].op==ICON&&ir[i-2].arg==modulus){
+            mod_bound[i-2]=(modulus-1)*ir[i-6].arg+ir[i-4].arg+1; /* zero denotes absent */
+        }
+    }
+}
+/* For 0<=x<=bound, q=floor(x*M/2^k) is exact if M=ceil(2^k/m),
+ * bound*(M*m-2^k)<2^k and the product fits u64. Search small positive
+ * multipliers; otherwise use the full-width remainder below. */
+static int bounded_remainder(size_t d,uint64_t m,uint64_t bound){
+    if(!m||(m&(m-1))==0||m>INT32_MAX||bound>INT32_MAX)return 0;
+    uint64_t magic=0;unsigned shift=0;
+    for(unsigned k=1;k<64;k++){
+        uint64_t scale=UINT64_C(1)<<k, candidate=scale/m+(scale%m!=0);
+        uint64_t delta=scale%m?m-scale%m:0;
+        if(candidate<=INT32_MAX && bound*delta<scale && (!bound||candidate<=UINT64_MAX/bound)){magic=candidate;shift=k;break;}
+    }
+    if(!magic)return 0;
+    save_live(d);mov(11,get(d,11));mov(0,11);
+    OP(0x48,0x69,0xc0);imm(magic,4);OP(0x48,0xc1,0xe8);emit(shift);
+    OP(0x48,0x69,0xc0);imm(m,4);rr(0x29,11,0);
+    restore_live(d);put(d,11);return 1;
+}
+static void remainder_constant(size_t d,uint64_t m){
+    if(!m){mod_zero();return;}
+    if((m&(m-1))==0){unsigned r=get(d,11);uint64_t mask=m-1;
+        if(mask<=INT32_MAX){rex(0,r);emit(0x81);emit(0xe0|(r&7));imm(mask,4);}
+        else {save_live(d);mov(11,r);constant(0,mask);rr(0x21,11,0);restore_live(d);r=11;}
+        put(d,r);return;
+    }
+    save_live(d);mov(11,get(d,11));mov(0,11);
+    uint64_t reciprocal=UINT64_MAX/m+(UINT64_MAX%m==m-1);
+    constant(1,reciprocal);OP(0x48,0xf7,0xe1); /* mul rcx -> rdx:rax */
+    constant(1,m);OP(0x48,0x0f,0xaf,0xd1); /* imul rdx,rcx */
+    rr(0x29,11,2);mov(2,11);rr(0x29,2,1);
+    OP(0x4c,0x0f,0x43,0xda); /* cmovae r11,rdx */
+    restore_live(d);put(d,11);
+}
+/* Private ABI: args in caller frame slots [rsp+528..559], return rax.
+ * Local and pooled registers are preserved; callee may clobber scratch regs.
+ * Nested argument expressions execute before the call; call graph is acyclic.
+ * Frame/spill offsets are disjoint. This is NOT a public platform ABI. */
+static void emit_binary(enum Op op,size_t d){
+    unsigned r=get(d+1,11),l;int spilled=d>=5;
+    if(spilled){stackmem(0x89,0,472);l=get(d,0);}else l=scratch[d];
+    pure_reg((Ins){op,0,0},l,r);
+    if(spilled){put(d,l);stackmem(0x8b,0,472);}
+}
+static int simple_leaf(const Function *fn){
+    return fn->result==U64&&fn->argc==2&&fn->types[0]==U64&&fn->types[1]==U64&&fn->count==5&&fn->body[4].op==END_BODY&&fn->body[3].op==RET&&fn->body[0].op==LOAD&&fn->body[0].arg==0&&fn->body[1].op==LOAD&&fn->body[1].arg==1&&pure(fn->body[2]);
+}
+/* Match only an entire two-parameter, declaration-free return diamond.
+ * All operands refer to original arguments or constants; both arms are
+ * total wrapping arithmetic. No calls, I/O, modulo, or mutation. */
+static int return_leaf(const Function *fn){
+    const Ins *b=fn->body;
+    return fn->result==U64&&fn->argc==2&&fn->types[0]==U64&&fn->types[1]==U64&&fn->nlocals==2&&fn->prefix==0&&fn->count==14&&
+        leaf(b[0])&&leaf(b[1])&&b[2].op>=LT&&b[2].op<=NE&&b[3].op==JZ&&b[3].arg==9&&
+        leaf(b[4])&&leaf(b[5])&&pure(b[6])&&b[7].op==RET&&b[8].op==JMP&&b[8].arg==13&&
+        leaf(b[9])&&leaf(b[10])&&pure(b[11])&&b[12].op==RET&&b[13].op==END_BODY;
+}
+static unsigned argument_leaf(Ins x,unsigned temp){
+    if(x.op==LOAD)return x.arg==0?0:1;
+    literal_to(temp,x.arg);return temp;
+}
+/* Arguments already occupy rax/rcx. Only caller scratch registers are
+ * clobbered; both results are computed before the condition flags. */
+static void emit_return_leaf(const Function *fn){
+    const Ins *b=fn->body;
+    mov(2,argument_leaf(b[4],2));pure_reg(b[6],2,argument_leaf(b[5],6));
+    mov(7,argument_leaf(b[9],7));pure_reg(b[11],7,argument_leaf(b[10],11));
+    unsigned cc=b[2].op==LT?0x43:b[2].op==EQ?0x45:0x44;
+    if(b[2].op==LT&&b[1].op==ICON&&b[1].arg==(UINT64_C(1)<<63)){
+        unsigned r=argument_leaf(b[0],6);rr(0x85,r,r);cc=0x48; /* sign bit */
+    }else{
+        unsigned l=argument_leaf(b[0],6),r=argument_leaf(b[1],11);rr(0x39,l,r);
+    }
+    rex(2,7);OP(0x0f);emit(cc);emit(0xc0|(2<<3)|7);mov(0,2);
+}
+static void call_fixup(size_t f,int fast){
+    if(ncalls==IMAX)fail("call fixup limit");
+    emit(0xe8);calls[ncalls].at=n;calls[ncalls].target=f;calls[ncalls++].fast=fast;imm(0,4);
+}
+static void emit_call(size_t f,size_t base){
+    Function *fn=&funcs[f];
+    if(optimize&&base==0&&return_leaf(fn)){
+        if(inline_calls)emit_return_leaf(fn);else call_fixup(f,1);
+        return;
+    }
+    if(optimize&&simple_leaf(fn)){
+        if(inline_calls){emit_binary(fn->body[2].op,base);return;}
+        /* At depth zero the evaluated arguments already occupy rax,rcx.
+         * Fast ABI preserves all local registers and returns in rax. */
+        if(base==0){call_fixup(f,1);return;}
+    }
+    save_live(base);
+    for(size_t j=0;j<fn->argc;j++)stackmem(0x89,get(base+j,11),528+j*8);
+    call_fixup(f,0);
+    mov(11,0);restore_live(base);put(base,11);
+}
+/* Each callee preserves all of its used local registers. Outgoing arguments,
+ * spills, saved expression registers and saved locals occupy disjoint slots. */
+/* Affine loop composition in Z/(2^width). Match only an entire verified
+ * loop with an independent u64 counter and invariant local bound, one
+ * unsigned state update x <- a*x+b (or subtraction), and counter += 1.
+ * No effects, traps, aliasing or incoming edges to interior instructions.
+ * The initial i<n guard preserves zero-trip loops. n-i cannot overflow.
+ * Low-width truncation can be deferred because projection mod 2^w is a
+ * ring homomorphism. Compute F^(n-i) by squaring: F^2=(a*a,a*b+b).
+ * General runtime input; no workload-specific constants. */
+static uint64_t width_mask(enum Type t){
+    return t==U8?UINT64_C(255):t==U16?UINT64_C(65535):t==U32?UINT64_C(4294967295):UINT64_MAX;
+}
+static int affine_constant(size_t *p,size_t end,uint64_t *value,enum Type *t){
+    if(*p>=end||ir[*p].op!=ICON)return 0;
+    *value=ir[(*p)++].arg;*t=U64;
+    if(*p<end&&ir[*p].op==CAST){
+        *t=(enum Type)ir[(*p)++].arg;
+        if(!unsigned_type(*t))return 0;
+        *value&=width_mask(*t);
+    }
+    return 1;
+}
+static void multiply_reg(unsigned dst,unsigned src_reg){
+    rex(dst,src_reg);OP(0x0f,0xaf);emit(0xc0|((dst&7)<<3)|(src_reg&7));
+}
+static size_t near_cond(unsigned op){OP(0x0f);emit(op);size_t at=n;imm(0,4);return at;}
+static void patch_near(size_t at,size_t dest){le(code+at,(uint32_t)((int64_t)dest-(int64_t)(at+4)),4);}
+/* Summation of an affine function of the loop counter in Z/(2^64).
+ * Match x <- x +/- i[*literal] [ +/- literal]. No division in source or
+ * observable intermediate state. For k=n-i>0:
+ * sum_{j=i}^{n-1} j = k*i + (k>>1)*((k-1)|1).
+ * Divide before multiplying, so no lost high bit on wrapping overflow. */
+static int counter_sum(size_t p,size_t tail,size_t counter,size_t state,uint64_t *scale,uint64_t *bias){
+    if(p>=tail||ir[p].op!=LOAD||ir[p++].arg!=counter)return 0;
+    *scale=1;*bias=0;
+    if(p<tail&&ir[p].op==ICON){
+        uint64_t c;enum Type t;
+        if(!affine_constant(&p,tail,&c,&t)||t!=U64||p>=tail||ir[p].op!=MUL||ir[p++].arg!=U64)return 0;
+        *scale=c;
+    }
+    if(p>=tail||ir[p].arg!=U64||(ir[p].op!=ADD&&ir[p].op!=SUB))return 0;
+    if(ir[p++].op==SUB)*scale=UINT64_C(0)-*scale;
+    if(p<tail&&ir[p].op==ICON){
+        uint64_t c;enum Type t;
+        if(!affine_constant(&p,tail,&c,&t)||t!=U64||p>=tail||ir[p].arg!=U64||(ir[p].op!=ADD&&ir[p].op!=SUB))return 0;
+        *bias=ir[p++].op==ADD?c:UINT64_C(0)-c;
+    }
+    return p+1==tail&&ir[p].op==STORE&&ir[p].arg==state;
+}
+static void emit_counter_sum(unsigned ic,unsigned nb,unsigned x,size_t end,uint64_t scale,uint64_t bias){
+    rr(0x39,ic,nb);jump(0x83,end);
+    mov(2,nb);rr(0x29,2,ic); /* k */
+    mov(0,2);OP(0x48,0xd1,0xe8); /* k>>1 */
+    mov(1,2);OP(0x48,0x83,0xe9,0x01,0x48,0x83,0xc9,0x01); /* (k-1)|1 */
+    multiply_reg(0,1);
+    mov(1,2);multiply_reg(1,ic);rr(0x01,0,1);
+    if(scale!=1){constant(1,scale);multiply_reg(0,1);}
+    if(bias){constant(1,bias);multiply_reg(1,2);rr(0x01,0,1);}
+    rr(0x01,x,0);mov(ic,nb);
+}
+static size_t affine_loop(size_t i){
+    if(i+4>=ni||ir[i].op!=LOAD||ir[i+1].op!=LOAD||ir[i+2].op!=LT||ir[i+3].op!=JZ)return 0;
+    size_t counter=ir[i].arg,bound=ir[i+1].arg,end=ir[i+3].arg;
+    if(counter==bound||end>=ni||end<=i||end-i<13)return 0;
+    size_t tail=end-5;
+    if(tail<=i+4||ir[tail].op!=LOAD||ir[tail].arg!=counter||
+       ir[tail+1].op!=ICON||ir[tail+1].arg!=1||
+       ir[tail+2].op!=ADD||ir[tail+2].arg!=U64||
+       ir[tail+3].op!=STORE||ir[tail+3].arg!=counter||
+       ir[tail+4].op!=JMP||ir[tail+4].arg!=i)return 0;
+    size_t p=i+4;
+    if(ir[p].op!=LOAD)return 0;
+    size_t state=ir[p++].arg;
+    if(state==counter||state==bound)return 0;
+    for(size_t k=0;k<ni;k++)if((ir[k].op==JZ||ir[k].op==JMP)&&ir[k].arg>i&&ir[k].arg<end)return 0;
+    unsigned ic=locals[counter],nb=locals[bound],x=locals[state];
+    uint64_t scale,bias;
+    if(counter_sum(p,tail,counter,state,&scale,&bias)){
+        emit_counter_sum(ic,nb,x,end,scale,bias);return end-i;
+    }
+    enum Type t;uint64_t c,a=1,b=0;
+    if(!affine_constant(&p,tail,&c,&t)||p>=tail)return 0;
+    Ins op=ir[p++];
+    if(op.arg!=(uint64_t)t)return 0;
+    if(op.op==MUL){
+        a=c;
+        if(p<tail&&ir[p].op==ICON){
+            enum Type t2;
+            if(!affine_constant(&p,tail,&c,&t2)||t2!=t||p>=tail)return 0;
+            op=ir[p++];
+            if(op.arg!=(uint64_t)t||(op.op!=ADD&&op.op!=SUB))return 0;
+            b=op.op==ADD?c:UINT64_C(0)-c;
+        }
+    }else if(op.op==ADD||op.op==SUB)b=op.op==ADD?c:UINT64_C(0)-c;
+    else return 0;
+    if(p+1!=tail||ir[p].op!=STORE||ir[p].arg!=state)return 0;
+    /* Degenerate affine maps need no repeated squaring. Canonicalize the
+     * coefficients in the verified unsigned ring before specializing. */
+    a&=width_mask(t);b&=width_mask(t);
+    rr(0x39,ic,nb);jump(0x83,end);
+    if(a==0){constant(x,b);mov(ic,nb);return end-i;}
+    mov(2,nb);rr(0x29,2,ic);
+    if(a==1){if(b){constant(0,b);multiply_reg(2,0);rr(0x01,x,2);normalize(x,t);}mov(ic,nb);return end-i;}
+    constant(0,a);constant(1,b);
+    size_t loop=n;
+    OP(0x48,0xf7,0xc2);imm(1,4); /* test rdx,1 */
+    size_t skip=near_cond(0x84);
+    multiply_reg(x,0);rr(0x01,x,1);
+    patch_near(skip,n);
+    mov(11,1);multiply_reg(1,0);rr(0x01,1,11);
+    multiply_reg(0,0);
+    OP(0x48,0xd1,0xea); /* shr rdx,1 */
+    size_t repeat=near_cond(0x85);patch_near(repeat,loop);
+    normalize(x,t);mov(ic,nb);
+    return end-i;
+}
+/* Main-only fixed-size arrays. Elements live above the private ABI frame.
+ * No references or aliases can escape. Bounds checks occur after index
+ * evaluation (and value evaluation for stores). A failed access exits 76. */
+static unsigned char proven_index[IMAX];
+static void prove_array_indices(void){
+    memset(proven_index,0,sizeof(proven_index));
+    if(!optimize||!narr)return;
+    for(size_t i=prefix;i+4<ni;i++){
+        if(ir[i].op!=LOAD||ir[i+1].op!=ICON||ir[i+2].op!=LT||ir[i+3].op!=JZ)continue;
+        size_t v=ir[i].arg,end=ir[i+3].arg;uint64_t limit=ir[i+1].arg;
+        if(end<=i+4||end>=ni||ir[end-1].op!=JMP||ir[end-1].arg!=i)continue;
+        int safe=1;
+        for(size_t k=0;k<ni;k++)if((ir[k].op==JZ||ir[k].op==JMP)&&ir[k].arg>i&&ir[k].arg<end){safe=0;break;}
+        if(!safe)continue;
+        /* Prove that the guard's index is unchanged before each access.
+         * For this bounded straight-line body, a first write kills the fact. */
+        size_t d=0;unsigned char exact[SMAX]={0};
+        for(size_t k=i+4;k<end;k++){
+            Ins op=ir[k];
+            if(op.op==STORE&&op.arg==v)break;
+            /* Only track exact copies of the guard index, not arithmetic
+             * derived from it. The verifier bounds and types this stack. */
+            switch(op.op){
+            case LOAD:case ICON:case BCON:case READ:exact[d++]=(op.op==LOAD&&op.arg==v);break;
+            case ALOAD:if(exact[d-1]&&limit<=arrays[op.arg].length)proven_index[k]=1;exact[d-1]=0;break;
+            case ASTORE:if(exact[0]&&limit<=arrays[op.arg].length)proven_index[k]=1;d=0;break;
+            case CAST:exact[d-1]=0;break;
+            case ADD:case SUB:case MUL:case XOR:case MOD:case LT:case EQ:case NE:--d;exact[d-1]=0;break;
+            case CALL:d-=funcs[op.arg].argc;exact[d++]=0;break;
+            case STORE:case WRITE:case JZ:case EXIT:case RET:d=0;break;
+            case JMP:case END_BODY:break;
+            }
+        }
+    }
+}
+static void array_guard(unsigned index,size_t a){
+    rex(0,index);emit(0x81);emit(0xf8|(index&7));imm(arrays[a].length,4);
+    OP(0x72,12);constant(0,60);constant(7,76);OP(0x0f,0x05);
+}
+static void arraymem(unsigned opcode,unsigned reg,unsigned index,size_t a){
+    emit(0x48|((reg>>3)<<2)|((index>>3)<<1));emit(opcode);
+    emit(0x84|((reg&7)<<3));emit(0xc4|((index&7)<<3));imm(arrays[a].offset,4);
+}
+/* Bounded SSE2 map/reduction. No CPUID needed on x86-64: SSE2 is
+ * architectural baseline. Unaligned 128-bit memory operations, four
+ * independent wrapping accumulators, and an exact scalar tail. */
+static void xmm_rr(unsigned op,unsigned dst,unsigned src_reg){
+    OP(0x66,0x0f);emit(op);emit(0xc0|(dst<<3)|src_reg);
+}
+static void xmm_copy(unsigned dst,unsigned src_reg){xmm_rr(0x6f,dst,src_reg);}
+static void xmm_shift(unsigned reg,unsigned amount){OP(0x66,0x0f,0x73);emit(0xf0|reg);emit(amount);}
+static void xmm_from_gpr(unsigned dst,unsigned r){emit(0x66);rex(dst,r);OP(0x0f,0x6e);emit(0xc0|(dst<<3)|(r&7));}
+static void gpr_from_xmm(unsigned dst,unsigned r){emit(0x66);rex(r,dst);OP(0x0f,0x7e);emit(0xc0|(r<<3)|(dst&7));}
+static void xmm_splat(unsigned dst,unsigned r){xmm_from_gpr(dst,r);OP(0x66,0x0f,0x70);emit(0xc0|(dst<<3)|dst);emit(0x44);}
+static void xmm_mem(unsigned op,unsigned reg,unsigned index,size_t disp){
+    emit(0xf3);if(index>=8)emit(0x42);OP(0x0f);emit(op);
+    emit(0x84|(reg<<3));emit(0xc4|((index&7)<<3));imm(disp,4);
+}
+static void cmp_imm(unsigned r,uint64_t v){rex(0,r);emit(0x81);emit(0xf8|(r&7));imm(v,4);}
+static void add_imm(unsigned r,uint64_t v){rex(0,r);emit(0x81);emit(0xc0|(r&7));imm(v,4);}
+static int match_ir(size_t *p,size_t end,enum Op op,uint64_t arg){
+    if(*p>=end||ir[*p].op!=op||ir[*p].arg!=arg)return 0;
+    ++*p;return 1;
+}
+static int read_ir(size_t *p,size_t end,enum Op op,uint64_t *arg){
+    if(*p>=end||ir[*p].op!=op)return 0;
+    *arg=ir[(*p)++].arg;return 1;
+}
+/* AVX2 is optional. The feature word is outside arrays and ABI slots.
+ * Probe once at entry, before any source local is initialized (CPUID
+ * clobbers RBX). XGETBV is legal only after OSXSAVE has been established. */
+static size_t feature_offset(void){return FRAME+elements*8;}
+static void detect_avx2(void){
+    size_t fail_at[4],count=0;
+    constant(0,0);stackmem(0x89,0,feature_offset());
+    OP(0x0f,0xa2,0x83,0xf8,0x07);fail_at[count++]=near_cond(0x82);
+    constant(0,1);OP(0x0f,0xa2,0x81,0xe1);imm(0x1c000000,4);
+    OP(0x81,0xf9);imm(0x1c000000,4);fail_at[count++]=near_cond(0x85);
+    OP(0x31,0xc9,0x0f,0x01,0xd0,0x83,0xe0,0x06,0x83,0xf8,0x06);fail_at[count++]=near_cond(0x85);
+    constant(0,7);OP(0x31,0xc9,0x0f,0xa2,0xf7,0xc3);imm(32,4);fail_at[count++]=near_cond(0x84);
+    constant(0,1);stackmem(0x89,0,feature_offset());
+    if(avx512){
+        /* EBX from CPUID.7.0 remains live after setting AVX2 flag.
+         * Require AVX512F and OS state for opmask, ZMM_Hi256, Hi16_ZMM
+         * as well as the previously verified XMM/YMM bits. */
+        OP(0xf7,0xc3);imm(1u<<16,4);size_t unsupported=near_cond(0x84);
+        OP(0x31,0xc9,0x0f,0x01,0xd0,0x25);imm(0xe6,4);
+        OP(0x3d);imm(0xe6,4);size_t bad_state=near_cond(0x85);
+        OP(0xc6,0x84,0x24);imm(feature_offset()+1,4);emit(1);
+        patch_near(unsupported,n);patch_near(bad_state,n);
+    }
+    for(size_t j=0;j<count;j++)patch_near(fail_at[j],n);
+}
+/* Three-byte VEX, registers 0..7, 256-bit lanes. Reserved vvvv is
+ * encoded by passing zero (inverted field = 1111). */
+static void vex(unsigned map,unsigned pp,unsigned src1,unsigned index){
+    /* R'=1, X'=!index.high, B'=1 (RSP base or low register). */
+    OP(0xc4);emit(0xa0|(index<8?0x40:0)|map);
+    emit(((15-src1)<<3)|4|pp);
+}
+static void ymm_rr(unsigned op,unsigned dst,unsigned a,unsigned b){
+    vex(1,1,a,0);emit(op);emit(0xc0|(dst<<3)|b);
+}
+static void ymm_shift(unsigned dst,unsigned src_reg,unsigned shift){
+    vex(1,1,dst,0);emit(0x73);emit(0xf0|src_reg);emit(shift);
+}
+static void ymm_mem(unsigned op,unsigned reg,unsigned index,size_t disp){
+    vex(1,2,0,index);emit(op);emit(0x84|(reg<<3));emit(0xc4|((index&7)<<3));imm(disp,4);
+}
+static void emit_avx2_loop(unsigned ic,unsigned sum_reg,size_t a,uint64_t bound,int map,int bias_local,uint64_t bias,int subtract,unsigned bits,const unsigned *shifts){
+    /* No AVX instruction can execute until both feature and trip checks pass. */
+    OP(0x80,0xbc,0x24);imm(feature_offset(),4);emit(0);size_t unsupported=near_cond(0x84);
+    cmp_imm(ic,bound-16);size_t too_short=near_cond(0x87);
+    if(map){
+        if(bias_local)mov(2,locals[bias]);else constant(2,bias);
+        xmm_from_gpr(2,2);vex(2,1,0,0);OP(0x59,0xd2); /* vpbroadcastq ymm2,xmm2 */
+    }
+    for(unsigned k=3;k<=6;k++)ymm_rr(0xef,k,k,k);
+    size_t vec=n;
+    for(unsigned k=0;k<4;k++){
+        size_t disp=arrays[a].offset+32*k;
+        ymm_mem(0x6f,0,ic,disp);
+        if(map){
+            if(!bits)ymm_rr(0xef,0,0,0);
+            else if(bits==1){if(shifts[0])ymm_shift(0,0,shifts[0]);}
+            else{ymm_shift(1,0,shifts[1]);if(shifts[0])ymm_shift(0,0,shifts[0]);ymm_rr(0xd4,0,0,1);}
+            if(bias_local||bias)ymm_rr(subtract?0xfb:0xd4,0,0,2);
+            ymm_mem(0x7f,0,ic,disp);
+        }
+        ymm_rr(0xd4,3+k,3+k,0);
+    }
+    add_imm(ic,16);cmp_imm(ic,bound-16);size_t again=near_cond(0x86);patch_near(again,vec);
+    ymm_rr(0xd4,3,3,4);ymm_rr(0xd4,5,5,6);ymm_rr(0xd4,3,3,5);
+    vex(3,1,0,0);OP(0x39,0xd8,0x01); /* vextracti128 xmm0,ymm3,1 */
+    OP(0xc5,0xf8,0x77); /* vzeroupper before legacy SSE2 */
+    xmm_rr(0xd4,3,0);xmm_copy(0,3);OP(0x66,0x0f,0x73,0xd8,0x08);xmm_rr(0xd4,3,0);
+    gpr_from_xmm(0,3);rr(0x01,sum_reg,0);
+    patch_near(unsupported,n);patch_near(too_short,n);
+}
+/* EVEX.W1, 512-bit lanes, low ZMM register set, no masks/broadcast.
+ * Always use disp32, avoiding EVEX compressed disp8 scaling. */
+static void evex(unsigned map,unsigned pp,unsigned src1,unsigned index){
+    OP(0x62);emit(0xb0|(index<8?0x40:0)|map);
+    emit(0x84|((15-src1)<<3)|pp);emit(0x48);
+}
+static void zmm_rr(unsigned op,unsigned dst,unsigned a,unsigned b){
+    evex(1,1,a,0);emit(op);emit(0xc0|(dst<<3)|b);
+}
+static void zmm_shift(unsigned dst,unsigned src_reg,unsigned shift){
+    evex(1,1,dst,0);emit(0x73);emit(0xf0|src_reg);emit(shift);
+}
+static void zmm_mem(unsigned op,unsigned reg,unsigned index,size_t disp){
+    evex(1,2,0,index);emit(op);emit(0x84|(reg<<3));emit(0xc4|((index&7)<<3));imm(disp,4);
+}
+static void emit_avx512_loop(unsigned ic,unsigned sum_reg,size_t a,uint64_t bound,int map,int bias_local,uint64_t bias,int subtract,unsigned bits,const unsigned *shifts){
+    /* Both bytes must be set. This also preserves the inherited
+     * simulated AVX2-negative test, which clears the first byte. */
+    OP(0x66,0x81,0xbc,0x24);imm(feature_offset(),4);imm(0x0101,2);
+    size_t unsupported=near_cond(0x85);
+    cmp_imm(ic,bound-32);size_t too_short=near_cond(0x87);
+    if(map){
+        if(bias_local)mov(2,locals[bias]);else constant(2,bias);
+        evex(2,1,0,0);OP(0x7c,0xd2);
+    }
+    for(unsigned k=3;k<=6;k++)zmm_rr(0xef,k,k,k);
+    size_t vec=n;
+    for(unsigned k=0;k<4;k++){
+        size_t disp=arrays[a].offset+64*k;
+        zmm_mem(0x6f,0,ic,disp);
+        if(map){
+            if(!bits)zmm_rr(0xef,0,0,0);
+            else if(bits==1){if(shifts[0])zmm_shift(0,0,shifts[0]);}
+            else{zmm_shift(1,0,shifts[1]);if(shifts[0])zmm_shift(0,0,shifts[0]);zmm_rr(0xd4,0,0,1);}
+            if(bias_local||bias)zmm_rr(subtract?0xfb:0xd4,0,0,2);
+            zmm_mem(0x7f,0,ic,disp);
+        }
+        zmm_rr(0xd4,3+k,3+k,0);
+    }
+    add_imm(ic,32);cmp_imm(ic,bound-32);size_t again=near_cond(0x86);patch_near(again,vec);
+    zmm_rr(0xd4,3,3,4);zmm_rr(0xd4,5,5,6);zmm_rr(0xd4,3,3,5);
+    evex(3,1,0,0);OP(0x3b,0xd8,0x01); /* vextracti64x4 */
+    ymm_rr(0xd4,3,3,0);
+    vex(3,1,0,0);OP(0x39,0xd8,0x01);
+    OP(0xc5,0xf8,0x77);
+    xmm_rr(0xd4,3,0);xmm_copy(0,3);OP(0x66,0x0f,0x73,0xd8,0x08);xmm_rr(0xd4,3,0);
+    gpr_from_xmm(0,3);rr(0x01,sum_reg,0);
+    patch_near(unsupported,n);patch_near(too_short,n);
+}
+static size_t vector_loop(size_t i){
+    size_t p=i;uint64_t idx,bound,end64,a=0,total,bias=0,mul=1;
+    if(!read_ir(&p,ni,LOAD,&idx)||!read_ir(&p,ni,ICON,&bound)||
+       !match_ir(&p,ni,LT,0)||!read_ir(&p,ni,JZ,&end64))return 0;
+    size_t end=(size_t)end64;
+    if(end>=ni||end<=p||bound<8||bound>ELEMENTMAX)return 0;
+    size_t body=p;int map=0,bias_local=0,subtract=0;
+    /* Optional complete in-place map: a[i] = a[i]*literal +/- invariant.
+     * Accept only multipliers with at most two set bits (SSE2 shift/add).
+     * A map without reduction is deliberately left to the scalar path. */
+    if(match_ir(&p,end,LOAD,idx)&&match_ir(&p,end,LOAD,idx)&&read_ir(&p,end,ALOAD,&a)){
+        map=1;
+        if(p+1<end&&ir[p].op==ICON&&ir[p+1].op==MUL){
+            mul=ir[p].arg;p++;
+            if(!match_ir(&p,end,MUL,U64))return 0;
+        }
+        if(p+1<end&&(ir[p].op==LOAD||ir[p].op==ICON)&&(ir[p+1].op==ADD||ir[p+1].op==SUB)){
+            bias_local=ir[p].op==LOAD;bias=ir[p++].arg;subtract=ir[p].op==SUB;
+            if(ir[p++].arg!=U64)return 0;
+        }
+        if(!match_ir(&p,end,ASTORE,a))return 0;
+    }else p=body;
+    uint64_t read_array;
+    if(!read_ir(&p,end,LOAD,&total)||!match_ir(&p,end,LOAD,idx)||!read_ir(&p,end,ALOAD,&read_array)||
+       !match_ir(&p,end,ADD,U64)||!match_ir(&p,end,STORE,total)||
+       !match_ir(&p,end,LOAD,idx)||!match_ir(&p,end,ICON,1)||!match_ir(&p,end,ADD,U64)||
+       !match_ir(&p,end,STORE,idx)||!match_ir(&p,end,JMP,i)||p!=end)return 0;
+    if(map&&a!=read_array)return 0;
+    a=read_array;
+    if(a>=narr||bound>arrays[a].length||idx==total||(bias_local&&(bias==idx||bias==total)))return 0;
+    unsigned shifts[2]={0,0},bits=0;
+    for(unsigned k=0;k<64;k++)if((mul>>k)&1){if(bits==2)return 0;shifts[bits++]=k;}
+    for(size_t k=0;k<ni;k++)if((ir[k].op==JZ||ir[k].op==JMP)&&ir[k].arg>i&&ir[k].arg<end)return 0;
+    unsigned ic=locals[idx],sum_reg=locals[total];
+    /* Initial guard and chunk guard use unsigned comparisons; bound is
+     * small and literal, so neither the chunk nor tail can wrap the index. */
+    cmp_imm(ic,bound);jump(0x83,end);
+    if(avx512&&avx2&&bound>=32){emit_avx512_loop(ic,sum_reg,a,bound,map,bias_local,bias,subtract,bits,shifts);cmp_imm(ic,bound);jump(0x83,end);}
+    if(avx2&&bound>=16){emit_avx2_loop(ic,sum_reg,a,bound,map,bias_local,bias,subtract,bits,shifts);cmp_imm(ic,bound);jump(0x83,end);}
+    if(map){if(bias_local)mov(2,locals[bias]);else constant(2,bias);xmm_splat(2,2);}
+    for(unsigned k=3;k<=6;k++)xmm_rr(0xef,k,k);
+    cmp_imm(ic,bound-8);size_t to_reduce=near_cond(0x87);
+    size_t vec=n;
+    for(unsigned k=0;k<4;k++){
+        size_t disp=arrays[a].offset+16*k;
+        xmm_mem(0x6f,0,ic,disp);
+        if(map){
+            if(!bits)xmm_rr(0xef,0,0);
+            else if(bits==1){if(shifts[0])xmm_shift(0,shifts[0]);}
+            else{xmm_copy(1,0);if(shifts[0])xmm_shift(0,shifts[0]);xmm_shift(1,shifts[1]);xmm_rr(0xd4,0,1);}
+            if(bias_local||bias)xmm_rr(subtract?0xfb:0xd4,0,2);
+            xmm_mem(0x7f,0,ic,disp);
+        }
+        xmm_rr(0xd4,3+k,0);
+    }
+    add_imm(ic,8);cmp_imm(ic,bound-8);size_t again=near_cond(0x86);patch_near(again,vec);
+    patch_near(to_reduce,n);
+    xmm_rr(0xd4,3,4);xmm_rr(0xd4,5,6);xmm_rr(0xd4,3,5);
+    xmm_copy(0,3);OP(0x66,0x0f,0x73,0xd8,0x08);xmm_rr(0xd4,3,0);
+    gpr_from_xmm(0,3);rr(0x01,sum_reg,0);
+    cmp_imm(ic,bound);jump(0x83,end);
+    if(map){constant(1,mul);if(!bias_local)constant(2,bias);}
+    size_t tail=n;
+    arraymem(0x8b,0,ic,a);
+    if(map){multiply_reg(0,1);if(bias_local||bias)rr(subtract?0x29:0x01,0,bias_local?locals[bias]:2);arraymem(0x89,0,ic,a);}
+    rr(0x01,sum_reg,0);add_imm(ic,1);cmp_imm(ic,bound);
+    size_t tail_again=near_cond(0x82);patch_near(tail_again,tail);
+    return end-i;
+}
+static void generate_body(int function){size_t d=0;nf=0;memset(mod_bound,0,sizeof(mod_bound));
+    if(!function){prove_bounds();prove_array_indices();}
+    emit_pool();
+    for(size_t i=0;i<ni;i++){Ins x=ir[i];offsets[i]=n;pos=x.span;unsigned r,l;
+        /* Peepholes on verified straight-line sequences only. Interior IR
+         * indices have nonempty stacks, so the verifier forbids jumps there. */
+        if(!function&&optimize&&i+1<ni&&ir[i+1].op==ALOAD&&(x.op==LOAD||x.op==ICON)){
+            size_t a=ir[i+1].arg;
+            if(x.op==ICON&&x.arg<arrays[a].length){
+                stackmem(0x8b,11,arrays[a].offset+x.arg*8);put(d++,11);i++;continue;
+            }
+            if(x.op==LOAD){unsigned index=locals[x.arg];if(!proven_index[i+1])array_guard(index,a);
+                arraymem(0x8b,11,index,a);put(d++,11);i++;continue;}
+        }
+        if(!function&&optimize&&vectorize&&d==0){size_t count=vector_loop(i);if(count){i+=count-1;continue;}}
+        if(optimize&&d==0){size_t count=affine_loop(i);if(count){i+=count-1;continue;}}
+        if(optimize && d==0 && diamond(i)){i+=12;continue;}
+        if(optimize && d==0 && i+3<ni && x.op==LOAD && ir[i+1].op==ICON && ir[i+1].arg<=INT32_MAX && ir[i+3].op==STORE && ir[i+3].arg==x.arg){
+            enum Op op=ir[i+2].op;
+            if(ir[i+2].arg==U64&&(op==ADD||op==SUB||op==XOR)){unsigned reg=locals[x.arg],ext=op==ADD?0:op==SUB?5:6;rex(0,reg);emit(0x81);emit(0xc0|(ext<<3)|(reg&7));imm(ir[i+1].arg,4);i+=3;continue;}
+        }
+        if(optimize && d==0 && i+3<ni && x.op==LOAD && (ir[i+1].op==LOAD||(ir[i+1].op==ICON&&ir[i+1].arg<=INT32_MAX)) && ir[i+3].op==JZ){
+            enum Op op=ir[i+2].op;
+            if(op==LT||op==EQ||op==NE){unsigned reg=locals[x.arg];if(ir[i+1].op==LOAD)rr(0x39,reg,locals[ir[i+1].arg]);else{rex(0,reg);emit(0x81);emit(0xf8|(reg&7));imm(ir[i+1].arg,4);}jump(op==LT?0x83:op==EQ?0x85:0x84,ir[i+3].arg);i+=3;continue;}
+        }
+        if(optimize && d>0 && x.op==ICON && i+1<ni){
+            enum Op op=ir[i+1].op;
+            if(op==MOD&&ir[i+1].arg==U64){if(!mod_bound[i]||!bounded_remainder(d-1,x.arg,mod_bound[i]-1))remainder_constant(d-1,x.arg);i++;continue;}
+            if(ir[i+1].arg==U64&&x.arg<=INT32_MAX&&(op==ADD||op==SUB||op==XOR||op==MUL)){
+                unsigned reg=get(d-1,11);
+                if(op==MUL){rex(reg,reg);emit(0x69);emit(0xc0|((reg&7)<<3)|(reg&7));}
+                else{unsigned ext=op==ADD?0:op==SUB?5:6;rex(0,reg);emit(0x81);emit(0xc0|(ext<<3)|(reg&7));}
+                imm(x.arg,4);put(d-1,reg);i++;continue;
+            }
+        }
+        if(optimize&&x.op==ICON&&i+1<ni&&ir[i+1].op==CAST){
+            enum Type t=(enum Type)ir[i+1].arg;uint64_t value=x.arg;
+            if(t==U8)value&=255;else if(t==U16)value&=65535;else if(t==U32)value&=UINT32_MAX;
+            if(d<5)constant(scratch[d],value);else{constant(11,value);put(d,11);}d++;i++;continue;
+        }
+        switch(x.op){
+        case BCON:case ICON:if(d<5)literal_to(scratch[d],x.arg);else{literal_to(11,x.arg);put(d,11);}d++;break;
+        case CALL:d-=funcs[x.arg].argc;emit_call(x.arg,d);d++;break;
+        case CAST:if(narrow_type((enum Type)x.arg)){r=get(d-1,11);normalize(r,(enum Type)x.arg);put(d-1,r);}break;
+        case ALOAD:mov(11,get(d-1,11));if(!proven_index[i])array_guard(11,x.arg);arraymem(0x8b,11,11,x.arg);put(d-1,11);break;
+        case ASTORE:if(!proven_index[i])array_guard(0,x.arg);arraymem(0x89,1,0,x.arg);d=0;break;
+        case MOD:d-=2;emit_remainder(d);d++;break;
+        case LOAD:put(d++,locals[x.arg]);break;
+        case STORE:mov(locals[x.arg],get(--d,11));break;
+        case ADD:case SUB:case XOR:case MUL:case LT:case EQ:case NE:
+            r=get(--d,11);int spilled=d-1>=5;
+            if(spilled){stackmem(0x89,0,472);l=get(d-1,0);}else l=scratch[d-1];
+            if(x.op<LT&&narrow_type((enum Type)x.arg)){
+                /* 32-bit integer instructions zero-extend the result.
+                 * For u8/u16 truncate the low bits once afterward. */
+                if(x.op==MUL){if(l>=8||r>=8)emit(0x40|((l>>3)<<2)|(r>>3));OP(0x0f,0xaf);emit(0xc0|((l&7)<<3)|(r&7));}
+                else {if(l>=8||r>=8)emit(0x40|((r>>3)<<2)|(l>>3));emit(x.op==ADD?0x01:x.op==SUB?0x29:0x31);emit(0xc0|((r&7)<<3)|(l&7));}
+                if(x.arg!=U32)normalize(l,(enum Type)x.arg);
+            }else if(x.op==MUL){rex(l,r);OP(0x0f,0xaf);emit(0xc0|((l&7)<<3)|(r&7));}
+            else if(x.op==ADD||x.op==SUB||x.op==XOR)rr(x.op==ADD?0x01:x.op==SUB?0x29:0x31,l,r);
+            else {rr(0x39,l,r);emit(0x40|(l>>3));OP(0x0f);emit(x.op==LT?0x92:x.op==EQ?0x94:0x95);emit(0xc0|(l&7));rex(l,l);OP(0x0f,0xb6);emit(0xc0|((l&7)<<3)|(l&7));}
+            if(spilled){put(d-1,l);stackmem(0x8b,0,472);}
+            break;
+        case JZ:r=get(--d,11);rr(0x85,r,r);jump(0x84,x.arg);break;
+        case JMP:jump(0,x.arg);break;
+        case READ:syscall_io(0,d);stackmem(0x8b,11,520);put(d++,11);break;
+        case WRITE:r=get(--d,11);stackmem(0x89,r,520);syscall_io(1,d);break;
+        case EXIT:mov(7,get(--d,11));constant(0,60);OP(0x0f,0x05);break;
+        case END_BODY:OP(0x0f,0x0b);break; /* unreachable defensive trap */
+        case RET:mov(0,get(--d,11));return_rax();break;
+        }
+    }
+    offsets[ni]=n;for(size_t i=0;i<nf;i++){size_t at=fixes[i].at;int64_t delta=(int64_t)offsets[fixes[i].target]-(int64_t)(at+4);le(code+at,(uint32_t)delta,4);}
+}
+/* Direct-call closure after IR inlining. Include all syntactic CALLs
+ * (even unreachable ones), so no emitted call can target omitted code. */
+static unsigned used[FMAX];
+static void mark_calls(const Ins *body,size_t count){
+    for(size_t i=0;i<count;i++)if(body[i].op==CALL){
+        size_t f=body[i].arg;if(!used[f]){used[f]=1;mark_calls(funcs[f].body,funcs[f].count);}
+    }
+}
+static void generate(void){
+    mark_calls(main_ir,ni);
+    OP(0x48,0x81,0xec);imm(FRAME+elements*8+((optimize&&vectorize&&avx2&&narr)?8:0),4);
+    if(optimize&&vectorize&&avx2&&narr)detect_avx2();
+    if(elements){OP(0x48,0x8d,0xbc,0x24);imm(FRAME,4);constant(0,0);constant(1,elements);OP(0xfc,0xf3,0x48,0xab);}
+    prepare_pool();generate_body(0);
+    for(size_t f=0;f<nfunc;f++){
+        if(optimize&&!used[f])continue;
+        Function *fn=&funcs[f];fn->entry=n;ir=fn->body;ni=fn->count;nv=fn->nlocals;
+        OP(0x48,0x81,0xec);imm(CALLEE_FRAME,4);
+        prepare_pool();
+        for(size_t j=0;j<nv+np;j++)stackmem(0x89,locals[j],560+j*8);
+        for(size_t j=0;j<fn->argc;j++)stackmem(0x8b,locals[j],CALLEE_FRAME+8+528+j*8);
+        generate_body(1);
+        if(simple_leaf(fn)){fn->fast_entry=n;pure_reg(fn->body[2],0,1);emit(0xc3);}
+        else if(return_leaf(fn)){fn->fast_entry=n;
+            /* Fast entry has no frame/prologue: never rely on callee pool. */
+            np=0;emit_return_leaf(fn);emit(0xc3);
+        }
+    }
+    for(size_t i=0;i<ncalls;i++){size_t at=calls[i].at;int64_t delta=(int64_t)(calls[i].fast?funcs[calls[i].target].fast_entry:funcs[calls[i].target].entry)-(int64_t)(at+4);le(code+at,(uint32_t)delta,4);}
+}
+static void header(void){uint64_t base=0x400000,size=HDR+n;memcpy(elf,"\177ELF",4);elf[4]=2;elf[5]=1;elf[6]=1;le(elf+16,2,2);le(elf+18,62,2);le(elf+20,1,4);le(elf+24,base+HDR,8);le(elf+32,64,8);le(elf+52,64,2);le(elf+54,56,2);le(elf+56,2,2);
+    le(elf+64,1,4);le(elf+68,5,4);le(elf+80,base,8);le(elf+88,base,8);le(elf+96,size,8);le(elf+104,size,8);le(elf+112,4096,8);
+    le(elf+120,0x6474e551,4);le(elf+124,6,4);le(elf+168,16,8); /* PT_GNU_STACK RW, not executable */
+}
+int main(int argc,char **argv){if((argc!=4&&argc!=5)||strcmp(argv[2],"-o")||(argc==5&&strcmp(argv[4],"--no-opt")&&strcmp(argv[4],"--no-inline")&&strcmp(argv[4],"--no-vector")&&strcmp(argv[4],"--sse2")&&strcmp(argv[4],"--avx2"))){fprintf(stderr,"usage: firin-v15 INPUT.stc -o OUTPUT [--no-opt|--no-inline|--no-vector|--sse2|--avx2]\n");return 1;}
+    if(argc==5){if(!strcmp(argv[4],"--no-opt"))optimize=0;else if(!strcmp(argv[4],"--no-vector"))vectorize=0;else if(!strcmp(argv[4],"--sse2"))avx2=0;else if(!strcmp(argv[4],"--avx2"))avx512=0;else inline_calls=0;}
+    FILE *in=fopen(argv[1],"rb");if(!in)fail("cannot open input");len=fread(src,1,sizeof(src),in);if(ferror(in)||len>SRCMAX){fclose(in);fail("input limit or read error");}fclose(in);if(memchr(src,0,len))fail("NUL source");parse();verify();inline_ir();verify();generate();header();
+    int fd=open(argv[3],O_WRONLY|O_CREAT|O_EXCL,0700);if(fd<0)fail("cannot create new output");FILE *out=fdopen(fd,"wb");if(!out){close(fd);unlink(argv[3]);fail("output stream");}int ok=fwrite(elf,1,HDR,out)==HDR&&fwrite(code,1,n,out)==n;if(fclose(out))ok=0;if(!ok){unlink(argv[3]);fail("output write");}return 0;
+}

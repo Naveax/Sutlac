@@ -1,0 +1,237 @@
+name: Firin native conformance
+on:
+  pull_request:
+    paths:
+      - 'experiments/firin-native-seed/**'
+      - 'experiments/firin-native-v1/**'
+      - 'experiments/firin-native-v2/**'
+      - 'experiments/firin-native-v3/**'
+      - 'experiments/firin-native-v4/**'
+      - 'experiments/firin-native-v5/**'
+      - 'experiments/firin-native-v6/**'
+      - 'experiments/firin-native-v7/**'
+      - 'experiments/firin-native-v8/**'
+      - 'experiments/firin-native-v9/**'
+      - 'experiments/firin-native-v10/**'
+      - 'experiments/firin-native-v11/**'
+      - 'experiments/firin-native-v12/**'
+      - 'experiments/firin-native-v13/**'
+      - 'experiments/firin-native-v14/**'
+      - 'experiments/firin-native-v15/**'
+      - 'experiments/firin-native-v16/**'
+      - 'experiments/firin-native-v17/**'
+      - '.github/workflows/firin-native-conformance.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/firin-native-seed/**'
+      - 'experiments/firin-native-v1/**'
+      - 'experiments/firin-native-v2/**'
+      - 'experiments/firin-native-v3/**'
+      - 'experiments/firin-native-v4/**'
+      - 'experiments/firin-native-v5/**'
+      - 'experiments/firin-native-v6/**'
+      - 'experiments/firin-native-v7/**'
+      - 'experiments/firin-native-v8/**'
+      - 'experiments/firin-native-v9/**'
+      - 'experiments/firin-native-v10/**'
+      - 'experiments/firin-native-v11/**'
+      - 'experiments/firin-native-v12/**'
+      - 'experiments/firin-native-v13/**'
+      - 'experiments/firin-native-v14/**'
+      - 'experiments/firin-native-v15/**'
+      - 'experiments/firin-native-v16/**'
+      - 'experiments/firin-native-v17/**'
+      - '.github/workflows/firin-native-conformance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: firin-native-conformance-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  conformance:
+    name: Linux x86-64 / ${{ matrix.cc }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact checkout and host
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" --version
+          python3 --version
+      - name: V17 native conformance optimized
+        run: python3 experiments/firin-native-v17/test_v17.py
+      - name: V17 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v17/test_v17.py
+      - name: V17 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v17/test_v17.py
+      - name: V16 native conformance optimized
+        run: python3 experiments/firin-native-v16/test_v16.py
+      - name: V16 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v16/test_v16.py
+      - name: V16 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v16/test_v16.py
+      - name: V15 native conformance optimized
+        run: python3 experiments/firin-native-v15/test_v15.py
+      - name: V15 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v15/test_v15.py
+      - name: V15 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v15/test_v15.py
+      - name: V14 native conformance optimized
+        run: python3 experiments/firin-native-v14/test_v14.py
+      - name: V14 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v14/test_v14.py
+      - name: V14 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v14/test_v14.py
+      - name: V13 native conformance optimized
+        run: python3 experiments/firin-native-v13/test_v13.py
+      - name: V13 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v13/test_v13.py
+      - name: V13 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v13/test_v13.py
+      - name: V12 native conformance optimized
+        run: python3 experiments/firin-native-v12/test_v12.py
+      - name: V12 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v12/test_v12.py
+      - name: V12 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v12/test_v12.py
+      - name: V11 native conformance optimized
+        run: python3 experiments/firin-native-v11/test_v11.py
+      - name: V11 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v11/test_v11.py
+      - name: V11 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v11/test_v11.py
+      - name: V10 native conformance optimized
+        run: python3 experiments/firin-native-v10/test_v10.py
+      - name: V10 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v10/test_v10.py
+      - name: V10 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v10/test_v10.py
+      - name: Seed native conformance
+        run: python3 experiments/firin-native-seed/test_seed.py
+      - name: V1 native conformance optimized
+        run: python3 experiments/firin-native-v1/test_v1.py
+      - name: V1 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v1/test_v1.py
+      - name: V2 native conformance optimized
+        run: python3 experiments/firin-native-v2/test_v2.py
+      - name: V2 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v2/test_v2.py
+      - name: V3 native conformance optimized
+        run: python3 experiments/firin-native-v3/test_v3.py
+      - name: V3 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v3/test_v3.py
+      - name: V3 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v3/test_v3.py
+      - name: V4 native conformance optimized
+        run: python3 experiments/firin-native-v4/test_v4.py
+      - name: V4 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v4/test_v4.py
+      - name: V4 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v4/test_v4.py
+      - name: V5 native conformance optimized
+        run: python3 experiments/firin-native-v5/test_v5.py
+      - name: V5 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v5/test_v5.py
+      - name: V5 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v5/test_v5.py
+      - name: V6 native conformance optimized
+        run: python3 experiments/firin-native-v6/test_v6.py
+      - name: V6 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v6/test_v6.py
+      - name: V6 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v6/test_v6.py
+      - name: V7 native conformance optimized
+        run: python3 experiments/firin-native-v7/test_v7.py
+      - name: V7 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v7/test_v7.py
+      - name: V7 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v7/test_v7.py
+      - name: V8 native conformance optimized
+        run: python3 experiments/firin-native-v8/test_v8.py
+      - name: V8 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v8/test_v8.py
+      - name: V8 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v8/test_v8.py
+      - name: V9 native conformance optimized
+        run: python3 experiments/firin-native-v9/test_v9.py
+      - name: V9 native conformance without inlining
+        env:
+          FIRIN_NO_INLINE: '1'
+        run: python3 experiments/firin-native-v9/test_v9.py
+      - name: V9 native conformance unoptimized
+        env:
+          FIRIN_NO_OPT: '1'
+        run: python3 experiments/firin-native-v9/test_v9.py

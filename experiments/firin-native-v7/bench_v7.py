@@ -1,0 +1,45 @@
+"""Nested-function workload; matched binary I/O, randomized interleaved measurements."""
+import hashlib,json,os,pathlib,platform,random,statistics,struct,subprocess,tempfile,time
+R=pathlib.Path(__file__).resolve().parent
+CASE=os.getenv('FIRIN_CASE','nested')
+assert CASE in ('nested','early')
+STC=R/(CASE+'.stc'); OLD=STC
+REF=R/('early_reference.c' if CASE=='early' else 'reference.c')
+N=int(os.getenv('FIRIN_N','20000000')); REPS=int(os.getenv('FIRIN_REPS','7'))
+FLAGS=['-std=c17','-D_POSIX_C_SOURCE=200809L','-Wall','-Wextra','-Werror','-pedantic','-O2']
+def run(cmd,data=None):
+    t=time.perf_counter_ns();p=subprocess.run([str(x) for x in cmd],input=data,capture_output=True,check=True,timeout=120);return (time.perf_counter_ns()-t)/1e6,p.stdout
+
+def stats(xs):
+    m=statistics.median(xs);return {'median_ms':m,'min_ms':min(xs),'max_ms':max(xs),'relative_mad':statistics.median(abs(x-m) for x in xs)/m,'raw_ms':xs}
+
+def main():
+    cpu=min(os.sched_getaffinity(0));os.sched_setaffinity(0,{cpu});rng=random.Random(20261206)
+    report={'case':CASE,'cpu':next(x.split(':',1)[1].strip() for x in pathlib.Path('/proc/cpuinfo').read_text().splitlines() if x.startswith('model name')),'platform':platform.platform(),'affinity':cpu,'iterations':N,'samples':REPS,'method':'fresh process; exact binary I/O; two warmups; shuffled interleaving; pinned CPU','versions':{cc:subprocess.check_output([cc,'--version'],text=True).splitlines()[0] for cc in ['gcc','clang']},'sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [R/'firin_v7.c',STC,OLD,REF,R/'bench_v7.py',R.parent/'firin-native-v6'/'firin_v6.c']}}
+    with tempfile.TemporaryDirectory() as tmp:
+        p=pathlib.Path(tmp);run(['gcc',*FLAGS,R/'firin_v7.c','-o',p/'firin'])
+        run(['gcc',*FLAGS,R.parent/'firin-native-v6'/'firin_v6.c','-o',p/'firin6'])
+        bins={'Firin v6':p/'v6'};builds={'Firin v6':[p/'firin6',OLD,'-o',p/'v6']}
+        for mode,flags in [('default',[]),('no-inline',['--no-inline']),('no-opt',['--no-opt'])]:
+            k='Firin '+mode;bins[k]=p/mode;builds[k]=[p/'firin',STC,'-o',bins[k],*flags]
+        for cc in ('gcc','clang'):
+            for mode in ('inline','call'):
+                k=cc+' '+mode;bins[k]=p/(cc+'-'+mode);builds[k]=[cc,'-O3','-std=c17',*(['-DNOINLINE'] if mode=='call' else []),REF,'-o',bins[k]]
+        builds_ms={k:[] for k in bins}
+        for _ in range(5):
+            order=list(bins);rng.shuffle(order)
+            for k in order:bins[k].unlink(missing_ok=True);t,_=run(builds[k]);builds_ms[k].append(t)
+        for n in (0,1,2,7,100,10000,N):
+            data=struct.pack('<Q',n);expected=run([bins['gcc inline']],data)[1];assert len(expected)==8
+            for k,v in bins.items():assert run([v],data)[1]==expected,(k,n)
+        data=struct.pack('<Q',N)
+        for v in bins.values():
+            for _ in range(2):assert run([v],data)[1]==expected
+        times={k:[] for k in bins}
+        for _ in range(REPS):
+            order=list(bins);rng.shuffle(order)
+            for k in order:t,o=run([bins[k]],data);assert o==expected,(k,o);times[k].append(t)
+        report['checksum_le_hex']=expected.hex();report['results']={k:{'runtime':stats(times[k]),'compile':stats(builds_ms[k]),'bytes':bins[k].stat().st_size,'build_command':[str(x) for x in builds[k]]} for k in bins}
+        for k,row in report['results'].items():print(k,round(row['runtime']['median_ms'],3),round(row['compile']['median_ms'],3),row['bytes'])
+        (R/('benchmark_'+CASE+'.json')).write_text(json.dumps(report,indent=2)+'\n')
+if __name__=='__main__':main()
