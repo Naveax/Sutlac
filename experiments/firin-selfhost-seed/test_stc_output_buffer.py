@@ -329,15 +329,16 @@ def main():
             assert run(exe,b"")==(0,expect),leading
             checks+=1
         # Every possible 4096-byte buffer boundary with mixed widths.
+        raw=(b"let p=input64\nlet q=input64\nlet i=0\nlet j=0\n"
+             b"while i<p\nwrite8 i%256\nset i=i+1\nend\n"
+             b"write64 72623859790382856\n"
+             b"while j<q\nwrite8 j%256\nset j=j+1\nend\n"
+             b"write64 18446744073709551615\nexit 0\n")
+        put(exe,compile_stc(g4,raw))
         for position in range(4096):
             length=position%17
-            raw=(f"let i=0\nwhile i<{position}\nwrite8 i%256\nset i=i+1\nend\n"
-                 "write64 72623859790382856\n"
-                 f"let j=0\nwhile j<{length}\nwrite8 j%256\nset j=j+1\nend\n"
-                 "write64 18446744073709551615\nexit 0\n").encode()
-            put(exe,compile_stc(g4,raw))
             expected=bytes(i%256 for i in range(position))+pack(72623859790382856)+bytes(j%256 for j in range(length))+pack(MAX)
-            assert run(exe,b"")==(0,expected),position
+            assert run(exe,pack(position,length))==(0,expected),position
             checks+=1
         # Register homes, nested words, input streams and invalid byte flush.
         raw=(b"let a=input64\nlet b=input64\nlet c=input64\nlet i=0\n"
