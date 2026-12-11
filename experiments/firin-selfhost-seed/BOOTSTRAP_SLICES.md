@@ -3295,3 +3295,24 @@ guards accepted. No pipes or multi-stage orchestration acceptance;
 not standalone CLI. Dynamic EINTR signal injection untested;
 static wait4 EINTR retry emitted. Production NO-GO, frozen
 independent fivefold GCC/Clang/G++/Clang++/Rust ledger unchanged.
+
+## S96 candidate — STC-only four-stage native driver
+
+Fork S95 accepted native fork/execve/wait4, S94 exclusive fileout
+and S93 shared buffered output. Driver STC source reads ten argv words:
+[driver,framer,source,lexer,parser,emitter,framed,tokens,ir,output].
+Framer STC variant accepts source at argv1 with extra argv suffix.
+Native driver creates four exclusive basename files, mode 0600:
+framed source, token stream, IR stream, output ELF. It redirects
+stdin/stdout and spawn/waits actual native STC framer, lexer,
+parser and emitter in order, with status checks guarding every stage.
+Runtime has no Bash, Python, C, PATH lookup or interpreter; tests/
+bootstrap still use host C seed and Python orchestration as oracle.
+No kernel pipes: process stages communicate through 0600 temp files,
+which are not deleted. Output file is mode 0600 and requires a
+separate chmod before being executable, so standalone production CLI
+is NOT claimed. Independent byte-exact ELF oracle, 64KiB source,
+wrong argc, missing/malformed/oversize source, executable failures,
+exclusive output collision and shell-less PATH-empty runtime.
+PREPARED; exact CI required before acceptance. Fivefold independent
+compiler competitor ledger remains open; no performance promotion.

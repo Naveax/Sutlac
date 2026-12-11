@@ -1,0 +1,826 @@
+"""S96: shell-free STC driver, native framed lexer/parser/emitter and exact ELF."""
+import hashlib
+import json
+import pathlib
+import os
+import random
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+from test_bootstrap_bundle_regression import stats
+from test_bootstrap_slices import MAX, pack, run
+from test_bootstrap_hash_intern import frame
+from test_full_bootstrap_slice import lex_oracle
+
+ROOT = pathlib.Path(__file__).parent
+LEX = "lexer_bootstrap_class_block.stc"
+P82 = "parse_bootstrap_token_budget.stc"
+E82 = "emit_bootstrap_mem_cmp_io.stc"
+P85 = "parse_bootstrap_wide_array.stc"
+E85 = "emit_bootstrap_wide_array.stc"
+P86 = "parse_bootstrap_wide_ir.stc"
+E86 = "emit_bootstrap_wide_ir.stc"
+P87 = "parse_bootstrap_input8.stc"
+E87 = "emit_bootstrap_input8.stc"
+P89 = "parse_bootstrap_argv.stc"
+E89 = "emit_bootstrap_argv_buffered.stc"
+P91 = "parse_bootstrap_filein.stc"
+E91 = "emit_bootstrap_filein.stc"
+P92 = "parse_bootstrap_write8.stc"
+E92 = "emit_bootstrap_write8.stc"
+E93 = "emit_bootstrap_buffered_output.stc"
+P94 = "parse_bootstrap_fileout.stc"
+E94 = "emit_bootstrap_fileout.stc"
+P95 = "parse_bootstrap_spawn.stc"
+E95 = "emit_bootstrap_spawn.stc"
+PINS = ("9b2e79b4a11e98b7f395a3ec916131e30f985e9786c552489d2e15c9d9d0e30e",
+        "d0033545b6c6340328907f4c9453d6e8557f9cc898b011196ba8b6e00fae6639",
+        "747cde12b2f58170d4bee806ce25bb960910b07bf526afabcc4d81c047e2e029")
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+def put(p, b):
+    assert b[:4] == b"\x7fELF"
+    assert struct.unpack_from("<QQ", b, 96) == (len(b), len(b))
+    p.write_bytes(b)
+    p.chmod(0o700)
+
+def compile_stc(d, raw):
+    status, tokens = run(d / "lexer", frame(raw))
+    assert status == 0 and tokens == lex_oracle(raw), ("lexer", status, len(raw))
+    status, ir = run(d / "parser", tokens)
+    assert status == 0, ("parser", status, len(raw))
+    status, elf = run(d / "emitter", ir)
+    assert status == 0, ("emitter", status, len(raw))
+    return elf
+
+def source(name):
+    return (ROOT / name).read_bytes()
+
+def build(parent, d, names):
+    d.mkdir()
+    for name, src in zip(("lexer", "parser", "emitter"), names):
+        put(d / name, compile_stc(parent, source(src)))
+    return d
+
+def exact_rebuild(d, nxt, names):
+    build(d, nxt, names)
+    for name in ("lexer", "parser", "emitter"):
+        assert (d / name).read_bytes() == (nxt / name).read_bytes(), (d, name)
+    return nxt
+
+def parser(d, raw):
+    status, tok = run(d / "lexer", frame(raw))
+    assert status == 0 and tok == lex_oracle(raw)
+    return run(d / "parser", tok)
+
+def ir_count(data):
+    words = struct.unpack("<" + "Q" * (len(data) // 8), data)
+    na = words[0]
+    nf = words[na + 1]
+    pos = na + 2
+    count = 0
+    for _ in range(nf + 1):
+        n = words[pos + 1]
+        pos += 2 + 2 * n
+        count += n
+    assert pos == len(words)
+    return count
+
+def main():
+    bundle = pathlib.Path(sys.argv[1]).resolve()
+    subprocess.run(["sha256sum", "--strict", "--check", "--status", "SHA256SUMS"],
+                   cwd=bundle, check=True)
+    with tempfile.TemporaryDirectory() as td:
+        t = pathlib.Path(td)
+        seed = t / "s82"
+        seed.mkdir()
+        boot = t / "bootstrap-emitter"
+        subprocess.run(["/bin/bash", bundle / "sutlac-bootstrap.sh", bundle,
+                        ROOT / E82, boot], check=True, timeout=65)
+        raw = source(E82)
+        status, tok = run(bundle / "lexer_bootstrap", pack(len(raw), *raw))
+        assert status == 0
+        status, ir = run(bundle / "parse_bootstrap_module", tok)
+        assert status == 0
+        for generation in (2, 3):
+            status, elf = run(boot, ir)
+            assert status == 0
+            nxt = t / f"bootstrap-emitter-{generation}"
+            put(nxt, elf)
+            boot = nxt
+        for name, src, pin in zip(("lexer", "parser", "emitter"), (LEX, P82, E82), PINS):
+            raw = source(src)
+            status, tok = run(bundle / "lexer_bootstrap", pack(len(raw), *raw))
+            assert status == 0 and tok == lex_oracle(raw)
+            status, ir = run(bundle / "parse_bootstrap_module", tok)
+            assert status == 0
+            status, elf = run(boot, ir)
+            assert status == 0 and digest(elf) == pin, (name, digest(elf))
+            put(seed / name, elf)
+        a = build(seed, t / "s85", (LEX, P85, E85))
+        a = exact_rebuild(a, t / "s85-rebuild", (LEX, P85, E85))
+        b = build(a, t / "s86", (LEX, P86, E86))
+        b = exact_rebuild(b, t / "s86-rebuild", (LEX, P86, E86))
+        b = exact_rebuild(b, t / "s86-rebuild2", (LEX, P86, E86))
+        for d in (a, b):
+            print("STC_WIDE_COMPONENTS", d.name, json.dumps({
+                name: {"bytes": (d / name).stat().st_size,
+                       "sha256": digest((d / name).read_bytes())}
+                for name in ("lexer", "parser", "emitter")}), flush=True)
+        c = build(b, t / "s87", (LEX, P87, E87))
+        c = exact_rebuild(c, t / "s87-rebuild", (LEX, P87, E87))
+        c = exact_rebuild(c, t / "s87-rebuild2", (LEX, P87, E87))
+        d = build(c, t / "s89", (LEX, P89, E89))
+        d = exact_rebuild(d, t / "s89-rebuild", (LEX, P89, E89))
+        d = exact_rebuild(d, t / "s89-rebuild2", (LEX, P89, E89))
+        for name,pin in (("lexer","9b2e79b4a11e98b7f395a3ec916131e30f985e9786c552489d2e15c9d9d0e30e"),
+                         ("parser","fbb9f08e4dc5f404953e2a62fa1ec2764053e253c9817789628ea4a607f08563"),
+                         ("emitter","5d7fb390411faf0f53dadadab570bbeb9564208a638e9617aa7205e03065b8c3")):
+            assert digest((d/name).read_bytes())==pin
+        candidate=build(d,t/"s91",(LEX,P91,E91))
+        candidate=exact_rebuild(candidate,t/"s91-rebuild",(LEX,P91,E91))
+        candidate=exact_rebuild(candidate,t/"s91-rebuild2",(LEX,P91,E91))
+        for name,pin in (("lexer","9b2e79b4a11e98b7f395a3ec916131e30f985e9786c552489d2e15c9d9d0e30e"),
+                         ("parser","c0664a9f9dc6852cb8a33b190e0da0faf2db16741a1799991af405764fc3d0ce"),
+                         ("emitter","334c3f50b09f41693ba8b28a8ca55e701c4c36a03edc86150dc4886bfa44bba8")):
+            assert digest((candidate/name).read_bytes())==pin
+        newer=build(candidate,t/"s92",(LEX,P92,E92))
+        newer=exact_rebuild(newer,t/"s92-rebuild",(LEX,P92,E92))
+        newer=exact_rebuild(newer,t/"s92-rebuild2",(LEX,P92,E92))
+        print("STC_WRITE8_COMPONENTS",json.dumps({
+              name:{"bytes":(newer/name).stat().st_size,
+                    "sha256":digest((newer/name).read_bytes())}
+              for name in ("lexer","parser","emitter")}),flush=True)
+        exe=t/"program"
+        checks=parity=0
+        for raw in (b"exit 0\n",b"write64 input8\nexit 0\n",b"write64 argcount\nexit 0\n",
+                    b"write64 argbyte[0]\nexit 0\n",b"write64 input64\nexit 0\n",
+                    b"write64 filein[1]\nexit 0\n",
+                    b"array a[16384]\nset a[16383]=9\nwrite64 a[16383]\nexit 0\n",
+                    b"fn f(a,b)\nreturn a*b\nend\nwrite64 f(3,7)\nexit 0\n",
+                    b"write64 "+b"1+"*5000+b"1\nexit 0\n"):
+            assert parser(newer,raw)==parser(candidate,raw)
+            assert compile_stc(newer,raw)==compile_stc(candidate,raw)
+            parity+=1
+        raw=b"write8 input64\nexit 0\n"
+        assert parser(newer,raw)==(0,pack(0,0,0,4,11,0,31,0,1,0,10,0))
+        elf=compile_stc(newer,raw)
+        # Independently check exact fixed bytes and both signed rel32 targets.
+        pattern=bytes.fromhex("58483dff000000760bbf4100000090e9")
+        assert elf.count(pattern)==1
+        off=elf.index(pattern)
+        assert elf[off+20:off+32]==bytes.fromhex("4188841d0010000048ffc3e8")
+        assert elf[off+36:off+40]==bytes.fromhex("900f1f00")
+        assert off+20+struct.unpack_from("<i",elf,off+16)[0]==len(elf)-192+108
+        assert off+36+struct.unpack_from("<i",elf,off+32)[0]==len(elf)-192+124
+        put(exe,elf)
+        for value in range(256):
+            assert run(exe,pack(value))==(0,bytes((value,)))
+            checks+=1
+        for value in (256,257,65535,1<<32,1<<63,MAX):
+            assert run(exe,pack(value))==(65,b"")
+            checks+=1
+        # Invalid byte must flush all prior accepted output, but no invalid byte.
+        put(exe,compile_stc(newer,b"write64 17\nwrite8 42\nwrite64 99\nwrite8 input64\nexit 0\n"))
+        assert run(exe,pack(256))==(65,pack(17)+b"\x2a"+pack(99))
+        checks+=1
+        rng=random.Random(0x592)
+        # Word buffer near capacity, including exact 4096-byte flush.
+        for count in (0,1,510,511,512,513,1023,1024):
+            raw=(f"let i=0\nwhile i<{count}\nwrite64 i\nset i=i+1\nend\n"
+                 "write8 255\nwrite64 18446744073709551615\nwrite8 0\nexit 0\n").encode()
+            put(exe,compile_stc(newer,raw))
+            assert run(exe,b"")==(0,pack(*range(count))+b"\xff"+pack(MAX)+b"\0")
+            checks+=1
+        raw=(b"let a=input64\nlet b=input64\nlet c=input64\nlet n=input64\nlet i=0\n"
+             b"while i<n\nset a=a+1\nset b=b+2\nset c=c+3\nwrite8 i%256\n"
+             b"write64 a\nwrite64 b\nwrite64 c\nset i=i+1\nend\nexit 0\n")
+        put(exe,compile_stc(newer,raw))
+        for n in (0,1,127,512,1000):
+            a,b,c=(rng.getrandbits(64) for _ in range(3))
+            expected=b"".join(bytes((i%256,))+pack((a+i+1)&MAX,(b+2*(i+1))&MAX,
+                                                   (c+3*(i+1))&MAX) for i in range(n))
+            assert run(exe,pack(a,b,c,n))==(0,expected)
+            checks+=1
+        # Closed stdout yields existing output-helper I/O error.
+        put(exe,compile_stc(newer,b"write8 65\nexit 0\n"))
+        q=subprocess.run([exe],capture_output=True,preexec_fn=lambda:os.close(1),timeout=10)
+        assert (q.returncode,q.stdout,q.stderr)==(74,b"",b"")
+        checks+=1
+        with open("/dev/full","wb",buffering=0) as full:
+            q=subprocess.run([exe],stdout=full,stderr=subprocess.PIPE,timeout=10)
+            assert q.returncode==74 and not q.stderr
+            checks+=1
+        for raw in (b"let write8=1\nexit 0\n",b"array write8[1]\nexit 0\n",
+                    b"fn write8()\nreturn 1\nend\nexit 0\n",
+                    b"fn f(write8)\nreturn 1\nend\nexit 0\n",
+                    b"fn f()\nwrite8 1\nreturn 0\nend\nexit 0\n",
+                    b"write8\nexit 0\n",b"write8 1 2\nexit 0\n"):
+            assert parser(newer,raw)==(65,b""),raw
+            checks+=1
+        for ir in (pack(0,0,0,4,1,1,31,1,1,0,10,0),
+                   pack(0,0,0,3,31,0,1,0,10,0),
+                   pack(0,0,0,5,1,1,1,2,31,0,1,0,10,0),
+                   pack(0,1,0,4,1,1,31,0,1,0,18,0,0,2,1,0,10,0)):
+            assert run(newer/"emitter",ir)==(65,b"")
+            checks+=1
+        # Real byte-for-byte file copy through STC-only filein/input8/write8.
+        adapter=t/"raw-copy"
+        put(adapter,compile_stc(newer,source("copy_bootstrap_raw.stc")))
+        file=t/"source"
+        for size in (0,1,7,8,9,255,4095,4096,4097,65536):
+            data=bytes(rng.randrange(256) for _ in range(size))
+            file.write_bytes(data)
+            q=subprocess.run([adapter,file],input=b"not source",capture_output=True,timeout=10)
+            assert (q.returncode,q.stdout,q.stderr)==(0,data,b"")
+            assert file.read_bytes()==data
+            checks+=1
+        for args,status in (([],64),([file,file],64),([t/"missing"],66)):
+            q=subprocess.run([adapter,*args],capture_output=True,timeout=10)
+            assert (q.returncode,q.stdout,q.stderr)==(status,b"",b"")
+            checks+=1
+        print("STC_WRITE8_ACCEPT",json.dumps({"checks":checks,"old_exact_parity":parity,
+              "native_exact_rebuilds":6,"stage0_after_seed":0,"raw_copy_bytes":adapter.stat().st_size,
+              "raw_copy_sha256":digest(adapter.read_bytes()),"buffered_word_parity":True,
+              "byte_flush_policy":"flush after every byte","standalone_cli":False}),flush=True)
+        # S93 changes write64 encoding as well as write8. First generation
+        # is a bootstrap transition; only the next fixed point is accepted.
+        g1=build(newer,t/"s93-bootstrap",(LEX,P92,E93))
+        # Diagnose byte accounting before accepting any native ELF.
+        for raw in (b"exit 0\n",b"write64 1\nexit 0\n",b"write8 1\nexit 0\n"):
+            b=compile_stc(g1,raw)
+            print("STC_S93_SMOKE",json.dumps({"source":raw.decode().strip(),
+                  "actual":len(b),"declared":list(struct.unpack_from("<QQ",b,96)),
+                  "prefix":b[:16].hex(),"tail":b[-16:].hex()}),flush=True)
+        diag_target=t/"s93-native";diag_target.mkdir()
+        for name,src in zip(("lexer","parser","emitter"),(LEX,P92,E93)):
+            b=compile_stc(g1,source(src))
+            print("STC_S93_GENERATION",json.dumps({"name":name,"actual":len(b),
+                  "declared":list(struct.unpack_from("<QQ",b,96)),
+                  "prefix":b[:16].hex(),"tail":b[-16:].hex()}),flush=True)
+            put(diag_target/name,b)
+        g2=diag_target
+        g3=exact_rebuild(g2,t/"s93-rebuild",(LEX,P92,E93))
+        g4=exact_rebuild(g3,t/"s93-rebuild2",(LEX,P92,E93))
+        print("STC_OUTPUT_COMPONENTS",json.dumps({
+              name:{"bytes":(g4/name).stat().st_size,
+                    "sha256":digest((g4/name).read_bytes())}
+              for name in ("lexer","parser","emitter")}),flush=True)
+        # Check decoded machine blocks and exact helper call targets.
+        for raw,pattern,bytes_len,relocations in (
+            (b"write8 input64\nexit 0\n",
+             bytes.fromhex("58483dff000000760bbf4100000090e9"),48,
+             ((16,20,108),(41,45,124))),
+            (b"write64 input64\nexit 0\n",
+             bytes.fromhex("584881fbf80f0000760750e8"),24,
+             ((12,16,124),(18,22,86)))):
+            b=compile_stc(g4,raw)
+            assert b.count(pattern)==1
+            o=b.index(pattern)
+            assert o+bytes_len<=len(b)-192
+            for pos,after,target in relocations:
+                assert o+after+struct.unpack_from("<i",b,o+pos)[0]==len(b)-192+target,(raw,pos)
+            if raw.startswith(b"write8"):
+                assert b[o+20:o+40]==bytes.fromhex("4188841d0010000048ffc34881fb001000007505")
+                assert b[o+40]==0xe8 and b[o+45:o+48]==bytes.fromhex("0f1f00")
+            else:
+                assert b[o+16:o+18]==bytes.fromhex("58e8")
+                assert b[o+22:o+24]==bytes.fromhex("6690")
+        checks=0
+        exact_parity=0
+        # The wire/IR protocol and old sources that emit no data stay bit-for-bit.
+        for raw in (b"exit 0\n",b"let x=3\nset x=x+4\nexit 0\n",
+                    b"array a[4]\nset a[3]=17\nexit 0\n",
+                    b"fn f(x)\nreturn x+1\nend\nexit 0\n"):
+            assert parser(g4,raw)==parser(newer,raw)
+            assert compile_stc(g4,raw)==compile_stc(newer,raw)
+            exact_parity+=1
+        # For output-bearing code the ELF deliberately changes; the observed
+        # stdout and exit code must be exactly equal across both native engines.
+        for raw,data in (
+            (b"write8 1\nwrite8 2\nwrite64 3\nexit 0\n",b""),
+            (b"write64 input64\nwrite8 input8\nwrite64 input64\nexit 0\n",
+             pack(7)+b"z"+pack(9)),
+            (b"write8 65\nwrite64 987654321\nwrite8 input64\nexit 0\n",pack(256)),
+            (b"let i=0\nwhile i<501\nwrite8 i%256\nwrite64 i\nset i=i+1\nend\nexit 0\n",b""),
+        ):
+            a=t/"s92-target";b=t/"s93-target"
+            put(a,compile_stc(newer,raw))
+            put(b,compile_stc(g4,raw))
+            assert run(a,data)==run(b,data),raw
+            checks+=1
+        rng=random.Random(0x593)
+        # Every byte, rejected u64, and 64-bit word parity.
+        put(exe,compile_stc(g4,b"write8 input64\nexit 0\n"))
+        for v in range(256):
+            assert run(exe,pack(v))==(0,bytes((v,)))
+            checks+=1
+        for v in (256,257,65535,1<<32,1<<63,MAX):
+            assert run(exe,pack(v))==(65,b"")
+            checks+=1
+        # Accumulate arbitrary byte prefixes before writing u64s at all
+        # positions 0..4095; force exact-fill and preflush paths.
+        for leading in (0,1,2,7,8,9,4086,4087,4088,4089,4090,4091,
+                        4092,4093,4094,4095,4096,4097,8191,8192,8193):
+            raw=(f"let i=0\nwhile i<{leading}\nwrite8 i%256\nset i=i+1\nend\n"
+                 "write64 123456789\nwrite8 255\nwrite64 987654321\nexit 0\n").encode()
+            put(exe,compile_stc(g4,raw))
+            expect=bytes(i%256 for i in range(leading))+pack(123456789)+b"\xff"+pack(987654321)
+            assert run(exe,b"")==(0,expect),leading
+            checks+=1
+        # Every possible 4096-byte buffer boundary with mixed widths.
+        raw=(b"let p=input64\nlet q=input64\nlet i=0\nlet j=0\n"
+             b"while i<p\nwrite8 i%256\nset i=i+1\nend\n"
+             b"write64 72623859790382856\n"
+             b"while j<q\nwrite8 j%256\nset j=j+1\nend\n"
+             b"write64 18446744073709551615\nexit 0\n")
+        put(exe,compile_stc(g4,raw))
+        for position in range(4096):
+            length=position%17
+            expected=bytes(i%256 for i in range(position))+pack(72623859790382856)+bytes(j%256 for j in range(length))+pack(MAX)
+            assert run(exe,pack(position,length))==(0,expected),position
+            checks+=1
+        # Register homes, nested words, input streams and invalid byte flush.
+        raw=(b"let a=input64\nlet b=input64\nlet c=input64\nlet i=0\n"
+             b"while i<511\nset a=a+1\nset b=b+3\nset c=c+5\n"
+             b"write8 i%256\nwrite64 a\nwrite64 b\nwrite64 c\nset i=i+1\nend\n"
+             b"write8 input64\nexit 0\n")
+        put(exe,compile_stc(g4,raw))
+        for bad in (255,256,MAX):
+            a,b,c=(rng.getrandbits(64) for _ in range(3))
+            expected=b"".join(bytes((i%256,))+pack((a+i+1)&MAX,(b+3*(i+1))&MAX,
+                                                  (c+5*(i+1))&MAX) for i in range(511))
+            assert run(exe,pack(a,b,c,bad))==((0 if bad==255 else 65),expected+(bytes((bad,)) if bad==255 else b""))
+            checks+=1
+        # Output errors still exit 74. Buffered output is not silently discarded.
+        put(exe,compile_stc(g4,b"write8 65\nwrite64 66\nexit 0\n"))
+        q=subprocess.run([exe],capture_output=True,preexec_fn=lambda:os.close(1),timeout=10)
+        assert (q.returncode,q.stdout,q.stderr)==(74,b"",b"")
+        checks+=1
+        with open("/dev/full","wb",buffering=0) as full:
+            q=subprocess.run([exe],stdout=full,stderr=subprocess.PIPE,timeout=10)
+            assert q.returncode==74 and not q.stderr
+            checks+=1
+        # S93 emitted native copy consumes filein+input8 and stores raw bytes,
+        # retaining source file and byte-perfect output across sizes.
+        copy_s92=t/"s92-copy";copy_s93=t/"s93-copy"
+        put(copy_s92,compile_stc(newer,source("copy_bootstrap_raw.stc")))
+        put(copy_s93,compile_stc(g4,source("copy_bootstrap_raw.stc")))
+        file=t/"s93-source"
+        for size in (0,1,7,8,9,4095,4096,4097,8191,8192,16384,65536,65537):
+            raw=bytes(rng.randrange(256) for _ in range(size))
+            file.write_bytes(raw)
+            expected=(0,raw,b"")
+            q=subprocess.run([copy_s93,file],capture_output=True,timeout=10)
+            assert (q.returncode,q.stdout,q.stderr)==expected and file.read_bytes()==raw
+            checks+=1
+        # 101 paired post-warmup samples, interleaved random order. Process
+        # startup + file I/O; this is STC S92 v S93, not the 5x rival ledger.
+        if len(sys.argv)>2 and sys.argv[2]=="timing":
+            cpu=next((x.split(":",1)[1].strip() for x in pathlib.Path("/proc/cpuinfo").read_text().splitlines()
+                     if x.startswith("model name")),"unknown")
+            for size in (0,1,4096,65536):
+                data=bytes(rng.randrange(256) for _ in range(size))
+                file.write_bytes(data)
+                paths={"s92":copy_s92,"s93":copy_s93}
+                samples={k:[] for k in paths}
+                for i in range(106):
+                    order=list(paths);rng.shuffle(order)
+                    for name in order:
+                        start=time.perf_counter_ns()
+                        q=subprocess.run([paths[name],file],capture_output=True,timeout=20)
+                        elapsed=time.perf_counter_ns()-start
+                        assert (q.returncode,q.stdout,q.stderr)==(0,data,b"")
+                        if i>=5:samples[name].append(elapsed)
+                result={k:stats(v) for k,v in samples.items()}
+                print("STC_OUTPUT_SCORE",json.dumps({"cpu":cpu,"size":size,
+                     "ratio":result["s92"]["median_ns"]/result["s93"]["median_ns"],
+                     "runtime":result,"scope":"paired STC file-copy process; no independent rivals"}),flush=True)
+        print("STC_OUTPUT_ACCEPT",json.dumps({"checks":checks,"old_exact_parity":exact_parity,
+              "fixed_point_native_rebuilds":6,"bootstrap_transitions":1,
+              "write8_bytes":48,"write64_bytes":24,
+              "shared_buffer_bytes":4096,"flush_bytes":"full or exit",
+              "copy_bytes":copy_s93.stat().st_size,"copy_sha256":digest(copy_s93.read_bytes()),
+              "stage0_after_seed":0,"standalone_cli":False}),flush=True)
+
+        # Exact S93 components are a fixed input for S94 acceptance.
+        for name,pin in (("lexer","f778885b5a18178f66328de18d34065a482fba8d6e772fdb119c373237b8450e"),
+                         ("parser","0335a70be548e963f0fcd7d34026ebcf44ba52bb01c3dda8fbd0a7723857436b"),
+                         ("emitter","85687d451ab3b2fff51f5f0bd7943a581edb940cd8409da35080c1283f53be67")):
+            assert digest((g4/name).read_bytes())==pin
+        h=build(g4,t/"s94",(LEX,P94,E94))
+        h=exact_rebuild(h,t/"s94-rebuild",(LEX,P94,E94))
+        h=exact_rebuild(h,t/"s94-rebuild2",(LEX,P94,E94))
+        print("STC_FILEOUT_COMPONENTS",json.dumps({
+            name:{"bytes":(h/name).stat().st_size,
+                  "sha256":digest((h/name).read_bytes())}
+            for name in ("lexer","parser","emitter")}),flush=True)
+        checks=parity=0
+        exe=t/"fileout-program"
+        raw=b"write64 fileout[1]\nexit 0\n"
+        assert parser(h,raw)==(0,pack(0,0,0,5,1,1,32,0,9,0,1,0,10,0))
+        elf=compile_stc(h,raw)
+        wordlist=[15024869310033774680,1208500216576081920,1099402692913,
+                  13118704239565965071,18050442101900185108,
+                  18374686482565959471,11566387101203164097,
+                  10416984887700488192,5927121938689294568,
+                  18418806582759457208,4683754645191589887,
+                  5189570638288879802,5213551963810887811,
+                  142007769618759813,10016005571837700724,
+                  1080863910598157372,5254422020107749381,4089689194629,
+                  13848855891731581696,79956284231770,
+                  197595433650994944,5189571541053997056,
+                  13872574386122061955,2444135573480343160,
+                  2611114716084306872,320920487183,286555827024,
+                  282260335440,10416984888683040848]
+        machine=pack(*wordlist)
+        assert len(machine)==232 and machine[64:69]==b"\xe8\0\0\0\0"
+        assert elf.count(machine[:16])==1
+        start=elf.index(machine[:16])
+        block=bytearray(elf[start:start+232])
+        assert len(block)==232
+        disp=struct.unpack_from("<i",block,65)[0]
+        assert start+69+disp==len(elf)-192+124
+        block[65:69]=b"\0"*4
+        assert block==machine
+        put(exe,elf)
+        def launch(args,data=b"",target=exe,**kw):
+            q=subprocess.run([str(target),*args],input=data,capture_output=True,
+                             timeout=12,cwd=t,**kw)
+            return q.returncode,q.stdout,q.stderr
+        assert launch([])==(0,pack(65),b"")
+        checks+=1
+        for raw in (b"exit 0\n",b"write8 input64\nexit 0\n",
+                    b"write64 input8\nexit 0\n",b"write64 filein[1]\nexit 0\n",
+                    b"let i=0\nwrite8 i\nexit 0\n",
+                    b"let x=2\nset x=x+3\nexit 0\n"):
+            assert parser(h,raw)==parser(g4,raw)
+            assert compile_stc(h,raw)==compile_stc(g4,raw)
+            parity+=1
+        import stat,resource
+        raw=(b"let s=fileout[1]\nif s==0\nwrite8 65\n"
+             b"write64 270544960\nend\nexit s\n")
+        put(exe,compile_stc(h,raw))
+        for name in ("fresh","file with spaces","a"*255,"hidden"):
+            target=t/name
+            assert launch([name])==(0,b"",b""),name
+            assert target.read_bytes()==b"A"+pack(270544960)
+            assert stat.S_IMODE(target.stat().st_mode)==0o600
+            checks+=1
+        existing=t/"existing";existing.write_bytes(b"EXISTING")
+        sym=t/"symlink";sym.symlink_to(existing)
+        broken=t/"dangling";broken.symlink_to(t/"missing")
+        fifo=t/"fifo";os.mkfifo(fifo)
+        directory=t/"directory";directory.mkdir()
+        for name in ("fresh","existing","symlink","dangling","fifo","directory",".",".."):
+            assert launch([name])==(66,b"",b""),name
+            checks+=1
+        assert existing.read_bytes()==b"EXISTING"
+        assert not (t/"missing").exists()
+        for name in ("slash/filename","../escape","/tmp/escape","", "a"*256):
+            assert launch([name])==(65,b"",b""),name
+            checks+=1
+        assert not (t/"escape").exists()
+        put(exe,compile_stc(h,b"let s=fileout[input64]\nexit s\n"))
+        for index in (2,3,MAX,1<<63):
+            assert launch(["never_created"],pack(index))==(65,b"",b"")
+            assert not (t/"never_created").exists()
+            checks+=1
+        raw=(b"let s=0\nwrite8 88\nset s=fileout[1]\nwrite8 89\nexit s\n")
+        put(exe,compile_stc(h,raw))
+        assert launch(["switch"])==(0,b"X",b"")
+        assert (t/"switch").read_bytes()==b"Y"
+        assert launch(["switch"])==(66,b"XY",b"")
+        assert (t/"switch").read_bytes()==b"Y"
+        assert launch(["../never"])==(65,b"XY",b"")
+        checks+=3
+        # Newly created output can occupy fd=1 when stdout is closed.
+        put(exe,compile_stc(h,b"let s=fileout[1]\nif s==0\nwrite8 42\nend\nexit s\n"))
+        assert launch(["closed"],preexec_fn=lambda:os.close(1))==(0,b"",b"")
+        assert (t/"closed").read_bytes()==b"*"
+        checks+=1
+        # Pending buffered stdout must flush before a new target is created.
+        put(exe,compile_stc(h,b"let s=0\nwrite8 75\nset s=fileout[1]\nexit s\n"))
+        with open("/dev/full","wb",buffering=0) as full:
+            q=subprocess.run([exe,"no_create_on_flush_failure"],stdout=full,
+                             stderr=subprocess.PIPE,cwd=t,timeout=12)
+            assert (q.returncode,q.stderr)==(74,b"")
+        assert not (t/"no_create_on_flush_failure").exists()
+        checks+=1
+        def nofds():resource.setrlimit(resource.RLIMIT_NOFILE,(3,3))
+        put(exe,compile_stc(h,b"let s=fileout[1]\nexit s\n"))
+        assert launch(["no_fd"],preexec_fn=nofds)==(66,b"",b"")
+        assert not (t/"no_fd").exists()
+        checks+=1
+        # 128 distinct targets with low fd allowance catches leaked FDs.
+        raw=(b"let i=1\nlet s=0\nwhile i<argcount\nset s=fileout[i]\n"
+             b"if s!=0\nbreak\nend\nwrite8 i%256\nset i=i+1\nend\nexit s\n")
+        put(exe,compile_stc(h,raw))
+        names=[f"out_{n:03d}" for n in range(128)]
+        def lowfd():resource.setrlimit(resource.RLIMIT_NOFILE,(16,16))
+        assert launch(names,preexec_fn=lowfd)==(0,b"",b"")
+        for i,name in enumerate(names):
+            assert (t/name).read_bytes()==bytes(((i+1)%256,))
+        checks+=128
+        raw=(b"let i=0\nlet s=0\nwhile i<4095\nwrite8 i%256\n"
+             b"set i=i+1\nend\nset s=fileout[1]\n"
+             b"write64 123456789\nwrite8 90\nexit s\n")
+        put(exe,compile_stc(h,raw))
+        assert launch(["boundary"])==(0,bytes(i%256 for i in range(4095)),b"")
+        assert (t/"boundary").read_bytes()==pack(123456789)+b"Z"
+        checks+=1
+        for raw in (b"let fileout=1\nexit 0\n",
+                    b"array fileout[1]\nexit 0\n",
+                    b"fn fileout()\nreturn 1\nend\nexit 0\n",
+                    b"fn f(fileout)\nreturn 1\nend\nexit 0\n",
+                    b"fn f()\nreturn fileout[0]\nend\nexit 0\n",
+                    b"write64 fileout[]\nexit 0\n",
+                    b"set fileout[0]=1\nexit 0\n"):
+            assert parser(h,raw)==(65,b""),raw
+            checks+=1
+        for ir in (pack(0,0,0,5,1,1,32,1,9,0,1,0,10,0),
+                   pack(0,0,0,3,32,0,1,0,10,0),
+                   pack(0,1,0,3,1,0,32,0,18,0,0,2,1,0,10,0)):
+            assert run(h/"emitter",ir)==(65,b"")
+            checks+=1
+        # Actual STC-only native file input -> safe output, no C runtime.
+        adapter=t/"stc-file-copy"
+        put(adapter,compile_stc(h,source("copy_bootstrap_exclusive.stc")))
+        rng=random.Random(0x594)
+        sourcefile=t/"input_file"
+        for size in (0,1,7,8,9,255,4095,4096,4097,8192,65536,65537):
+            data=bytes(rng.randrange(256) for _ in range(size))
+            sourcefile.write_bytes(data)
+            name=f"copy_{size}"
+            assert launch(["input_file",name],target=adapter)==(0,b"",b"")
+            target=t/name
+            assert target.read_bytes()==data
+            assert stat.S_IMODE(target.stat().st_mode)==0o600
+            assert sourcefile.read_bytes()==data
+            assert launch(["input_file",name],target=adapter)==(66,b"",b"")
+            checks+=2
+        assert launch(["input_file","input_file"],target=adapter)==(66,b"",b"")
+        assert launch(["input_file","../escape"],target=adapter)==(65,b"",b"")
+        assert launch(["input_file"],target=adapter)==(64,b"",b"")
+        checks+=3
+        print("STC_FILEOUT_ACCEPT",json.dumps({"checks":checks,
+             "old_exact_parity":parity,"native_exact_rebuilds":6,
+             "native_opcode_bytes":232,"max_basename_bytes":255,
+             "mode":"0600","exclusive":True,"final_symlink_reject":True,
+             "basename_only":True,"copy_bytes":adapter.stat().st_size,
+             "copy_sha256":digest(adapter.read_bytes()),"stage0_after_seed":0,
+             "standalone_cli":False}),flush=True)
+
+        for name,pin in (("lexer","f778885b5a18178f66328de18d34065a482fba8d6e772fdb119c373237b8450e"),
+                         ("parser","c1f2b33b088dce7f6cc0a949b7756c7e1850fd5f3463f22e8d941a0b55bd1e5f"),
+                         ("emitter","8702ab31cfd27ddd53087b027decfd6d4baabbfa4eb906850e27efbc2589947e")):
+            assert digest((h/name).read_bytes())==pin
+        s95=build(h,t/"s95",(LEX,P95,E95))
+        s95=exact_rebuild(s95,t/"s95-rebuild",(LEX,P95,E95))
+        s95=exact_rebuild(s95,t/"s95-rebuild2",(LEX,P95,E95))
+        print("STC_SPAWN_COMPONENTS",json.dumps({
+             name:{"bytes":(s95/name).stat().st_size,"sha256":digest((s95/name).read_bytes())}
+             for name in ("lexer","parser","emitter")}),flush=True)
+        checks=parity=0
+        exe=t/"spawn-program"
+        raw=b"write64 spawn[1]\nexit 0\n"
+        assert parser(s95,raw)==(0,pack(0,0,0,5,1,1,33,0,9,0,1,0,10,0))
+        elf=compile_stc(s95,raw)
+        words=[11494047202175305816,9588163079682654208,
+               10416984611379740822,10180483714694250728,
+               10036340537525585268,13265578465451051085,
+               9603931767350231097,5787760284930635968,67860767212360,
+               3786762095857273600,364741203906933028,
+               9604179595502322504,14017774917099747520,
+               641975197565444739,10164038319277670181,
+               13260263063094853762,1784695697606443082,
+               16809488037206593,66761056518144,364510094844673792,
+               5764607524287810319,5764607524136814315,
+               10416984888683040912]
+        machine=pack(*words)
+        assert len(machine)==184 and machine[24:29]==b"\xe8\0\0\0\0"
+        assert elf.count(machine[:16])==1
+        at=elf.index(machine[:16])
+        block=bytearray(elf[at:at+184])
+        disp=struct.unpack_from("<i",block,25)[0]
+        assert at+29+disp==len(elf)-192+124
+        block[25:29]=b"\0"*4
+        assert block==machine
+        put(exe,elf)
+        def invoke(args,data=b"",target=exe,**kw):
+            q=subprocess.run([str(target),*args],input=data,capture_output=True,
+                             timeout=15,cwd=t,**kw)
+            return q.returncode,q.stdout,q.stderr
+        assert invoke([])==(0,pack(65),b"")
+        checks+=1
+        for raw in (b"exit 0\n",b"write8 input8\nexit 0\n",
+                    b"write64 fileout[1]\nexit 0\n",
+                    b"write64 filein[1]\nexit 0\n",b"write64 argcount\nexit 0\n",
+                    b"let a=3\nwrite64 a*5\nexit 0\n"):
+            assert parser(s95,raw)==parser(h,raw)
+            assert compile_stc(s95,raw)==compile_stc(h,raw)
+            parity+=1
+        child=t/"child-native"
+        put(child,compile_stc(s95,b"write8 90\nexit 7\n"))
+        assert invoke([child])==(0,b"Z"+pack(7),b"")
+        checks+=1
+        assert invoke(["/bin/true"])==(0,pack(0),b"")
+        assert invoke(["/bin/false"])==(0,pack(1),b"")
+        checks+=2
+        assert invoke([t/"missing"])==(0,pack(66),b"")
+        checks+=1
+        plain=t/"plain_text"
+        plain.write_bytes(b"not an executable")
+        plain.chmod(0o700)
+        assert invoke([plain])==(0,pack(66),b"")
+        plain.chmod(0o600)
+        assert invoke([plain])==(0,pack(66),b"")
+        checks+=2
+        # execve receives argv[index:] and unmodified environment.
+        put(child,compile_stc(s95,b"write64 argcount\n"
+                              b"write64 argbyte[65536]\nexit 0\n"))
+        assert invoke([child,"apple","banana"])==(0,pack(3,97,0),b"")
+        checks+=1
+        assert invoke(["/usr/bin/env"],env={"STC_SPAWN_VERIFY":"yes"})==(
+               0,b"STC_SPAWN_VERIFY=yes\n"+pack(0),b"")
+        checks+=1
+        # No command shell, PATH search or fallback.
+        assert invoke(["true"])==(0,pack(66),b"")
+        checks+=1
+        # Parent's buffered output is flushed before fork; child can write
+        # directly; subsequent parent output follows after wait4.
+        put(child,compile_stc(s95,b"write8 90\nexit 7\n"))
+        put(exe,compile_stc(s95,b"let s=0\nwrite8 88\n"
+                            b"set s=spawn[1]\nwrite8 89\nexit s\n"))
+        assert invoke([child])==(7,b"XZY",b"")
+        checks+=1
+        # Native child input stdout inherited; no buffered parent stdin reads.
+        put(child,compile_stc(s95,b"write64 input8\nexit 0\n"))
+        put(exe,compile_stc(s95,b"let s=spawn[1]\nwrite64 s\nexit 0\n"))
+        assert invoke([child],b"A")==(0,pack(65,0),b"")
+        checks+=1
+        put(child,compile_stc(s95,b"write8 90\nexit 7\n"))
+        put(exe,compile_stc(s95,b"let a=input8\nlet s=spawn[1]\n"
+                            b"write64 a\nwrite64 s\nexit 0\n"))
+        assert invoke([child],b"AB")==(0,pack(65,65),b"")
+        assert invoke([child],b"A")==(0,b"Z"+pack(65,7),b"")
+        checks+=2
+        put(exe,compile_stc(s95,b"let s=spawn[input64]\nwrite64 s\nexit 0\n"))
+        for idx in (2,3,1<<63,MAX):
+            assert invoke([child],pack(idx))==(0,pack(65),b"")
+            checks+=1
+        # Fileout redirect and child execution preserve native output order.
+        put(exe,compile_stc(s95,b"let s=fileout[2]\nlet z=0\n"
+                            b"if s==0\nset z=spawn[1]\nend\n"
+                            b"write8 89\nexit z+s\n"))
+        assert invoke([child,"child-output"])==(7,b"",b"")
+        assert (t/"child-output").read_bytes()==b"ZY"
+        checks+=1
+        # wait4 reaps every child; no fork/FD leakage at RLIMIT_NOFILE=16.
+        put(exe,compile_stc(s95,b"let i=0\nlet s=0\n"
+                            b"while i<64\nset s=spawn[1]\n"
+                            b"if s!=0\nbreak\nend\nset i=i+1\nend\n"
+                            b"write64 i\nwrite64 s\nexit 0\n"))
+        import resource
+        def limit():resource.setrlimit(resource.RLIMIT_NOFILE,(16,16))
+        assert invoke(["/bin/true"],preexec_fn=limit)==(0,pack(64,0),b"")
+        checks+=1
+        # A failed flush prevents a process from running at all.
+        marker=t/"should_not_exist"
+        put(child,compile_stc(s95,b"let s=fileout[1]\nexit s\n"))
+        put(exe,compile_stc(s95,b"let s=0\nwrite8 88\n"
+                            b"set s=spawn[1]\nexit s\n"))
+        with open("/dev/full","wb",buffering=0) as full:
+            q=subprocess.run([exe,child,marker.name],cwd=t,stdout=full,
+                             stderr=subprocess.PIPE,timeout=15)
+            assert (q.returncode,q.stderr)==(74,b"")
+        assert not marker.exists()
+        checks+=1
+        for raw in (b"let spawn=1\nexit 0\n",b"array spawn[1]\nexit 0\n",
+                    b"fn spawn()\nreturn 1\nend\nexit 0\n",
+                    b"fn f(spawn)\nreturn 1\nend\nexit 0\n",
+                    b"fn f()\nreturn spawn[0]\nend\nexit 0\n",
+                    b"write64 spawn[]\nexit 0\n",b"set spawn[0]=1\nexit 0\n"):
+            assert parser(s95,raw)==(65,b""),raw
+            checks+=1
+        for ir in (pack(0,0,0,5,1,1,33,1,9,0,1,0,10,0),
+                   pack(0,0,0,3,33,0,1,0,10,0),
+                   pack(0,1,0,3,1,0,33,0,18,0,0,2,1,0,10,0)):
+            assert run(s95/"emitter",ir)==(65,b"")
+            checks+=1
+        print("STC_SPAWN_ACCEPT",json.dumps({"checks":checks,"old_exact_parity":parity,
+              "native_exact_rebuilds":6,"opcode_bytes":184,
+              "no_shell":True,"path_lookup":False,"argv_envp_inherited":True,
+              "wait4_eintr_retry":True,"child_exec_failure":66,
+              "unread_parent_stdin_guard":True,"stage0_after_seed":0,
+              "pipe_process_graph":False,"standalone_cli":False}),flush=True)
+
+        driver=t/"stc-native-driver"
+        framer=t/"stc-native-framer"
+        put(driver,compile_stc(s95,source("driver_bootstrap_native.stc")))
+        put(framer,compile_stc(s95,source("frame_bootstrap_native_argv.stc")))
+        print("STC_NATIVE_DRIVER_COMPONENTS",json.dumps({
+            "driver":{"bytes":driver.stat().st_size,"sha256":digest(driver.read_bytes())},
+            "framer":{"bytes":framer.stat().st_size,"sha256":digest(framer.read_bytes())}}),flush=True)
+        import stat
+        cases=exact=0
+        sourcefile=t/"native-source.stc"
+        runtime_env={"PATH":"","LANG":"C","STC_NATIVE_RUNTIME":"1"}
+        def argv_case(label,data,lexer=None):
+            sourcefile.write_bytes(data)
+            names=(f"{label}_framed",f"{label}_tokens",f"{label}_ir",f"{label}_elf")
+            return [driver,framer,sourcefile,lexer if lexer is not None else s95/"lexer",
+                    s95/"parser",s95/"emitter",*names],names
+        def invoke(args):
+            q=subprocess.run(args,cwd=t,env=runtime_env,capture_output=True,timeout=30)
+            assert not q.stderr,q.stderr
+            return q.returncode,q.stdout
+        # Framer accepts trailing component arguments for spawn suffixes.
+        for n in (0,1,7,8,9,4095,4096,4097,65536):
+            data=bytes((i*31+7)%256 for i in range(n))
+            sourcefile.write_bytes(data)
+            q=subprocess.run([framer,sourcefile,"extra","tail"],cwd=t,
+                             env=runtime_env,capture_output=True,timeout=15)
+            assert (q.returncode,q.stdout,q.stderr)==(0,frame(data),b""),n
+            cases+=1
+        sourcefile.write_bytes(b"A"*65537)
+        q=subprocess.run([framer,sourcefile,"extra"],cwd=t,env=runtime_env,
+                         capture_output=True,timeout=15)
+        assert (q.returncode,q.stdout,q.stderr)==(65,b"",b"")
+        cases+=1
+        for label,raw in (
+            ("minimal",b"exit 0\n"),
+            ("scalar",b"let x=input64\nwrite64 x+1\nexit 0\n"),
+            ("raw_byte",b"write8 input8\nexit 0\n"),
+            ("loop",b"let i=0\nwhile i<100\nwrite64 i\nset i=i+1\nend\nexit 0\n"),
+            ("max_size",b"exit 0\n"+b" "*(65536-7)),
+        ):
+            argv,names=argv_case(label,raw)
+            status,out=invoke(argv)
+            assert (status,out)==(0,b""),(label,status,out)
+            expected=compile_stc(s95,raw)
+            got=(t/names[3]).read_bytes()
+            assert got==expected,(label,digest(got),digest(expected))
+            assert (t/names[0]).read_bytes()==frame(raw)
+            for name in names:
+                assert stat.S_IMODE((t/name).stat().st_mode)==0o600,name
+            native=t/f"{label}-execute"
+            put(native,got)
+            if label=="scalar":
+                assert run(native,pack(MAX))==(0,pack(0))
+                assert run(native,pack(10))==(0,pack(11))
+            elif label=="raw_byte":
+                assert run(native,b"Z")==(0,b"Z")
+            elif label in ("minimal","max_size"):
+                assert run(native,b"")==(0,b"")
+            exact+=1
+            cases+=1
+        assert exact==5
+        # Failures stop the chain at the first failed native subprocess.
+        argv,names=argv_case("bad",b"let x=\nexit 0\n")
+        assert invoke(argv)==(65,b"")
+        assert not (t/names[3]).exists()
+        cases+=1
+        argv,names=argv_case("oversize",b"exit 0\n"+b" "*(65537-7))
+        assert invoke(argv)==(65,b"")
+        assert not (t/names[1]).exists() and not (t/names[3]).exists()
+        cases+=1
+        argv,names=argv_case("missing",b"exit 0\n")
+        argv[2]=t/"missing-source"
+        assert invoke(argv)==(66,b"")
+        assert not (t/names[1]).exists()
+        cases+=1
+        argv,names=argv_case("collision",b"exit 0\n")
+        (t/names[0]).write_bytes(b"keep")
+        assert invoke(argv)==(66,b"")
+        assert (t/names[0]).read_bytes()==b"keep"
+        assert not (t/names[1]).exists()
+        cases+=1
+        argv,names=argv_case("final_exists",b"exit 0\n")
+        (t/names[3]).write_bytes(b"EXISTING")
+        assert invoke(argv)==(66,b"")
+        assert (t/names[3]).read_bytes()==b"EXISTING"
+        cases+=1
+        argv,names=argv_case("broken_lexer",b"exit 0\n",lexer=t/"missing-lexer")
+        assert invoke(argv)==(66,b"")
+        assert (t/names[0]).exists() and (t/names[1]).exists()
+        assert not (t/names[2]).exists() and not (t/names[3]).exists()
+        cases+=1
+        argv,names=argv_case("wrong_argc",b"exit 0\n")
+        assert invoke(argv[:-1])==(64,b"")
+        assert not (t/names[0]).exists()
+        cases+=1
+        print("STC_NATIVE_DRIVER_ACCEPT",json.dumps({
+            "cases":cases,"exact_native_elf_matches":exact,
+            "source_capacity":65536,"exclusive_stage_files":4,
+            "stage_file_mode":"0600","runtime_shell":False,
+            "runtime_python":False,"runtime_C":False,
+            "native_spawns":4,"runtime_pipe":False,
+            "output_executable_bit":False,"temporary_cleanup":False,
+            "standalone_release":False}),flush=True)
+if __name__=="__main__":
+    main()
