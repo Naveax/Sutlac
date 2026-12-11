@@ -3777,3 +3777,40 @@ does not satisfy frozen competitor acceptance. Performance
 on other AMD/Intel machines remains unmeasured. No compiler
 or language source changes in S103, only independent CI oracle.
 Main still frozen and production NO-GO.
+
+## S104 candidate — complete native pipe drain and child reaping on error
+
+Fork accepted S102 nested native pipe graph, preserving accepted S101
+native pipein and pipewait instruction bytecode. Three pure STC
+worker wrappers changed, leaving core language/native syscalls
+untouched. Each wrapper remembers if its initial pipein[1]
+successfully started a child (lexer/emitter use local pactive;
+parser uses an enclosing if because its 31 locals are filled).
+When processing fails after successful pipein, read input8 until
+EOF to drain the remaining kernel pipe and release backpressure.
+After EOF ALWAYS call pipewait for that precise child. On success,
+propagate waited child status; on failure preserve original error
+and do not mask it. If pipein failed at startup, NEVER read
+original stdin or call pipewait without an active child.
+Purpose: avoid failed parsers leaving children blocked on writes
+or killed by SIGPIPE without orderly wait. No new opcodes,
+no changes to accepted S101/S102 originals, no kill tree mechanism.
+
+Independent S104 test compiles all three STC wrappers using
+accepted S101 compiler; verifies seven previous correct native
+four-stage ELF cases remain exact, along with bad/oversize cases.
+Additionally 12 native child producers write a deliberately
+invalid first 64-bit header and 262144 additional bytes, then
+ONLY AFTER all writes create their own unique completion marker
+using STC fileout[1]. Each wrapper returns 65, marker must
+contain X, proving producer was not prematurely interrupted or
+stalled before completing its output; source explicitly calls
+pipewait, but this is not an independent wait4 syscall trace.
+For each wrapper, stdin is kept open deliberately during invalid
+initial pipein argv test, asserting immediate 65 instead of hang.
+All tests use GCC and Clang regular plus ASan/UBSan Stage0 with
+the exact native oracle, no named frame/token/IR files.
+This is not inode capability security, a general filesystem
+sandbox or full production process-supervisor acceptance.
+External frozen 5x compiler competitor target remains open.
+PREPARED until exact CI success.
