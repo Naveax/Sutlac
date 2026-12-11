@@ -2259,6 +2259,37 @@ def main():
         from test_stc_arithmetic_rivals import STC as WORKLOADS,oracle as oracle112
         candidate_name="emit_bootstrap_branchless_select.stc"
         s122=build(s107,t/"s122-bootstrap",(LEX,P107,candidate_name))
+        # Verify direct generated machine-code behavior BEFORE self-host:
+        # a failure here is not a compiler self-rebuild disagreement.
+        probe_src=(b"let x=input64\nlet y=input64\nlet z=input64\n"
+             b"if x<y\nset x=x+z\nelse\nset x=x^y\nend\n"
+             b"write64 x\nexit 0\n")
+        probe_old=compile_stc(s107,probe_src)
+        probe_new=compile_stc(s122,probe_src)
+        put(t/"s122-probe-native",probe_new)
+        for vals in ((0,1,2),(3,1,7),(MAX,MAX,0),(1<<63,MAX,1)):
+            ax,ay,az=vals
+            want=pack((ax+az)&MAX if ax<ay else ax^ay)
+            assert run(t/"s122-probe-native",pack(*vals))==(0,want),vals
+        print("STC_SELECT_BOOTSTRAP_PROBE",json.dumps({
+            "elf_old_sha":digest(probe_old),"elf_new_sha":digest(probe_new),
+            "old_bytes":len(probe_old),"new_bytes":len(probe_new),
+            "branchless_applied":probe_old!=probe_new}),flush=True)
+        # Compare the exact emitter self-source IR. Output is diagnostic
+        # only; a nonzero emitter status remains a hard test failure.
+        emitter_source=source("emit_bootstrap_branchless_select.stc")
+        st,tok=run(s122/"lexer",frame(emitter_source))
+        assert st==0
+        st,parsed=run(s122/"parser",tok)
+        assert st==0
+        st,generated=run(s122/"emitter",parsed)
+        print("STC_SELECT_SELF_DIAGNOSTIC",json.dumps({
+            "IR_bytes":len(parsed),"emitter_return_code":st,
+            "partial_output_bytes":len(generated),
+            "ELF_magic":generated[:4].hex(),
+            "expected_ELF_bytes":struct.unpack_from("<Q",generated,96)[0]
+               if len(generated)>=104 else None}),flush=True)
+        assert st==0,("self compiler emitter",st,len(parsed),len(generated))
         s122=build(s122,t/"s122-native",(LEX,P107,candidate_name))
         s122=exact_rebuild(s122,t/"s122-rebuild",(LEX,P107,candidate_name))
         s122=exact_rebuild(s122,t/"s122-rebuild2",(LEX,P107,candidate_name))
