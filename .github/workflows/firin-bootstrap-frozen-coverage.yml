@@ -1,0 +1,44 @@
+name: Firin STC S132 frozen V110 V117 compatibility census
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-bootstrap-frozen-coverage.yml'
+      - 'experiments/firin-selfhost-seed/test_stc_frozen_coverage.py'
+permissions:
+  contents: read
+concurrency:
+  group: firin-bootstrap-frozen-coverage-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        shard: [0, 1, 2, 3]
+    env:
+      CC: ${{ matrix.cc }}
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 4
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact seed, native STC frozen compatibility census
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_stc_frozen_coverage.py /tmp/affine-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-census-${{ matrix.cc }}-${{ matrix.shard }}
+          path: /tmp/s132-coverage.json
+          if-no-files-found: error

@@ -5785,3 +5785,12 @@ Source ceffb98ece78ac0a72a1e983635cd10630938582 tree 7f5703ad632ed3f3269159702d5
 ## S131 prepared: MOV/LEA strength reduction
 
 Candidate source introduced at eb731f099894a71b28ffbd4a21586e8057002ca8, tree b09aaee2acda51bf99332b7d4856f53dc0ed04cc. Replace direct alias-safe IMUL for 0/1/2/4/8 by MOV or scaled LEA; optionally pack XOR in same 8B slot. Other expressions retain S128 exact bytes. Initial CI 48812220041 0/2 because report indexed pathlib.Path instead of joining path; both jobs reached the final S131 report after self-rebuild, opcode and oracle assertions, but initial run is NOT accepted. Fix report only, rerun via new source SHA. No performance claims yet.
+
+
+## S131 native MOV/scaled LEA accepted, no speed promotion
+
+Corrected exact source 87a018a06733798cdd498254b3f49af797c418c1, tree 3ab16d639709c4c0daf5ed2fceabfbc12439bdda; CI 48812461546 GCC/Clang normal+sanitized 2/2 SUCCESS. Native STC emitter fixed point 80240 B SHA256 96df3ff1b007f8585a4babeed7188553c144e22496067a1dd2da5a37301d56a9. Across 4 configs 6720 independent u64 cases, 480 scaled LEA shapes,120 MOV shapes,420 shrunk XOR shapes,1640 exact S128 fallbacks; first failing run 48812220041 retained, report-only Path join corrected. No targeted performance measurements; keep experimental.
+
+## S132 prepared — fixed V110/V117 native STC compatibility census
+
+Unmodified 130 classic fixture sources and same six final inputs per case (preserve RNG draw order), separately compiled native S131 from pinned Stage0 ladder; independent ordinary C reference with GCC/Clang. 4 shards per seed, report per exact fixture stage and input/output hashes. GF2 original 15 frozen rows, independent matrix oracle checks frozen checksums, actual native executions capped at 2^20 iterations; larger rows explicitly BLOCKED, never credited. No classical or GF2 timing, no all-five-rival or body/compile/native-process acceptance. Census CI success only means complete reporting, not correctness or production GO. Next use uncovered rows to direct native compiler/algorithm port.
