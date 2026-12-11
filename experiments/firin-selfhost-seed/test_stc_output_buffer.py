@@ -246,7 +246,20 @@ def main():
         # S93 changes write64 encoding as well as write8. First generation
         # is a bootstrap transition; only the next fixed point is accepted.
         g1=build(newer,t/"s93-bootstrap",(LEX,P92,E93))
-        g2=build(g1,t/"s93-native",(LEX,P92,E93))
+        # Diagnose byte accounting before accepting any native ELF.
+        for raw in (b"exit 0\n",b"write64 1\nexit 0\n",b"write8 1\nexit 0\n"):
+            b=compile_stc(g1,raw)
+            print("STC_S93_SMOKE",json.dumps({"source":raw.decode().strip(),
+                  "actual":len(b),"declared":list(struct.unpack_from("<QQ",b,96)),
+                  "prefix":b[:16].hex(),"tail":b[-16:].hex()}),flush=True)
+        diag_target=t/"s93-native";diag_target.mkdir()
+        for name,src in zip(("lexer","parser","emitter"),(LEX,P92,E93)):
+            b=compile_stc(g1,source(src))
+            print("STC_S93_GENERATION",json.dumps({"name":name,"actual":len(b),
+                  "declared":list(struct.unpack_from("<QQ",b,96)),
+                  "prefix":b[:16].hex(),"tail":b[-16:].hex()}),flush=True)
+            put(diag_target/name,b)
+        g2=diag_target
         g3=exact_rebuild(g2,t/"s93-rebuild",(LEX,P92,E93))
         g4=exact_rebuild(g3,t/"s93-rebuild2",(LEX,P92,E93))
         print("STC_OUTPUT_COMPONENTS",json.dumps({
