@@ -164,9 +164,9 @@ def main():
             assert execute(exe,pack(high,low,divisor))==("RUNTIME_EXIT_75",b"");rejects+=1
         # Preserve a live eval-stack value through DIV and recover the
         # remainder via modulo-2^64 arithmetic: lo - quotient*divisor.
-        ir2=program([(11,0),(7,0),(11,0),(7,1),(11,0),(7,2),(1,0),(7,3),
-                     (1,0x123456789abcdef0),(6,0),(6,1),(6,2),(44,0),(8,3),
-                     (6,3),(9,0),(6,1),(6,3),(6,2),(4,0),(3,0),(9,0),(9,0),(1,0),(10,0)])
+        ir2=program([(11,0),(7,0),(11,0),(7,1),(11,0),(7,2),(1,0),(7,3),(1,0),(7,4),
+                     (1,0x123456789abcdef0),(6,0),(6,1),(6,2),(44,0),(8,3),(8,4),
+                     (6,3),(9,0),(6,1),(6,3),(6,2),(4,0),(3,0),(9,0),(6,4),(9,0),(1,0),(10,0)])
         st,elf2=run(native/"emitter",ir2);assert st==0
         pair=t/"quot-rem";put(pair,elf2)
         for _ in range(256):
