@@ -4079,3 +4079,32 @@ name. CI 48783115067 then failed an inherited stage_ fixture
 collision. Final successful 48783307169 fixes fixture isolation;
 all corrections were test-only, core S107 STC source unchanged.
 External frozen competitor 5x remains open. Production NO-GO.
+
+## S108 candidate — real-source exact STC anonymous-inode overhead benchmark
+
+Compare accepted S105 pure native STC four-stage pipe driver
+using a named exclusive staging file versus accepted S107 native
+pure STC O_TMPFILE saved-FD/AT_EMPTY_PATH publishing driver.
+Both compile the same five REAL STC compiler sources, including
+lexer2806 B, parser16116 B, emitter22494 B, driver682 B and
+framer565 B. On each GCC or Clang CI runner: 5 warmup pairs
+then 21 measured pairs for each of five profiles, deterministic
+shuffled engine ordering, fresh final name for every execution,
+perf_counter_ns timed end-to-end native child process startup,
+compiler execution, fsync/fchmod/close and atomic no-replace
+directory publish. No Python, Bash or C invoked by generated
+compiler runtime. Source staging, independent exact output ELF
+verification and final cleanup are outside timed region.
+Every resulting ELF must match independent S107 native compiler
+output byte-for-byte, be mode0700, and leave zero intermediate
+stage names. Per runner 210 measured native executions plus
+50 warmup executions, two runner totals 420 and 100.
+Report medians, p95 nanoseconds, named-stage/anonymous ratio;
+do not suppress a slowdown if one exists. CI machines may have
+different CPU models, so compare each paired runner separately
+and record hardware. Inherited full S107 security, 136/136
+checks, two-generation S105 selfhost and ASan/UBSan correctness
+must remain PASS. This is internal STC architecture comparison,
+not GCC/Clang/G++/Clang++/Rust independent frozen 5x acceptance.
+No new compiler or runtime opcode source changes, no release
+claim, production remains NO-GO. PREPARED for CI.
