@@ -2983,3 +2983,36 @@ wrapping oracle, spill fallback, exact old binary parity and two native
 fixed-point generations. Separate 101-sample paired process benchmark
 against S87 and GCC/Clang/G++/Clang++/rustc, zero-iteration calibration
 separate, raw ns and ELF hashes. PREPARED, no speed promotion.
+
+S88 exact source 4b256e8a3949f08ff679e1ed0e1f2166e9f92b30,
+workflow corrected at bebdbbb646dee44eddda8c8bf57782b560f781cd,
+run 48764588355: GCC/Clang normal and sanitized SUCCESS.
+Each of four configurations: 36 opcode cases, 244 oracle checks,
+5 old exact parity, 6 native rebuilds. Totals 144/976/20/24.
+Emitter 35736 B SHA256
+08400cfe01240f9f92be97825b8bd71e1a4d018c4beab15d8ef66217393c297c.
+Independent 101-sample median process scores (FIRIN/best rival ns):
+EPYC 9V45 at 100000: branch 565724/483672, chain 378886/531993,
+dual 385328/518227; EPYC 7763: branch 752851/718568,
+chain 577746/739157, dual 637016/713208.
+28/30 nonzero rival wins, 0/30 fivefold. Zero calibration 6/6 wins,
+0/6 fivefold. Both runners AMD; no Intel or kernel-only claim.
+Mixed small regressions; retain S88 as verified performance experiment,
+fork S87 for native CLI development. First workflow run 48764541568
+failed due to misplaced timing argument; no acceptance from it.
+
+## Eighty-ninth candidate: native process argv access
+
+Fork S87 conservative CLI baseline. Main-only reserved argcount and
+argbyte[packed_index] expressions, opcodes 28/29. Linux initial stack
+access via main RBP (argc at +8, argv pointers at +16). Index high 48
+bits, byte offset low 16 bits; check index before pointer read and
+stop at first NUL, return 256 at missing argument or string end.
+No pointer exposure, no environment access, no arbitrary write.
+48-byte scan block, 8-byte argc block. Existing prologue unchanged;
+only RAX/RCX/RDX scratch, evaluation depth conserved for argbyte.
+Offset lookup is linear; not a bulk copy or speed claim. Independent
+native argument oracle, exact opcodes, forged IR, reserved names,
+non-UTF8 bytes, empty args, boundary offsets, scratch/stack checks,
+old IR/ELF parity and two exact native rebuilds. PREPARED.
+Native CLI still needs file/process/publish operations.
