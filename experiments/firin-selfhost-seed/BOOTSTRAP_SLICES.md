@@ -5009,3 +5009,52 @@ V110/V117 historical 2700-case 5x acceptance.
 S117 is ACCEPTED as exploratory independent benchmark
 with S116 variant RETAINED but NOT PROMOTED. Main and
 production unchanged; production NO-GO. No duplicate CI.
+
+## S118 candidate — native x86-64 short unconditional JMP for in-range targets
+
+Accepted S117 pure STC external audit: CI 48792236133 2/2
+SUCCESS, S116 vs 5 independent rival compilers on nine
+executables, 7020 timed runs and 1350 independent boundary
+executions; 29/30 wins over fastest external but 0/30 5x.
+Independent runner hardware AMD EPYC9V74 & Intel Xeon6975P-C:
+at n100000 branch external ratios 1.048 AMD and .789 Intel,
+so production and frozen 5x remain NO-GO.
+
+S118 forks accepted pure STC S116 emitter without changing
+the x86_64 native runtime, main branch or accepted old source.
+Optimizes IR opcode16 unconditional JMP only, with known
+validated per-function target and FINAL emitted byte offsets.
+For a forward target, require positive byte offset difference
+<130 (since JMP rel8 is computed from its first 2 bytes;
+forward rel8 must <=127). For a backward target, require
+distance from target to opcode <127 (rel8 >=-128 after 2B).
+When within range, emit EB rel8 and six following NOP bytes,
+exactly 8 bytes total. Otherwise retain previous 3 NOP +
+E9 rel32 in identical 8B word. No ELF file size/offset change,
+no extra IR, no benchmark profile name/value special cases.
+Emitted short jump target is computed from final offsets,
+rather than pre-fusion early offsets; no unsafe unsigned
+wrap used as range check. Conservatively fail closed to near
+32-bit jump for distant or equal/self targets. Applies equally
+to small loop backedges and near forward if/else bypass.
+Existing S116 short conditional CMP+Jcc and S114 home/spill
+arithmetic remain unchanged. This is experimental control-flow
+encoding, not a 5x claim.
+
+Dedicated test_stc_short_jump.py selfhosts S118 lexer/parser/
+emitter through exact native rebuilding; independently
+selfhosts S116 same-runner control. Tests small forward/backward
+short targets with original/new ELF difference, unchanged ELF
+length+header, EB rel8 6 NOP padded template, 8-byte constant
+control-flow output, 64-bit mathematical oracle. Far forward
+and backward sources must preserve byte-exact accepted S116
+ELF code. Reuses 3 short conditional Jcc variants with 111
+boundary/random oracle results per compiler, all direct
+register ADD/SUB/IMUL/XOR aliases, memory INC/DEC, S110
+branch/chain/dual arithmetic, long-source condition and
+standalone native rebuild. Normal GCC/Clang jobs perform
+randomized paired 5 warmups+26 measured runs across 12
+profiles against accepted S116, FULL native process+I/O.
+Sanitized Stage0 jobs perform correctness only. Separate
+independent external five-compiler acceptance remains open.
+CI PREPARED. Production NO-GO.
