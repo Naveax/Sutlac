@@ -3740,3 +3740,40 @@ This measures internal pipeline architecture, NOT GCC/Clang
 compiler executable speed, and does NOT satisfy external frozen
 5x Rust/GCC/Clang/G++/Clang++ rival conditions. No source/compiler
 feature changes or release. PREPARED; CI evidence required.
+
+S103 exact accepted source 7e1a067227c0d4169f5dfa1230d4fddee741cb11,
+tree 4c02b001be163ed7721c8af4389cc2196e0ea570,
+CI run 48778813599 GCC/Clang normal and ASan/UBSan S101/S102
+correctness regressions 2/2 SUCCESS. Distinct paired performance
+procedure: Intel Xeon 6975P-C, two independent GCC/Clang CI
+runners. Each of 4 profiles (tiny7B, padded4096B, padded65536B,
+compute53B) 5 randomized warmup pairs then 21 randomized
+measured pairs, each run measuring entire native STC compilation,
+fsync and no-replace publish via perf_counter_ns. Full ELF output
+is independently checked byte-for-byte against accepted S101
+before every sample is accepted; timing excludes that validation.
+Per runner: 168 timed native compile invocations, 40 warmups.
+Across both: 336 timed invocations, 80 warmups, no skipped or
+mismatched ELF. Median ns, original S100 named-stage vs native
+S102 pipe chain and exact ratios:
+
+profile         GCC file ns  GCC pipe ns GCC ratio
+tiny7           1387659      943058      1.4714461
+4KiB            1452717     1003006      1.4483632
+64KiB           2058682     1553277      1.3253798
+compute53       1417255      981536      1.4439155
+
+profile         Clang file ns Clang pipe ns Clang ratio
+tiny7           1438404      976188      1.4734908
+4KiB            1455474     1021215      1.4252376
+64KiB           2148700     1608456      1.3358774
+compute53       1438172      998436      1.4404248
+
+All 8 paired median ratios favor S102 (about 1.33x..1.47x).
+This is an internal native STC pipeline architecture comparison
+with process launch included. It is NOT native GCC/Clang/G++/
+Clang++/Rust compiling the same frozen source at 5x, so it
+does not satisfy frozen competitor acceptance. Performance
+on other AMD/Intel machines remains unmeasured. No compiler
+or language source changes in S103, only independent CI oracle.
+Main still frozen and production NO-GO.
