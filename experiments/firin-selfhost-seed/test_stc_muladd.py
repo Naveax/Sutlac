@@ -2705,25 +2705,23 @@ def main():
                         "new_ELF_bytes":len(new_expr)}),flush=True)
             if kind=="chain" and len(new_expr)==len(old_expr):
                 dbg=source("emit_bootstrap_muladd.stc").decode()
-                marker="if short==1\nset fuse[i]=46"
-                injected=("if i==14\n"
-                    "write64 short\nwrite64 q\nwrite64 best\n"
-                    "write64 boundary[i]\nwrite64 fuse[i]\n"
-                    "write64 powmark[i+1]\n"
-                    "write64 homes[args[i]]\n"
-                    "write64 homes[args[i+3]]\n"
-                    "write64 homes[args[i+5]]\n"
-                    "write64 code[i+5]\nexit 0\nend\n"+marker)
+                marker=("set i=meta[nf*3+1]\nwhile i+5<n\n"
+                    "if boundary[i]==1\nif fuse[i]==0\nset short=0")
+                diag=("write64 fuse[14]\nwrite64 boundary[14]\n"
+                      "write64 powmark[15]\n"
+                      "write64 homes[1]\nwrite64 homes[2]\n"
+                      "write64 homes[3]\nwrite64 fuse[15]\n"
+                      "write64 fuse[21]\nwrite64 score[1]\nexit 0\n")
                 assert dbg.count(marker)==1
-                dbg=dbg.replace(marker,injected)
+                dbg=dbg.replace(marker,diag+marker)
                 debug_path=t/"s124-debug-scanner"
                 put(debug_path,compile_stc(s107,dbg.encode()))
                 st,debug=run(debug_path,rawir)
                 assert st==0,(st,len(debug))
                 print("STC_MULADD_SCANNER_DIAGNOSTIC",json.dumps({
-                    "fields":["short","q","best","boundary","fuse",
-                              "powmark","home_dst","home_add","home_xor",
-                              "op_optional"],
+                    "fields":["fuse14","boundary14","powmark15",
+                              "homex","homey","homez",
+                              "fuse15","fuse21","scorex"],
                     "values":list(struct.unpack("<"+"Q"*(len(debug)//8),debug))
                 }),flush=True)
             assert len(new_expr)<len(old_expr),(kind,len(new_expr),len(old_expr))
