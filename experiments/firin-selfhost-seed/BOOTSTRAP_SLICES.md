@@ -3944,3 +3944,45 @@ normal Stage0 runner, to keep timing free from sanitizer startup
 distortion. Production NO-GO, no frozen 5x GCC/Clang/G++/Clang++/
 Rust competitor acceptance, no inode-bound publication security.
 PREPARED; CI evidence required.
+
+S106 exact accepted source 1d6a0a32796873668bed0271a7ea1b17e97811c3,
+tree f06cc4b0c0d4adbc0b89326c024e56a3e7cd8a66, run 48781040737
+GCC/Clang normal and ASan/UBSan Stage0/native CI 2/2 SUCCESS.
+Each runner: five true STC compiler sources (S100 lexer2806 B,
+parser16116 B, emitter22494 B, driver682 B, framer565 B); 21
+measured randomized interleaved pairs and five warmup pairs per
+profile. Per runner 210 measured native compiler process invocations
+and 50 warmups; 420 measured and 100 warmups across two runners.
+All emitted ELFs exactly match independently compiled S100 output,
+including sealed 0700 publish, with zero leftover temp stage names.
+S100 disk-file staging baseline vs generation2 S105 native pipe
+pipeline, each timed over full process startup, compile, fsync
+and atomic publish, excluding harness output verification.
+IMPORTANT: GitHub GCC and Clang runners are NOT the same CPU.
+GCC hardware AMD EPYC 9V74 80-Core Processor, Clang hardware
+Intel Xeon 6975P-C, therefore do NOT attribute inter-runner
+differences to compiler choice alone.
+
+GCC on AMD, median nanoseconds file / pipe, ratio:
+lexer 2625737 / 1720957 = 1.52574236
+parser 3409806 / 2309298 = 1.47655521
+emitter 3999840 / 2750190 = 1.45438679
+driver 2027270 / 1372131 = 1.47746097
+framer 2118325 / 1407433 = 1.50509829
+GCC 5/5 real-source profiles faster on S105 pipe.
+
+Clang on Intel, median nanoseconds file / pipe, ratio:
+lexer 1586833 / 1150778 = 1.37892191
+parser 2520667 / 1810063 = 1.39258523
+emitter 2817795 / 2086146 = 1.35071802
+driver 1410998 / 1011028 = 1.39560724
+framer 1461458 / 1021641 = 1.43050054
+Clang 5/5 real-source profiles faster on S105 pipe.
+GCC+Clang 10/10 medians favor S105 pipe, 1.35x-1.53x.
+No changed compiler algorithm, no new intrinsic or source-code
+performance optimization beyond adopting previously accepted
+four-stage pipe architecture. As with S103, these results are an
+INTERNAL STC file-versus-pipe runtime comparison; they do NOT
+satisfy independent frozen V110/V117 5x GCC/Clang/G++/Clang++/
+Rust benchmark acceptance. Production NO-GO, inode-bound
+publication not yet accepted, main unchanged.
