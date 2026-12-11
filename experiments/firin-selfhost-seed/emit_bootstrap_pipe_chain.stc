@@ -38,10 +38,9 @@ let q=0
 let best=0
 let bestscore=0
 let pipemode=0
-if err!=0
-exit err
-end
+if err==0
 set na=input64
+end
 if 16<na
 set err=65
 end

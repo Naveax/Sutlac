@@ -26,10 +26,9 @@ let nextread=0
 let stop=0
 let peek=0
 let kind=0
-if err!=0
-exit err
-end
+if err==0
 set n=input64
+end
 if 65536<n
 set err=65
 else
