@@ -4325,3 +4325,43 @@ residency, memory traffic and branch lowering are priority S111.
 Do NOT credit any historical C V117 wins or alter frozen
 292/2700 ledger. No fully frozen independent 5x acceptance
 or production promotion. Main frozen, production NO-GO.
+
+## S111 candidate: general backward-edge aware register home selection
+
+S110 exploratory independent GCC/Clang/G++/Clang++/Rust native
+process audit remains the external performance baseline:
+AMD 100k branch ratio0.812, Intel ratio0.606 vs fastest rivals,
+so S111 examines an actual STC emitter bottleneck, not another
+filename-only optimization. New pure STC experimental source
+emit_bootstrap_loop_pressure.stc forks accepted S107 STC emitter.
+The old source is untouched, and the new emitter keeps every
+opcode, ABI, and syscall contract.
+
+Register-home ranking previously used raw counts of main function
+IR local accesses opcode6..8; now it builds a 16384-u64
+difference-array ldelta from VALIDATED backward unconditional
+IR branches opcode16: increment [target], decrement [backedge+1]
+when within range. A single prefix scan computes current loop
+depth; any local access at positive depth scores +8 instead of
++1; score=ordinary count outside loops. This is O(IR) over
+main IR, not a quadratic loop-over-loop scan. It does NOT
+special-case benchmark identity, STC source variable names,
+run count or actual input values. Uses existing selection for
+at most 3 register homes, spill fallback and fuse logic.
+No-loop IR should produce byte-identical output to accepted S107.
+Extra static u64 slots: 16384 (128KiB) inside verified max array
+budget. No production claim.
+
+S111 tests fork previous exact S110 native STC bootstrap audit,
+rebuild lexer/parser/emitter to fixed point with candidate emitter,
+check 5 independent no-loop source ELFs byte-for-byte, and run
+96 independent arithmetic oracle cases over branch/chain/dual
+and 8 iteration counts with 4 boundary/random input triples.
+Normal GCC and Clang CI additionally perform paired randomized
+5 warmup+21 measured process timing pairs for 12 profiles,
+timing all native process startup and framed I/O, NOT arithmetic
+kernel only; sanitized Stage0 uses correctness suite without
+timing. The exact raw results determine whether to promote
+the candidate or leave S107 baseline unchanged. Historical C
+V117 acceptance and independent S110 fivefold 0/30 score
+remain unchanged. PREPARED, CI proof pending, production NO-GO.
