@@ -2100,8 +2100,8 @@ def main():
         checks+=1
         compile_program(b"let s=tmpout\nif s==0\n"
                         b"write8 65\nset s=pubtmp[1]\nend\nexit s\n")
-        assert invoke(["unsealed"])==(65,b"",b"")
-        assert not (t/"unsealed").exists()
+        assert invoke(["s107_unsealed_fresh"])==(65,b"",b"")
+        assert not (t/"s107_unsealed_fresh").exists()
         checks+=1
         compile_program(b"let s=tmpout\nif s==0\nwrite8 65\n"
                         b"set s=sealexe\nend\n"
