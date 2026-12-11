@@ -3250,3 +3250,48 @@ exit inside a while; rewritten to break and final exit while preserving
 128-target coverage. Final run passed without rerunning same SHA.
 Production NO-GO; not standalone shell-free native CLI; no frozen
 V110/V117 competitor 5x promotion.
+
+## S95 candidate — native shell-free single-process spawn
+
+Fork pinned S94. Main-only reserved spawn[argv_index] opcode33,
+184-byte Linux x86-64 block. Validate unsigned arg index<argc,
+reject when parent has unread buffered stdin bytes (R15 != 0)
+because child would otherwise skip prefetched data. Checked flush
+pending parent stdout before fork, so child output is ordered.
+fork syscall57, in child execve syscall59 using original
+argv[index:] and exact inherited envp from initial Linux main stack.
+No shell fallback or PATH search. Child execve errors exit66 via
+native syscall60, not returning into compiler code. Parent wait4
+syscall61 targeted to child PID, retries EINTR, returns exit code
+0..255, or 128+signal for signaled exit, and 74 on fork/wait error.
+Preserve R10 register home across wait4, preserve native input/output
+state. This is NOT a sandbox or arbitrary-command allowlist:
+caller choosing the executable is responsible for its trust. No
+automatic pipelines, no concurrent child graph or standalone driver.
+Native 184-byte opcode assembled locally, exact rel32 flush call and
+byte oracle, replayed native self-rebuild, old IR/ELF parity, isolation
+under low fds, argc/argv/env inheritance, nonexecutable/ENOEXEC
+rejection, stderr/exit status, parent stream preflush, unread stdin
+guard, fileout integration, 64 fork/wait cycles and rejected IR.
+Only known native STC children and system true/false/env in CI.
+No independent 5x performance promotion. PREPARED.
+
+S95 exact source d78cc597611a09aef3bde048e3cd909423c29707,
+tree 6152fb85114da0879072a2b6626dc500335fe137,
+run 48771067079 GCC/Clang normal and sanitized Stage0/native tests
+2/2 SUCCESS. Each config: 31 new spawn checks, 6 exact previous
+ELF parity, 6 native self-rebuilds, 0 post-seed C calls.
+Totals 124/124 new checks, 24/24 parity, 24/24 rebuilds.
+Inherited S94 and S93 regression gates executed, not counted as new.
+Four configs identical: lexer 5400 B SHA256
+f778885b5a18178f66328de18d34065a482fba8d6e772fdb119c373237b8450e;
+parser 26384 B SHA256
+bd488f2a26175b255eb8189fd6f7ebf2d3dbbe4c087af331a83da3e2db307d54;
+emitter 43792 B SHA256
+57fb32b6c33fd3812083c30c432caf78f287b2f10aabbc9d88ed919666e07f25.
+Compiler native components total 75576 B. Native opcode 184 bytes;
+shell-free fork/execve/wait4 with child exit code and input/output
+guards accepted. No pipes or multi-stage orchestration acceptance;
+not standalone CLI. Dynamic EINTR signal injection untested;
+static wait4 EINTR retry emitted. Production NO-GO, frozen
+independent fivefold GCC/Clang/G++/Clang++/Rust ledger unchanged.
