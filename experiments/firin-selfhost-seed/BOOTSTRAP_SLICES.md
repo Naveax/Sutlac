@@ -3085,3 +3085,33 @@ bounded framing semantics. Independent tests include failed-switch
 buffer preservation, fd zero, low RLIMIT_NOFILE, FIFO and symlink,
 forged IR, old binary parity, raw file oracle and fixed points.
 PREPARED. No write/create, general fd API or standalone driver claim.
+
+S91 exact 14b19d7ac2009e9bb7642d6fbe83a50a58fdddd0,
+tree 40cc8cc490d0efacd997ffe094eefd787a656201, run 48766331722:
+GCC/Clang normal and sanitized Stage0/oracle SUCCESS. Four configs
+each 50 checks, 8 old IR/ELF parity, 6 native fixed-point rebuilds:
+200/32/24 PASS. All four hashes identical. Parser 25448 B SHA256
+c0664a9f9dc6852cb8a33b190e0da0faf2db16741a1799991af405764fc3d0ce;
+emitter 36840 B SHA256
+334c3f50b09f41693ba8b28a8ca55e701c4c36a03edc86150dc4886bfa44bba8.
+Native file framer 1672 B SHA256
+ddc37fda80228a515ca6ed9825d739074c3061c7367780cc95a6216b24647efc.
+Seed after initial chain uses no C. No standalone CLI, no speed claim.
+S91 is the verified native file-input baseline.
+
+## Ninety-second candidate: native write8 byte output
+
+Fork S91. Main-only write8 expression statement, opcode 31,
+zero operand, exactly one stack value, prefix ends. Reject value >255
+with exit 65 through existing flushing exit helper. Append one byte to
+the existing output buffer and immediately call its checked flush
+helper. Preserve old word-only binary and existing helper offsets.
+40-byte inline block, two rel32 targets checked independently.
+Immediate byte flush deliberately avoids mixed byte/word alignment
+or capacity corruption in the old word helper; this is not the final
+high-throughput output design. Existing flush handles partial writes,
+EINTR and I/O error 74. Raw file copy example implemented in STC.
+Gate all 256 bytes, invalid u64, mixed word/byte boundaries, register
+homes, closed stdout, /dev/full, malformed IR, exact old parity,
+native file copy and two fixed points. PREPARED. No throughput claim,
+exclusive file output, process handling or standalone CLI yet.
