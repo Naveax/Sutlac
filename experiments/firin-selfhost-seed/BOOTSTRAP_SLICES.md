@@ -3039,3 +3039,29 @@ bytes, mixed order, 4KiB boundaries, truncated words, fragmented pipe,
 invalid descriptors, raw frame parity and exact STC rebuilds.
 Paired S87/S90 framing diagnostics use 101 samples + 5 warmups;
 not independent rivals. PREPARED; dynamic EINTR injection open.
+
+S89/S90 integrated exact source 609efdce96c3371e107fb6e32db8333734d9baf7,
+tree c5d9b7d50c8290258c1d77fb7d10819a12cb8330, run 48765526142:
+GCC and Clang normal and sanitized Stage0/oracle SUCCESS.
+Four configurations each: 584 argv checks, 304 buffered input checks,
+5 unchanged old exact IR/ELF parity, 6 exact native rebuilds.
+Totals 2336 argv checks, 1216 buffered input checks, 20 old parity,
+24 rebuilds. Previously failed mixed read oracle passes unchanged.
+Lexer 5208 B unchanged. S89 parser 25120 B SHA256
+fbb9f08e4dc5f404953e2a62fa1ec2764053e253c9817789628ea4a607f08563.
+S90 emitter 35592 B SHA256
+5d7fb390411faf0f53dadadab570bbeb9564208a638e9617aa7205e03065b8c3.
+Native raw framer 1280 B SHA256
+e132d7e2f1305ad8e91f3f7bb1b8db4af2f137cb77ff3630b8216e0f7415f9ae.
+All four configurations identical; compiler components total 65920 B.
+Seed after initial chain uses no C. Both timed jobs Intel Xeon 6975P-C,
+101 samples + 5 warmups, S87/S90 paired process median ns:
+GCC seed: 0 B 157671/158720; 1 B 163558/164840;
+4096 B 856357/185235 (4.623x); 65536 B 11240581/521491 (21.555x).
+Clang seed: 0 B 147269/147947; 1 B 155025/154733;
+4096 B 841217/171718 (4.899x); 65536 B 11131376/490561 (22.691x).
+Large input internal gain, negligible tiny-input regressions, no
+independent-rival or frozen 5x credit. S90 is the verified CLI
+development baseline (S89 initial failing emitter remains archival).
+No AMD framing score, no dynamic EINTR, no standalone driver.
+Existing S82 launcher pins unchanged. Main unchanged.
