@@ -4548,3 +4548,64 @@ S112 selfhost and smoke without expensive rival benchmarks.
 This remains exploratory and never counts historical V110/V117
 fixed 2700-case C benchmark wins toward STC 5x acceptance.
 Production NO-GO and main untouched. PREPARED until exact CI.
+
+S113 exact accepted experimental STC source 39481fcd2e0d4c34e51d64ffd8180d9abb05c1a0,
+tree 65d106ff5264c69e792deac009be4a8e238b0f1e, CI 48789114870 GCC/Clang
+native and ASan/UBSan bootstrap 2/2 SUCCESS. Important test
+correction: the first S113 run 48788855896 failed exact output
+because the emitter PROCESS was compiled using S112 but its STC
+SOURCE remained S104's older emitter algorithm; compiling an
+older compiler with a newer compiler does not replace that older
+compiler's codegen. Fixed by new pure STC wrapper source
+emit_bootstrap_spill_step_pipe_reap.stc, containing ACTUAL S112
+fused INC/DEC algorithm plus pipein, error-path EOF drain and
+pipewait. A child-active flag is a dedicated 1-word STC array,
+preserving 31-local limit. The existing S107 STC driver,
+parser/lexer/framer remain shared and exact.
+
+Native S112 source self-hosts through 2 generations, compiles its
+actual emitter worker executable, independently compiles a smoke
+STC program in real nested kernel pipe with anonymous tmpout,
+sealexe, pubtmp linked inode, and exact ELF SHA256 smoke PASS.
+No runtime host C/Python/Bash in the native compiler; host
+harness invokes optimized rival compilers for comparison ONLY.
+S107 baseline and S112 candidate each compile exact same three
+STC arithmetic sources with byte-for-byte matching independent
+ELF oracles, and both binaries pass full mathematical oracle.
+Five C/C++/Rust compilers compiled identically optimized flags
+to S110. Seven native executables per profile: S112, S107, GCC,
+Clang, G++, Clang++, rustc. 15 profiles per job:
+3 kinds (branch/chain/dual) times n=0,1,127,20000,100000;
+5 randomized warmups and 26 measured subprocesses PER tool
+per profile. Each runner 2730 timed, 525 warmups, 525 exact
+boundary executions; combined 5460 timed,1050 warmups,1050
+independent boundary oracle. All 24B outputs match expected
+wrapping u64 and raw provenance is in both CI job logs.
+
+Same-runner CPU hardware differs:
+GCC seeded job Intel Xeon 6973P-C; Clang seeded Intel Xeon
+6975P-C. Cannot interpret compiler-seed effect independently
+from CPU. On EACH runner S112 faster than fastest independent
+external compiler in 12/15 profiles, combined24/30, fivefold
+0/30. Historical V110/V117 5x frozen acceptance still open
+and unchanged.
+At n=100000 medians (ns): on 6973P-C GCC runner
+branch S107706996 / S112685307.5 / fastest GCC407308.5,
+new external ratio0.594344, S112 vs S107 1.03165;
+chain old465463/new467176.5/fastest Clang428207,
+external ratio0.916585, S112 vs S1070.99633;
+dual old613739.5/new603798.5/fastest Clang534550,
+external ratio0.885312, S112 vs S1071.01646.
+On 6975P-C Clang runner:
+branch old742075.5/new721383/fastest G++440412,
+external ratio0.610511, S112 vs S1071.02868;
+chain old493098.5/new485314.5/fastest G++473227,
+external ratio0.975093, S112 vs S1071.01604;
+dual old545837/new552471.5/fastest GCC502078.5,
+external ratio0.908786, S112 vs S1070.98799.
+S112 same-runner wins 7/15 per runner (14/30 total),
+regresses 8/15 per runner. Neither S112 nor STC accepted
+as 5x faster at real 100k arithmetic loop throughput.
+S113 is ACCEPTED as independent AUDIT only, with no
+promotion of S112 to default and no production deployment.
+main unchanged, production NO-GO.
