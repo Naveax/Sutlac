@@ -5645,7 +5645,7 @@ MOV regdst,RAX. Destination register is not
 modified until all input operands have been sampled,
 so arbitrary aliases are correct with modulo2^64
 wrap. Suppress two/three original opcode8B slots,
-exact code size -16B/-24B per matched expression
+two/three raw IR slots suppressed; no guaranteed size reduction relative to already folded S122 (actual results below)
 in cumulative offset/ELF calculation; preserve old
 behavior for unrecognized patterns. Previously
 accepted S122 branchless if/else remains untouched.
@@ -5669,3 +5669,72 @@ against immediate S122 baseline. Results determine
 whether to RETAIN or REJECT the experiment.
 Five independent rival 5x acceptance still UNPROVEN,
 production NO-GO. S124 PREPARED pending actual CI.
+
+## S124 verified but NOT PROMOTED — pure STC immediate multiplication ALU fusion
+
+Final exact source 4d5828e1c0e704fba4c8d004e4e40581e3871859, tree f13b3f459a3d1c200c9b744e94f7a130b0cc4407,
+CI 48803724050, GCC/Clang normal and ASan/UBSan Stage0 native
+2/2 SUCCESS. New pure STC experimental emitter
+emit_bootstrap_muladd.stc, successful exact two-generation
+native selfhost fixed point (lexer 5384B, parser 28312B,
+emitter 75544B SHA256
+ff678738d49f28d76f22f234372d64035ff9ad91678999e71d0ad18313048e6c).
+General native register-immediate MUL+ADD, optional XOR
+matcher tested, with 48 independent math u64 oracle
+cases per config for S110 chain/dual, 192 total,
+3 exact unsupported-operation/out-of-range fallback
+programs/config; inherited S122 branchless alias
+135 independent oracles/config, R11 syscall guards,
+prior 114 independent arithmetic oracles/config and
+24 total fixed point component rebuild instances.
+No wrong output, all ASan/UBSan Stage0 native acceptances
+passed. Branch IR is untouched. For chain/dual, original
+S122 already has an efficient right-fold fusion and
+emits the SAME FILE SIZE as S124, despite different
+machine code. Exact actual emitted ELF size in
+independent chain S122 744B -> S124 744B,
+dual S122 760B -> S124 760B. Never count
+source-side suppressed IR slot bytes as novel bytes saved
+relative to an optimized existing S122 compiler.
+Chain ELF changed SHA256
+5dd2b094f36dc9b8df5b94a28b7704cdd3ae62f7318bd7645883b7bd369a0615
+-> 3d6fdb5d54986c881bdee6bf2356743c8933f49775edf6f01692d40339fa20d0;
+dual
+839ae52d417ad42b9f7db690c5a6436080d199d2ff3e3e7507afc4cf044e7982
+-> 560701d784545367138dc5719395e2ca657a25fd77f14856d70d3d93211e0a80.
+Branch generated ELF SHA256 identical to S122
+0a8baf0dcf43ae6398a9e11d6e65668fa7a2ff09befe4e2e3aa088ddb823e195,
+so branch runtime differences are RUNNER NOISE.
+
+Paired randomized 5 warmups +26 measured full native
+subprocess+I/O samples across 12 profiles per CPU,
+624 timed per runner, 1248 total.
+GCC-seeded Intel Xeon Platinum8370C at 100000 loops:
+branch S122317800.5ns -> S124324104ns =0.980551x,
+chain441260->444026=0.993771x (regression),
+dual653333->648819=1.006957x.
+Clang-seeded AMD EPYC7763 at100000:
+branch S122411154->397488=1.03438x
+(BRANCH ELF IDENTICAL, no optimization credit),
+chain508541->510133.5=0.996878x (regression),
+dual575721->572885.5=1.00495x (small win).
+No meaningful improvement on the changed chain/dual
+long-loop kernel: two are slower, two are within ~0.7%
+faster, not robust enough for promotion. Across all
+24 profiles S124 has 14/24 apparent median wins,
+but branch ELF same and end-to-end noisy short cases
+cannot be treated as convincing improvement.
+First failed S124 runs 48802675004 /48802808427
+were a test's incorrect assumption of guaranteed ELF
+size reduction; scanner diagnostic run 48803545285
+proved S124 fuse14=46, homes x/y/z=1/2/3, and no
+optimizer non-application. Final acceptance test
+updated to require actual byte-different chain/dual
+ELF, with equal size permitted. No duplicate CI.
+S124 accepted for correctness as ISOLATED EXPERIMENT,
+REJECTED for performance promotion; accepted S122
+and main remain unchanged. No S124 external rival
+measurement is credited. Latest independently
+accepted five-compiler STC comparison is S123
+30/30 fastest-rival wins, 0/30 fivefold. Production
+NO-GO, 5x frozen objective OPEN.
