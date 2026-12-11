@@ -3405,3 +3405,26 @@ No weakened fixed-point or byte-code oracle. No output atomicity,
 no safe temp cleanup, no write-after-seal enforcement or immutable
 publish. Not a security sandbox. Frozen 5x independent rival acceptance
 still open. PRODUCTION NO-GO.
+
+## S98 candidate — durable fsync, fchmod and close on native seal
+
+Fork accepted S97 (CI 48773248769), keep exact S97 parser and
+fileout provenance protocol. Replace only sealexe opcode34's machine
+block from 72 to 112 bytes: require flag1, call existing checked
+output flush, fsync(fd1) before granting execute permissions (retry
+EINTR, otherwise return74), fchmod(fd1,0700) (retry EINTR),
+close(fd1) without retry, then set flag2 and return0.
+Closing the owned stdout fd1 ensures that any subsequent write8/
+write64 buffered output cannot alter the sealed executable: flush
+exits74 on EBADF. A subsequent valid fileout may deliberately open
+a NEW exclusive output target, returning fd1 and flag1, and seal it
+separately. Unlike ad-hoc O_CREAT mode0700, program output is 0600
+until completely flushed/fsync-completed. This improves sealing,
+but not crash-atomic publication: a crash immediately after chmod
+before close could expose an executable, and stages remain as 0600
+temp files. Executable trust and source authorization external.
+Exact GNU-as 112-byte opcode with signed rel32 flush call pinned,
+two exact native fixed points, unchanged previous native ELF parity,
+source correctness/permission/no-clobber/closed-FD behavior, and
+direct shell-free output execution under four configs.
+PREPARED, no production release; independent 5x competitor gate open.
