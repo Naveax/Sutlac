@@ -4453,3 +4453,55 @@ with baseline for non-affected programs. Even if beneficial,
 independent fixed external GCC/G++/Clang/Clang++/Rust 5x
 acceptance must remain separate. Main unchanged, no release.
 PREPARED, exact CI pending.
+
+S112 EXACT EXPERIMENTAL CI ACCEPTANCE source 94945cd471687611060aa9506468fd123d1df99a,
+tree 4ba913b859ce37679970a9c87daeee64526fd58c, run 48788383895 GCC/Clang
+normal and ASan/UBSan native oracle 2/2 SUCCESS. New
+pure STC emitter opcode/ABI is unchanged, but its IR
+fuser recognizes general spilled same-local opcode6,imm1,
+add/sub opcode2/3,setlocal opcode8 at stack-empty IR
+boundary. It substitutes one x86-64 8B padded
+INC/DEC [RBP+disp32] machine instruction for existing
+24B fused emission, saving EXACTLY 16 executable bytes per
+pattern and correcting subsequent branch offsets.
+No-loop/unused patterns retain 5/5 byte-identical ELF.
+Each config: 114/114 independent new arithmetic exact
+u64 tests (targeted INC, DEC, underflow, S110 branch,
+chain, dual), and exact STC compiler fixed-point rebuild.
+Total four configs: 456 arithmetic test instances, 20 old
+exact ELF matches, 24 native rebuild instances. Genuine
+different ELF on ALL three S110 arithmetic programs and
+on separate direct step microcases. Program hashes accepted:
+branch old 82fa9561cc0097a0933370829a9ab898b3d2c6dab1d1269c89d9fc4849c4686f
+new 2ba9a67a695bc94fde24f20b2230beb778ef399f46f6b6e231523080440e54ae
+chain old 3cc04da8caeeb1673af650988df6490ec98c3751708874c5bca39d272c12e080
+new 0e72d02339ea1df46c92a696606f6600e41938d8a54c1d1f3821bbdab744d5fd
+dual old b836c7e73b4c3c145f3cdd674dc6bdbf67bf9497c33884c3ca3c40bf0d172b8c
+new 551fe091fd3186300d037d813237724fec1f1eae0742337316d6d7f230076742.
+Candidate compiler lexer5384B sha0bfbe2d8a8112805e4927f4a60fde4ca2bf5892533626e96dfed4c9f2e28286c
+parser28312B shae537197869541463850fa7c0d2ea0f4a1105d2ac55da0e2a18811256c4f58587
+emitter56784B sha32a6d7761808a6898984fb3f29ab66753975f7b901db1cb5432303b8555f2c01.
+
+Paired randomized 5 warmup and 26 measured FULL NATIVE
+PROCESS+FRAMED IO pairs per 12 profiles per compiler seed,
+624 timed executions per runner, 1248 total. GCC seed on
+AMD EPYC 9V45 96-Core, candidate vs S107 old medians:
+branch 100k 571375ns ->520895ns =1.09691x (9.69% speed ratio),
+branch20k 225270->207103=1.08772x;
+chain100k 347417->347767.5=0.99899x;
+dual100k 389609.5->385333.5=1.0111x.
+Clang seed on Intel Xeon Platinum8573C:
+branch100k 931949.5->927355=1.00495x;
+chain100k 632630.5->560081.5=1.12953x;
+dual20k 284903.5->307377=0.92689x (regression);
+dual100k 664870.5->680862=0.97651x (regression).
+Across all 24 medians candidate faster 13, slower11.
+Old and candidate generated ELF differ, unlike S111;
+performance is still machine/profile dependent.
+No independent GCC/G++/Clang/Clang++/Rust frozen 5x credit.
+S112 accepted as an **EXPERIMENT** with verified correctness;
+NOT PROMOTED to default due mixed performance regressions.
+Initial failed run 48788261743 was test-only baseline
+size expectation (existing S107 fused 24B rather than
+unfused32B), corrected. Main and S107 remain unchanged.
+Production NO-GO.
