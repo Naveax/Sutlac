@@ -516,7 +516,7 @@ def main():
         checks+=1
         # 128 distinct targets with low fd allowance catches leaked FDs.
         raw=(b"let i=1\nlet s=0\nwhile i<argcount\nset s=fileout[i]\n"
-             b"if s!=0\nexit s\nend\nwrite8 i%256\nset i=i+1\nend\nexit 0\n")
+             b"if s!=0\nbreak\nend\nwrite8 i%256\nset i=i+1\nend\nexit s\n")
         put(exe,compile_stc(h,raw))
         names=[f"out_{n:03d}" for n in range(128)]
         def lowfd():resource.setrlimit(resource.RLIMIT_NOFILE,(16,16))
