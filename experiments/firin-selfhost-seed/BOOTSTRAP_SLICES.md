@@ -4149,3 +4149,40 @@ cannot be isolated with these CI runner observations alone.
 Not independently frozen V110/V117 GCC/Clang/G++/Clang++/Rust
 competitive 5x acceptance. No algorithm changes in S108;
 production NO-GO, main frozen, external performance gate open.
+
+## S109 candidate — native anonymous inode crash and failure matrix
+
+Fork accepted S107 exact native STC tmpout and pubtmp and accepted
+S108 throughput oracle. No compiler opcode source changed.
+New independent Linux x86-64 test-only host module
+test_stc_seccomp_faults.py installs kernel seccomp-BPF in child
+preexec_fn with PR_SET_NO_NEW_PRIVS, architecture check,
+syscall/arg-specific deny; it is NOT linked into generated
+compiler runtime, and no LD_PRELOAD/glibc syscall interception
+is relied upon. Filters target openat O_TMPFILE versus openat
+O_DIRECTORY, fsync stdout FD1 versus fsync directory FD,
+fchmod FD1 and linkat syscall. Supports injected errno or kernel
+SIGSYS termination. Assert no named stage files ever appear.
+Genuine native STC generated executables must fail CLOSED before
+linkat for O_TMPFILE unsupported(EOPNOTSUPP), ENOSPC, EACCES;
+fsync EIO/ENOSPC; fchmod EPERM; linkat EIO/EEXIST/ENOSPC.
+Once linkat succeeds, directory-open or directory-fsync errors
+must report failure74 while final output may already be VISIBLE;
+disk durability is NOT proven by mere target visibility.
+Existing final file contents and permissions must remain intact
+under all attempted mutations, including post-publish injection.
+Sudden kill via syscall seccomp SIGSYS during pre-publish and
+post-publish phases, plus genuine external SIGKILL during native
+blocking input after tmpout and after successful publication,
+must not create a partial visible final file before linkat.
+A full genuine native framer->lexer->parser->emitter->O_TMPFILE
+driver is also tested under six independent syscall denials,
+not just tiny hand-written generated programs.
+The test still inherits full S107 136 new checks, 20 exact ELF
+parity and native fixed points in normal GCC/Clang and sanitized
+Stage0 configurations. Failure analysis does not grant
+system-wide durability, recoverability under power loss, or
+resilience to malicious same-UID process manipulation of
+published names. No generalized native process supervision.
+Production remains NO-GO. No frozen external 5x rival credit.
+S109 PREPARED; exact CI acceptance required.
