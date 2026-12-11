@@ -4653,3 +4653,46 @@ ASan/UBSan native correctness CI. Performance terfi ONLY on
 supported improvement and no harmful regression; never credit
 historical C V117 benchmark toward pure STC 5x threshold.
 Production NO-GO, main unchanged. PREPARED for CI.
+
+S114 exact accepted experimental source 11bacfeb0e5a582572b255212ebc82595560a520,
+tree ee7bfafdf751a569146d1ca07085686ec379b6fe, CI 48789907091 GCC/Clang
+ordinary+ASan/UBSan Stage0/native 2/2 SUCCESS. New pure
+STC emitter combines S112 direct spilled INC/DEC with the old
+independently accepted S88 in-register ADD/SUB/IMUL/XOR from
+3 register homes, preserving old syscall/IR/ABI functionality.
+Candidate source emit_bootstrap_spill_home.stc selfhosted after
+bootstrap transition and exact fixed-point rebuilt, no C/Python
+runtime. In four configs, each verifies all 36 different register
+home+opcode combinations against independent exact x86-64
+instruction bytes and 5 wrapping u64 boundary/random outputs:
+144/144 opcode checks, 720/720 alias arithmetic checks.
+Each also reruns S112 114 exact arithmetic cases over inc/dec,
+underflow, S110 branch/chain/dual (aggregate456/456), 5 old
+unaffected exact ELF parity checks (aggregate20), and 6 native
+component rebuilds (aggregate24). Genuine codegen differences
+from S107 on all three S110 sources, exact executable bytes
+saved branch48, chain32, dual32; fully matching math outputs.
+
+Paired native process wall clock on two DIFFERENT CPU runners,
+5 warmups+26 measured pairs x12 profiles PER runner,
+624 timed native subprocesses per runner /1248 total.
+GCC-seeded AMD EPYC 7763 64-core at n100000:
+branch S107 820578.5 ns -> S114 746270.5 (1.099572x);
+chain 633038 ->553484 (1.143733x);
+dual 718477.5->631951 (1.136920x).
+Clang-seeded Intel Xeon Platinum 8573C at n100000:
+branch S107 920121.5->S114 736524 (1.249276x);
+chain 649675.5->529927 (1.225972x);
+dual 656740.5->541414.5 (1.213009x).
+Each of 6 core long-running profiles improves. Combined
+all profile medians 17/24 improve, 7/24 slower (mostly
+process startup/short iterations); no blind all-profile
+promotion. Changed ELF hash for branch
+ef9fd3a5cac30d592894ff09bc2c15f7024053a2ba2b66e33f5d8c9623887263,
+chain 273e4aa5c6bbef537ddaac063123ac5a2c538845f7d03ba646ed88a1563e36cf,
+dual 938b4d7f80ca998cbb24317e19181ca1db23dba4531464dc87d05afc8a8afe2a.
+S114 CI initial failed run 48789796308 was a test-only
+assumption of one-step S112 parent bootstrap; actual first
+generation differs, corrected in accepted two-transition
+source. No external GCC/Clang/G++/Clang++/Rust frozen
+5x acceptance. Experimental, no production/main promotion.
