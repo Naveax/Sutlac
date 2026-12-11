@@ -4851,3 +4851,62 @@ The benchmark baseline for S116 is S114 (not older S107) to
 prevent crediting historical work. GCC and Clang native plus
 ASan/UBSan Stage0 jobs. No external 5x or production claims.
 S116 PREPARED, exact CI pending. Do not promote before proof.
+
+S116 exact acceptance (EXPERIMENT, not default) source 581eb5d635efd66d8335edab5109e40651f5dc93,
+tree 8cd887a4c828fa9dcf61f208065d21b9aed95bcf, CI 48791811462 GCC/Clang
+normal + ASan/UBSan seed 2/2 SUCCESS. S116 compiler
+emit_bootstrap_branch_near.stc is pure SÜTLAÇ and keeps all
+S107 S112 S114 accepted behavior. Selects only validated
+forward comparison branch with 2 register homes, original
+unoptimized offset distance <96B. Fuses native x86-64
+CMP reg,reg + short Jcc opcode 0x73/0x75/0x74 into
+a single 8B padded block, removing separate long Jcc.
+The relocated IR opcode15 was originally 16B; new fuse29
+MUST reduce by 16B (not 8) in offset table, while actual
+emitted ELF is 8B smaller than the previous fused S114
+CMP+long Jcc pair (16B->8B). Confirmed exact ELF size
+and executable header; separate backward and far-forward
+branches retain original form. Source no special-case
+benchmark variable names or runtime numeric values.
+Tested short Jcc three condition variants < == !=, each
+with 37 boundary/random input triples, 111 independent
+math cases per config and 8B exact ELF size reduction,
+byte-level x86 opcode/padding check; long-forward fallback
+byte-identical to S114. Four native test configs combined
+444/444 near-branch oracle instances, 144/144 direct
+home opcode cases, 720/720 independent alias arith cases,
+456/456 other u64 cases, 20/20 unaffected exact ELF,
+24/24 native selfhost rebuilds. S114 same-runner control
+fixed-point selfhosted independently; GCC and Clang
+ASan/UBSan Stage0 also passed.
+
+GCC-seeded CI CPU Intel Xeon 6975P-C, randomized paired
+full native process+framed I/O medians:
+at 100000 branch S114 568753 ns, S116 545015.5 ns,
+1.04355x (+4.36% performance ratio);
+at 20000 branch S114 235724 -> S116 233067 ns, 1.0114x.
+Clang-seeded CI CPU same Intel Xeon 6975P-C:
+at 100000 branch S114 566239 ns -> S116 535310.5 ns,
+1.05778x (+5.78% performance ratio);
+at 20000 branch S114 234177 -> 229742 ns,1.01930x.
+Other chain/dual source ELF byte-identical between
+S114 and S116, so their subpercent process timing differences
+MUST NOT be claimed as new codegen speedups.
+Workload ELF branch old S114
+ef9fd3a5cac30d592894ff09bc2c15f7024053a2ba2b66e33f5d8c9623887263
+new S116 e9b80405ce8af43a398146344e62daf8a3855ec94fa55d45e7f621d688dab306,
+code size -8B; chain and dual SHA unchanged.
+Both runners 12 profiles, 5 warmup +26 measured
+randomized process pairs: 624 timed per runner,
+1248 combined; no standalone kernel-only claim.
+
+Failed runs 48791587387 (Python local variable mistakenly
+shadowed source() helper) and 48791678586 (IR Jcc original
+size 16B incorrectly treated as 8B for new fuse29)
+are NOT acceptance; both fixed at accepted CI.
+External five optimized GCC/Clang/G++/Clang++/Rust
+independent S116 comparisons NOT yet accepted here;
+historical fixed V110/V117 5x credit remains zero.
+S116 EXPERIMENT ACCEPTED for local correctness and
+same-runner branch speedup. Production NO-GO.
+Main not changed and no duplicate run.
