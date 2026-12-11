@@ -2272,7 +2272,8 @@ def main():
         # S88's independently proven all-three-home, all-alias direct
         # register-register ADD/SUB/IMUL/XOR codegen on top of S112.
         old_names=(LEX,P107,"emit_bootstrap_spill_step.stc")
-        prior=build(s107,t/"s114-parent",old_names)
+        prior=build(s107,t/"s114-parent-bootstrap",old_names)
+        prior=build(prior,t/"s114-parent",old_names)
         prior=exact_rebuild(prior,t/"s114-parent-rebuild",old_names)
         home_ops={"+":lambda x,y:(x+y)&MAX,
                   "-":lambda x,y:(x-y)&MAX,
