@@ -1,0 +1,41 @@
+let status=64
+if argcount==11
+set status=fileout[6]
+end
+if status==0
+set status=spawn[1]
+end
+if status==0
+set status=filein[6]
+end
+if status==0
+set status=fileout[7]
+end
+if status==0
+set status=spawn[3]
+end
+if status==0
+set status=filein[7]
+end
+if status==0
+set status=fileout[8]
+end
+if status==0
+set status=spawn[4]
+end
+if status==0
+set status=filein[8]
+end
+if status==0
+set status=fileout[9]
+end
+if status==0
+set status=spawn[5]
+end
+if status==0
+set status=sealexe
+end
+if status==0
+set status=publish[10]
+end
+exit status
