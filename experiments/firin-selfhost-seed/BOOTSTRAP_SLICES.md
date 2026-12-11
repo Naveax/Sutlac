@@ -5844,3 +5844,8 @@ Source 01e58ddee1d444085bf3ee136f92beafd43dfea2 tree 2285225002162d34c776675d9fb
 ## S140 exact fault isolation accepted (diagnostic only)
 
 Source 97bd4239ea17a92497d576d2f94bead10e235b6c tree 37dc580cda9da1091f35d7dad834d44e6e58e01e CI 48889852174 2/2 SUCCESS. S131 0/18 native probes, SIGSEGV for all; S107/nofuse/nohome/raw/nopow each 18/18 PASS, 90/90 across controls. Raw and nopow 129-word traces exact on both seeds; S131 zero output. Root candidate found by source inspection: fuse28/29 short comparison matcher verifies right register home but not left; fuse28 lowering computes homes[left]-1, thus zero home underflows into invalid ModRM encoding. S141 adds both-home predicate in ordinary, pipe and timing emitter; exact S139 fault replay and mixed stack/register comparison regression; all frozen floor cases and prior outputs; same-runner body/process rivals. No production promotion before CI.
+
+
+## S142 isolated checked native wide quotient prepared
+
+Independent primitive experiment based on candidate S141 guard, not promotion. Opcode 44 main-only, arg0, stack (hi,lo,divisor)->quotient, 32-byte x86-64 checked lowering, divisor=0 or hi>=divisor exits75 before DIV. Rel32 checked to existing exit helper. Big integer independent oracle, quotient/remainder and live stack sentinel, negative IR, 134 unchanged source ELF parity, repeated native self-build. Public parser and production integration intentionally absent. S141 acceptance remains separate; no speed credit before floor integration and actual body measurement.
