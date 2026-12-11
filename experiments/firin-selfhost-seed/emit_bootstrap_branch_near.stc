@@ -1074,7 +1074,7 @@ if fuse[i]==27
 set delta=delta+8
 end
 if fuse[i]==29
-set delta=delta+8
+set delta=delta+16
 end
 set i=i+1
 end
