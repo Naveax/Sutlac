@@ -5857,3 +5857,6 @@ Source 3ac120da78581fff95bb1d8a9c5808dd1c6f3233 tree 86c0b9b0cf2363f6d928fc2b4f1
 
 
 S142 first source 5550e6e02d15c8ec5a81ab8a2a8790d91a71596c CI 48890602116 0/2, rejected diagnostic IR2 at compile stage after quotient/rejection loop. Existing write64 requires a single stack item; sentinel left live across write64 violated validation. Correct test stores quotient then sentinel into two existing locals before output; primitive unchanged. Failed receipt retained. Pending rerun on distinct source SHA only.
+
+
+S142 second source 10145bff15819ba6f9dbabc68eef99c14b83a2b6 CI 48890796447 0/2: IR2 still invalid because SET (op8) also requires d==1; two sequential SETs cannot consume a depth-two expression. Third candidate combines live sentinel with quotient using XOR (5) to depth one, stores XOR, independently computes quotient/remainder, recovers sentinel via second XOR. All prior valid/invalid division loops retained, intermediate receipt added. Primitive source unchanged. No acceptance until full pass.
