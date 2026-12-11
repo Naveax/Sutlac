@@ -4186,3 +4186,49 @@ resilience to malicious same-UID process manipulation of
 published names. No generalized native process supervision.
 Production remains NO-GO. No frozen external 5x rival credit.
 S109 PREPARED; exact CI acceptance required.
+
+S109 exact accepted source 271070f539cc7d007413d2c9f5c867651f68d081, tree ae7c4016d8e91e490656e4aa61225b2e7fa2c2ba,
+CI 48785554834 GCC/Clang normal and ASan/UBSan Stage0/native
+2/2 SUCCESS, 4 independent configs. Each config 31/31 new true
+kernel fault cases, four-config total 124/124 PASS. The full
+inherited S107 security selfhosting acceptance reran successfully:
+136/136 earlier tests, 20/20 old exact ELF parity, 24/24
+self-rebuilds across four configs. No new compiler language/opcode
+source changed; this is an independent fault hardening gate.
+
+Actual test evidence each config:
+9 pre-link syscall errno injections fail closed without visible
+filename (O_TMPFILE EOPNOTSUPP/ENOSPC/EACCES; seal fsync
+EIO/ENOSPC; fchmod EPERM; linkat EIO/EEXIST/ENOSPC).
+2 after-link directory-open/fsync errno injections return74
+while an already-linked 0700 output remains visible. A visible
+file is NOT proof of directory durability after injected fsync
+failure, and clients must treat status74 as ambiguous
+publication state. Existing target exact bytes/mode0600 are
+preserved in 6 injected failure scenarios. 6 native SIGSYS
+fatal seccomp trap phases, including two post-link, correctly
+distinguish absence before linking versus visible final after.
+Two real external SIGKILL tests: one after kernel O_TMPFILE
+allocation while the child is blocked reading stdin with live
+anonymous fd and no final output, another with published 0700
+final while blocked; verified expected visible filesystem state.
+Six real full framer/lexer/parser/emitter driver fault injections
+verify the same contract, not just synthetic opcode examples.
+
+Independent test-only BPF seccomp filters install via
+PR_SET_NO_NEW_PRIVS and PR_SET_SECCOMP in preexec_fn; production
+compiled STC executables still use native syscalls, no
+LD_PRELOAD/C/Python/shell dependency at runtime.
+Important S109 test-only correction: directory fd may reuse FD1
+after sealexe closes stdout, so seccomp filters differentiate
+directory fsync from seal fsync by exact pubtmp ELF syscall
+instruction return address, computed from PT_LOAD ELF phdr.
+Verified in GCC and Clang ordinary and sanitized Stage0.
+Earlier S109 runs 48785131969 and 48785437874 FAILED due to
+fault-harness FD/IP mistakes and an incorrect ELF magic literal;
+they are not accepted. Source exact CI 48785554834 is PASS.
+This does not guarantee safe shutdown of permanently stuck child
+processes, fsync under real sudden power loss, actual unsupported
+filesystems beyond injected errno, or same-user post-publication
+directory interference. No GCC/Clang/G++/Clang++/Rust frozen 5x
+credit. main remains frozen. Production remains NO-GO.
