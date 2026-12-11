@@ -3884,3 +3884,33 @@ depends on initial Stage0 C, so do NOT claim a fully seedless build.
 No production release, inode-capability binding, or independent
 frozen GCC/Clang/G++/Clang++/Rust 5x competitor credit. PREPARED;
 only promote after exact CI.
+
+S105 exact acceptance source a15f309ddfd64a135d7d16d8ade98ea82e92a04f,
+tree 71c6a9299d299e42a75681f5320f66bed2d78ab8, GitHub run 48780589132
+GCC/Clang normal + ASan/UBSan exact native STC oracle 2/2 SUCCESS.
+Each of four configs: five full compiler components reconstructed
+with a genuine native STC-only four-stage pipe chain at generation1,
+then all five rebuilt by generation1-produced compiler at generation2,
+all exact matching initial accepted binary hashes (10/10 per config).
+Total 40/40 exact component SHA256+ELF comparisons, 52 full native
+compiler invocations (13 per config: two five-component cycles,
+one independent new source, malformed program, existing final
+collision), plus inherited S104 and earlier acceptance checks.
+Generation2 compiles and executes independent native STC program,
+byte-exact output; malformed program and preexisting destination
+fail closed and do not leave staging file. No framed/token/IR
+named stage files at any point, final executable mode0700.
+Every tested config has precisely matching components:
+lexer 6264 B 81a074aa5e9a777a702f0baa19be571f2bc4d4c6d1d7d60d1fd70b45d95510ad;
+parser 28840 B 2dac66388681f01a9288726e16f9273aceb1a070dfe6903e555177b14ff41de0;
+emitter 52704 B 38d34a844460b47ae14047b4cf09ab4fdf3f15dd62aa2f8d1c30ee322ba68681;
+driver 1680 B 9323a99300ddf8d1a90b78a99aa365cd133802e23a699f1658afd2df0ca3e286;
+framer 1704 B db7c5235430dbe3903381b544683956da365d0fe54c2f8389005c612b38c2935.
+Full five-component native runtime total 91192 B.
+Runtime is native STC only, no C/Python/Bash after accepted seed;
+harness Python and Stage0 bootstrap C are still part of the
+initial build setup, NOT a seedless STC build claim. External
+frozen 5x GCC/Clang/G++/Clang++/Rust work remains independent.
+Security limitations: no inode fd-bound publication, external
+untrusted executable pathname allowlisting or proof of killing
+stuck child under all signals; production NO-GO.
