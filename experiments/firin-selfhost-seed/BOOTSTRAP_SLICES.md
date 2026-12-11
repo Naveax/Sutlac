@@ -5377,3 +5377,72 @@ both CPUs, but long branch still materially slower than
 external fastest. S121 accepted as independent audit only,
 S120 remains isolated experiment and NOT DEFAULT,
 main unchanged and PRODUCTION NO-GO.
+
+## S122 candidate — general pure-register if/else to branchless conditional select
+
+S121 exact independent 11-executable native audit success
+7c26a62f2601f2f2d2011884f874a8c275061818,
+CI 48799152897 GCC/Clang2/2 SUCCESS, 8580 timed
+full-process runs+1650 exact boundary checks; 28/30
+fastest external wins but 0/30 mandatory 5x.
+At n100000 on Intel 6975P-C S120 branch 531497ns
+versus fastest G++432856ns, external ratio0.814409;
+on Intel 6973P-C S120 branch516724.5 vs fastest
+GCC422314, ratio0.817290. All prior STC variants
+remain experiments, main untouched.
+
+S122 forks exact pure STC S120 emitter and adds a
+conservative IR codegen pattern recognizing small,
+pure, full if/else assignment on SAME existing register
+home destination with both alternatives:
+getlocal lhs; getlocal rhs; compare (<,==,!=);
+conditional forward branch to else;
+getlocal dst; getlocal thenoperand; add/sub/xor;
+setlocal dst; unconditional jump to end;
+getlocal dst; getlocal elseoperand; add/sub/xor;
+setlocal dst. Every home must already be proven valid
+R8/R9/R10 or syscall-safe guarded R11 by S120.
+All 13 IR opcodes, exact target indices, exact prior
+fusion states (register comparison, short Jcc, direct
+home arithmetic), matching destination aliases and
+non-ambiguous CFG incoming labels are checked.
+No embedded I/O, function call, hidden side effects,
+memory-only operand, benchmark name, or runtime input
+dependent recognition. All complex/unknown cases retain
+accepted S120 exact ELF.
+
+When the guard holds, emit 24 padded bytes of native
+x86-64 machine instructions (three write64 words):
+MOV RAX,dst; ADD/SUB/XOR RAX,thenoperand;
+MOV RCX,dst; ADD/SUB/XOR RCX,elseoperand;
+CMP lhs,rhs; CMOV inverse-predicate RAX,RCX;
+MOV dst,RAX; NOP; NOP.
+Unsigned < uses CMOVAE, equality uses CMOVNE, inequality
+uses CMOVE. Scratch RAX/RCX are not allocated homes and
+the pattern enters/exits with an empty evaluation stack.
+The unmodified two branches were about 32B with
+short Jcc; new 24B select is 8B smaller. All emitted
+IR addresses and ELF sizing are adjusted in the existing
+single cumulative offset pass: first8 at first getlocal,
+second8 at second getlocal, no bytes for compare,
+third8 at old conditional Jcc, 8B reduction there;
+other then/else arithmetic and unconditional branch
+are suppressed, with exact size delta. No unsigned
+negative offset adjustment or extra runtime instruction
+encoding. All input/output operators outside the pattern
+and S120 R11 guards are inherited unchanged.
+
+Dedicated S122 tests include 27 independent operator,
+condition and alias patterns, 135 mathematical u64
+boundary/random runtime checks, inverse CMOV byte
+verification, 8B code shrink per exact case, nonpure
+I/O/call false-positive fallback BYTE-EXACT to S120,
+3 standard short conditional comparisons, long jump
+and backjump parity, native compiler 2-gen fixedpoint
+rebuild and 12-profile S120-vs-S122 randomized paired
+full process+I/O timed runs (5 warmups+26 medians)
+for independent GCC/Clang and ASan/UBSan Stage0.
+If long branch n100000 fails to improve, RETAIN as
+experiment and do not promote. External fixed 5x
+acceptance remains open. S122 PREPARED CI pending.
+Production NO-GO.
