@@ -3065,3 +3065,23 @@ independent-rival or frozen 5x credit. S90 is the verified CLI
 development baseline (S89 initial failing emitter remains archival).
 No AMD framing score, no dynamic EINTR, no standalone driver.
 Existing S82 launcher pins unchanged. Main unchanged.
+
+## Ninety-first candidate: bounded native file input
+
+Fork verified S90. Main-only reserved filein[argv_index] opcode 30,
+zero operand, one stack input replaced with status. Linux x86-64
+264-byte native block: openat(AT_FDCWD, argv[index], O_RDONLY |
+O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC), fstat the same fd, require regular
+file, dup2 to stdin and close temporary descriptor. Handle fd=0 without
+closing it; clear CLOEXEC on fd=0. Reset shared R14/R15 input state only
+on success. Return 0, 65 invalid argv index, 66 missing/nonregular/open
+failure, 74 fstat/dup/flag failure. Retry EINTR on open/stat/dup/fcntl;
+do not retry Linux close. Preserve register homes and output buffer.
+Final path component symlink rejected; parent symlinks are not prohibited,
+and special files can be opened before fstat (nonblocking is not a
+universal device safety guarantee). This is not a filesystem sandbox.
+New STC file framer accepts exactly one pathname and retains 64KiB
+bounded framing semantics. Independent tests include failed-switch
+buffer preservation, fd zero, low RLIMIT_NOFILE, FIFO and symlink,
+forged IR, old binary parity, raw file oracle and fixed points.
+PREPARED. No write/create, general fd API or standalone driver claim.
