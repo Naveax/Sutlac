@@ -756,8 +756,6 @@ if fuse[i]==0
 if code[i]==6
 if fuse[i+1]==0
 if code[i+1]==9
-set fuse[i]=9
-set fuse[i+1]=16
 set i=i+1
 else
 if code[i+1]==8
