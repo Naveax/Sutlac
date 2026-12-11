@@ -5219,3 +5219,58 @@ with process startup+I/O included, 12 profiles each and
 5 randomized warmups +26 measured pairs per profile.
 No historical V110/V117 5x credit. Production NO-GO.
 S120 PREPARED for terminal exact CI; do not promote early.
+
+S120 ACCEPTED EXPERIMENT (NO DEFAULT PROMOTION), source 45c501ec98d50c25e3d1a679e462e85b9c3fcfa7,
+tree 553011b32cf3e246eebd96c8a0afd20fc57945ce, CI 48798667591,
+GCC/Clang normal plus ASan/UBSan Stage0 2/2 SUCCESS.
+Native emitter written in pure STC, exact fixed-point
+self-host to lexer5384B SHA b3c9b502b03340589fe7dbaedab3f059f879b6f8691dcb250e65e398c0a42535,
+parser28312B SHA 8447a480f30569de6e0e2981d0ba99cc3bad0c2f8196e4c937bd94b73b1918e7,
+emitter63312B SHA 44d614afa7f42f978296b85164b7a703c9208513d2469f642c186898e2fe12ec.
+Actual statically allocated 4th register home is Linux
+syscall-clobbered R11; only live ranges without syscall,
+user function call or effectful opcode are eligible.
+The CFG interval closes over backward jump sources BEFORE
+the syscall hazard scan, so loop induction may be selected
+without ignoring writes/calls in the backedge path.
+Build rejected fourth home byte-identically in three
+specific hazardous programs: write64, input64 or user
+function call within the candidate lifetime.
+Separate 4-input STC loop safely assigns 4th home and
+has 24 independent exact u64 oracle checks per
+configuration, 96 across four configs. Hazard fallback
+3 per config, 12/12 old STC S118 ELF parity instances.
+All legacy S118 short JMP, short conditional JMP,
+direct register alias arithmetic, spilled INC/DEC and
+native 6 exact rebuilds per config retained; 114/114
+arithmetic test cases per config, total456/456,
+20 old no-step ELF parity, 24 rebuilds.
+All three S110 arithmetic branch/chain/dual generated ELF
+SHA-256 changed and exact size shrank 8B each.
+Source SHA256s of new ELF on GCC seeded:
+branch 222b7911a295ab55f9a97280c06acf4c18cacd95399332e8f83c070d0cab75be,
+chain 5dd2b094f36dc9b8df5b94a28b7704cdd3ae62f7318bd7645883b7bd369a0615,
+dual 839ae52d417ad42b9f7db690c5a6436080d199d2ff3e3e7507afc4cf044e7982.
+Paired native full subprocess + input/output:
+12 profiles per runner, 5 warmup +26 measured pairs,
+624 timed native executions per runner,1248 total.
+GCC-seeded Intel Xeon 6975P-C at n100000 (ns):
+branch S118537293.5 -> S120523925.5 (1.025515x),
+chain396179.5->375223.5 (1.055849x),
+dual461014.5->437536.5 (1.053660x).
+Clang-seeded AMD EPYC 7763 64-Core at n100000:
+branch682019->675250 (1.010024x),
+chain526700->514687 (1.023340x),
+dual587924->582599 (1.009140x).
+S120 faster on 10/12 Intel profiles and 8/12 AMD profiles,
+18/24 across both; NOT universal, and runner CC seed
+and CPU platform effects cannot be isolated. Independent
+five optimized external rivals NOT yet tested for S120,
+so frozen V110/V117 fivefold STC acceptance still OPEN,
+0 established fivefold wins on previous S119. Production
+NO-GO, accepted S118 and main unchanged.
+Rejected S120 CI attempts 48798153803 parser unsupported
+<= syntax, 48798338072 test declaration order, and
+48798497355 overstrict loop lifetime before CFG closure,
+none counted as acceptance. Exact only terminal
+success 48798667591 is authoritative.
