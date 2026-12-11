@@ -3453,3 +3453,41 @@ without chmod, shell, Python or C in runtime. Failures do not seal.
 This is not atomic publish, durable directory metadata fsync, or
 automatic temp cleanup; no arbitrary-file chmod, no 5x frozen GCC/
 Clang/G++/Clang++/Rust acceptance. PRODUCTION NO-GO.
+
+## S99 candidate: owned ELF atomically published without overwrite
+
+Fork accepted S98, run 48773799340, source 0d5a0959....
+S99 source-only STC parser/emitter and native driver. Main-only
+publish[argv_index] opcode 35, 264 bytes Linux x86-64. Fileout
+opcode32 grows 240 to 264 bytes. At entry fileout revokes previous
+ownership low flag; bounded argv index is packed into upper 56 bits
+of preexisting qword provenance state at [r13+8192], zero low flag.
+Successful exclusive fileout sets low status 1; fsync/fchmod/close
+sealexe moves status 1 to 2; publication sets status 3 (no replay).
+Publish validates state2, bounded destination argv index and
+single basename length 1..255/no slash; source is looked up ONLY
+using the recorded argv index of the successful fileout.
+The native block calls renameat2(AT_FDCWD,source,AT_FDCWD,dest,
+RENAME_NOREPLACE=1), retries EINTR, with no unsafe rename fallback.
+A destination collision, symlink, or directory never gets replaced.
+After successful rename, openat(AT_FDCWD,'.', O_RDONLY|O_DIRECTORY|
+O_CLOEXEC), fsync directory (retry EINTR) and close. On directory
+fsync error after rename return74 despite visible final output.
+Both basenames are in same cwd, no PATH interpretation or shell.
+Does not prevent same-user external interference with source inode
+between sealing and publishing; no general filesystem sandbox or
+capability-bound inode publication.
+New pure STC driver takes 11 argv: driver/framer/source/lexer/
+parser/emitter/frame/tokens/ir/staging/final. Four STC native stages
+write via fileout to stage and final compiler output staging,
+sealexe fsyncs 0700 then closes and publish atomically renames to
+nonexistent final destination. Three intermediate files remain
+0600 without cleanup. Destination conflict leaves sealed staging
+file mode0700, not silently deleted. No atomic rollback. External
+publisher and crash-consistent multi-file transaction NOT claimed.
+CI test independently pins both machine blocks to GNU-as SHA256;
+requires no-overwrite under eight concurrent publishing processes,
+symlink and traversal rejection, replays and invalid IR, exact
+native ELF parity, 64KiB acceptance, full previous S98/S97...
+regressions, normal GCC/Clang and sanitized Stage0.
+PREPARED only; no production or independent frozen 5x claim.
