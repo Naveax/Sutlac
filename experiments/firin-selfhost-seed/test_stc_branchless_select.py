@@ -2275,6 +2275,39 @@ def main():
             "elf_old_sha":digest(probe_old),"elf_new_sha":digest(probe_new),
             "old_bytes":len(probe_old),"new_bytes":len(probe_new),
             "branchless_applied":probe_old!=probe_new}),flush=True)
+        # Stage0-native alias and inverse-predicate oracle must pass
+        # before attempting a S122 self-rebuild.
+        tested=0
+        for cond in ("<","==","!="):
+            for lhs,rhs,dst,ra,rb in (
+                ("x","y","x","z","y"),
+                ("x","y","y","x","z"),
+                ("y","z","z","x","y")):
+                for thenop,elseop in (("+","^"),("-","+"),("^","-")):
+                    src=(f"let x=input64\nlet y=input64\nlet z=input64\n"
+                         f"if {lhs}{cond}{rhs}\n"
+                         f"set {dst}={dst}{thenop}{ra}\nelse\n"
+                         f"set {dst}={dst}{elseop}{rb}\nend\n"
+                         "write64 x\nwrite64 y\nwrite64 z\nexit 0\n").encode()
+                    generated=compile_stc(s122,src)
+                    put(t/"s122-initial-alias",generated)
+                    for vals in ((0,0,0),(MAX,MAX,MAX),(7,MAX,1)):
+                        state=dict(zip("xyz",vals))
+                        yes=(state[lhs]<state[rhs] if cond=="<"
+                            else state[lhs]==state[rhs] if cond=="=="
+                            else state[lhs]!=state[rhs])
+                        op=thenop if yes else elseop
+                        other=state[ra if yes else rb]
+                        original=state[dst]
+                        state[dst]=((original+other)&MAX if op=="+"
+                             else (original-other)&MAX if op=="-"
+                             else original^other)
+                        got=run(t/"s122-initial-alias",pack(*vals))
+                        want=(0,pack(state["x"],state["y"],state["z"]))
+                        assert got==want,(cond,lhs,rhs,dst,
+                               thenop,elseop,vals,got,want)
+                        tested+=1
+        print("STC_SELECT_STAGE0_ALIAS_DIAGNOSTIC",tested,flush=True)
         # Compare the exact emitter self-source IR. Output is diagnostic
         # only; a nonzero emitter status remains a hard test failure.
         emitter_source=source("emit_bootstrap_branchless_select.stc")
