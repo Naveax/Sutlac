@@ -5767,3 +5767,12 @@ Source 97b90ddb5d9b30c75f5813b189274f092d218dcb, tree c8b69f7bf9110ea20076433c0b
 ## S129 prepared: S128 exact native pipe audit vs S125 and five rivals
 
 14 executable variants/profile; independently regenerate S125 and S128 from actual native STC sources; exact pipeline parity; branch identical, chain8B/dual16B smaller than S125; 30 total exploratory profiles, expected 10920 timed samples and 2100 warmups/2100 exact boundary executions, not yet observed. Mandatory fixed V110/V117 5x remains open.
+
+
+## S129 independent audit accepted; S128 still experimental
+
+Exact source eb978ffecd0fc7b7443abeaade8bf23fe9c93d11, tree 7d50d31f25f68038528189d6bc95de834df2fda0, CI 48810762350 2/2 SUCCESS. Both hosted runners AMD EPYC7763; exact native pipe worker SHA256 b1201fe8f5852efac53da1e63d870fcf616cd9f3dff1d2545638d79e8cfe8a83. 14 variants, 30 profiles, 10920 timed raw ns, 2100 warmups, 2100 independent boundary executions. Independent re-evaluation of every sample, median/P95/P99/MAD and fastest/S125 ratio: zero discrepancies. S128 faster than fastest external GCC/Clang/G++/Clang++/Rust 30/30, 5x 0/30. GCC-seeded n100000 branch 408011 vs G++693072 ns (1.698660x), chain448195.5 vs G++726994.5 (1.622048x), dual417653.5 vs GCC706150.5 (1.690757x); Clang-seeded branch408131 vs GCC697479.5 (1.708960x), chain459558 vs G++739732.5 (1.609661x), dual427567.5 vs Clang703975.5 (1.646466x). S125-to-S128 hot chain 1.018206x/1.006093x, dual1.052797x/1.059552x. Branch binary identical, no speedup credit. 5/10 changed profiles per runner improved; no robust global promotion. Frozen V110/V117 5x gate not run, Intel missing, production NO-GO.
+
+## S130 prepared — actual packed R11 instruction audit
+
+Force fourth home, compare exact S125 for aliases and wide immediates, require full packed R11 IMUL imm8+ADD eight-byte opcode at imm0/1/17/127; require 128/INT32_MAX byte-identical S125 fallback. Clobber tests reject both wide and packed R11 forms across syscalls/calls. Correct inherited misleading imm32 log label in new test. Acceptance pending CI.
