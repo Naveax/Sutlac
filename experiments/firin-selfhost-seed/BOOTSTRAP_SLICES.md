@@ -5173,3 +5173,49 @@ of performance on all platforms. Do not transfer
 legacy frozen V110/V117 C-code 5x acceptance to STC.
 S119 accepted exploratory only, not main, no release,
 PRODUCTION NO-GO, no duplicate CI triggered.
+
+## S120 candidate: syscall-safe fourth R11 register home in pure STC
+
+S119 exact CI 48795379268 GCC/Clang 2/2 SUCCESS, 7800
+native process timing samples and five independent rivals,
+28/30 fastest-rival wins but 0/30 at the mandatory 5x
+threshold; n100000 branch still slower on Intel. No promotion.
+
+S120 experimental pure STC emitter
+emit_bootstrap_guarded_r11.stc is forked from accepted S118.
+Accepted runtime uses R12 mmap base; R13 data arena; R14/R15
+input buffer state; RBX output buffer; R8-R10 three homes.
+R11 is clobbered by Linux x86-64 syscalls, therefore the
+fourth home is allowed only when statically proven safe.
+A variable must have explicit first main-function let/set
+definition, >=2 IR accesses, be otherwise unallocated, and
+the entire interval from first through last IR use contains
+ONLY pure opcodes1..8 and branch/compare12..16. Any
+input64, write64, file/pipe/spawn, user function call, return
+or other effectful opcode inside this lifetime rejects
+fourth home. Conservative CFG checks reject branches
+entering the live range from before its initialization,
+from after its last use, or going backward out of its
+initial-definition boundary. No benchmark names, numeric
+input counts or program identity influence allocation.
+STC functions are unaffected; only main can use R11.
+Old three-register fallback is unchanged if proof fails.
+
+S120 tests build native S120 through accepted S107 bootstrap
+and exact fixed-point self-host, and build accepted S118
+as a same-runner independent native control. A specially
+written 4-input loop with early I/O then local counter
+and late I/O must change exact ELF and match independent
+u64 math oracle for 0,1,2,127,20k,100k iterations and four
+boundary/random seed triples each. The same program with
+write64, input64 or user function call INSIDE counter lifetime
+must preserve accepted S118 ELF byte for byte, proving
+fail-closed syscall clobber safety. Inherit all S118 exact
+short JMP forward/backward, short conditional CMP+Jcc,
+home-to-home arithmetic and spilled INC/DEC acceptance,
+plus GCC/Clang normal and ASan/UBSan Stage0 native CI.
+Paired benchmark compares S118 to S120 on identical runner
+with process startup+I/O included, 12 profiles each and
+5 randomized warmups +26 measured pairs per profile.
+No historical V110/V117 5x credit. Production NO-GO.
+S120 PREPARED for terminal exact CI; do not promote early.
