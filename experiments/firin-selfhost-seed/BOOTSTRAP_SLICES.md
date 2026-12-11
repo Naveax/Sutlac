@@ -4696,3 +4696,45 @@ assumption of one-step S112 parent bootstrap; actual first
 generation differs, corrected in accepted two-transition
 source. No external GCC/Clang/G++/Clang++/Rust frozen
 5x acceptance. Experimental, no production/main promotion.
+
+## S115 candidate — same-runner 8-executable external rival ledger for S114
+
+S114 GCC/Clang 2/2 native exact acceptance established
+36 home-to-home arithmetic opcode variants, 180 independent
+u64 alias checks/configuration, 114 further arithmetic
+checks/configuration, exact self-host and sizable long-loop
+hotspot wins relative to S107. S115 tests whether these
+translate into fastest external compiler gains. Fully
+self-hosted pure STC S114 source is wrapped in its OWN actual
+STC pipein/pipewait/error-drain emitter executable using
+emit_bootstrap_spill_home_pipe_reap.stc; not simply compiled
+older emitter source. Test additionally builds same-machine
+pure STC S112 worker from its exact accepted source and
+preserves accepted S107 worker. All three STC emitter workers
+are invoked with SAME anonymous inode S107 tmpout->four-stage
+pipe->sealexe->pubtmp native STC driver, lexer, parser,
+framer. Each produced branch/chain/dual ELF checked exactly
+against its independently compiled respective native STC
+emitter output, byte hashes and 0700 executable mode.
+
+Five external compiler rivals unchanged (GCC/Clang C -O3
+-march=native, G++/Clang++ C++ -O3 -march=native,
+rustc -C opt-level=3 target-cpu=native). EIGHT actual
+executables per profile: native S114,S112,S107, plus
+5 external. 3 true arithmetic sources x5 counts n=0,1,
+127,20000,100000 =>15 independent profiles per CPU runner.
+Each gets 5 warmup and 26 measured randomized interleaved
+native executions per executable, whole process incl startup
+and framed IO, not pure arithmetic kernel. Per runner:
+15*8*26=3120 timed,15*8*5=600 warmups,
+15*5*8=600 independent oracle cases. Both runners:
+6240 timed,1200 warmups,1200 exact boundary test runs.
+Report raw ns medians P95/P99/MAD of all 8 and both
+S107/S114 and S112/S114 ratios; fastest external competitor
+and its actual 5x threshold, including slowdowns with no
+promotion. Separate zero-iteration calibration from actual
+throughput. ASan/UBSan Stage0 exercises S114 fixed-point
+and native full pipe smoke test, not timed external rivals.
+These are exploratory S115 STC-only metrics, NOT historical
+frozen V110/V117 native-C 2700-case acceptance. Full
+production NO-GO and main unchanged. PREPARED for exact CI.
