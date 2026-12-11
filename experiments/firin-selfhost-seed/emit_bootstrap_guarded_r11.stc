@@ -672,6 +672,31 @@ if bestscore<score[v]
 set short=1
 set first=life1[v]-1
 set endpos=life2[v]-1
+set i=endpos+1
+while i<n
+set op=code[i]
+if op==15
+set target=args[i]
+if target<i
+if first<target+1
+if target<endpos+1
+set endpos=i
+end
+end
+end
+end
+if op==16
+set target=args[i]
+if target<i
+if first<target+1
+if target<endpos+1
+set endpos=i
+end
+end
+end
+end
+set i=i+1
+end
 if code[first]!=7
 if code[first]!=8
 set short=0
