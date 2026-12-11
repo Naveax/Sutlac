@@ -4365,3 +4365,50 @@ timing. The exact raw results determine whether to promote
 the candidate or leave S107 baseline unchanged. Historical C
 V117 acceptance and independent S110 fivefold 0/30 score
 remain unchanged. PREPARED, CI proof pending, production NO-GO.
+
+S111 exact experimental source 8f236f006f5655760e6ea0f9ced02993b795a6b0, tree
+3174a79f8111aa68d67718380c684877d905884e, CI 48787335733 GCC/Clang
+ordinary and ASan/UBSan Stage0/native test 2/2 SUCCESS.
+New pure STC source emit_bootstrap_loop_pressure.stc has
+O(IR) backward-edge loop-depth difference array ldelta16384
+u64 and +8 weighting of main function local accesses in
+loop bodies during 3-home register selection. It is a
+GENERAL experiment, not keyed to any benchmark name/value.
+Lexer 5400 B SHA256 ae56875a6123a7e06d7085498f0b9ab119cabc4a5e4c3baef556d579ac11108b;
+parser 28680 B SHA256 37152e81de47bc28f1032803e99c51207bcd1b2ea7c762ee17c85372db0206bd;
+candidate emitter 56440 B SHA256 b80b2af0917687a351670330b6ad22e675cbe27178b19b61415d5bcf898099e8.
+Exact fixed point rebuilt 2 further generations, 5/5
+no-backedge ELFs byte-identical, 96/96 independent
+branch/chain/dual arithmetic exact u64 wrapping cases.
+General six-local cold/hot loop successfully changed ELF
+SHA256 7d18ea33fedc9e2345eb9a7a00fba179c02c1adac084eb1c6aec5dc3b067e31f
+-> 85193cfc2afdcac8aef45e45cbfd91595603912e18ac769eafa05f310692474b,
+with independent expected outputs matching across four run lengths.
+
+CRITICAL PERFORMANCE RESULT: all three S110 fixed arithmetic
+branch/chain/dual program ELF outputs were EXACT byte-for-byte
+unchanged by S111 in both CI jobs (3/3), so no real-codegen
+hotspot improvement occurred in the independent competitor
+workloads. GCC seeded job ran on Intel Xeon 6975P-C; Clang
+seeded job ran on AMD EPYC 9V45; runner CC and CPU not
+attributable causally to one another.
+12 paired native process profiles per job (branch,chain,dual x
+0,127,20000,100000), 5 warmup pairs and 21 randomized
+measured pairs per profile: 504 native timing samples per
+runner, 1008 across both, with exact mathematical output.
+At n100000, paired median ns baseline vs candidate:
+Intel GCC branch 742256/732700 (1.01304x),
+chain 489328/497683 (0.98321x),
+dual 531248/529578 (1.00315x);
+AMD Clang branch 566389/563264 (1.00555x),
+chain 339709/339629 (1.00024x),
+dual 389093/384566 (1.01177x).
+These are NOISE when generated ELF is identical; not real
+speedups. S111 experiment RETAINED but **NOT PROMOTED**.
+Accepted S107/S108/S109/S110 baseline and main remain
+unchanged. Five external-competitor frozen 5x acceptance
+remains 0/30 on S110 exploratory ledger and production NO-GO.
+Failed S111 runs 48787055912 (test directory reused) and
+48787185503 (lexical rejection incorrectly passed to parser)
+are not acceptance records. Both corrected in test harness.
+No native STC language opcode modifications in this slice.
