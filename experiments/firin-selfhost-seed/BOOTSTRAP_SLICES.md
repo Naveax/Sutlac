@@ -3491,3 +3491,23 @@ symlink and traversal rejection, replays and invalid IR, exact
 native ELF parity, 64KiB acceptance, full previous S98/S97...
 regressions, normal GCC/Clang and sanitized Stage0.
 PREPARED only; no production or independent frozen 5x claim.
+
+S99 exact accepted source becfb54079ba4b7c80a667d6481e23dc9f0d49e5,
+tree 192d074902a2d34322946bdab173d85ee6f01f0a,
+CI run 48775607053 GCC/Clang normal plus ASan/UBSan native oracle
+2/2 SUCCESS. Four configurations each 30 new atomic publication
+tests, four no-fileout old binary parity checks, six native fixed
+point rebuilds. Totals 120 new checks, 16 old binary parity, 24
+self-rebuilds all PASS. Four matching component hashes:
+lexer 5400 B ae56875a6123a7e06d7085498f0b9ab119cabc4a5e4c3baef556d579ac11108b;
+parser 27040 B edd24e8c74df43b0087c0835fd8321cf542a8c71d790fd14b6de19d40515b75a;
+emitter 46744 B 8f5591a1ac5c8017c5da0c2e40288d74befabed81acea50fe2e4e8099b952efc.
+Components total 79184 B. Exact native fileout264 and publish264
+bytecode verified against separately GNU-as assembled SHA256 including
+fixed rel32 flush offset. RENAME_NOREPLACE=1 rejection, atomic eight
+process collision (1 success, 7 deny), directory fsync and no replace
+verified. Four directly executable final ELF outputs matched native
+STC source compile oracle, runtime no shell/Python/C. Three 0600 stage
+files retained; no automatic cleanup. This is not inode capability
+anchored against same-user external interference. No main merge, no
+independent 5x competitor gate acceptance. Production NO-GO.
