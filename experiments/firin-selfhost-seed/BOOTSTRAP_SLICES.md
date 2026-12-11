@@ -4272,3 +4272,56 @@ the whole frozen V110/V117 5x acceptance gate. Any slowdown
 is reported honestly, without changing competitor optimization
 flags or tuning to known benchmark input. PRODUCTION NO-GO.
 S110 PREPARED, exact CI and raw results pending.
+
+S110 exact accepted source 48fc3778839f7c52d3530751b823cde8bf776bfd,
+tree 42e2c8191b1804a4f5a6ea4c7faec6b2e0a371e8; GitHub CI run 48785974944
+GCC/Clang normal and ASan/UBSan Stage0/native 2/2 SUCCESS.
+Native STC program code is emitted by the fully native S107
+four-stage pipe compiler with anonymous O_TMPFILE and pubtmp
+AT_EMPTY_PATH; GCC/G++/Clang/Clang++/Rust are ONLY independent
+benchmark rival compilers, never STC FIRIN code generation.
+This is a SEPARATE EXPLORATORY STC independent scoreboard, NOT
+the frozen V110/V117 historical C benchmark score.
+
+Two physical runners: gcc-seeded CI on AMD EPYC 7763 64-Core
+Linux kernel 7.0.0-1020-azure; clang-seeded CI on Intel Xeon
+6975P-C kernel 7.0.0-1018-aws. Rival versions on both runners:
+GCC 13.3.0, Clang/Clang++ 18.1.3, G++ 13.3.0, rustc 1.98.0.
+Rivals all compiled with optimized -O3 -march=native (Rust
+-C opt-level=3 -C target-cpu=native). 3 arithmetic STC sources:
+branch, chain, dual; each n=0,1,127,20000,100000; five
+independent compilers used as external baselines. For each
+profile: five randomized warmups and 26 timed subprocess native
+programs per one of SIX executables, randomized measurement order.
+Per runner: 15 profiles, 2340 timed process executions, 450
+warmups, 450 premeasurement exact mathematical oracle program
+executions; across both: 4680 timed, 900 warmups, 900 boundary
+execution checks; every result exact 24-byte output and wrapping
+u64 semantics. Raw ns timings, median/P95/P99/MAD and
+provenance/ELF SHA256 are in the two real CI job logs.
+Timing scope is whole native process including launch/framed IO,
+NOT pure arithmetic loop kernel.
+
+AMD EPYC 7763 S110 exploratory results:
+STC faster than fastest of five rivals 14/15, fivefold 0/15.
+n=100000 median nanoseconds, STC vs fastest rival:
+branch 859790.5 vs GCC 698069.5 (ratio 0.812, LOSS);
+chain 639815.5 vs Clang 738008.5 (ratio 1.153, WIN);
+dual 718197.5 vs GCC 733075 (ratio 1.021, WIN).
+Best process/startup ratio dual n=0 2.065, NOT 5x.
+
+Intel Xeon 6975P-C S110 exploratory results:
+STC faster than fastest rival 12/15, fivefold 0/15.
+n=100000 medians:
+branch 741453 vs GCC 449514 (ratio 0.606, LOSS);
+chain 496838 vs Clang 475219.5 (ratio 0.956, LOSS);
+dual 553796 vs GCC 505414 (ratio 0.913, LOSS).
+Best process/startup ratio chain n=127 2.122, NOT 5x.
+Combined 26/30 faster-than-best, 0/30 fivefold. The n=0
+calibration profiles are included but must NOT be counted as
+actual arithmetic throughput wins. For n=100000 branch is
+the weakest case on both machines; large-loop accumulator
+residency, memory traffic and branch lowering are priority S111.
+Do NOT credit any historical C V117 wins or alter frozen
+292/2700 ledger. No fully frozen independent 5x acceptance
+or production promotion. Main frozen, production NO-GO.
