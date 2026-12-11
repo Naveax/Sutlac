@@ -702,7 +702,7 @@ end
 end
 end
 if endpos<i
-if first<=target
+if first<target+1
 if target<endpos+1
 set short=0
 end
@@ -726,7 +726,7 @@ end
 end
 end
 if endpos<i
-if first<=target
+if first<target+1
 if target<endpos+1
 set short=0
 end
