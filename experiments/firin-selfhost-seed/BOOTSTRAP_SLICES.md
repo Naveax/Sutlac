@@ -4609,3 +4609,47 @@ as 5x faster at real 100k arithmetic loop throughput.
 S113 is ACCEPTED as independent AUDIT only, with no
 promotion of S112 to default and no production deployment.
 main unchanged, production NO-GO.
+
+## S114 candidate — S88 register-to-register arithmetic merged into native S112
+
+Independently verify historical S88 pure STC emitter source/test,
+which already demonstrated direct 8-byte-padded ADD/SUB/IMUL/XOR
+x86_64 operations between three existing register homes, alias
+safe. S107 emitter lost the S88 home-to-home optimization while
+subsequent IO/pipe/file safety was added. S114 forks S112 pure STC
+spilled INC/DEC candidate (verified safe and code-size-reducing but
+not promoted for general performance). New experimental source
+emit_bootstrap_spill_home.stc combines both generally applicable
+transforms, preserving all S107/S112 existing opcodes and source
+regression behavior.
+
+When the IR pattern getlocal dst, getlocal src,
+operator ADD/SUB/MUL/XOR, setlocal dst is one stack-empty
+validated four-instruction main block and BOTH variables
+already have register homes among R8/R9/R10, emit exactly
+one padded 8-byte native ADD/SUB/IMUL/XOR register instruction.
+This does not alter register allocation, runtime inputs, STC
+variable names or targets. Source and dest may be identical.
+Previous generic home self-update was 24 bytes, therefore exact
+saved 16 executable bytes. For other cases, original direct
+constant fusion, S112 spilled INC/DEC, and S107 fallback are
+unchanged. Codegen formulas are ported from S88 proven native
+STC emitter/test, no new arbitrary machine instruction encoding.
+No added IR variable locals or process syscall semantics.
+
+New dedicated S114 test recreates source with accepted S107 native
+STC compiler, exact fixed point for combined emitter, builds
+accepted S112 as a same-runner baseline, and enumerates all
+4 opcodes x3 dest homes x3 source homes=36 patterns with
+independently enumerated exact x86-64 opcode byte templates,
+180 mathematical wrapping-u64 boundary/random oracle tests,
+and exact 16B reduction per case versus S112. Additionally
+inherits all S112 spilled INC/DEC targeted and three full
+arithmetic workload independent oracle tests, old no-match ELF
+parity, and randomized same-runner S107-vs-S114 native timing:
+12 workload profiles, 5 warmups+26 measured pairs, raw ns,
+median/P95 and SHA256. GCC/Clang Stage0 ordinary timing and
+ASan/UBSan native correctness CI. Performance terfi ONLY on
+supported improvement and no harmful regression; never credit
+historical C V117 benchmark toward pure STC 5x threshold.
+Production NO-GO, main unchanged. PREPARED for CI.
