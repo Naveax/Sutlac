@@ -2703,6 +2703,29 @@ def main():
                         "pairs":pairs[:85],
                         "old_ELF_bytes":len(old_expr),
                         "new_ELF_bytes":len(new_expr)}),flush=True)
+            if kind=="chain" and len(new_expr)==len(old_expr):
+                dbg=source("emit_bootstrap_muladd.stc").decode()
+                marker="if short==1\nset fuse[i]=46"
+                injected=("if i==14\n"
+                    "write64 short\nwrite64 q\nwrite64 best\n"
+                    "write64 boundary[i]\nwrite64 fuse[i]\n"
+                    "write64 powmark[i+1]\n"
+                    "write64 homes[args[i]]\n"
+                    "write64 homes[args[i+3]]\n"
+                    "write64 homes[args[i+5]]\n"
+                    "write64 code[i+5]\nexit 0\nend\n"+marker)
+                assert dbg.count(marker)==1
+                dbg=dbg.replace(marker,injected)
+                debug_path=t/"s124-debug-scanner"
+                put(debug_path,compile_stc(s107,dbg.encode()))
+                st,debug=run(debug_path,rawir)
+                assert st==0,(st,len(debug))
+                print("STC_MULADD_SCANNER_DIAGNOSTIC",json.dumps({
+                    "fields":["short","q","best","boundary","fuse",
+                              "powmark","home_dst","home_add","home_xor",
+                              "op_optional"],
+                    "values":list(struct.unpack("<"+"Q"*(len(debug)//8),debug))
+                }),flush=True)
             assert len(new_expr)<len(old_expr),(kind,len(new_expr),len(old_expr))
             assert bytes.fromhex("4869c0") in new_expr,(kind,"missing native imul imm32")
             old_path=t/("s124-"+kind+"-baseline")
