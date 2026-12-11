@@ -3644,3 +3644,38 @@ Input pipe life and child PID slot use conditional mmap +8,
 leaving no-pipe binary bit-identical. External attacker inode
 replacement not solved by name-based prior stages. Production
 NO-GO; independent frozen 5x performance competitor ledger open.
+
+## S102 candidate: four native programs, zero named stage files
+
+Fork accepted S101 single-child pipein[1] and pipewait primitives.
+Rather than expanding the PID map to support four children per
+process, four STC processes each independently create exactly
+one child pipe. New pure STC driver argv:
+[driver,wrapped_emitter,wrapped_parser,wrapped_lexer,framer,
+ source,staging,final]. Driver exclusively opens stdout staging,
+spawns wrapped emitter, seals and publishes after complete success,
+and drops owned staging on error. Wrapped emitter calls pipein[1]
+to spawn wrapped parser, parser calls pipein[1] for wrapped lexer,
+lexer calls pipein[1] for native source framer. Each reads the
+ordinary framed/token/IR input stream directly from its pipe FD0,
+performs unchanged STC transformation and pipewaits for its child.
+Data flow is source framer -> lexer -> parser -> emitter -> ELF.
+All framed/token/IR streams use anonymous kernel pipes; there are
+no named framed/token/IR stage files. Each wrapper uses one child
+per process with no shell, Python, C or PATH lookup at runtime.
+Final ELF is fsync/fchmod0700/close sealed, renameat2 no-replace
+published, and directory fsync committed. A failed stage must not
+publish final, and driver dropout removes its owned staging.
+Compiler components built from S101 exact native selfhost code.
+Parser has the precise 31-local limit; reuse its existing err
+slot for pipe startup, while lexer/emitter delay first input64
+read until after successful pipein, without extra locals.
+Known limitation: an error stopping a consumer before consuming
+all pipe data can leave child unreaped before consumer exits;
+therefore fail-closed publishing is tested, not a universal
+reaping guarantee. No inode ownership hardening or full sandbox.
+Test exact native ELF matches accepted S101 independent codegen,
+64KiB source, invalid input and executable failures, existing
+final collision, no intermediate stage files; GCC/Clang regular
+and sanitized Stage0 must pass before S102 acceptance. Separate
+frozen 5x rival ledger remains open. PREPARED.
