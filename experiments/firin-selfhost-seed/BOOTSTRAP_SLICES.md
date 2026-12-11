@@ -5446,3 +5446,61 @@ If long branch n100000 fails to improve, RETAIN as
 experiment and do not promote. External fixed 5x
 acceptance remains open. S122 PREPARED CI pending.
 Production NO-GO.
+
+S122 EXACT pure STC branchless guarded if/else select experiment
+ACCEPTED source 9db4045f5ecb38cd59cd194503e48a0235e34184, tree a11538d9ab62f9b3960c7028bbdd3d1a786dc2da,
+CI 48801255808 GCC/Clang normal plus ASan/UBSan Stage0 native
+2/2 SUCCESS. New native STC emitter
+emit_bootstrap_branchless_select.stc retains all S120
+R11 syscall/CFG guards and S107 O_TMPFILE native runtime.
+It matches ONLY a complete pure if/else IR pattern with
+two alternatives updating same already-register-homed
+destination, all locals known and incoming CFG labels
+checked; ADD/SUB/XOR and <,==,!= select, and emits 24B
+x86-64 RAX/RCX scratch ALU + inverse-predicate CMOV.
+If invalid/non-pure, old S120 emitted ELF is byte
+identical; no hidden I/O, call or user-source identity
+tricks. Original source trigger was a real security
+bug: homes[args[i+offset]] accessed for literal operands
+BEFORE validating exact getlocal shape, resulting in
+array index guard exit76 on self-source. Corrected via
+mandatory short==1 guard around ALL homes array
+dereferences after full shape validation.
+Old failed run 48800294075 and diagnostic runs
+48800640520 / 48800902303 are not acceptance.
+New exact acceptance 48801255808 validated 81 Stage0
+alias/condition patterns per runner before selfhosting,
+each of 4 configs 27 alias/operator/condition patterns
+with 5 independent u64 seeds =540 total independent
+CMOV mathematical oracle checks, 2 unsafe non-pure
+byte-identical S120 fallback programs/config,
+and exact 8B shrink in all matched pure if/else programs.
+Other native S120 arithmetic 456/456 exact
+independent u64 cases, 24 selfhost fixed-point rebuild,
+20 old no-step ELF parity checks and existing S118
+short JMP and S116 Jcc legacy regression passes.
+Candidate selfhosted native lexer5384 B, parser28312 B,
+emitter71192 B SHA256
+8cf3882711b2e46c5f65a519998ba1d8237f337ac123644db4214fe9f4286dbc.
+Self-source IR 101680B and emitted valid ELF 71192B
+against independent declared ELF header, no output
+truncation. S122 changes branch ELF SHA256 to
+0a8baf0dcf43ae6398a9e11d6e65668fa7a2ff09befe4e2e3aa088ddb823e195
+(8 B smaller than exact S120); chain/dual generated
+ELF BYTE IDENTICAL to S120, so measured subpercent
+time differences in chain/dual MUST NOT be credited
+as novel codegen speedups.
+GCC-seeded AMD EPYC 9V45 96-Core, n=100000
+full native process+framed I/O paired median ns:
+S120 branch447531 -> S122 210017.5 (2.130922x).
+Clang-seeded Intel Xeon 6975P-C:
+S120 branch505644.5 ->S122 240171 (2.105352x).
+Each runner 12 profiles,5 randomized warmup+26
+timed pairs per profile, total1248 native subprocess
+measurements; accurate same runner only.
+S122 performance is strongly favorable in branch
+but full independent GCC/Clang/G++/Clang++/Rust
+external S123 competitor acceptance is still PENDING.
+Frozen V110/V117 fivefold criterion remains unearned.
+S122 retained as accepted isolated experiment only;
+default/main untouched, PRODUCTION NO-GO.
