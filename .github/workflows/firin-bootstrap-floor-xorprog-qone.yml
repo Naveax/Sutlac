@@ -1,0 +1,41 @@
+name: Firin STC S151 quotient-one XOR progression and exact S150 paired audit
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-bootstrap-floor-xorprog-qone.yml'
+      - 'experiments/firin-selfhost-seed/test_stc_floor_xorprog_qone.py'
+      - 'experiments/firin-selfhost-seed/rewrite_bootstrap_xor_floor_xorprog.stc'
+      - 'experiments/firin-selfhost-seed/rewrite_bootstrap_xor_floor_xorprog_pipe.stc'
+      - 'experiments/firin-selfhost-seed/emit_bootstrap_xorprog_qone.stc'
+      - 'experiments/firin-selfhost-seed/emit_bootstrap_xorprog_qone_pipe.stc'
+      - 'experiments/firin-selfhost-seed/emit_bootstrap_xorprog_qone_clock.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-bootstrap-floor-xorprog-qone-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact native STC pipe, frozen five-rival process audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_stc_floor_xorprog_qone.py /tmp/affine-bundle rivals
