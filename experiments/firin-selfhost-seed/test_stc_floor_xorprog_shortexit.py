@@ -975,7 +975,7 @@ def main():
             "software_elf_sha256":digest(software_target.read_bytes()),"wide_elf_sha256":digest(elf),
             "wide_body_sha256":digest(wide_body),"software_body_sha256":digest(software_body.read_bytes())}),flush=True)
         old=t/"old-s131";put(old,compile_stc(baseline,fixture("scheduled").encode()))
-        launcher=t/"launcher";subprocess.run([os.environ["CC"],"-std=c17","-O2",FROZEN/"launch.c","-o",launcher],check=True)
+        launcher=t/"launcher";subprocess.run([os.environ["CC"],"-std=c17","-O2",ROOT/"launch_s171.c","-o",launcher],check=True)
         rivals=("gcc","clang","g++","clang++","rustc")
         def stats(a):
             s=sorted(a);m=statistics.median(s)
