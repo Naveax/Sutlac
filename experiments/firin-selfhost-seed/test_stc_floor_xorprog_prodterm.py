@@ -448,6 +448,7 @@ def main():
         native=exact_rebuild(native,t/"bqone-fixed",names)
         native=exact_rebuild(native,t/"bqone-fixed2",names)
         s167=native
+        assert digest((s167/"emitter").read_bytes())=="4fb968e79627036fb1abe4087da51609adc3dd5f5b837ce357294c0142fc4d82"
         names=(LEX,P107,"emit_bootstrap_xorprog_prodterm.stc")
         native=build(s167,t/"prodterm-bootstrap",names)
         native=build(native,t/"prodterm-native",names)
@@ -796,6 +797,7 @@ def main():
         ctl167timer=build(s167,t/"s167-clock-bootstrap",ctl167names)
         ctl167timer=build(ctl167timer,t/"s167-clock-native",ctl167names)
         ctl167timer=exact_rebuild(ctl167timer,t/"s167-clock-fixed",ctl167names)
+        assert digest((ctl167timer/"emitter").read_bytes())=="6c683c45f7e17d6f0cd50fed9619a19b135edd9b551c042369ed782a88ef53b7"
         names=(LEX,P107,"emit_bootstrap_xorprog_prodterm_clock.stc")
         timer=build(native,t/"clock-bootstrap",names)
         timer=build(timer,t/"clock-native",names)
@@ -875,11 +877,13 @@ def main():
         assert old166_body_elf.count(bytes.fromhex("b8e4000000bf04000000"))==2
         old166_body=t/"s166-body";put(old166_body,old166_body_elf)
         st,old167_elf=run(s167/"emitter",wide_ir);assert st==0
+        assert digest(old167_elf)=="fffa684ba3c84b2bbd8630810af857b569e601c9149180039cba4c995cf234e8"
         old167block=bytes.fromhex("59585a4883fa017709480f42c2e9960000004885c9750cf6c201480f44c1e9850000004889ce48f7de4889cf4885c9480f48fe488d77ff4885f775724839cf740b488d72ff480faff14801f0488d77ff4821c6f6c201750231f6480fbccf48d3e8488d7c10ff48ffc84889fa48d1ea83e20140f6c701488d3c1748f7d2488d5202480f45fa4889c248d1ea83e201a801488d041048f7d2488d5202480f45c24831f848d3e04831f050e9cc02000053415041514152415341544155415641574989d44989c54989ce31db4981fc000100000f838f0000004983fc0c72754c89e183e10349c1ec024f8d4435004f8d0c364b8d540d004b8d3c084d01c94531d24531db31c04c31eb4d31c24931d34831f84d01cd4d01c84c01ca4c01cf49ffcc75e34c31d34931c34c31db85c90f842e0200004c31eb83f9010f84220200004c31c383f9020f84160200004831d3e90e0200004c31eb4d01f549ffcc0f8576ffffffe9fa0100004d85f6790f498d4424ff490fafc64901c549f7de48c7c1ffffffff498d4424ff49f7e64c01e84883d200751a4c31e8480fbdc848c7c2ffffffff48d3e24801d248f7d24889d14d89f749f7df4d21f741f6c4017409498d5fff4c21ebeb1541f6c402490f45df4c89e048f7d84c21e04c0faff841f6c401740c4889c848f7d04c21e84831c34985cf0f846c0100004d89e04d89f9498d47ff4d89f24921c24d89eb4921c331f64c89e748d1ef4d85fe480f45f731ff4d85fd490f45fc31fee9cc0000004983f80175184d39cb0f82130100004c89d831d249f7f131c6e9040100004c89d031d249f7f14989d24c89c748d1ef21f831c64d39cb72234c89d84c29c84c39c873084989c34431c6eb104c89d831d249f7f14989d34421c031c64c89c84c29d04939c276174989c24c89c848ffc84c29d84989c34c89c748d1ef31fe4c89d049f7e04c01d84883d2004885d275264c39c80f828a0000004889c74c29cf4c39cf73124989fb49c7c0010000004d89d1e951ffffff49f7f14989c04989d34c89cf4d89d14989fae934ffffff4c89c84c29d04939c276174989c24c89c848ffc84c29d84989c34c89c748d1ef31fe4c89d049f7e04c01d84883d2004d8d59ff4921c351490fbcc9480fadd0594885c074114989c04c89cf4d89d14989fae9defeffff40f6c60174034c31fb4d01ff4985cf0f8594feffff4889d8415f415e415d415c415b415a415941585b50900f1f0400900f1f440000")
         assert digest(old167block)=="b41b53d9f4f697a446826d2a5092c159a6d3a7d38f6021dca00781252291afe0" and old167_elf.count(old167block)==1
         old167_target=t/"s167-floor";put(old167_target,old167_elf)
         st,plain=run(ctl167timer/"emitter",wide_ir);assert st==0 and plain==old167_elf
         st,old167_body_elf=run(ctl167timer/"emitter",timed_ir(wide_ir,5));assert st==0
+        assert digest(old167_body_elf)=="cd02592ee91db2663a9e1228a177d587197c6ff94e18973cfc0de17aec49f93b"
         assert old167_body_elf.count(old167block)==1
         assert old167_body_elf.count(bytes.fromhex("b8e4000000bf04000000"))==2
         old167_body=t/"s167-body";put(old167_body,old167_body_elf)
