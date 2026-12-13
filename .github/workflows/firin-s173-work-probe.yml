@@ -1,0 +1,51 @@
+name: Firin STC S172 S173 test-only cached and work-budget SIMD
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s173-work-probe.yml'
+      - 'experiments/firin-selfhost-seed/s172_cache_*'
+      - 'experiments/firin-selfhost-seed/s173_work_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s173-work-probe-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact source, CPU and compiler
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p probe-evidence
+          git rev-parse HEAD HEAD^{tree} > probe-evidence/source.txt
+          lscpu > probe-evidence/cpu.txt
+          "$CC" --version > probe-evidence/compiler.txt
+          cat probe-evidence/{source,cpu,compiler}.txt
+      - name: Pinned S172 and S173 combined entrypoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 experiments/firin-selfhost-seed/s172_cache_probe.py | tee probe-evidence/s172.log
+          python3 experiments/firin-selfhost-seed/s173_work_probe.py | tee probe-evidence/s173.log
+          (cd probe-evidence && sha256sum source.txt cpu.txt compiler.txt s172.log s173.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s173-probe-${{ matrix.cc }}-${{ github.sha }}
+          path: probe-evidence/
+          if-no-files-found: error
