@@ -1,0 +1,46 @@
+name: Firin STC S176 vector geometry and affinity fail-closed
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s176-vector-probe.yml'
+      - 'experiments/firin-selfhost-seed/s176_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s176-vector-probe-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact source and vector/denial checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p probe-evidence
+          git rev-parse HEAD HEAD^{tree} > probe-evidence/source.txt
+          lscpu > probe-evidence/cpu.txt
+          "$CC" --version > probe-evidence/compiler.txt
+          cat probe-evidence/{source,cpu,compiler}.txt
+          python3 experiments/firin-selfhost-seed/s176_vector_probe.py | tee probe-evidence/s176.log
+          (cd probe-evidence && sha256sum source.txt cpu.txt compiler.txt s176.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s176-probe-${{ matrix.cc }}-${{ github.sha }}
+          path: probe-evidence/
+          if-no-files-found: error
