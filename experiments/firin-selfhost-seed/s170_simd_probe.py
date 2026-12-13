@@ -1,6 +1,6 @@
 """S170 test-only exact S169 block replacement probe. Never publish these blocks as runtime emitters.
-Requires an x86-64 Linux test host with OS-enabled AVX2 and AVX512F.
-All wide prototypes preserve full ZMM0..15 on that host. No runtime dispatch claim.
+Runs SSE2 fallback on x86-64 Linux; wide execution requires OS-enabled AVX2 and AVX512F.
+All wide prototypes preserve full ZMM0..15 on that host. No runtime STC dispatch claim.
 """
 from pathlib import Path
 import hashlib, re, subprocess, tempfile, os
@@ -70,9 +70,13 @@ def main():
             generate()
             abi()
             os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
-            subprocess.run(["gcc","-O3","-march=x86-64",str(ROOT/"s170_simd_probe.c"),"wrapwide.S","abiwide.S","-o","probe"],check=True)
-            p=subprocess.run(["./probe"],check=False,timeout=120)
-            if p.returncode==77: print("S170_PROBE_SKIP unsupported OS-enabled AVX2/AVX512F",flush=True)
-            elif p.returncode: raise SystemExit(p.returncode)
+            cc=os.environ.get("CC","gcc")
+            assert cc in ("gcc","clang")
+            flags=[cc,"-O3","-march=x86-64","-Wall","-Wextra","-Werror"]
+            subprocess.run(flags+["-std=c17",str(ROOT/"s170_isa_gate_test.c"),str(ROOT/"s170_isa_gate.S"),"-o","gate"],check=True)
+            subprocess.run(["./gate"],check=True,timeout=30)
+            subprocess.run(flags+[str(ROOT/"s170_simd_probe.c"),str(ROOT/"s170_isa_gate.S"),"wrapwide.S","abiwide.S","-o","probe"],check=True)
+            subprocess.run(["./probe","--baseline-only"],check=True,timeout=120)
+            subprocess.run(["./probe"],check=True,timeout=120)
         finally: os.chdir(old)
 if __name__=="__main__":main()

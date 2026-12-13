@@ -1,0 +1,39 @@
+name: Firin STC S170 test-only SIMD geometry and native ISA gate
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s170-simd-probe.yml'
+      - 'experiments/firin-selfhost-seed/s170_simd_probe.py'
+      - 'experiments/firin-selfhost-seed/s170_simd_probe.c'
+      - 'experiments/firin-selfhost-seed/s170_isa_gate.S'
+      - 'experiments/firin-selfhost-seed/s170_isa_gate_test.c'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s170-simd-probe-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Pinned opcode reproduction, feature gate, fallback and wide probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          lscpu
+          "$CC" --version
+          python3 experiments/firin-selfhost-seed/s170_simd_probe.py
