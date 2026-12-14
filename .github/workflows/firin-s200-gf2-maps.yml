@@ -1,0 +1,48 @@
+name: Firin STC S200 static GF2 linear maps
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s200-gf2-maps.yml'
+      - 'experiments/firin-selfhost-seed/s200_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s200-gf2-maps-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        check: [release, ubsan]
+    env:
+      CC: ${{ matrix.cc }}
+      CHECK: ${{ matrix.check }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact coefficient and opcode, full-u64 matrix oracle and ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/source.txt
+          lscpu > evidence/cpu.txt
+          "$CC" --version > evidence/compiler.txt
+          cat evidence/{source,cpu,compiler}.txt
+          python3 experiments/firin-selfhost-seed/s200_native_probe.py | tee evidence/probe.log
+          (cd evidence && sha256sum source.txt cpu.txt compiler.txt probe.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s200-${{ matrix.cc }}-${{ matrix.check }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
