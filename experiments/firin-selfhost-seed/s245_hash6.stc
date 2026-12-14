@@ -1,0 +1,19 @@
+array a[16]
+let n=input64
+let k=input64
+let v=input64
+let t=7
+let i=0
+let b=6
+let count=n
+set a[k]=v
+if 64<n
+set n=64
+set t=0
+end
+while 0<n
+set t=(t^v)*6
+set n=n-1
+end
+write64 t
+exit 0

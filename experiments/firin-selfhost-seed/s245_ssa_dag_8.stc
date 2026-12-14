@@ -1,0 +1,10 @@
+let n=input64
+let a=input64
+let b=input64
+let c=input64
+let d=input64
+let e=input64
+let f=input64
+let g=input64
+write64 n
+exit 0

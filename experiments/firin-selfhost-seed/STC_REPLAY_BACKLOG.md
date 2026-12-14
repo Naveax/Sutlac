@@ -69,3 +69,5 @@ S241 3/3 PASS run49373528615, Clang GFNI repair accepted; new cached gate on GFN
 S243: original S206 n/i corpus and nibble matrix generation/application (GCC/Clang), S180 original batch corpus through STC ELF (GCC). Pending; exact cold layout/shared ABI remain open.
 
 S242 7/7 baseline census accepted, 121 classical families, 361 profiles, 0/361 fivefold; S244 targets worst 24 families with exact-family STC sources and independent oracle. Generic optimizer integration not yet accepted.
+
+S244 7/7 native candidate PASS; 24 families, 72 profiles, 0/72 fivefold. S245 ten new lanes include recurrence, affine, identity, SSA and memory elimination; pending. Keep original sources unchanged.

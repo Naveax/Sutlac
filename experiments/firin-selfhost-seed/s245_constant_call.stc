@@ -1,0 +1,9 @@
+let n=input64
+let t=0
+let i=0
+while i<n
+set t=(t^965)*3+i
+set i=i+1
+end
+write64 t
+exit 0

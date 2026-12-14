@@ -1,0 +1,14 @@
+array a[16]
+let n=input64
+let k=input64
+let v=input64
+let t=7
+let i=0
+let b=0
+let count=n
+set a[k]=v
+if 0<n
+set t=0
+end
+write64 t
+exit 0

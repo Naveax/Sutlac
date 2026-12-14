@@ -1,0 +1,12 @@
+let n=input64
+let a=input64
+let b=input64
+let k=a*b
+let t=0
+let i=0
+while i<n
+set t=(t^k)*3+i
+set i=i+1
+end
+write64 t
+exit 0

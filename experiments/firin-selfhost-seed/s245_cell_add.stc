@@ -1,0 +1,7 @@
+array arr[16]
+let n=input64
+let k=input64
+let v=input64
+set arr[k]=v
+write64 7+n*v
+exit 0

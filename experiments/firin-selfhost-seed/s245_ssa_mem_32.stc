@@ -1,0 +1,27 @@
+array x[16]
+array y[16]
+let n=input64
+let a=input64
+let b=input64
+let c=input64
+let d=input64
+let e=input64
+let f=input64
+let g=input64
+let next=c
+let value=c
+let i=0
+set x[a]=c
+set y[b]=d
+if a==b
+set next=f
+end
+while i<32
+set n=(n+value)^value
+set n=n+e
+set n=n^next
+set value=next
+set i=i+1
+end
+write64 n
+exit 0

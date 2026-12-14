@@ -1,0 +1,36 @@
+array a[16]
+let n=input64
+let k=input64
+let v=input64
+let t=7
+let i=0
+let b=1099511628211
+let count=n
+set a[k]=v
+if v==0
+while 0<count
+if count%2==1
+set t=t*b
+end
+set b=b*b
+set count=shr64(count,1)
+end
+else
+if v==9223372036854775808
+set t=t^((n%2)*v)
+while 0<count
+if count%2==1
+set t=t*b
+end
+set b=b*b
+set count=shr64(count,1)
+end
+else
+while i<n
+set t=(t^v)*1099511628211
+set i=i+1
+end
+end
+end
+write64 t
+exit 0

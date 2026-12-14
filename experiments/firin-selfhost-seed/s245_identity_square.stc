@@ -1,0 +1,5 @@
+let n=input64
+let a=input64
+let b=input64
+write64 32*n*n+992*n+10416-32*a*a
+exit 0
