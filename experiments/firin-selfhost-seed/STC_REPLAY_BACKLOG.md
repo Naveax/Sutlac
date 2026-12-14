@@ -87,3 +87,5 @@ S250 10/10 native PASS V123/V128 scoped and SSA CLI composition. S251 new adapti
 S251 10/10 PASS; scoped PCLMUL cache, fused floor and adaptive GF2. S252 fast exponent selection, fused normalization and actual frozen PCLMUL comparisons pending.
 
 S252 10/10 PASS; fast select and divrem scoped, frozen cached PCLMUL 0/30 wins vs fastest rival. S253 memoization, table floor and lazy gate new candidates pending; no 5x claims.
+
+S253 10/10 PASS, lazy/forced-scalar frozen still below target, both Intel. S254 four register-only candidates, eight correctness and two frozen rival jobs pending. No 5x/default promotion.
