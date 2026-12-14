@@ -10,13 +10,13 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 | 4 | S206/S205 | Scalar matrix and cold ELF layout | S216 table generation HOSTED PASS (49319111636); exact S206 cold ELF layout and original n/i corpus replay OPEN |
 | 5 | S204/S203/S202/S200 | Table maps, compact geometry, SWAR, sparse dispatch | S217 corrected HOSTED PASS (49319111636): four exact table hashes, Tab24/44/Compact34 runtime original corpora, Tab28 runtime capacity blocked; SWAR/guard/layout remain open |
 | 6 | S201 | Near-power XOR | S218 corrected HOSTED PASS (49319111636): STC near-power + generic wide floor fallback, original rows/admission; S195 fallback performance not equivalent |
-| 7 | S199 | Register polynomial windows and unroll | OPEN |
-| 8 | S198/S197/S196/S195/S194 | Quick leaf, carry split, two-term XOR | Existing experimental STC emitter for S196; independent source-level replay OPEN |
+| 7 | S199 | Register polynomial windows and unroll | S227 source-level window2/4/unroll/branch and original coefficient basis replay prepared; exact native assembly ABI open |
+| 8 | S198/S197/S196/S195/S194 | Quick leaf, carry split, two-term XOR | S226 source-level carry split + quick power-of-two replay; S228 exact historical split/leaf/filter/fast/unit blocks emitted by self-host STC and original inputs pending; ABI separate |
 | 9 | S193/S191/S190 | Native GF2 windows/masks/fusion | Existing STC sources; audit original exact tests before giving replay credit |
-| 10 | S192 | Sparse SSE2 threshold variants | OPEN |
-| 11 | S189/S188/S187 | Batch geometry, map compression | S224/S225 portable map geometry, batch factor/direct/nibble/doubling, compact combo baseline and dispatch source prepared; original corpora and array canaries pending, hardware/warm C ABI open |
+| 10 | S192 | Sparse SSE2 threshold variants | S228 exact wide/adaptive opcode lowering and original bounded/full-u64 corpora pending; ABI separate |
+| 11 | S189/S188/S187 | Batch geometry, map compression | S224/S225 HOSTED PASS 49321673724 original map and batch corpora, array canaries and dispatch; portable scalar only, hardware/warm C ABI open |
 | 12 | S185/S184/S183 | Hybrid GF2 polynomial/matrix | S222 S183/S185 original corpus HOSTED PASS (49320063643); S223 S184 cyclic basis/Barrett quotient/map and scalar polynomial original corpus HOSTED PASS (49320556170); hardware lowering OPEN |
-| 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | S220 original 4096 S179 rows per mode HOSTED PASS; S221 pure STC S181 original 7680 rows HOSTED PASS (49320063643); remaining families OPEN |
+| 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | S220 original 4096 S179 rows per mode HOSTED PASS; S221 pure STC S181 original 7680 rows HOSTED PASS (49320063643); S228 exact S178 SSE2 and S179 closed-form opcode replay prepared; remaining S180/ABI open |
 | 14 | S176/S175/S174/S173/S172/S170 | Vector reduction, prefix, cache, ISA policy | OPEN; native hardware/ABI checks remain independent |
 | 15 | Earlier V/S experiments | Full repository inventory | OPEN; enumerate exact sources before coverage claim |
 

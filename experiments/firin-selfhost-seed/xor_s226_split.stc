@@ -1,0 +1,352 @@
+let mode=input64
+let count=input64
+let n=0
+let x=0
+let stride=0
+let s=0
+let bit=1
+let nn=0
+let mm=0
+let aa=0
+let bb=0
+let p=0
+let rem=0
+let low=0
+let high=0
+let u=0
+let v=0
+let w=0
+let z=0
+let carry=0
+let tmp=0
+let q=0
+let cnt=0
+let err=0
+let origN=0
+let origX=0
+let origA=0
+let mag=0
+let norm=0
+let lo=0
+let hi=0
+let scan=0
+let j=0
+let k=0
+let borrow=0
+let path=0
+let room=0
+let first=0
+let seg=0
+let segN=0
+let segX=0
+let q0=0
+let q1=0
+let p0=0
+let p1=0
+let result=0
+let admitted=0
+let done=0
+let part=0
+let t=0
+if 2<mode
+set err=65
+else
+while 0<count
+set origN=input64
+set origX=input64
+set origA=input64
+set n=origN
+set x=origX
+set stride=origA
+set norm=x
+set mag=stride
+set done=0
+set path=0
+set result=0
+if 9223372036854775807<mag
+set norm=x+(n-1)*mag
+set mag=0-mag
+end
+if 1<n
+if 0<mag
+set scan=mag
+set lo=1
+while scan%2==0
+set scan=shr64(scan,1)
+set lo=lo+lo
+end
+set hi=mag-lo
+set borrow=0
+set admitted=0
+if 0<hi
+set scan=hi
+while scan%2==0
+set scan=shr64(scan,1)
+end
+if scan==1
+set admitted=1
+else
+set hi=mag+lo
+if 0<hi
+set scan=hi
+while scan%2==0
+set scan=shr64(scan,1)
+end
+if scan==1
+set admitted=1
+set borrow=1
+end
+end
+end
+end
+if admitted==1
+if lo<hi
+set scan=hi
+set t=hi-1
+while 1<lo
+set t=shr64(t,1)
+set scan=shr64(scan,1)
+set lo=shr64(lo,1)
+end
+set lo=1
+set scan=mag
+while scan%2==0
+set lo=lo+lo
+set scan=shr64(scan,1)
+end
+if t<n-1
+else
+set room=norm%hi
+if borrow==0
+set room=hi-1-room
+end
+set scan=lo
+while 1<scan
+set room=shr64(room,1)
+set scan=shr64(scan,1)
+end
+set first=room+1
+set path=1
+if first<n
+set path=2
+else
+set first=n
+end
+end
+end
+end
+end
+end
+if mode==2
+if n==0
+set done=1
+end
+if n==1
+set result=x
+set done=1
+end
+if stride==0
+set result=(n%2)*x
+set done=1
+end
+if done==0
+set scan=mag
+set t=1
+while scan%2==0
+set scan=shr64(scan,1)
+set t=t+t
+end
+if scan==1
+set q0=norm
+set scan=t
+while 1<scan
+set q0=shr64(q0,1)
+set scan=shr64(scan,1)
+end
+set q1=q0+n
+set p0=((q0%2)*(q0-1))^(shr64(q0,1)%2)
+set p1=((q1%2)*(q1-1))^(shr64(q1,1)%2)
+set result=((p0^p1)*t)^((n%2)*(norm%t))
+set done=1
+end
+end
+end
+if done==0
+if mode!=0
+if path!=0
+set seg=0
+while seg<path
+set segN=first
+set segX=norm
+if seg==1
+set segN=origN-first
+set segX=norm+first*mag
+end
+set q0=segX%hi
+if borrow==1
+set q0=q0-(segN-1)*lo
+end
+set scan=lo
+while 1<scan
+set q0=shr64(q0,1)
+set scan=shr64(scan,1)
+end
+set q1=q0+segN
+set p0=((q0%2)*(q0-1))^(shr64(q0,1)%2)
+set p1=((q1%2)*(q1-1))^(shr64(q1,1)%2)
+set part=(((p0^p1)*lo)^((segN%2)*(segX%lo)))%hi
+set q0=segX
+set scan=hi
+while 1<scan
+set q0=shr64(q0,1)
+set scan=shr64(scan,1)
+end
+set q1=q0+segN
+set p0=((q0%2)*(q0-1))^(shr64(q0,1)%2)
+set p1=((q1%2)*(q1-1))^(shr64(q1,1)%2)
+set result=result^part^((p0^p1)*hi)
+set seg=seg+1
+end
+set done=1
+end
+end
+end
+if done==0
+set n=origN
+set x=origX
+set stride=origA
+set s=0
+set bit=1
+while 0<bit
+set nn=n
+set mm=bit
+set aa=stride
+set bb=x
+set p=0
+if 1==1
+if aa<mm
+else
+set rem=aa%mm
+if mm==9223372036854775808
+set p=p^(shr64(nn,1)%2)
+else
+if aa%(mm+mm)!=rem
+set p=p^(shr64(nn,1)%2)
+end
+end
+set aa=rem
+end
+if bb<mm
+else
+set rem=bb%mm
+if mm==9223372036854775808
+set p=p^(nn%2)
+else
+if bb%(mm+mm)!=rem
+set p=p^(nn%2)
+end
+end
+set bb=rem
+end
+end
+while 0<nn
+if aa<mm
+else
+set rem=aa%mm
+if mm==9223372036854775808
+set p=p^(shr64(nn,1)%2)
+else
+if aa%(mm+mm)!=rem
+set p=p^(shr64(nn,1)%2)
+end
+end
+set aa=rem
+end
+if bb<mm
+else
+set rem=bb%mm
+if mm==9223372036854775808
+set p=p^(nn%2)
+else
+if bb%(mm+mm)!=rem
+set p=p^(nn%2)
+end
+end
+set bb=rem
+end
+if aa==0
+break
+end
+if nn==1
+break
+end
+if 1==1
+if mm-aa<aa
+set aa=mm-aa
+set bb=mm-1-bb
+set p=p^(shr64(nn,1)%2)
+end
+end
+set u=aa%4294967296
+set v=shr64(aa,32)
+set w=nn%4294967296
+set z=shr64(nn,32)
+set tmp=u*w
+set low=tmp%4294967296
+set tmp=v*w+shr64(tmp,32)
+set carry=shr64(tmp,32)
+set tmp=u*z+tmp%4294967296
+set high=v*z+carry+shr64(tmp,32)
+set low=shl64(tmp,32)+low
+set tmp=low+bb
+if tmp<low
+set high=high+1
+end
+set low=tmp
+if high==0
+if low<mm
+break
+end
+end
+set q=0
+set cnt=64
+if high==0
+while low<72057594037927936
+if cnt<8
+break
+end
+set low=shl64(low,8)
+set cnt=cnt-8
+end
+end
+while 0<cnt
+set high=high+high+shr64(low,63)
+set low=shl64(low,1)
+set q=q+q
+if high<mm
+else
+set high=high-mm
+set q=q+1
+end
+set cnt=cnt-1
+end
+set nn=q
+set bb=high
+set tmp=mm
+set mm=aa
+set aa=tmp
+end
+if p==1
+set s=s^bit
+end
+set bit=bit+bit
+end
+
+set result=s
+end
+write64 result
+write64 path
+set count=count-1
+end
+end
+exit err

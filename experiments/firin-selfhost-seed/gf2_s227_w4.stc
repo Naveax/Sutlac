@@ -1,0 +1,2030 @@
+let count=input64
+let n=0
+let i=0
+let x=0
+let d=0
+let back=0
+let rev=0
+let scan=0
+let k=0
+let fcnt=0
+let rcnt=0
+let digit=0
+let p=0
+let y=0
+let z=0
+while 0<count
+set n=input64
+set i=input64
+set x=input64
+set d=0
+set back=0
+set rev=0
+set scan=0
+set k=0
+set fcnt=0
+set rcnt=0
+set digit=0
+set p=0
+set y=0
+set z=0
+if i<n
+set d=(n-i)
+end
+if x==0
+set d=0
+end
+if d==18446744073709551615
+set d=0
+end
+if d<17
+while 0<d
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set d=(d-1)
+end
+end
+if 0<d
+set back=(18446744073709551615-d)
+if back<3
+while 0<back
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+set back=(back-1)
+end
+set d=0
+end
+end
+if 0<d
+if 4294967295<d
+if back<4294967296
+set rev=1
+set d=back
+else
+set scan=d
+set k=0
+while k<16
+set digit=(scan%16)
+if digit==0
+set fcnt=(fcnt+1)
+end
+if digit==15
+set rcnt=(rcnt+1)
+end
+set scan=shr64(scan,4)
+set k=(k+1)
+end
+if fcnt<rcnt
+set rev=1
+set d=back
+end
+end
+end
+set k=0
+while 0<d
+set digit=(d%16)
+if 0<digit
+if rev==0
+if k<8
+if k<4
+if k<2
+if k<1
+if digit<8
+if digit<4
+if digit<2
+set p=2
+else
+if digit<3
+set p=4
+else
+set p=8
+end
+end
+else
+if digit<6
+if digit<5
+set p=16
+else
+set p=32
+end
+else
+if digit<7
+set p=64
+else
+set p=128
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=256
+else
+set p=512
+end
+else
+if digit<11
+set p=1024
+else
+set p=2048
+end
+end
+else
+if digit<14
+if digit<13
+set p=4096
+else
+set p=8192
+end
+else
+if digit<15
+set p=16384
+else
+set p=32768
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=65536
+else
+if digit<3
+set p=4294967296
+else
+set p=281474976710656
+end
+end
+else
+if digit<6
+if digit<5
+set p=89742840624656897
+else
+set p=14992113609649712959
+end
+else
+if digit<7
+set p=4700177820483467981
+else
+set p=10833103717126007156
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=2715860278757781212
+else
+set p=4422588731317182866
+end
+else
+if digit<11
+set p=6942088073178910040
+else
+set p=1555862093655379519
+end
+end
+else
+if digit<14
+if digit<13
+set p=4525041684004546433
+else
+set p=9925897490291900663
+end
+else
+if digit<15
+set p=5990250875941706024
+else
+set p=14592430144913706878
+end
+end
+end
+end
+end
+else
+if k<3
+if digit<8
+if digit<4
+if digit<2
+set p=13331261877906163801
+else
+if digit<3
+set p=11343782569139889581
+else
+set p=5267964979003284132
+end
+end
+else
+if digit<6
+if digit<5
+set p=6000973328857673655
+else
+set p=10445893694521960384
+end
+else
+if digit<7
+set p=11287125672149110412
+else
+set p=10132600874524017211
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=17500720140713242615
+else
+set p=2800379608742983713
+end
+else
+if digit<11
+set p=461173858002558955
+else
+set p=4492620949095354557
+end
+end
+else
+if digit<14
+if digit<13
+set p=12070032773084003012
+else
+set p=13203369011077645772
+end
+else
+if digit<15
+set p=6192934685473443490
+else
+set p=15270676722263542650
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=15932247431160664831
+else
+if digit<3
+set p=11400146417330888396
+else
+set p=554451898209886754
+end
+end
+else
+if digit<6
+if digit<5
+set p=11496619353375804604
+else
+set p=9232938098172566072
+end
+else
+if digit<7
+set p=7271617227079722696
+else
+set p=11638757181549055767
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=4977621457410096412
+else
+set p=3833810404030514696
+end
+else
+if digit<11
+set p=7948763050949468873
+else
+set p=2011360221637190320
+end
+end
+else
+if digit<14
+if digit<13
+set p=2493228873721115277
+else
+set p=4326390138923379065
+end
+else
+if digit<15
+set p=14506766657489784246
+else
+set p=13404839733172513934
+end
+end
+end
+end
+end
+end
+else
+if k<6
+if k<5
+if digit<8
+if digit<4
+if digit<2
+set p=1383106058316330306
+else
+if digit<3
+set p=13238739324702982645
+else
+set p=16517669397152708772
+end
+end
+else
+if digit<6
+if digit<5
+set p=14694680054310290520
+else
+set p=2998828527495392275
+end
+else
+if digit<7
+set p=10507291394173135034
+else
+set p=10246656883903724802
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=11208993288120306907
+else
+set p=15484422006093888932
+end
+else
+if digit<11
+set p=6042827241980153334
+else
+set p=11917424188445908548
+end
+end
+else
+if digit<14
+if digit<13
+set p=5425957229580784451
+else
+set p=1810667825711643646
+end
+else
+if digit<15
+set p=16916712867242399291
+else
+set p=13441193927973316194
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=13509748276211803682
+else
+if digit<3
+set p=9524623054256282761
+else
+set p=3893558652961328439
+end
+end
+else
+if digit<6
+if digit<5
+set p=12531523347639951341
+else
+set p=14657330268108680005
+end
+else
+if digit<7
+set p=16388524426211900672
+else
+set p=8247109376095470657
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=7698671093316662488
+else
+set p=10904398929626089276
+end
+else
+if digit<11
+set p=1391905325937479559
+else
+set p=653815849213909229
+end
+end
+else
+if digit<14
+if digit<13
+set p=14576644920877980640
+else
+set p=18092952148199249181
+end
+else
+if digit<15
+set p=15858393249062054046
+else
+set p=17391031195015779097
+end
+end
+end
+end
+end
+else
+if k<7
+if digit<8
+if digit<4
+if digit<2
+set p=9357089688438911139
+else
+if digit<3
+set p=233416285305013230
+else
+set p=16825178732864529676
+end
+end
+else
+if digit<6
+if digit<5
+set p=14842993865110458116
+else
+set p=1926613425476022679
+end
+else
+if digit<7
+set p=16607674455400159165
+else
+set p=13788473091370362288
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=9172089597116719574
+else
+set p=6482168972979206116
+end
+else
+if digit<11
+set p=4094466111297840379
+else
+set p=8941601817782755475
+end
+end
+else
+if digit<14
+if digit<13
+set p=16849389150663247281
+else
+set p=17827876717639489352
+end
+else
+if digit<15
+set p=9901765576618991760
+else
+set p=16861436970142283518
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=8191727180136083573
+else
+if digit<3
+set p=5189844452323814857
+else
+set p=3180768651493276806
+end
+end
+else
+if digit<6
+if digit<5
+set p=803383972832939612
+else
+set p=8982207083322371702
+end
+else
+if digit<7
+set p=13889520770661815922
+else
+set p=7398697359498212039
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=12446055306991744664
+else
+set p=17200912139880725249
+end
+else
+if digit<11
+set p=8748302673346384545
+else
+set p=6097016691370173569
+end
+end
+else
+if digit<14
+if digit<13
+set p=10167749915727444462
+else
+set p=13691638112067865527
+end
+else
+if digit<15
+set p=1171756652776079771
+else
+set p=9529440014318021320
+end
+end
+end
+end
+end
+end
+end
+else
+if k<12
+if k<10
+if k<9
+if digit<8
+if digit<4
+if digit<2
+set p=12351866746500667848
+else
+if digit<3
+set p=12949663283159988136
+else
+set p=8764483638233865030
+end
+end
+else
+if digit<6
+if digit<5
+set p=7641890484293520145
+else
+set p=17512057716304924773
+end
+else
+if digit<7
+set p=14428075598543220051
+else
+set p=4264209454809397484
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=9717795629585178865
+else
+set p=9144967989052447472
+end
+else
+if digit<11
+set p=368416993197937611
+else
+set p=6250221819085569671
+end
+end
+else
+if digit<14
+if digit<13
+set p=6551906933510861785
+else
+set p=821461063198918840
+end
+else
+if digit<15
+set p=8450925274987034297
+else
+set p=10803415011743289872
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=9380218857902234347
+else
+if digit<3
+set p=5362381284379461021
+else
+set p=12699354168936641883
+end
+end
+else
+if digit<6
+if digit<5
+set p=13138975953605359885
+else
+set p=11491645543206443764
+end
+else
+if digit<7
+set p=5323965200330618694
+else
+set p=5891103290039844099
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=4028114769992427288
+else
+set p=17253227548943570884
+end
+else
+if digit<11
+set p=1689941370750876902
+else
+set p=9257498331037460617
+end
+end
+else
+if digit<14
+if digit<13
+set p=13793192182005286519
+else
+set p=10583354591843784013
+end
+else
+if digit<15
+set p=123063670166363966
+else
+set p=17431251073397843322
+end
+end
+end
+end
+end
+else
+if k<11
+if digit<8
+if digit<4
+if digit<2
+set p=17108099423085068062
+else
+if digit<3
+set p=12363583262978667570
+else
+set p=9248502777638972030
+end
+end
+else
+if digit<6
+if digit<5
+set p=7651851355930095163
+else
+set p=1786155238918784334
+end
+else
+if digit<7
+set p=7346686832227991255
+else
+set p=443508816496501581
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=86539007451531566
+else
+set p=11263422456671780942
+end
+else
+if digit<11
+set p=16102008030797319012
+else
+set p=15844744751733933595
+end
+end
+else
+if digit<14
+if digit<13
+set p=17497959897440977058
+else
+set p=13941833505477894718
+end
+else
+if digit<15
+set p=6341778998059417210
+else
+set p=11298327720069522510
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=5856396315942735792
+else
+if digit<3
+set p=17301264219640014640
+else
+set p=17031075664645554078
+end
+end
+else
+if digit<6
+if digit<5
+set p=11229475116336266168
+else
+set p=2197184166393145393
+end
+else
+if digit<7
+set p=11198479805764381538
+else
+set p=15229178516333335108
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=8477241501938821448
+else
+set p=3014526361269016314
+end
+else
+if digit<11
+set p=10842657788425739253
+else
+set p=12780397643485227763
+end
+end
+else
+if digit<14
+if digit<13
+set p=3826450665778452975
+else
+set p=13358870087364574132
+end
+else
+if digit<15
+set p=6602957526194246687
+else
+set p=14148264299012828465
+end
+end
+end
+end
+end
+end
+else
+if k<14
+if k<13
+if digit<8
+if digit<4
+if digit<2
+set p=1836082239238088781
+else
+if digit<3
+set p=3091633065793345405
+else
+set p=8413381409969155759
+end
+end
+else
+if digit<6
+if digit<5
+set p=1828664638512098159
+else
+set p=3126488808993673697
+end
+else
+if digit<7
+set p=14723889768649695360
+else
+set p=13519748726347240500
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=17896654693673589976
+else
+set p=8717477572357682106
+end
+else
+if digit<11
+set p=619587560571989955
+else
+set p=10835876024041188983
+end
+end
+else
+if digit<14
+if digit<13
+set p=5140576199720126473
+else
+set p=14298694492368624476
+end
+else
+if digit<15
+set p=15392605906247688398
+else
+set p=12114456700880660520
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=11351766128753560022
+else
+if digit<3
+set p=6272708842384983774
+else
+set p=7095090301319543605
+end
+end
+else
+if digit<6
+if digit<5
+set p=4166577927900315021
+else
+set p=16705065917431202213
+end
+else
+if digit<7
+set p=14134199014394379049
+else
+set p=11334365491201009664
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=4534213670587479656
+else
+set p=11727251148010371931
+end
+else
+if digit<11
+set p=10719041987122356516
+else
+set p=11667780793639825443
+end
+end
+else
+if digit<14
+if digit<13
+set p=1652741371452310172
+else
+set p=4181297298933740853
+end
+else
+if digit<15
+set p=5091351050588225476
+else
+set p=17495226150877476445
+end
+end
+end
+end
+end
+else
+if k<15
+if digit<8
+if digit<4
+if digit<2
+set p=9147984341576080705
+else
+if digit<3
+set p=410756119415123429
+else
+set p=8553207837481751892
+end
+end
+else
+if digit<6
+if digit<5
+set p=7117431644726406786
+else
+set p=17942371214062577973
+end
+else
+if digit<7
+set p=7485744491467441088
+else
+set p=7549363087312787796
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=13202148581468915808
+else
+set p=12273206859397049312
+end
+else
+if digit<11
+set p=10586780229185053864
+else
+set p=10544294662065386008
+end
+end
+else
+if digit<14
+if digit<13
+set p=15274934996652648119
+else
+set p=3438790432465353449
+end
+else
+if digit<15
+set p=1908371288127320312
+else
+set p=10369394236836947749
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=2882102440355509710
+else
+if digit<3
+set p=146633534980449062
+else
+set p=16856538012683951150
+end
+end
+else
+if digit<6
+if digit<5
+set p=8527440398346053506
+else
+set p=8069880317203638084
+end
+else
+if digit<7
+set p=6797729998807000861
+else
+set p=13275418160035618440
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=12037690243958890829
+else
+set p=3423700052392338735
+end
+else
+if digit<11
+set p=18405846329291957195
+else
+set p=5319155158697187922
+end
+end
+else
+if digit<14
+if digit<13
+set p=9989876715370346622
+else
+set p=12126102676075794738
+end
+else
+if digit<15
+set p=5270344557929278561
+else
+set p=9832253616386931954
+end
+end
+end
+end
+end
+end
+end
+end
+else
+if k<8
+if k<4
+if k<2
+if k<1
+if digit<8
+if digit<4
+if digit<2
+set p=9268243457167104256
+else
+if digit<3
+set p=4634121728583552128
+else
+set p=2317060864291776064
+end
+end
+else
+if digit<6
+if digit<5
+set p=1158530432145888032
+else
+set p=579265216072944016
+end
+else
+if digit<7
+set p=289632608036472008
+else
+set p=144816304018236004
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=72408152009118002
+else
+set p=36204076004559001
+end
+else
+if digit<11
+set p=9286182620069018956
+else
+set p=4643091310034509478
+end
+end
+else
+if digit<14
+if digit<13
+set p=2321545655017254739
+else
+set p=10413605387966828201
+end
+else
+if digit<15
+set p=14473774423806918228
+else
+set p=7236887211903459114
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=3618443605951729557
+else
+if digit<3
+set p=10744737587454633996
+else
+set p=3474720417466610344
+end
+end
+else
+if digit<6
+if digit<5
+set p=2489688242013719286
+else
+set p=9687010016031619483
+end
+else
+if digit<7
+set p=16093187640681384233
+else
+set p=12365746967182170429
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=15275614901108715998
+else
+set p=3311823618721393212
+end
+else
+if digit<11
+set p=1309848394050165791
+else
+set p=17508194901566531600
+end
+end
+else
+if digit<14
+if digit<13
+set p=9837688838778634158
+else
+set p=14086594715385548223
+end
+else
+if digit<15
+set p=2565925368678150327
+else
+set p=10243320190616077918
+end
+end
+end
+end
+end
+else
+if k<3
+if digit<8
+if digit<4
+if digit<2
+set p=11158179454624708902
+else
+if digit<3
+set p=13857634530771141573
+else
+set p=7042494983202690700
+end
+end
+else
+if digit<6
+if digit<5
+set p=7309307671298288541
+else
+set p=14382531997242383878
+end
+else
+if digit<7
+set p=7173195882021136442
+else
+set p=10610351663370362032
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=13305204671893994055
+else
+set p=13012049412691828272
+end
+else
+if digit<11
+set p=2806786009704143362
+else
+set p=18353074926452134093
+end
+end
+else
+if digit<14
+if digit<13
+set p=7263921692286886807
+else
+set p=18427337875814004257
+end
+else
+if digit<15
+set p=480704159713886876
+else
+set p=8215546876871609821
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=6808660308773426747
+else
+if digit<3
+set p=14373636065524718127
+else
+set p=15369016378373614144
+end
+end
+else
+if digit<6
+if digit<5
+set p=12935061575672417591
+else
+set p=7435580995033310448
+end
+else
+if digit<7
+set p=14185733313876444437
+else
+set p=12571192674586104404
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=10545769728387685476
+else
+set p=4826060953385536200
+end
+else
+if digit<11
+set p=10452614512423694698
+else
+set p=16910256865945425559
+end
+end
+else
+if digit<14
+if digit<13
+set p=12527406480150597811
+else
+set p=12894165693144129119
+end
+else
+if digit<15
+set p=4714511192661026601
+else
+set p=3133678082330070758
+end
+end
+end
+end
+end
+end
+else
+if k<6
+if k<5
+if digit<8
+if digit<4
+if digit<2
+set p=13028830509453950336
+else
+if digit<3
+set p=10156493459711757387
+else
+set p=957142129087440080
+end
+end
+else
+if digit<6
+if digit<5
+set p=3327663430740287161
+else
+set p=18006232188346009382
+end
+else
+if digit<7
+set p=9795261403854440011
+else
+set p=4383187851905579511
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=5162448263801726365
+else
+set p=10813533110903532479
+end
+else
+if digit<11
+set p=11891411816320432069
+else
+set p=8304484830759640568
+end
+end
+else
+if digit<14
+if digit<13
+set p=5058388158134032317
+else
+set p=18234417043355526513
+end
+else
+if digit<15
+set p=6966742957468625406
+else
+set p=5381364558736918978
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=3854711668255107693
+else
+if digit<3
+set p=5649257296298578867
+else
+set p=17307029945108817566
+end
+end
+else
+if digit<6
+if digit<5
+set p=3455184617993054679
+else
+set p=5319141610197535391
+end
+else
+if digit<7
+set p=7715051638644856515
+else
+set p=14165740827837962352
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=4250363996817491407
+else
+set p=12047436938160243441
+end
+else
+if digit<11
+set p=18119109732065739633
+else
+set p=9068142835126195186
+end
+end
+else
+if digit<14
+if digit<13
+set p=1550519542048568908
+else
+set p=4611036259926146457
+end
+else
+if digit<15
+set p=3790522137672017215
+else
+set p=15116639981011920247
+end
+end
+end
+end
+end
+else
+if k<7
+if digit<8
+if digit<4
+if digit<2
+set p=17587493171209391863
+else
+if digit<3
+set p=15889038872874833654
+else
+set p=5352762528452626280
+end
+end
+else
+if digit<6
+if digit<5
+set p=5610040086025384132
+else
+set p=7583574299932605721
+end
+else
+if digit<7
+set p=5680594596178389748
+else
+set p=4357414514182346983
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=291429685305488840
+else
+set p=16375293083168556503
+end
+else
+if digit<11
+set p=12590941879672466040
+else
+set p=7163820399309699465
+end
+end
+else
+if digit<14
+if digit<13
+set p=2515880182477878442
+else
+set p=5129063559307474514
+end
+else
+if digit<15
+set p=3803425112100863062
+else
+set p=12958338851702963577
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=10366081126249473046
+else
+if digit<3
+set p=1303310761401257050
+else
+set p=2260634285502947069
+end
+end
+else
+if digit<6
+if digit<5
+set p=15727332485709514727
+else
+set p=8458381728715419473
+end
+else
+if digit<7
+set p=16911421777966927578
+else
+set p=2092019830562848902
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=5210386900125961377
+else
+set p=9019187880818238097
+end
+else
+if digit<11
+set p=12793965020579423148
+else
+set p=17930158518330975564
+end
+end
+else
+if digit<14
+if digit<13
+set p=613947694505460791
+else
+set p=16480957082227880236
+end
+else
+if digit<15
+set p=8000075636088660158
+else
+set p=12605006597069882787
+end
+end
+end
+end
+end
+end
+end
+else
+if k<12
+if k<10
+if k<9
+if digit<8
+if digit<4
+if digit<2
+set p=1038793709081266148
+else
+if digit<3
+set p=4507098988816330086
+else
+set p=6103038202928622028
+end
+end
+else
+if digit<6
+if digit<5
+set p=9427325808641070168
+else
+set p=1526704047751195754
+end
+else
+if digit<7
+set p=7460293995768252159
+else
+set p=10382843047736573734
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=13054896509303918355
+else
+set p=14448075721139989489
+end
+else
+if digit<11
+set p=14886380135308935764
+else
+set p=12611650793158345416
+end
+end
+else
+if digit<14
+if digit<13
+set p=7164528454763872331
+else
+set p=8532512107428096221
+end
+else
+if digit<15
+set p=1379719347721617586
+else
+set p=8498760751609884507
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=7917634084218716434
+else
+if digit<3
+set p=9128959673957376617
+else
+set p=3426841318772756317
+end
+end
+else
+if digit<6
+if digit<5
+set p=9463328451878453086
+else
+set p=7182831706151702590
+end
+else
+if digit<7
+set p=10961456997377923036
+else
+set p=2381450245745694312
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=476123195939135620
+else
+set p=6265623994664099868
+end
+else
+if digit<11
+set p=2346392207925000508
+else
+set p=4930721362072504524
+end
+end
+else
+if digit<14
+if digit<13
+set p=8519186605961010157
+else
+set p=10931929268033446876
+end
+else
+if digit<15
+set p=5586473660902606103
+else
+set p=1514006617972756784
+end
+end
+end
+end
+end
+else
+if k<11
+if digit<8
+if digit<4
+if digit<2
+set p=6218170244458142058
+else
+if digit<3
+set p=7896101155598248348
+else
+set p=8523020947861671611
+end
+end
+else
+if digit<6
+if digit<5
+set p=14594160212226573847
+else
+set p=2190922347635691304
+end
+else
+if digit<7
+set p=8007276173882113703
+else
+set p=17103981169716793667
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=17138895666810701057
+else
+set p=5614922647665161060
+end
+else
+if digit<11
+set p=17589321545329448961
+else
+set p=5873390894064901702
+end
+end
+else
+if digit<14
+if digit<13
+set p=14587099308829830972
+else
+set p=8712430782633065807
+end
+else
+if digit<15
+set p=258058710743885226
+else
+set p=11526254328097343217
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=3782946042192791010
+else
+if digit<3
+set p=4381762525538158546
+else
+set p=16247728898735944482
+end
+end
+else
+if digit<6
+if digit<5
+set p=12505804148272123423
+else
+set p=15793781176272859116
+end
+else
+if digit<7
+set p=10157621127985918551
+else
+set p=5724423162906427128
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=13624436488507990674
+else
+set p=8102924854765704425
+end
+else
+if digit<11
+set p=12962305545071557795
+else
+set p=1165800470542871342
+end
+end
+else
+if digit<14
+if digit<13
+set p=8915740018348858309
+else
+set p=17736884268747776136
+end
+else
+if digit<15
+set p=5176128143906773229
+else
+set p=7556908525421047358
+end
+end
+end
+end
+end
+end
+else
+if k<14
+if k<13
+if digit<8
+if digit<4
+if digit<2
+set p=1648666435305592966
+else
+if digit<3
+set p=1564025049486671404
+else
+set p=15639204211909961809
+end
+end
+else
+if digit<6
+if digit<5
+set p=16201390253239351987
+else
+set p=16244940046644589370
+end
+else
+if digit<7
+set p=10818054232605853458
+else
+set p=9699572372231111691
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=10253052247759108894
+else
+set p=12177178110148573144
+end
+else
+if digit<11
+set p=9692607544596625271
+else
+set p=8420641789998068034
+end
+end
+else
+if digit<14
+if digit<13
+set p=14629719701553773869
+else
+set p=15900305066610666648
+end
+else
+if digit<15
+set p=1076517671393306315
+else
+set p=17071008661613297484
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=13834165348006846166
+else
+if digit<3
+set p=5445272313081934121
+else
+set p=11566258351092690656
+end
+end
+else
+if digit<6
+if digit<5
+set p=8899866050369885956
+else
+set p=2436156913962629380
+end
+else
+if digit<7
+set p=9347902842229138411
+else
+set p=8452002499339172175
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=17902521090299787533
+else
+set p=15899551691670606152
+end
+else
+if digit<11
+set p=7401938856034176605
+else
+set p=9967070908747443186
+end
+end
+else
+if digit<14
+if digit<13
+set p=12591792658682199544
+else
+set p=8682575489015027847
+end
+else
+if digit<15
+set p=5894017089970645042
+else
+set p=10443946341233416153
+end
+end
+end
+end
+end
+else
+if k<15
+if digit<8
+if digit<4
+if digit<2
+set p=6984536962697733843
+else
+if digit<3
+set p=3834698244835416390
+else
+set p=1905035234401370940
+end
+end
+else
+if digit<6
+if digit<5
+set p=14607078282372779447
+else
+set p=179391365704633193
+end
+else
+if digit<7
+set p=1663708958324654149
+else
+set p=4204163985835121788
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=10323087346052709445
+else
+set p=13304281293951259128
+end
+else
+if digit<11
+set p=6160183518868258518
+else
+set p=5793763246600877149
+end
+end
+else
+if digit<14
+if digit<13
+set p=3832451265195649821
+else
+set p=5836293086336250314
+end
+else
+if digit<15
+set p=16691900513444150518
+else
+set p=14796223927747865335
+end
+end
+end
+end
+else
+if digit<8
+if digit<4
+if digit<2
+set p=4916126808193465977
+else
+if digit<3
+set p=11821220494293356336
+else
+set p=6063051338037897369
+end
+end
+else
+if digit<6
+if digit<5
+set p=4994938357685173311
+else
+set p=2659577579348593961
+end
+else
+if digit<7
+set p=18386002147740707045
+else
+set p=10907398162916502423
+end
+end
+end
+else
+if digit<12
+if digit<10
+if digit<9
+set p=15210997825730374054
+else
+set p=6637709080017809220
+end
+else
+if digit<11
+set p=12660845488006539918
+else
+set p=4034940158601819042
+end
+end
+else
+if digit<14
+if digit<13
+set p=4263720199173026753
+else
+set p=8428269006341975575
+end
+else
+if digit<15
+set p=73316767490224531
+else
+set p=1441051220177754855
+end
+end
+end
+end
+end
+end
+end
+end
+end
+set y=x
+set z=0
+while 0<p
+set z=(z^(y*(p%2)))
+set y=(y^shl64(y,13))
+set y=(y^shr64(y,7))
+set y=(y^shl64(y,17))
+set p=shr64(p,1)
+end
+set x=z
+end
+set d=shr64(d,4)
+set k=(k+1)
+end
+end
+write64 x
+set count=count-1
+end
+exit 0
