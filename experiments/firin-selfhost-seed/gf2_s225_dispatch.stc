@@ -1,0 +1,69 @@
+let count=input64
+let family=0
+let variant=0
+let n=0
+let size=0
+let route=0
+let back=0
+let err=0
+while 0<count
+set family=input64
+set variant=input64
+set n=input64
+set size=input64
+if family!=188
+if family!=189
+set err=65
+break
+end
+end
+if 6<variant
+set err=65
+break
+end
+if family==188
+if 3<variant
+set err=65
+break
+end
+end
+set route=variant
+set back=18446744073709551615-n
+if variant==3
+set route=0
+if 511<size
+set route=2
+else
+if 3<size
+if 8<n
+if 2<back
+set route=1
+end
+end
+end
+end
+end
+if variant==6
+set route=0
+if 8<n
+if 2<back
+if 255<size
+set route=5
+else
+if 63<size
+set route=4
+else
+if 3<size
+set route=1
+else
+set route=7
+end
+end
+end
+end
+end
+end
+write64 route
+set count=count-1
+end
+exit err

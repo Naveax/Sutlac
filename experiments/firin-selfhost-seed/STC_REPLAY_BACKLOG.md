@@ -14,9 +14,9 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 | 8 | S198/S197/S196/S195/S194 | Quick leaf, carry split, two-term XOR | Existing experimental STC emitter for S196; independent source-level replay OPEN |
 | 9 | S193/S191/S190 | Native GF2 windows/masks/fusion | Existing STC sources; audit original exact tests before giving replay credit |
 | 10 | S192 | Sparse SSE2 threshold variants | OPEN |
-| 11 | S189/S188/S187 | Batch geometry, map compression | OPEN |
-| 12 | S185/S184/S183 | Hybrid GF2 polynomial/matrix | S222 STC basis/state/exponent/combo and five hybrid thresholds prepared; original S183/S185 corpora pending; S223 STC cyclic basis/Barrett quotient/map and scalar polynomial replay prepared; original S184 corpus pending; hardware lowering OPEN |
-| 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | S220 original 4096 S179 rows per mode HOSTED PASS; S221 pure STC S181 period/normal/complement/reverse original 7680 rows pending; remaining families OPEN |
+| 11 | S189/S188/S187 | Batch geometry, map compression | S224/S225 portable map geometry, batch factor/direct/nibble/doubling, compact combo baseline and dispatch source prepared; original corpora and array canaries pending, hardware/warm C ABI open |
+| 12 | S185/S184/S183 | Hybrid GF2 polynomial/matrix | S222 S183/S185 original corpus HOSTED PASS (49320063643); S223 S184 cyclic basis/Barrett quotient/map and scalar polynomial original corpus HOSTED PASS (49320556170); hardware lowering OPEN |
+| 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | S220 original 4096 S179 rows per mode HOSTED PASS; S221 pure STC S181 original 7680 rows HOSTED PASS (49320063643); remaining families OPEN |
 | 14 | S176/S175/S174/S173/S172/S170 | Vector reduction, prefix, cache, ISA policy | OPEN; native hardware/ABI checks remain independent |
 | 15 | Earlier V/S experiments | Full repository inventory | OPEN; enumerate exact sources before coverage claim |
 

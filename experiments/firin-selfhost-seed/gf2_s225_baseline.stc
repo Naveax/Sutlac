@@ -1,0 +1,243 @@
+array tab0[16384]
+array tab1[16384]
+array tab2[16384]
+array tab3[16384]
+array tab4[16384]
+array tab5[16384]
+array tab6[16384]
+array tab7[8192]
+array src[4096]
+array dst[4096]
+let count=input64
+let cutoff=256
+let backcut=32
+let groups=16
+let radix=16
+let compact=1
+let block=256
+let total=122880
+let idx=0
+let v=0
+let n=0
+let x=0
+let rev=0
+let back=0
+let scan=0
+let fcnt=0
+let rcnt=0
+let digit=0
+let k=0
+let pos=0
+let off=0
+let z=0
+let a=0
+let err=0
+let origN=0
+let size=0
+let inplace=0
+let rowidx=0
+let offset=0
+set idx=0
+while idx<total
+set v=input64
+if idx<65536
+if idx<32768
+if idx<16384
+set tab0[idx-0]=v
+else
+set tab1[idx-16384]=v
+end
+else
+if idx<49152
+set tab2[idx-32768]=v
+else
+set tab3[idx-49152]=v
+end
+end
+else
+if idx<98304
+if idx<81920
+set tab4[idx-65536]=v
+else
+set tab5[idx-81920]=v
+end
+else
+if idx<114688
+set tab6[idx-98304]=v
+else
+set tab7[idx-114688]=v
+end
+end
+end
+set idx=idx+1
+end
+while 0<count
+set origN=input64
+set size=input64
+set inplace=input64
+if 4096<size
+set err=65
+break
+end
+if 1<inplace
+set err=65
+break
+end
+set rowidx=0
+while rowidx<size
+set src[rowidx]=input64
+set rowidx=rowidx+1
+end
+set offset=0
+if size<4095
+set offset=1
+set dst[0]=4886718345
+set dst[size+1]=40926266145
+end
+set rowidx=0
+while rowidx<size
+set n=origN
+set x=src[rowidx]
+set rev=0
+if x==0
+set n=0
+end
+if n==18446744073709551615
+set n=0
+end
+if cutoff<n
+else
+while 0<n
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set n=n-1
+end
+end
+if 0<n
+set back=18446744073709551615-n
+if backcut<back
+else
+while 0<back
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+set back=back-1
+end
+set n=0
+end
+end
+if 0<n
+set fcnt=0
+set rcnt=0
+set scan=n
+while 0<scan
+set fcnt=fcnt+scan%2
+set scan=shr64(scan,1)
+end
+set scan=back
+while 0<scan
+set rcnt=rcnt+scan%2
+set scan=shr64(scan,1)
+end
+if rcnt<fcnt
+set rev=1
+set n=back
+end
+set k=0
+while 0<n
+set digit=n%radix
+if 0<digit
+set off=((rev*groups+k)*(radix-compact)+digit-compact)*block
+set v=x
+set z=0
+set pos=0
+while 0<v
+if block==64
+set idx=off+pos
+else
+set idx=off+pos*16+v%16
+end
+if idx<65536
+if idx<32768
+if idx<16384
+set a=tab0[idx-0]
+else
+set a=tab1[idx-16384]
+end
+else
+if idx<49152
+set a=tab2[idx-32768]
+else
+set a=tab3[idx-49152]
+end
+end
+else
+if idx<98304
+if idx<81920
+set a=tab4[idx-65536]
+else
+set a=tab5[idx-81920]
+end
+else
+if idx<114688
+set a=tab6[idx-98304]
+else
+set a=tab7[idx-114688]
+end
+end
+end
+if block==64
+set z=z^(a*(v%2))
+set v=shr64(v,1)
+else
+set z=z^a
+set v=shr64(v,4)
+end
+set pos=pos+1
+end
+set x=z
+end
+if radix==2
+set n=shr64(n,1)
+else
+set n=shr64(n,4)
+end
+set k=k+1
+end
+end
+if inplace==1
+set src[rowidx]=x
+else
+set dst[rowidx+offset]=x
+end
+set rowidx=rowidx+1
+end
+if offset==1
+write64 dst[0]
+else
+write64 4886718345
+end
+set rowidx=0
+while rowidx<size
+if inplace==1
+write64 src[rowidx]
+else
+write64 dst[rowidx+offset]
+end
+set rowidx=rowidx+1
+end
+if offset==1
+write64 dst[size+1]
+else
+write64 40926266145
+end
+set count=count-1
+end
+exit err
