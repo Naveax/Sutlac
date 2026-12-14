@@ -1,0 +1,87 @@
+let n=input64
+let i=input64
+let x=input64
+let d=0
+let back=0
+let power=2
+let factor=1
+let a=0
+let b=0
+let z=0
+if i<n
+set d=(n-i)
+end
+if x==0
+set d=0
+end
+if d==18446744073709551615
+set d=0
+end
+if d<17
+while 0<d
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set d=(d-1)
+end
+end
+if 0<d
+set back=(18446744073709551615-d)
+if back<3
+while 0<back
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+set back=(back-1)
+end
+set d=0
+end
+end
+if 0<d
+if back<d
+set power=9268243457167104256
+set d=back
+end
+while 0<d
+if (d%2)==1
+set a=factor
+set b=power
+set z=0
+while 0<b
+set z=(z^(a*(b%2)))
+set a=(shl64(a,1)^(89742840624656897*shr64(a,63)))
+set b=shr64(b,1)
+end
+set factor=z
+end
+set d=shr64(d,1)
+if 0<d
+set a=power
+set b=power
+set z=0
+while 0<b
+set z=(z^(a*(b%2)))
+set a=(shl64(a,1)^(89742840624656897*shr64(a,63)))
+set b=shr64(b,1)
+end
+set power=z
+end
+end
+set z=0
+while 0<factor
+set z=(z^(x*(factor%2)))
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set factor=shr64(factor,1)
+end
+set x=z
+end
+write64 x
+exit 0

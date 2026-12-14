@@ -1,0 +1,55 @@
+let w=input64
+let groups=0
+let radix=0
+let direction=0
+let k=0
+let j=0
+let v=0
+let p=0
+let a=0
+let b=0
+let z=0
+if w==2
+set groups=32
+set radix=4
+end
+if w==3
+set groups=22
+set radix=8
+end
+if w==4
+set groups=16
+set radix=16
+end
+if 0<groups
+while direction<2
+set v=2
+if direction==1
+set v=9268243457167104256
+end
+set k=0
+while k<groups
+set p=1
+set j=1
+while j<(radix+1)
+set a=p
+set b=v
+set z=0
+while 0<b
+set z=(z^(a*(b%2)))
+set a=(shl64(a,1)^(89742840624656897*shr64(a,63)))
+set b=shr64(b,1)
+end
+set p=z
+if j<radix
+write64 p
+end
+set j=(j+1)
+end
+set v=p
+set k=(k+1)
+end
+set direction=(direction+1)
+end
+end
+exit 0
