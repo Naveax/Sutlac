@@ -35,9 +35,10 @@ let out=0
 let tmp=0
 let ob=0
 let force=0
+let err=0
 if 3<mode
-exit 65
-end
+set err=65
+else
 set weights[0]=1
 set j=1
 while j<64
@@ -93,8 +94,7 @@ while j<8192
 write64 cols[j]
 set j=j+1
 end
-exit 0
-end
+else
 if mode==2
 set force=1
 end
@@ -113,8 +113,15 @@ set u=0
 while u<8
 set j=0
 while j<8
-set v=cols[off+8*c+j]/weights[8*r+u]
-set z=z+(v%2)*weights[8*(7-u)+j]
+set v=cols[off+8*c+j]
+set tmp=weights[8*r+u]
+if tmp<9223372036854775808
+set v=v%(tmp+tmp)
+end
+if v<tmp
+else
+set z=z+weights[8*(7-u)+j]
+end
 set j=j+1
 end
 set u=u+1
@@ -133,8 +140,7 @@ while j<8192
 write64 blocks[j]
 set j=j+1
 end
-exit 0
-end
+else
 while 0<count
 set kind=input64
 set n=input64
@@ -145,10 +151,12 @@ set start=0
 set limit=64
 if kind==0
 if 1<n
-exit 65
+set err=65
+break
 end
 if 63<k
-exit 65
+set err=65
+break
 end
 set d=n
 set start=k
@@ -262,4 +270,7 @@ end
 write64 x
 set count=count-1
 end
-exit 0
+end
+end
+end
+exit err

@@ -115,4 +115,27 @@ def run_lane(lane,compiler,t,pows,oracle):
    inp=[(n,rng.getrandbits(64),a) for _ in range(128)]
    p=pack(len(inp),*(v for row in inp for v in row));w=pack(*(v for row in inp for v in (xor(*row),admission(*row))))
    print("STC_S218_RAW",json.dumps({"n":n,"stride":hex(a),"raw_ns":samples(engine,p,w),"scope":"cold batch incl IO","count":len(inp)}),flush=True)
+ elif lane=="floor":
+  engine=build("xor_s220_floor_replay")
+  def floor(n,m,a,b):
+   z=0
+   while True:
+    q,a=divmod(a,m);z+=n*(n-1)//2*q
+    q,b=divmod(b,m);z+=n*q
+    y=a*n+b
+    if y<m:return z
+    n,b=divmod(y,m);m,a=a,m
+  def xor(n,x,a):return sum((floor(n,1<<k,a,x)&1)<<k for k in range(64))
+  rng=random.Random(17901)
+  rows=[tuple(rng.getrandbits(64) for _ in range(3)) for _ in range(2048)]
+  rows += [(rng.randrange(32770),rng.getrandbits(64),rng.getrandbits(64)) for _ in range(2048)]
+  data=pack(*(v for row in rows for v in row));want=pack(*(xor(*row) for row in rows))
+  for mode in (0,1,2):check(engine,pack(mode,len(rows))+data,want)
+  print("STC_S220_ACCEPT",json.dumps({"rows":len(rows),"oracle":len(rows)*3,"modes":["plain","reflection","initial_mask"],"runtime_C":False,"runtime_Python":False}),flush=True)
+  for n in (32749,1048576,4194304,16777216,1<<40):
+   for a in (22,0x9e3779b97f4a7c15,0x123456789abcdef,-0x123456789abcdef&M):
+    inp=[(n,rng.getrandbits(64),a) for _ in range(128)]
+    data=pack(*(v for row in inp for v in row));want=pack(*(xor(*row) for row in inp))
+    raw={str(mode):samples(engine,pack(mode,len(inp))+data,want) for mode in (0,1,2)}
+    print("STC_S220_RAW",json.dumps({"n":str(n),"a":hex(a),"raw_ns":raw,"scope":"cold batch incl IO","count":len(inp)}),flush=True)
  else:raise AssertionError(lane)

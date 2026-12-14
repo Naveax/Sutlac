@@ -24,21 +24,33 @@ let b=0
 let h=0
 let w=0
 let start=0
+let limit=16
+let err=0
 if width<2
-exit 65
+set err=65
 end
 if 4<width
-exit 65
+set err=65
 end
 if bits!=4
 if bits!=8
-exit 65
+set err=65
 end
 end
 if 1<compact
-exit 65
+set err=65
 end
-set groups=(64+width-1)/width
+if err==0
+set groups=32
+if width==3
+set groups=22
+end
+if width==4
+set groups=16
+end
+if bits==8
+set limit=8
+end
 while i<width
 set radix=radix*2
 set i=i+1
@@ -86,7 +98,7 @@ while digit<radix
 if digit<compact
 else
 set pos=0
-while pos<64/bits
+while pos<limit
 set row[0]=0
 set bit=0
 set h=1
@@ -136,4 +148,5 @@ set k=k+1
 end
 set d=d+1
 end
-exit 0
+end
+exit err

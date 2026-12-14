@@ -39,6 +39,10 @@ let carry=0
 let tmp=0
 let q=0
 let cnt=0
+let quot=0
+let divin=0
+let divrem=0
+let divcnt=0
 while 0<count
 set origN=input64
 set origX=input64
@@ -63,7 +67,7 @@ end
 if 65535<h
 set drift=stride-h
 if h<9223372036854775808
-if h/2<drift
+if shr64(h,1)<drift
 set h=h+h
 set drift=h-stride
 set neg=1
@@ -71,7 +75,22 @@ end
 end
 if 0<drift
 if drift<65536
-if (h-1)/drift<n-1
+set divin=h-1
+set quot=0
+set divrem=0
+set divcnt=64
+while 0<divcnt
+set divrem=divrem+divrem+shr64(divin,63)
+set divin=shl64(divin,1)
+set quot=quot+quot
+if divrem<drift
+else
+set divrem=divrem-drift
+set quot=quot+1
+end
+set divcnt=divcnt-1
+end
+if quot<n-1
 else
 set span=(n-1)*drift
 set room=x%h
@@ -81,7 +100,22 @@ end
 set path=1
 set first=n
 if room<span
-set first=room/drift+1
+set divin=room
+set quot=0
+set divrem=0
+set divcnt=64
+while 0<divcnt
+set divrem=divrem+divrem+shr64(divin,63)
+set divin=shl64(divin,1)
+set quot=quot+quot
+if divrem<drift
+else
+set divrem=divrem-drift
+set quot=quot+1
+end
+set divcnt=divcnt-1
+end
+set first=quot+1
 set path=2
 end
 end
@@ -107,7 +141,12 @@ if segment==1
 set segN=origN-first
 set segX=x+first*stride
 end
-set highX=segX/h
+set highX=segX
+set scan=h
+while 1<scan
+set highX=shr64(highX,1)
+set scan=shr64(scan,1)
+end
 set highY=highX+segN
 set hiX=((highX%2)*(highX-1))^(shr64(highX,1)%2)
 set hiY=((highY%2)*(highY-1))^(shr64(highY,1)%2)

@@ -5,18 +5,18 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 | Order | Historical slice | Algorithm family | Replay state |
 |---|---|---|---|
 | 1 | S209 | Sequential/fused polynomial, 3/4-bit windows, unroll, PCLMUL Barrett | Four pure STC sources and multiply source HOSTED PASS (S213 run49314814945); original 3321 rows and 8192 products replayed on both compilers. S214 hardware and forced fallback HOSTED PASS (49315924633); no promotion, CPUID overhead suspected; 0/30 hardware wins |
-| 2 | S208 | Compact coefficient windows, sparse skip | S213 coefficient and op52 HOSTED PASS; S215 all four portable window sources plus old corpus pending; exact assembly page geometry not claimed |
-| 3 | S207 | GFNI matrix | S216 matrix/affine scalar sources and original map/run corpus prepared; hardware GFNI lowering OPEN |
+| 2 | S208 | Compact coefficient windows, sparse skip | S213 coefficient and op52 HOSTED PASS; S215 all four portable window sources plus op52, original corpus HOSTED PASS 2/2 (49318298198), 17280 native ordinary/clock oracles; exact assembly page geometry not claimed |
+| 3 | S207 | GFNI matrix | S216 first CI rejected unsupported slash lexer syntax, corrected S219; original map/run replay pending; hardware GFNI lowering OPEN |
 | 4 | S206/S205 | Scalar matrix and cold ELF layout | S216 table generation and scalar replay prepared; exact cold ELF layout replay OPEN |
-| 5 | S204/S203/S202/S200 | Table maps, compact geometry, SWAR, sparse dispatch | S217 STC table generator all geometries; Tab24/44/Compact34 runtime original corpus pending, Tab28 runtime capacity blocked; SWAR/guard/layout remain open |
-| 6 | S201 | Near-power XOR | S218 STC near-power + generic wide floor fallback, original rows/admission pending; S195 fallback performance not equivalent |
+| 5 | S204/S203/S202/S200 | Table maps, compact geometry, SWAR, sparse dispatch | S217 first CI lexer rejected slash, corrected S219; STC table generator all geometries; Tab24/44/Compact34 runtime original corpus pending, Tab28 runtime capacity blocked; SWAR/guard/layout remain open |
+| 6 | S201 | Near-power XOR | S218 first CI lexer rejected slash, corrected S219; STC near-power + generic wide floor fallback, original rows/admission pending; S195 fallback performance not equivalent |
 | 7 | S199 | Register polynomial windows and unroll | OPEN |
 | 8 | S198/S197/S196/S195/S194 | Quick leaf, carry split, two-term XOR | Existing experimental STC emitter for S196; independent source-level replay OPEN |
 | 9 | S193/S191/S190 | Native GF2 windows/masks/fusion | Existing STC sources; audit original exact tests before giving replay credit |
 | 10 | S192 | Sparse SSE2 threshold variants | OPEN |
 | 11 | S189/S188/S187 | Batch geometry, map compression | OPEN |
 | 12 | S185/S184/S183 | Hybrid GF2 polynomial/matrix | OPEN |
-| 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | OPEN |
+| 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | S220 pure STC floor plain/reflection/initial mask source with original 4096 S179 rows; CI pending; other families OPEN |
 | 14 | S176/S175/S174/S173/S172/S170 | Vector reduction, prefix, cache, ISA policy | OPEN; native hardware/ABI checks remain independent |
 | 15 | Earlier V/S experiments | Full repository inventory | OPEN; enumerate exact sources before coverage claim |
 

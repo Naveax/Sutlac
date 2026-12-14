@@ -34,22 +34,30 @@ let idx=0
 let z=0
 let a=0
 let b=0
+let err=0
 if width<2
-exit 65
+set err=65
 end
 if 4<width
-exit 65
+set err=65
 end
 if bits!=4
-exit 65
+set err=65
 end
 if 1<compact
-exit 65
+set err=65
 end
 if 1<skip
-exit 65
+set err=65
 end
-set groups=(64+width-1)/width
+if err==0
+set groups=32
+if width==3
+set groups=22
+end
+if width==4
+set groups=16
+end
 while i<width
 set radix=radix*2
 set i=i+1
@@ -58,8 +66,8 @@ set size=16
 set block=256
 set total=2*groups*(radix-compact)*block
 if 131072<total
-exit 65
-end
+set err=65
+else
 set idx=0
 while idx<total
 set v=input64
@@ -145,14 +153,30 @@ while 0<scan
 if 0<(scan%radix)
 set fcnt=fcnt+1
 end
-set scan=scan/radix
+if width==2
+set scan=shr64(scan,2)
+else
+if width==3
+set scan=shr64(scan,3)
+else
+set scan=shr64(scan,4)
+end
+end
 end
 set scan=back
 while 0<scan
 if 0<(scan%radix)
 set rcnt=rcnt+1
 end
-set scan=scan/radix
+if width==2
+set scan=shr64(scan,2)
+else
+if width==3
+set scan=shr64(scan,3)
+else
+set scan=shr64(scan,4)
+end
+end
 end
 if rcnt<fcnt
 set rev=1
@@ -164,7 +188,15 @@ set k=0
 while 0<d
 if skip==1
 while (d%radix)==0
-set d=d/radix
+if width==2
+set d=shr64(d,2)
+else
+if width==3
+set d=shr64(d,3)
+else
+set d=shr64(d,4)
+end
+end
 set k=k+1
 end
 end
@@ -211,11 +243,21 @@ set pos=pos+1
 end
 set x=z
 end
-set d=d/radix
+if width==2
+set d=shr64(d,2)
+else
+if width==3
+set d=shr64(d,3)
+else
+set d=shr64(d,4)
+end
+end
 set k=k+1
 end
 end
 write64 x
 set count=count-1
 end
-exit 0
+end
+end
+exit err

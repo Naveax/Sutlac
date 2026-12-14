@@ -9,6 +9,7 @@ on:
       - 'experiments/firin-selfhost-seed/gf2_s216_*.stc'
       - 'experiments/firin-selfhost-seed/gf2_s217_*.stc'
       - 'experiments/firin-selfhost-seed/xor_s218_*.stc'
+      - 'experiments/firin-selfhost-seed/xor_s220_*.stc'
       - 'experiments/firin-selfhost-seed/replay_s215.py'
 permissions:
   contents: read
@@ -23,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         cc: [gcc, clang]
-        lane: [compact, matrix, maps, xor]
+        lane: [matrix, maps, xor, floor]
     env:
       CC: ${{ matrix.cc }}
       LANE: ${{ matrix.lane }}
