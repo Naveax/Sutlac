@@ -1,0 +1,101 @@
+array ma[16]
+array mb[16]
+array mc[16]
+array md[16]
+array na[16]
+array nb[16]
+array nc[16]
+array nd[16]
+let n=input64
+let a=input64
+let i=input64
+let t=input64
+let m=45
+let q=0
+let l=16
+let s=0
+let z=0
+let ph=0
+let j=0
+let u=0
+let v=0
+let w=0
+let d=0
+let ok=0
+if a<16
+set ok=1
+end
+if 9223372036854775807<a
+if a<9223372036854775824
+set ok=1
+end
+end
+if m%2==0
+set ok=0
+end
+if i<n
+if 15<n-i
+if ok==1
+set q=shr64(n-i,4)
+set s=0
+while s<16
+set z=s
+set ph=i%16
+set u=1
+set v=0
+set w=0
+set j=0
+while j<16
+set u=u*m
+set v=v*m+1
+set w=w*m+((z^a)-z)*m+j
+set z=((z^a)*m+ph)%16
+set ph=(ph+1)%16
+set j=j+1
+end
+set ma[s]=u
+set mb[s]=v
+set mc[s]=w
+set md[s]=z
+set s=s+1
+end
+while 0<q
+if q%2==1
+set s=t%16
+set t=ma[s]*t+mb[s]*i+mc[s]
+set i=i+l
+end
+set q=shr64(q,1)
+if 0<q
+set s=0
+while s<16
+set d=md[s]
+set na[s]=ma[d]*ma[s]
+set nb[s]=ma[d]*mb[s]+mb[d]
+set nc[s]=ma[d]*mc[s]+mb[d]*l+mc[d]
+set nd[s]=md[d]
+set s=s+1
+end
+set s=0
+while s<16
+set ma[s]=na[s]
+set mb[s]=nb[s]
+set mc[s]=nc[s]
+set md[s]=nd[s]
+set s=s+1
+end
+set l=l+l
+end
+end
+end
+end
+end
+while i<n
+set t=(t^a)*m+i
+set i=i+1
+end
+write64 t
+write64 i
+write64 n
+write64 a
+exit 0

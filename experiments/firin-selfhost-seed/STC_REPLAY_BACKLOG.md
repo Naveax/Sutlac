@@ -77,3 +77,5 @@ S245 10/10 hosted PASS;49 candidates,147 profiles,12 fivefold scoped. S246 ten l
 S246 10/10 PASS, two native rewrite rules accepted scoped, 19 family candidates; default integration open. S247 opt-in native component CLI and exact V124 cycle historical replay in ten lanes pending.
 
 S248 repairs only two failed S247 CLI lanes; packed lexer framing. No replay of successful modulo lanes.
+
+S248 2/2 CLI repair PASS, S247 all eight modulo lanes accepted. S249 exact V125/V126/V127 original corpus and new native SSA rule in ten jobs pending; general default pipeline remains open.

@@ -1,0 +1,139 @@
+array raw[16384]
+array pat[128]
+array body[128]
+let pre=0
+let bn=0
+let tail=0
+let pn=0
+let byte=input8
+let used=0
+let nb=0
+let word=0
+let scale=1
+let i=0
+let j=0
+let cnt=0
+let pos=0
+let ok=1
+let v=0
+set pat[0]=0
+set body[0]=0
+while byte<256
+if used==16384
+set ok=0
+break
+end
+set word=word+byte*scale
+set scale=scale*256
+set nb=nb+1
+if nb==8
+set raw[used]=word
+set used=used+1
+set nb=0
+set word=0
+set scale=1
+end
+set byte=input8
+end
+if nb!=0
+set ok=0
+end
+if used<pn
+set ok=0
+end
+if ok==1
+if raw[0]!=0
+set ok=0
+end
+if raw[1]!=0
+set ok=0
+end
+if raw[2]!=0
+set ok=0
+end
+if raw[3]!=shr64(used-4,1)
+set ok=0
+end
+if (used-pn)%bn!=0
+set ok=0
+end
+set v=used-pn
+set cnt=0
+while bn<v+1
+set v=v-bn
+set cnt=cnt+1
+end
+if cnt<2
+set ok=0
+end
+end
+if ok==1
+set i=0
+while i<pre
+if i!=3
+if raw[i]!=pat[i]
+set ok=0
+break
+end
+end
+set i=i+1
+end
+set i=pre
+set pos=0
+while i<used-tail
+if raw[i]!=body[pos]
+set ok=0
+break
+end
+set pos=(pos+1)%bn
+set i=i+1
+end
+set i=0
+while i<tail
+if raw[used-tail+i]!=pat[pre+i]
+set ok=0
+break
+end
+set i=i+1
+end
+end
+if ok==1
+set i=0
+while i<pre
+set v=pat[i]
+if i==3
+set v=pat[3]+cnt%2*shr64(bn,1)
+end
+write64 v
+set i=i+1
+end
+if cnt%2==1
+set i=0
+while i<bn
+write64 body[i]
+set i=i+1
+end
+end
+set i=0
+while i<tail
+write64 pat[pre+i]
+set i=i+1
+end
+else
+set i=0
+while i<used
+write64 raw[i]
+set i=i+1
+end
+set i=0
+while i<nb
+write8 word%256
+set word=shr64(word,8)
+set i=i+1
+end
+while byte<256
+write8 byte
+set byte=input8
+end
+end
+exit 0

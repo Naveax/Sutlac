@@ -1,0 +1,51 @@
+name: Firin STC S249 V125 V126 V127 historical replay and native SSA
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s249-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s249_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s249.py'
+      - 'experiments/firin-selfhost-seed/s249_*.stc'
+      - 'experiments/firin-selfhost-seed/rewrite_s249_ssa.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s249-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {cc: gcc, lane: fib}
+          - {cc: clang, lane: fib}
+          - {cc: gcc, lane: coupled}
+          - {cc: clang, lane: coupled}
+          - {cc: gcc, lane: phase-0}
+          - {cc: clang, lane: phase-1}
+          - {cc: gcc, lane: phase-2}
+          - {cc: clang, lane: phase-3}
+          - {cc: gcc, lane: ssa}
+          - {cc: clang, lane: ssa}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s249_replay.py /tmp/affine-bundle rivals
