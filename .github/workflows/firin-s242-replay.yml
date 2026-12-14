@@ -1,0 +1,47 @@
+name: Firin STC S242 missing classical frozen body coverage
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s242-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s242_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s242.py'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s242-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        include:
+          - {cc: gcc, lane: classic-body, shard: 0}
+          - {cc: clang, lane: classic-body, shard: 1}
+          - {cc: gcc, lane: classic-body, shard: 2}
+          - {cc: clang, lane: classic-body, shard: 3}
+          - {cc: gcc, lane: classic-body, shard: 4}
+          - {cc: clang, lane: classic-body, shard: 5}
+          - {cc: gcc, lane: classic-body, shard: 6}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      SHARD: ${{ matrix.shard }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s242_replay.py /tmp/affine-bundle rivals
