@@ -1,0 +1,109 @@
+array raw[2048]
+array pat[128]
+array repl[128]
+array words[256]
+let pn=0
+let rn=0
+let pm=0
+let rm=0
+let cp=0
+let cq=0
+let sz=0
+let byte=input8
+let i=0
+let j=0
+let v=0
+let scale=1
+let w=0
+let ok=1
+let m=0
+let bits=0
+let q=0
+let cap=64
+set pat[0]=0
+set repl[0]=0
+while byte<256
+if sz==2048
+set ok=0
+break
+end
+set raw[sz]=byte
+set sz=sz+1
+set byte=input8
+end
+if sz!=8*pn
+set ok=0
+end
+if ok==1
+while i<sz
+set v=0
+set scale=1
+set j=0
+while j<8
+set v=v+raw[i]*scale
+set scale=scale*256
+set i=i+1
+set j=j+1
+end
+set words[w]=v
+set w=w+1
+end
+set i=0
+while i<pn
+if i==pm
+set m=words[i]
+else
+if words[i]!=pat[i]
+set ok=0
+break
+end
+end
+set i=i+1
+end
+if m%2==1
+set ok=0
+end
+end
+if ok==1
+if m==0
+set cap=1
+else
+set q=m
+while q%2==0
+set q=shr64(q,1)
+set bits=bits+1
+end
+set cap=0
+set q=0
+while q<64
+set q=q+bits
+set cap=cap+1
+end
+end
+set i=0
+while i<rn
+set v=repl[i]
+if i==rm
+set v=m
+end
+if i==cp
+set v=cap
+end
+if i==cq
+set v=cap
+end
+write64 v
+set i=i+1
+end
+else
+set i=0
+while i<sz
+write8 raw[i]
+set i=i+1
+end
+while byte<256
+write8 byte
+set byte=input8
+end
+end
+exit 0

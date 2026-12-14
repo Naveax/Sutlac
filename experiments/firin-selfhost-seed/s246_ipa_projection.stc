@@ -1,0 +1,4 @@
+let n=input64
+let a=input64
+write64 shl64(n+1,63)
+exit 0

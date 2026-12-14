@@ -1,0 +1,19 @@
+array a[2048]
+let n=input64
+let x=input64
+let y=input64
+let i=0
+let t=7
+let u=11
+let z=0
+if 2048<n
+set a[n-1]=0
+end
+while i<n
+set z=((i*i)^x)+y
+set t=t+z
+set u=u^(((i*i)^y)+x)
+set i=i+1
+end
+write64 t^u
+exit 0

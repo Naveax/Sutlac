@@ -1,0 +1,30 @@
+let n=input64
+let a=input64
+let m=input64
+let i=0
+let t=7
+let v=0
+if m==1
+if 0<n
+set t=0
+end
+else
+if 9223372036854775807<m
+while i<n
+set v=(t^a)+i
+if v<m
+set t=v
+else
+set t=v-m
+end
+set i=i+1
+end
+else
+while i<n
+set t=((t^a)+i)%m
+set i=i+1
+end
+end
+end
+write64 t
+exit 0

@@ -1,0 +1,13 @@
+array a[4096]
+let n=input64
+let k=input64
+let v=input64
+let i=0
+let t=7
+set a[k]=v
+while i<n
+set t=((((t+v)^v)*v)-v)
+set i=i+1
+end
+write64 t
+exit 0

@@ -1,0 +1,11 @@
+array a[127]
+let n=input64
+let x=input64
+let y=input64
+let t=0
+if 127<n
+set a[n-1]=0
+end
+set t=2621735055164580962
+write64 7^t
+exit 0
