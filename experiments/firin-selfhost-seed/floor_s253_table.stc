@@ -1,0 +1,96 @@
+array powers[64]
+let mode=input64
+let count=input64
+let nn=0
+let j=0
+let mm=0
+let aa=0
+let bb=0
+let p=0
+let rem=0
+let low=0
+let high=0
+let u=0
+let v=0
+let w=0
+let z=0
+let carry=0
+let tmp=0
+let q=0
+let cnt=0
+let mask=0
+let err=0
+let first=0
+if 1<mode
+set err=65
+else
+set powers[0]=1
+set cnt=1
+while cnt<64
+set powers[cnt]=powers[cnt-1]*2
+set cnt=cnt+1
+end
+while 0<count
+set nn=input64
+set j=input64
+set aa=input64
+set bb=input64
+if 63<j
+set err=65
+break
+end
+set mm=powers[j]
+set p=0
+if nn==1
+if (bb^mm)<bb
+set p=1
+end
+set nn=0
+else
+if j==0
+set p=((shr64(nn,1)%2)*(aa%2))^((nn%2)*(bb%2))
+set nn=0
+end
+end
+set first=mode
+while 0<nn
+if first==1
+set mask=mm-1
+if (aa^mm)<aa
+set p=p^(shr64(nn,1)%2)
+end
+if (bb^mm)<bb
+set p=p^(nn%2)
+end
+set aa=shr64(aa+mask-(aa^mask),1)
+set bb=shr64(bb+mask-(bb^mask),1)
+else
+if aa<mm
+else
+set q=1680565633210657314
+set p=p^((q%2)*(shr64(nn,1)%2))
+set aa=rem
+end
+if bb<mm
+else
+set q=1680565633210657315
+set p=p^((q%2)*(nn%2))
+set bb=rem
+end
+end
+if aa==0
+break
+end
+set q=1680565633210657313
+set nn=q
+set bb=high
+set tmp=mm
+set mm=aa
+set aa=tmp
+set first=0
+end
+write64 p
+set count=count-1
+end
+end
+exit err
