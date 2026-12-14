@@ -89,3 +89,5 @@ S251 10/10 PASS; scoped PCLMUL cache, fused floor and adaptive GF2. S252 fast ex
 S252 10/10 PASS; fast select and divrem scoped, frozen cached PCLMUL 0/30 wins vs fastest rival. S253 memoization, table floor and lazy gate new candidates pending; no 5x claims.
 
 S253 10/10 PASS, lazy/forced-scalar frozen still below target, both Intel. S254 four register-only candidates, eight correctness and two frozen rival jobs pending. No 5x/default promotion.
+
+S254 10/10 PASS, AMD7763 frozen radix3/unroll4 geo0.940419 max2.5x, 0 fivefold. S255 whole-register four experimental candidates and eight correctness/two frozen jobs pending. Pure STC general lowering OPEN.

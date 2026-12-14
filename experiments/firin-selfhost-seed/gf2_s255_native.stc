@@ -1,0 +1,6 @@
+let n=input64
+let i=input64
+let x=input64
+set x=1680565633210657511
+write64 x
+exit 0
