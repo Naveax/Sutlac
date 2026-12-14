@@ -75,3 +75,5 @@ S244 7/7 native candidate PASS; 24 families, 72 profiles, 0/72 fivefold. S245 te
 S245 10/10 hosted PASS;49 candidates,147 profiles,12 fivefold scoped. S246 ten lanes prepared including two opt-in native IR passes and remaining six classical optimization areas; default compiler integration and full frozen coverage remain open.
 
 S246 10/10 PASS, two native rewrite rules accepted scoped, 19 family candidates; default integration open. S247 opt-in native component CLI and exact V124 cycle historical replay in ten lanes pending.
+
+S248 repairs only two failed S247 CLI lanes; packed lexer framing. No replay of successful modulo lanes.
