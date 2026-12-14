@@ -5,7 +5,9 @@ on:
     paths:
       - '.github/workflows/firin-s190-native-gf2-windows.yml'
       - 'experiments/firin-selfhost-seed/test_s190_native_gf2.py'
-      - 'experiments/firin-selfhost-seed/gf2_window*_kernel.stc'
+      - 'experiments/firin-selfhost-seed/gf2_window2_kernel.stc'
+      - 'experiments/firin-selfhost-seed/gf2_window4_kernel.stc'
+      - 'experiments/firin-selfhost-seed/gf2_adaptive_kernel.stc'
 permissions:
   contents: read
 concurrency:
