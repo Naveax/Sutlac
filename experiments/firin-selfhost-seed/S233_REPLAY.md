@@ -1,0 +1,11 @@
+# S233 historical S174 rejected prefix replay candidate
+
+Parent 3ed0e4504391f0c2ab74136dce1d31f02652d22a, tree 0c38e7b17ffa3a382df54f2bd4d6aab13007f1a1.
+S232 run 49350877480: 2/2 SUCCESS. Each runner 9327 Tab28 oracle outputs, 524288 table word matches, 4 collateral, 3 negative parser, 3 negative IR, bounds76, fixed point, 16MiB stack. Cold 4MiB table+IO only; no warm/5x or single executable driver claim.
+
+S233 historical source blobs:
+- s174_prefix_probe.c 1822a792e82d16311868c99ed0fcc110977618d4
+- s174_prefix_probe.py 6ca6d1b9e1da85bc48e9217a6256b87b4ba2cb2f
+- portable fallback xor_s220_floor_replay.stc 189b1377c9b8944c8b2b40c5c58c6938b7369f24
+
+Portable control and five opt-in prefix modes; separate five exact historical opcode blocks. Original 16000 bounded and 2048 full-u64 rows, independent floor oracle, cold randomized diagnostics. Source-level modes are semantic variants, not claims of identical instruction or ABI cost. Native replay requires fixed point and opcode pins. No default promotion, no 5x acceptance. Hosted execution pending. Production NO-GO.
