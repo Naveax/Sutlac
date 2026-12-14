@@ -1,0 +1,260 @@
+array tab0[65536]
+array tab1[65536]
+array tab2[65536]
+array tab3[65536]
+array tab4[65536]
+array tab5[65536]
+array tab6[65536]
+array tab7[65536]
+let width=input64
+let bits=input64
+let compact=input64
+let skip=input64
+let count=input64
+let groups=0
+let radix=1
+let size=1
+let block=0
+let total=0
+let i=0
+let v=0
+let n=0
+let x=0
+let d=0
+let back=0
+let rev=0
+let scan=0
+let fcnt=0
+let rcnt=0
+let digit=0
+let k=0
+let pos=0
+let off=0
+let idx=0
+let z=0
+let a=0
+let b=0
+let err=0
+if width!=2
+set err=65
+end
+if bits!=8
+set err=65
+end
+if compact!=0
+set err=65
+end
+if 1<skip
+set err=65
+end
+if err==0
+set groups=32
+if width==3
+set groups=22
+end
+if width==4
+set groups=16
+end
+while i<width
+set radix=radix*2
+set i=i+1
+end
+set size=256
+set block=2048
+set total=2*groups*(radix-compact)*block
+if 524288<total
+set err=65
+else
+set idx=0
+while idx<total
+set v=input64
+if idx<262144
+if idx<131072
+if idx<65536
+set tab0[idx-0]=v
+else
+set tab1[idx-65536]=v
+end
+else
+if idx<196608
+set tab2[idx-131072]=v
+else
+set tab3[idx-196608]=v
+end
+end
+else
+if idx<393216
+if idx<327680
+set tab4[idx-262144]=v
+else
+set tab5[idx-327680]=v
+end
+else
+if idx<458752
+set tab6[idx-393216]=v
+else
+set tab7[idx-458752]=v
+end
+end
+end
+set idx=idx+1
+end
+while 0<count
+set n=input64
+set i=input64
+set x=input64
+set d=0
+set rev=0
+if i<n
+set d=n-i
+end
+if x==0
+set d=0
+end
+if d==18446744073709551615
+set d=0
+end
+if d<5
+while 0<d
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set d=d-1
+end
+end
+if 0<d
+set back=18446744073709551615-d
+if back==1
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+set d=0
+end
+end
+if 0<d
+if 4294967295<d
+if back<4294967296
+set rev=1
+set d=back
+else
+set fcnt=0
+set rcnt=0
+set scan=d
+while 0<scan
+if 0<(scan%radix)
+set fcnt=fcnt+1
+end
+if width==2
+set scan=shr64(scan,2)
+else
+if width==3
+set scan=shr64(scan,3)
+else
+set scan=shr64(scan,4)
+end
+end
+end
+set scan=back
+while 0<scan
+if 0<(scan%radix)
+set rcnt=rcnt+1
+end
+if width==2
+set scan=shr64(scan,2)
+else
+if width==3
+set scan=shr64(scan,3)
+else
+set scan=shr64(scan,4)
+end
+end
+end
+if rcnt<fcnt
+set rev=1
+set d=back
+end
+end
+end
+set k=0
+while 0<d
+if skip==1
+while (d%radix)==0
+if width==2
+set d=shr64(d,2)
+else
+if width==3
+set d=shr64(d,3)
+else
+set d=shr64(d,4)
+end
+end
+set k=k+1
+end
+end
+set digit=d%radix
+if 0<digit
+set off=((rev*groups+k)*(radix-compact)+digit-compact)*block
+set v=x
+set z=0
+set pos=0
+while pos<8
+set idx=off+pos*256+v%256
+if idx<262144
+if idx<131072
+if idx<65536
+set a=tab0[idx-0]
+else
+set a=tab1[idx-65536]
+end
+else
+if idx<196608
+set a=tab2[idx-131072]
+else
+set a=tab3[idx-196608]
+end
+end
+else
+if idx<393216
+if idx<327680
+set a=tab4[idx-262144]
+else
+set a=tab5[idx-327680]
+end
+else
+if idx<458752
+set a=tab6[idx-393216]
+else
+set a=tab7[idx-458752]
+end
+end
+end
+set z=z^a
+set v=shr64(v,8)
+set pos=pos+1
+end
+set x=z
+end
+if width==2
+set d=shr64(d,2)
+else
+if width==3
+set d=shr64(d,3)
+else
+set d=shr64(d,4)
+end
+end
+set k=k+1
+end
+end
+write64 x
+set count=count-1
+end
+end
+end
+exit err
