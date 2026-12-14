@@ -1,0 +1,79 @@
+.intel_syntax noprefix
+.text
+/* Stack: a,b -> polynomial product modulo X^64 + P. */
+pop rsi
+pop rdi
+push rbx
+push r8
+push r9
+push r10
+push r11
+.if FORCE_SCALAR==0
+mov eax,1
+cpuid
+test ecx,2
+jz scalar
+sub rsp,32
+movdqu [rsp],xmm0
+movdqu [rsp+16],xmm1
+movq xmm0,rdi
+movq xmm1,rsi
+pclmulqdq xmm0,xmm1,0
+movq r8,xmm0
+psrldq xmm0,8
+movq r9,xmm0
+mov r10,r8
+shr r10,63
+lea rcx,[r9+r9]
+or r10,rcx
+movq xmm0,r10
+mov rcx,0x13fd0cd417496dc
+movq xmm1,rcx
+pclmulqdq xmm0,xmm1,0
+psrldq xmm0,8
+movq r11,xmm0
+xor r11,r10
+shr r11,1
+movq xmm0,r11
+mov rcx,0x13ed4a358913201
+movq xmm1,rcx
+pclmulqdq xmm0,xmm1,0
+movq rax,xmm0
+psrldq xmm0,8
+movq rdx,xmm0
+xor rdx,r9
+xor rdx,r11
+and edx,1
+neg rdx
+and rdx,rcx
+xor rax,r8
+xor rax,rdx
+movdqu xmm0,[rsp]
+movdqu xmm1,[rsp+16]
+add rsp,32
+jmp done
+.endif
+scalar:
+xor eax,eax
+mov rcx,0x13ed4a358913201
+test rsi,rsi
+jz done
+loop_scalar:
+shr rsi,1
+sbb rdx,rdx
+and rdx,rdi
+xor rax,rdx
+shl rdi,1
+sbb rdx,rdx
+and rdx,rcx
+xor rdi,rdx
+test rsi,rsi
+jnz loop_scalar
+done:
+pop r11
+pop r10
+pop r9
+pop r8
+pop rbx
+push rax
+.balign 8,0x90

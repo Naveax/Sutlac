@@ -4,7 +4,7 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 
 | Order | Historical slice | Algorithm family | Replay state |
 |---|---|---|---|
-| 1 | S209 | Sequential/fused polynomial, 3/4-bit windows, unroll, PCLMUL Barrett | Four pure STC sources and multiply source prepared; original 3321 rows and 8192 products required; hardware lowering OPEN |
+| 1 | S209 | Sequential/fused polynomial, 3/4-bit windows, unroll, PCLMUL Barrett | Four pure STC sources and multiply source HOSTED PASS (S213 run49314814945); original 3321 rows and 8192 products replayed on both compilers. S214 hardware backend local oracle/ABI PASS; full STC hardware replay pending |
 | 2 | S208 | Compact coefficient windows, sparse skip | STC generator and explicit op52 candidate prepared; native CI pending; other window layouts OPEN |
 | 3 | S207 | GFNI matrix | OPEN |
 | 4 | S206/S205 | Scalar matrix and cold ELF layout | OPEN |
