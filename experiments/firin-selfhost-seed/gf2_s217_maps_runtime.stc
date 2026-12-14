@@ -1,0 +1,221 @@
+array tab0[16384]
+array tab1[16384]
+array tab2[16384]
+array tab3[16384]
+array tab4[16384]
+array tab5[16384]
+array tab6[16384]
+array tab7[16384]
+let width=input64
+let bits=input64
+let compact=input64
+let skip=input64
+let count=input64
+let groups=0
+let radix=1
+let size=1
+let block=0
+let total=0
+let i=0
+let v=0
+let n=0
+let x=0
+let d=0
+let back=0
+let rev=0
+let scan=0
+let fcnt=0
+let rcnt=0
+let digit=0
+let k=0
+let pos=0
+let off=0
+let idx=0
+let z=0
+let a=0
+let b=0
+if width<2
+exit 65
+end
+if 4<width
+exit 65
+end
+if bits!=4
+exit 65
+end
+if 1<compact
+exit 65
+end
+if 1<skip
+exit 65
+end
+set groups=(64+width-1)/width
+while i<width
+set radix=radix*2
+set i=i+1
+end
+set size=16
+set block=256
+set total=2*groups*(radix-compact)*block
+if 131072<total
+exit 65
+end
+set idx=0
+while idx<total
+set v=input64
+if idx<65536
+if idx<32768
+if idx<16384
+set tab0[idx-0]=v
+else
+set tab1[idx-16384]=v
+end
+else
+if idx<49152
+set tab2[idx-32768]=v
+else
+set tab3[idx-49152]=v
+end
+end
+else
+if idx<98304
+if idx<81920
+set tab4[idx-65536]=v
+else
+set tab5[idx-81920]=v
+end
+else
+if idx<114688
+set tab6[idx-98304]=v
+else
+set tab7[idx-114688]=v
+end
+end
+end
+set idx=idx+1
+end
+while 0<count
+set n=input64
+set i=input64
+set x=input64
+set d=0
+set rev=0
+if i<n
+set d=n-i
+end
+if x==0
+set d=0
+end
+if d==18446744073709551615
+set d=0
+end
+if d<5
+while 0<d
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set d=d-1
+end
+end
+if 0<d
+set back=18446744073709551615-d
+if back==1
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+set d=0
+end
+end
+if 0<d
+if 4294967295<d
+if back<4294967296
+set rev=1
+set d=back
+else
+set fcnt=0
+set rcnt=0
+set scan=d
+while 0<scan
+if 0<(scan%radix)
+set fcnt=fcnt+1
+end
+set scan=scan/radix
+end
+set scan=back
+while 0<scan
+if 0<(scan%radix)
+set rcnt=rcnt+1
+end
+set scan=scan/radix
+end
+if rcnt<fcnt
+set rev=1
+set d=back
+end
+end
+end
+set k=0
+while 0<d
+if skip==1
+while (d%radix)==0
+set d=d/radix
+set k=k+1
+end
+end
+set digit=d%radix
+if 0<digit
+set off=((rev*groups+k)*(radix-compact)+digit-compact)*block
+set v=x
+set z=0
+set pos=0
+while pos<16
+set idx=off+pos*16+v%16
+if idx<65536
+if idx<32768
+if idx<16384
+set a=tab0[idx-0]
+else
+set a=tab1[idx-16384]
+end
+else
+if idx<49152
+set a=tab2[idx-32768]
+else
+set a=tab3[idx-49152]
+end
+end
+else
+if idx<98304
+if idx<81920
+set a=tab4[idx-65536]
+else
+set a=tab5[idx-81920]
+end
+else
+if idx<114688
+set a=tab6[idx-98304]
+else
+set a=tab7[idx-114688]
+end
+end
+end
+set z=z^a
+set v=shr64(v,4)
+set pos=pos+1
+end
+set x=z
+end
+set d=d/radix
+set k=k+1
+end
+end
+write64 x
+set count=count-1
+end
+exit 0

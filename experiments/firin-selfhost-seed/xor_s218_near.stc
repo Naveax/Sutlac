@@ -1,0 +1,246 @@
+let count=input64
+let n=0
+let x=0
+let stride=0
+let origN=0
+let origX=0
+let origA=0
+let h=0
+let scan=0
+let drift=0
+let neg=0
+let span=0
+let room=0
+let path=0
+let first=0
+let segment=0
+let segN=0
+let segX=0
+let highX=0
+let highY=0
+let hiX=0
+let hiY=0
+let result=0
+let s=0
+let bit=1
+let nn=0
+let mm=0
+let aa=0
+let bb=0
+let p=0
+let rem=0
+let low=0
+let high=0
+let u=0
+let v=0
+let w=0
+let z=0
+let carry=0
+let tmp=0
+let q=0
+let cnt=0
+while 0<count
+set origN=input64
+set origX=input64
+set origA=input64
+set path=0
+set n=origN
+set x=origX
+set stride=origA
+set neg=0
+if 1<n
+if 0<stride
+if 9223372036854775807<stride
+set x=x+(n-1)*stride
+set stride=0-stride
+end
+set h=1
+set scan=stride
+while 1<scan
+set scan=shr64(scan,1)
+set h=h+h
+end
+if 65535<h
+set drift=stride-h
+if h<9223372036854775808
+if h/2<drift
+set h=h+h
+set drift=h-stride
+set neg=1
+end
+end
+if 0<drift
+if drift<65536
+if (h-1)/drift<n-1
+else
+set span=(n-1)*drift
+set room=x%h
+if neg==0
+set room=h-1-room
+end
+set path=1
+set first=n
+if room<span
+set first=room/drift+1
+set path=2
+end
+end
+end
+end
+end
+end
+end
+set result=0
+set segment=0
+if path==0
+set first=n
+end
+while segment<2
+if path==0
+set segN=origN
+set segX=origX
+set stride=origA
+else
+set segN=first
+set segX=x
+if segment==1
+set segN=origN-first
+set segX=x+first*stride
+end
+set highX=segX/h
+set highY=highX+segN
+set hiX=((highX%2)*(highX-1))^(shr64(highX,1)%2)
+set hiY=((highY%2)*(highY-1))^(shr64(highY,1)%2)
+set result=result^((hiX^hiY)*h)
+set segX=segX%h
+if neg==1
+set segX=segX-(segN-1)*drift
+end
+end
+set origA=stride
+if path!=0
+set stride=drift
+end
+set n=segN
+set scan=x
+set x=segX
+set s=0
+set bit=1
+if stride==0
+if n%2==1
+set s=x
+end
+set n=0
+end
+if n<256
+while 0<n
+set s=s^x
+set x=x+stride
+set n=n-1
+end
+end
+if 0<n
+while 0<bit
+set nn=n
+set mm=bit
+set aa=stride
+set bb=x
+set p=0
+while 1==1
+if aa<mm
+else
+set rem=aa%mm
+if mm==9223372036854775808
+set p=p^(shr64(nn,1)%2)
+else
+if aa%(mm+mm)!=rem
+set p=p^(shr64(nn,1)%2)
+end
+end
+set aa=rem
+end
+if bb<mm
+else
+set rem=bb%mm
+if mm==9223372036854775808
+set p=p^(nn%2)
+else
+if bb%(mm+mm)!=rem
+set p=p^(nn%2)
+end
+end
+set bb=rem
+end
+set u=aa%4294967296
+set v=shr64(aa,32)
+set w=nn%4294967296
+set z=shr64(nn,32)
+set tmp=u*w
+set low=tmp%4294967296
+set tmp=v*w+shr64(tmp,32)
+set carry=shr64(tmp,32)
+set tmp=u*z+tmp%4294967296
+set high=v*z+carry+shr64(tmp,32)
+set low=shl64(tmp,32)+low
+set tmp=low+bb
+if tmp<low
+set high=high+1
+end
+set low=tmp
+if high==0
+if low<mm
+break
+end
+end
+set q=0
+set cnt=64
+if high==0
+while low<72057594037927936
+if cnt<8
+break
+end
+set low=shl64(low,8)
+set cnt=cnt-8
+end
+end
+while 0<cnt
+set high=high+high+shr64(low,63)
+set low=shl64(low,1)
+set q=q+q
+if high<mm
+else
+set high=high-mm
+set q=q+1
+end
+set cnt=cnt-1
+end
+set nn=q
+set bb=high
+set tmp=mm
+set mm=aa
+set aa=tmp
+end
+if p==1
+set s=s^bit
+end
+set bit=bit+bit
+end
+end
+
+set x=scan
+set stride=origA
+if path==0
+set result=s
+else
+set result=result^(s%h)
+end
+set segment=segment+1
+if path!=2
+break
+end
+end
+write64 result
+write64 path
+set count=count-1
+end
+exit 0

@@ -4,12 +4,12 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 
 | Order | Historical slice | Algorithm family | Replay state |
 |---|---|---|---|
-| 1 | S209 | Sequential/fused polynomial, 3/4-bit windows, unroll, PCLMUL Barrett | Four pure STC sources and multiply source HOSTED PASS (S213 run49314814945); original 3321 rows and 8192 products replayed on both compilers. S214 hardware backend local oracle/ABI PASS; full STC hardware replay pending |
-| 2 | S208 | Compact coefficient windows, sparse skip | STC generator and explicit op52 candidate prepared; native CI pending; other window layouts OPEN |
-| 3 | S207 | GFNI matrix | OPEN |
-| 4 | S206/S205 | Scalar matrix and cold ELF layout | OPEN |
-| 5 | S204/S203/S202/S200 | Table maps, compact geometry, SWAR, sparse dispatch | OPEN |
-| 6 | S201 | Near-power XOR | OPEN |
+| 1 | S209 | Sequential/fused polynomial, 3/4-bit windows, unroll, PCLMUL Barrett | Four pure STC sources and multiply source HOSTED PASS (S213 run49314814945); original 3321 rows and 8192 products replayed on both compilers. S214 hardware and forced fallback HOSTED PASS (49315924633); no promotion, CPUID overhead suspected; 0/30 hardware wins |
+| 2 | S208 | Compact coefficient windows, sparse skip | S213 coefficient and op52 HOSTED PASS; S215 all four portable window sources plus old corpus pending; exact assembly page geometry not claimed |
+| 3 | S207 | GFNI matrix | S216 matrix/affine scalar sources and original map/run corpus prepared; hardware GFNI lowering OPEN |
+| 4 | S206/S205 | Scalar matrix and cold ELF layout | S216 table generation and scalar replay prepared; exact cold ELF layout replay OPEN |
+| 5 | S204/S203/S202/S200 | Table maps, compact geometry, SWAR, sparse dispatch | S217 STC table generator all geometries; Tab24/44/Compact34 runtime original corpus pending, Tab28 runtime capacity blocked; SWAR/guard/layout remain open |
+| 6 | S201 | Near-power XOR | S218 STC near-power + generic wide floor fallback, original rows/admission pending; S195 fallback performance not equivalent |
 | 7 | S199 | Register polynomial windows and unroll | OPEN |
 | 8 | S198/S197/S196/S195/S194 | Quick leaf, carry split, two-term XOR | Existing experimental STC emitter for S196; independent source-level replay OPEN |
 | 9 | S193/S191/S190 | Native GF2 windows/masks/fusion | Existing STC sources; audit original exact tests before giving replay credit |
@@ -21,3 +21,40 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 | 15 | Earlier V/S experiments | Full repository inventory | OPEN; enumerate exact sources before coverage claim |
 
 Acceptance: each original algorithm gets a pure STC implementation where expressible; hardware-specific semantics additionally require STC lowering and independently verified execution on capable hardware plus safe fallback. Native executable must be self-host compiled, and original input/oracle coverage and frozen rival score must remain distinguishable. Never weaken gates or silently drop unsuccessful variants.
+
+## Exact C-source inventory at S214
+
+- `intern_reference.c` — blob `b1820599dba31f53de690fdef4df94c1ecea6fed`
+- `launch_s171.c` — blob `bba4f87a5684d1ef55daab158d17b9a6b7733cfd`
+- `s170_isa_gate_test.c` — blob `cadca193fcfd90d85a95faef13748061703ccf89`
+- `s170_simd_probe.c` — blob `4cd4fcd02fbaa2bd15767a4d6b9c52c0776dbc2f`
+- `s172_cache_abi.c` — blob `13764477b46fdbc1b8693335d4c742919671c78e`
+- `s172_cache_probe.c` — blob `a8439636ece62914979e93c55936f7e8da544b27`
+- `s173_work_abi.c` — blob `9ceac8f43201140a2ee0a4823f64434173e63bcc`
+- `s173_work_probe.c` — blob `5065ea3ca0ff1871b6906b9c7c07825ee97c4e80`
+- `s174_prefix_probe.c` — blob `1822a792e82d16311868c99ed0fcc110977618d4`
+- `s175_multi.c` — blob `fa859b0c162def1a419a2dd9c604b94560aee724`
+- `s176_compare.c` — blob `0bb5477bb82b273f6db8aba9702ca7e2e1c90e54`
+- `s176_failclosed.c` — blob `2d77ab1f10e5d3dfbb940c90ab7a4bb885763ec3`
+- `s178_sse2_probe.c` — blob `d54127482d1e74a3931955341bda013a4f9114c0`
+- `s179_closed.c` — blob `0fa9373863647d4491a99644d9b522466721145d`
+- `s179_floor.c` — blob `5f560cc4487b58f63beb9b991f3aece580c07802`
+- `s180_batch.c` — blob `bf01e3a4a9d6c0c17698608ab7fb37db5e257a1b`
+- `s181_period.c` — blob `44c353d3f5cb4438a34283c32eb009dcd64ba4fd`
+- `s183_gf2.c` — blob `0073a369c6b9b6a7aabc4cc1f4fbccf9ca9a9fb9`
+- `s184_poly.c` — blob `de4d7ac5c71235933a48811b88a060bb75296474`
+- `s185_hybrid.c` — blob `d0d6e7e15f5290827a367fcbc6b19a6c7f9280d9`
+- `s187_maps.c` — blob `57fe10aad8f45c7ba385f149c4d5f67b2d7f30d7`
+- `s188_batch.c` — blob `3e0f674c6f4f01a96fc81079c7686ef0a4a1eae7`
+- `s189_batch.c` — blob `229e6371290329cc97d7e84368e6483e2cc5d92e`
+- `s192_sparse_probe.c` — blob `7d9efda21c7f57e54f23860ff6bf35b6b441dfe1`
+- `s195_probe.c` — blob `f076348cd5b224ca824bf2c7a9b646c0147599a2`
+- `s198_probe.c` — blob `70d6859d3b0f0a56bbd32843dd8fd694e1213166`
+- `s199_probe.c` — blob `d6648b79f1457d9560f69173d50627050de9ed3f`
+- `s200_probe.c` — blob `4fd1a86db191006b84dc8a170b475fbb60a4dc02`
+- `s201_near.c` — blob `82311fbd628afe8fb694023f1c130700bf28bc7c`
+- `s203_probe.c` — blob `170454141910675b9af546fdd175a048d764f431`
+- `s207_gfni.c` — blob `2250de1dd92250be0c04b72d99dfe8f1b6540246`
+- `s209_fuse.c` — blob `7d583bf6b2603a7d778593636276945fd07741d1`
+
+Inventory does not mean replay acceptance; reference and ABI/ISA-only files are distinguished from algorithm implementations when closing each row. Broader repository inventory remains open.

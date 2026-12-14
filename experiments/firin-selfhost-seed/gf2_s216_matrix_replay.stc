@@ -1,0 +1,265 @@
+array cols[8192]
+array blocks[8192]
+array weights[64]
+let mode=input64
+let count=input64
+let d=0
+let k=0
+let j=0
+let bit=0
+let x=0
+let z=0
+let v=0
+let q=0
+let off=0
+let prev=0
+let c=0
+let r=0
+let u=0
+let row=0
+let y=0
+let w=0
+let b=0
+let parity=0
+let kind=0
+let n=0
+let back=0
+let scan=0
+let fcnt=0
+let rcnt=0
+let start=0
+let limit=0
+let pos=0
+let idx=0
+let out=0
+let tmp=0
+let ob=0
+let force=0
+if 3<mode
+exit 65
+end
+set weights[0]=1
+set j=1
+while j<64
+set weights[j]=weights[j-1]*2
+set j=j+1
+end
+while d<2
+set off=d*4096
+set j=0
+while j<64
+set x=weights[j]
+if d==0
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+else
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+end
+set cols[off+j]=x
+set j=j+1
+end
+set k=1
+while k<64
+set prev=off+(k-1)*64
+set j=0
+while j<64
+set v=cols[prev+j]
+set z=0
+set bit=0
+while 0<v
+set z=z^(cols[prev+bit]*(v%2))
+set v=shr64(v,1)
+set bit=bit+1
+end
+set cols[prev+64+j]=z
+set j=j+1
+end
+set k=k+1
+end
+set d=d+1
+end
+if mode==0
+set j=0
+while j<8192
+write64 cols[j]
+set j=j+1
+end
+exit 0
+end
+if mode==2
+set force=1
+end
+if mode==3
+set force=1
+end
+if force==1
+set off=0
+while off<8192
+set c=0
+while c<8
+set r=0
+while r<8
+set z=0
+set u=0
+while u<8
+set j=0
+while j<8
+set v=cols[off+8*c+j]/weights[8*r+u]
+set z=z+(v%2)*weights[8*(7-u)+j]
+set j=j+1
+end
+set u=u+1
+end
+set blocks[off+c*8+r]=z
+set r=r+1
+end
+set c=c+1
+end
+set off=off+64
+end
+end
+if mode==3
+set j=0
+while j<8192
+write64 blocks[j]
+set j=j+1
+end
+exit 0
+end
+while 0<count
+set kind=input64
+set n=input64
+set k=input64
+set x=input64
+set d=0
+set start=0
+set limit=64
+if kind==0
+if 1<n
+exit 65
+end
+if 63<k
+exit 65
+end
+set d=n
+set start=k
+set limit=k+1
+set n=1
+else
+if x==0
+set n=0
+end
+if n==18446744073709551615
+set n=0
+end
+if n<17
+while 0<n
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set n=n-1
+end
+end
+if 0<n
+set back=18446744073709551615-n
+if back<3
+while 0<back
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+set back=back-1
+end
+set n=0
+end
+end
+if 0<n
+set fcnt=0
+set rcnt=0
+set scan=n
+while 0<scan
+set fcnt=fcnt+scan%2
+set scan=shr64(scan,1)
+end
+set scan=back
+while 0<scan
+set rcnt=rcnt+scan%2
+set scan=shr64(scan,1)
+end
+if rcnt<fcnt
+set d=1
+set n=back
+end
+end
+end
+set k=start
+while k<limit
+if n%2==1
+set off=d*4096+k*64
+set z=0
+if mode==1
+set v=x
+set bit=0
+while 0<v
+set z=z^(cols[off+bit]*(v%2))
+set v=shr64(v,1)
+set bit=bit+1
+end
+else
+set c=0
+set v=x
+while c<8
+set b=v%256
+set v=shr64(v,8)
+set r=0
+while r<8
+set w=blocks[off+c*8+r]
+set ob=0
+set row=0
+while row<8
+set tmp=w%256
+set q=b
+set parity=0
+set u=0
+while u<8
+set parity=parity^((tmp%2)*(q%2))
+set tmp=shr64(tmp,1)
+set q=shr64(q,1)
+set u=u+1
+end
+set ob=ob+parity*weights[7-row]
+set w=shr64(w,8)
+set row=row+1
+end
+set z=z^(ob*weights[8*r])
+set r=r+1
+end
+set c=c+1
+end
+end
+set x=z
+end
+set n=shr64(n,1)
+if n==0
+break
+end
+set k=k+1
+end
+write64 x
+set count=count-1
+end
+exit 0
