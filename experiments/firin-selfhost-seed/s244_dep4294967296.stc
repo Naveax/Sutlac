@@ -1,0 +1,14 @@
+let n=input64
+let a=input64
+let i=0
+let t=7
+if 2<n
+set i=n-2
+set t=0
+end
+while i<n
+set t=(t^a)*4294967296+i
+set i=i+1
+end
+write64 t
+exit 0

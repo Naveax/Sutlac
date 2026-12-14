@@ -1,0 +1,8 @@
+let n=input64
+let a=input64
+let t=7
+if 0<n
+set t=n-1
+end
+write64 t
+exit 0

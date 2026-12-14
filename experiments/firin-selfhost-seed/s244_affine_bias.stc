@@ -1,0 +1,14 @@
+let n=input64
+let t=input64
+let m=30
+let b=18446744073709551614
+while 0<n
+if n%2==1
+set t=t*m+b
+end
+set b=b*m+b
+set m=m*m
+set n=shr64(n,1)
+end
+write64 t
+exit 0

@@ -1,0 +1,40 @@
+let n=input64
+let a=input64
+let b=input64
+let p=3
+let q=1
+let r=3
+let s=6
+let u=7
+let v=7
+let x=0
+let pp=0
+let qq=0
+let rr=0
+let ss=0
+let uu=0
+let vv=0
+while 0<n
+if n%2==1
+set x=p*a+q*b+u
+set b=r*a+s*b+v
+set a=x
+end
+set n=shr64(n,1)
+if 0<n
+set pp=p*p+q*r
+set qq=p*q+q*s
+set rr=r*p+s*r
+set ss=r*q+s*s
+set uu=p*u+q*v+u
+set vv=r*u+s*v+v
+set p=pp
+set q=qq
+set r=rr
+set s=ss
+set u=uu
+set v=vv
+end
+end
+write64 a
+exit 0

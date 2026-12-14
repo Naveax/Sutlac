@@ -1,0 +1,17 @@
+let n=input64
+let a=input64
+let t=7
+let m=19
+if 0<n
+set t=7+a
+set n=n*8-1
+while 0<n
+if n%2==1
+set t=t*m
+end
+set m=m*m
+set n=shr64(n,1)
+end
+end
+write64 t
+exit 0
