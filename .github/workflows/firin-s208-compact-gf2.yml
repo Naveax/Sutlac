@@ -1,0 +1,46 @@
+name: Firin STC S208 single-page GF2 compact polynomial
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s208-compact-gf2.yml'
+      - 'experiments/firin-selfhost-seed/s208_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s208-compact-gf2-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Standalone opcode ELF and unchanged frozen five-rival body
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/source.txt
+          lscpu > evidence/cpu.txt
+          "$CC" --version > evidence/compiler.txt
+          cat evidence/{source,cpu,compiler}.txt
+          python3 experiments/firin-selfhost-seed/s208_frozen.py | tee evidence/probe.log
+          (cd evidence && sha256sum source.txt cpu.txt compiler.txt probe.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s208-${{ matrix.cc }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
