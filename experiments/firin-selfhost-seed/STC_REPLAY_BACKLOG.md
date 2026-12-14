@@ -91,3 +91,5 @@ S252 10/10 PASS; fast select and divrem scoped, frozen cached PCLMUL 0/30 wins v
 S253 10/10 PASS, lazy/forced-scalar frozen still below target, both Intel. S254 four register-only candidates, eight correctness and two frozen rival jobs pending. No 5x/default promotion.
 
 S254 10/10 PASS, AMD7763 frozen radix3/unroll4 geo0.940419 max2.5x, 0 fivefold. S255 whole-register four experimental candidates and eight correctness/two frozen jobs pending. Pure STC general lowering OPEN.
+
+S255 10/10 PASS, AMD9V74 all four variants 30/30 wins, best geo1.719024 max4.704782. S256 independent fast entry/selector/mul2 combinations pending. Full target and pure-STC generic lowering OPEN.
