@@ -79,3 +79,5 @@ S246 10/10 PASS, two native rewrite rules accepted scoped, 19 family candidates;
 S248 repairs only two failed S247 CLI lanes; packed lexer framing. No replay of successful modulo lanes.
 
 S248 2/2 CLI repair PASS, S247 all eight modulo lanes accepted. S249 exact V125/V126/V127 original corpus and new native SSA rule in ten jobs pending; general default pipeline remains open.
+
+S249 10/10 PASS; V125/V126/V127 original corpus scoped native acceptance. S250 V123/V128 exact original inputs and SSA CLI composition pending; first normalization mask only, independent original flags/standalone ABI remain open.

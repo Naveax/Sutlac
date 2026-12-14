@@ -1,0 +1,286 @@
+array cols[8192]
+array tab0[16384]
+array tab1[16384]
+array weights[64]
+let mode=input64
+let count=input64
+let d=0
+let k=0
+let j=0
+let bit=0
+let x=0
+let z=0
+let v=0
+let q=0
+let off=0
+let prev=0
+let c=0
+let r=0
+let u=0
+let row=0
+let y=0
+let w=0
+let b=0
+let parity=0
+let kind=0
+let n=0
+let back=0
+let scan=0
+let fcnt=0
+let rcnt=0
+let start=0
+let limit=0
+let pos=0
+let idx=0
+let out=0
+let tmp=0
+let ob=0
+let force=0
+let err=0
+let copies=1
+let orig=0
+if 3<mode
+set err=65
+else
+set weights[0]=1
+set j=1
+while j<64
+set weights[j]=weights[j-1]*2
+set j=j+1
+end
+while d<2
+set off=d*4096
+set j=0
+while j<64
+set x=weights[j]
+if d==0
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+else
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+end
+set cols[off+j]=x
+set j=j+1
+end
+set k=0
+while k<64
+set prev=off+k*64
+set c=0
+while c<16
+set idx=k*256+c*16
+set row=0
+while row<4
+set b=weights[row]
+set v=0
+while v<b
+if d==0
+set tab0[idx+v+b]=tab0[idx+v]^cols[prev+c*4+row]
+else
+set tab1[idx+v+b]=tab1[idx+v]^cols[prev+c*4+row]
+end
+set v=v+1
+end
+set row=row+1
+end
+set c=c+1
+end
+if k<63
+set j=0
+while j<64
+set v=cols[prev+j]
+set z=0
+set c=0
+while 0<v
+set idx=k*256+c*16+v%16
+if d==0
+set z=z^tab0[idx]
+else
+set z=z^tab1[idx]
+end
+set v=shr64(v,4)
+set c=c+1
+end
+set cols[prev+64+j]=z
+set j=j+1
+end
+end
+set k=k+1
+end
+set d=d+1
+end
+if mode==0
+set j=0
+while j<8192
+write64 cols[j]
+set j=j+1
+end
+else
+while 0<count
+set kind=input64
+set n=input64
+set k=input64
+set x=input64
+if 2<kind
+set err=65
+break
+end
+if kind==2
+set orig=n
+set out=n
+if k<n
+set n=n-k
+else
+set n=0
+if copies==1
+set out=k
+end
+end
+set pos=1
+while pos<copies
+set tmp=n+orig
+if tmp<n
+set tmp=tmp+1
+end
+set n=tmp
+set pos=pos+1
+end
+end
+set d=0
+set start=0
+set limit=64
+if kind==0
+if 1<n
+set err=65
+break
+end
+if 63<k
+set err=65
+break
+end
+set d=n
+set start=k
+set limit=k+1
+set n=1
+else
+if x==0
+set n=0
+end
+if n==18446744073709551615
+set n=0
+end
+if n<17
+while 0<n
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set n=n-1
+end
+end
+if 0<n
+set back=18446744073709551615-n
+if back<3
+while 0<back
+set x=(x^shl64(x,17))
+set x=(x^shl64(x,34))
+set x=(x^shr64(x,7))
+set x=(x^shr64(x,14))
+set x=(x^shr64(x,28))
+set x=(x^shr64(x,56))
+set x=(x^shl64(x,13))
+set x=(x^shl64(x,26))
+set x=(x^shl64(x,52))
+set back=back-1
+end
+set n=0
+end
+end
+if 0<n
+set fcnt=0
+set rcnt=0
+set scan=n
+while 0<scan
+set fcnt=fcnt+scan%2
+set scan=shr64(scan,1)
+end
+set scan=back
+while 0<scan
+set rcnt=rcnt+scan%2
+set scan=shr64(scan,1)
+end
+if rcnt<fcnt
+set d=1
+set n=back
+end
+end
+end
+set parity=0
+if mode==3
+if kind!=0
+if n<9223372036854775808
+set parity=1
+end
+end
+end
+set k=start
+while k<limit
+set tmp=0
+if n%2==1
+if parity==1
+if n%4==3
+set d=d^1
+set tmp=1
+end
+end
+set off=d*4096+k*64
+set z=0
+if mode==1
+set v=x
+set bit=0
+while 0<v
+set z=z^(cols[off+bit]*(v%2))
+set v=shr64(v,1)
+set bit=bit+1
+end
+else
+set c=0
+set v=x
+while 0<v
+set idx=k*256+c*16+v%16
+if d==0
+set z=z^tab0[idx]
+else
+set z=z^tab1[idx]
+end
+set v=shr64(v,4)
+set c=c+1
+end
+end
+set x=z
+if tmp==1
+set d=d^1
+end
+end
+set n=shr64(n,1)+tmp
+if n==0
+break
+end
+set k=k+1
+end
+write64 x
+if kind==2
+write64 out
+end
+set count=count-1
+end
+end
+end
+exit err
