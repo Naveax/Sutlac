@@ -45,7 +45,7 @@ def run():
             # Compile the existing source verbatim through inclusion. Only the
             # program entry point is renamed; kernel and arithmetic stay intact.
             Path("adapter.c").write_text('#define main frozen_entry\n#include "'+str(csrc)+'"\n#undef main\n#ifdef __cplusplus\nextern "C"\n#endif\nU bench_kernel(U n,U a,U b,U c,U d,U e,U f,U g){return kernel(n,a,b,c,d,e,f,g);}\n')
-            Path("adapter.rs").write_bytes(rsrc.read_bytes()+b'\n#[no_mangle]\npub extern "C" fn bench_kernel(n:u64,a:u64,b:u64,c:u64,d:u64,e:u64,f:u64,g:u64)->u64 {kernel(env!("CASE").parse().unwrap(),n,a,b,c,d,e,f,g)}\n')
+            Path("adapter.rs").write_bytes(rsrc.read_bytes()+('\n#[no_mangle]\npub extern "C" fn bench_kernel(n:u64,a:u64,b:u64,c:u64,d:u64,e:u64,f:u64,g:u64)->u64 {kernel(%d,n,a,b,c,d,e,f,g)}\n' % idx).encode())
             env=dict(os.environ,CASE=str(idx));cmds={}
             cmds["stc"]=[cc,"-shared","-fPIC",str(ROOT/"s180_stc.S"),"-o","stc.so"]
             for k in KEYS[2:-1]:
