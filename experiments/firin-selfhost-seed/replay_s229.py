@@ -168,7 +168,8 @@ def run_lane(lane,compiler,t,pows,oracle):
   want=pack(*(v for i in range(8) for v in (i+1,i+101)),108)
   check(path,pack(65535),want)
   q=subprocess.run([path],input=pack(65536),capture_output=True,timeout=12)
-  assert q.returncode==65 and not q.stderr and q.stdout==want[:-8],(q.returncode,len(q.stdout),q.stderr)
+  # Existing array-module runtime contract: out-of-bounds exits 76.
+  assert q.returncode==76 and not q.stderr and q.stdout==want[:-8],(q.returncode,len(q.stdout),q.stderr)
   from s200_gen import generate
   generator=build("gf2_s217_maps_generator");table=run(generator,pack(2,8,0))
   assert len(table)==4194304 and table==generate(2,8)
