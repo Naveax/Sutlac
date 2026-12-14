@@ -555,17 +555,27 @@ def main():
                 exe=t/"s177-static";put(exe,got)
                 assert execute(exe,b"")==("EXECUTED",pack(*[prog_oracle(n,x,a)]*count)),(count,n)
                 selected_cases+=1
+        print("STC_S177_STATIC_BOUNDARY",json.dumps({"cases":selected_cases,"exact_controls":True}),flush=True)
         # Kernel before a loop: the backedge does not cover it; no wide frame.
-        ops=[(1,3),(1,4),(1,5),(50,0),(9,0),(1,0),(7,0)]
-        loop=len(ops)
-        ops.extend(((6,0),(1,5),(12,0),(15,0),(6,0),(1,1),(2,0),(8,0),(16,loop)))
-        ops[loop+3]=(15,len(ops));ops.extend(((6,0),(9,0),(1,0),(10,0)))
-        raw=ir_program(ops);st,got=run(native/"emitter",raw);assert st==0 and got.count(block50)==1
+        # Declare the loop counter in the mandatory declaration prefix.
+        def noncrossing_fixture(prefix):
+            ops=list(prefix)
+            loop=len(ops)
+            ops.extend(((6,0),(1,5),(12,0),(15,0),(6,0),(1,1),(2,0),(8,0),(16,loop)))
+            ops[loop+3]=(15,len(ops));ops.extend(((6,0),(9,0),(1,0),(10,0)))
+            return ops
+        invalid=ir_program(noncrossing_fixture([(1,3),(1,4),(1,5),(50,0),(9,0),(1,0),(7,0)]))
+        for label,compiler in (("s171",s171),("s175",s175),("selective",native)):
+            status,output=run(compiler/"emitter",invalid)
+            assert status!=0 and not output,("late declaration accepted",label,status,len(output))
+        ops=noncrossing_fixture([(1,0),(7,0),(1,3),(1,4),(1,5),(50,0),(9,0)])
+        raw=ir_program(ops);st,got=run(native/"emitter",raw)
+        assert st==0 and got.count(block50)==1 and wideblock50 not in got,("valid noncrossing",st,len(got),got.count(block50),got.count(wideblock50))
         assert run(s171/"emitter",raw)==(0,got)
         exe=t/"s177-noncrossing";put(exe,got)
         assert execute(exe,b"")==("EXECUTED",pack(prog_oracle(3,4,5),5))
         selected_cases+=1
-        print("STC_S177_SELECTIVE_ELF",json.dumps({"cases":selected_cases,"straight_line_31_32":True,"noncrossing_backedge":True,"repeat_exact_s175":True,"single_exact_s171":True}),flush=True)
+        print("STC_S177_SELECTIVE_ELF",json.dumps({"cases":selected_cases,"straight_line_31_32":True,"noncrossing_backedge":True,"late_declaration_rejects":3,"repeat_exact_s175":True,"single_exact_s171":True}),flush=True)
         # Native tests execute the opcode extracted from the actual STC ELF.
         import s172_cache_probe as cacheprobe
         cwd=pathlib.Path.cwd()
