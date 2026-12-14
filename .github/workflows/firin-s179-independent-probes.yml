@@ -1,0 +1,53 @@
+name: Firin STC S178 S179 independent optimization lanes
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s179-independent-probes.yml'
+      - 'experiments/firin-selfhost-seed/s178_*'
+      - 'experiments/firin-selfhost-seed/s179_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s179-independent-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        lane: [sse2, closed, floor]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Independent exact source probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p probe-evidence
+          git rev-parse HEAD HEAD^{tree} > probe-evidence/source.txt
+          lscpu > probe-evidence/cpu.txt
+          "$CC" --version > probe-evidence/compiler.txt
+          cat probe-evidence/{source,cpu,compiler}.txt
+          if [ "$LANE" = sse2 ]; then
+            python3 experiments/firin-selfhost-seed/s178_sse2_probe.py | tee probe-evidence/probe.log
+          else
+            python3 experiments/firin-selfhost-seed/s179_probe.py "$LANE" | tee probe-evidence/probe.log
+          fi
+          (cd probe-evidence && sha256sum source.txt cpu.txt compiler.txt probe.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s179-${{ matrix.lane }}-${{ matrix.cc }}-${{ github.sha }}
+          path: probe-evidence/
+          if-no-files-found: error

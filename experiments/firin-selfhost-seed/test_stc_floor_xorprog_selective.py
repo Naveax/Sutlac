@@ -518,11 +518,11 @@ def main():
         repeat.extend(((6,4),(6,3),(12,0),(15,0),(6,0),(6,1),(6,4),(2,0),(6,2),(50,0),(6,5),(5,0),(8,5),(6,4),(1,1),(2,0),(8,4),(16,begin)))
         end=len(repeat);repeat[begin+3]=(15,end)
         repeat.extend(((6,5),(9,0),(1,0),(10,0)))
-        rr=ir_program(repeat)
-        st,newrep=run(native/"emitter",rr);assert st==0 and newrep.count(wideblock50)==1
-        assert run(s175/"emitter",rr)==(0,newrep)
+        repeated_ir=ir_program(repeat)
+        st,newrep=run(native/"emitter",repeated_ir);assert st==0 and newrep.count(wideblock50)==1
+        assert run(s175/"emitter",repeated_ir)==(0,newrep)
         assert block50 not in newrep
-        st,oldrep=run(s171/"emitter",rr);assert st==0
+        st,oldrep=run(s171/"emitter",repeated_ir);assert st==0
         newpath=t/"s175-repeat";oldpath=t/"s171-repeat";put(newpath,newrep);put(oldpath,oldrep)
         assert bytes.fromhex("554889e54881ec20020000") in newrep
         assert bytes.fromhex("c785e8fdffff00000000") in newrep
@@ -663,13 +663,13 @@ def main():
         print("STC_S177_NARROW_EDGES",json.dumps({"targeted":len(narrow_edges),"total_unique":len(rows50)}),flush=True)
         # S155 reflection boundary: a=m/2 +/-1 and a near m; preserve all
         # previous exact corpus, including S154's independent narrow edges.
-        rr=random.Random(155)
+        reflection_rng=random.Random(155)
         reflection_edges=set()
         for k in range(2,64):
             m=1<<k
             for a in (m//2-1,m//2,m//2+1,m-2,m-1):
                 for n in (1,2,3,255,256,257,32749,1<<24,MAX):
-                    x=rr.getrandbits(64)
+                    x=reflection_rng.getrandbits(64)
                     reflection_edges.add((n,x,a))
                     reflection_edges.add((n,x,(-a)&MAX))
         rows50=list(dict.fromkeys(rows50+sorted(reflection_edges)))
@@ -978,6 +978,7 @@ def main():
         timer=exact_rebuild(timer,t/"clock-fixed2",names)
         print("STC_S177_CLOCK",json.dumps({"emitter_sha256":digest((timer/"emitter").read_bytes())}),flush=True)
         def split_ir(raw):
+            assert isinstance(raw,bytes) and len(raw)%8==0,("IR input",type(raw).__name__)
             words=list(struct.unpack("<"+"Q"*(len(raw)//8),raw))
             na=words[0];pos=na+2;nf=words[na+1];prefix=words[:pos]
             start=0
@@ -1091,7 +1092,8 @@ def main():
         assert wide_body==old171_body_elf
         old171_body=t/"s171-body";put(old171_body,old171_body_elf)
         # Separate cold-inclusive timing of real repeated ELF (not frozen workload).
-        rep_marked=timed_ir(rr,4)
+        assert isinstance(repeated_ir,bytes)
+        rep_marked=timed_ir(repeated_ir,4)
         st,rep_body=run(timer/"emitter",rep_marked);assert st==0 and rep_body.count(wideblock50)==1
         st,oldrep_body=run(ctl171timer/"emitter",rep_marked);assert st==0 and oldrep_body.count(block50)==1
         rep_paths={"stc":t/"s177-repeat-body","s171":t/"s171-repeat-body"}
