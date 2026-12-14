@@ -1,0 +1,48 @@
+name: Firin STC S180 independent equal-boundary kernel diagnostics
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s180-batched-diagnostics.yml'
+      - 'experiments/firin-selfhost-seed/s180_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s180-batched-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        cc: [gcc, clang]
+        family: [large22, largegold, largeneg, scheduled, scheduled_zero, scheduled_one, scheduled_negative, scheduled_pow2, scheduled_negpow2]
+    env:
+      CC: ${{ matrix.cc }}
+      FAMILY: ${{ matrix.family }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact source and matched-call diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/source.txt
+          lscpu > evidence/cpu.txt
+          cat evidence/{source,cpu}.txt
+          python3 experiments/firin-selfhost-seed/s180_diagnostic.py "$FAMILY" | tee evidence/raw.log
+          (cd evidence && sha256sum source.txt cpu.txt raw.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s180-${{ matrix.family }}-${{ matrix.cc }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
