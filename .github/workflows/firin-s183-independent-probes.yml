@@ -1,0 +1,55 @@
+name: Firin STC S181 S182 S183 independent optimization queue
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s183-independent-probes.yml'
+      - 'experiments/firin-selfhost-seed/s181_*'
+      - 'experiments/firin-selfhost-seed/s183_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s183-probes-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        cc: [gcc, clang]
+        lane: [period, closed, math, gf2]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact independent optimization probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/source.txt
+          lscpu > evidence/cpu.txt
+          "$CC" --version > evidence/compiler.txt
+          cat evidence/{source,cpu,compiler}.txt
+          case "$LANE" in
+            period|closed) python3 experiments/firin-selfhost-seed/s181_native_probe.py "$LANE" ;;
+            math) python3 experiments/firin-selfhost-seed/s181_math_test.py ;;
+            gf2) python3 experiments/firin-selfhost-seed/s183_gf2_test.py ;;
+            *) exit 64 ;;
+          esac | tee evidence/raw.log
+          (cd evidence && sha256sum source.txt cpu.txt compiler.txt raw.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s183-${{ matrix.lane }}-${{ matrix.cc }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
