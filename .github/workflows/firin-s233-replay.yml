@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         cc: [gcc, clang]
-        lane: [portable, native]
+        lane: [portable]
     env:
       CC: ${{ matrix.cc }}
       LANE: ${{ matrix.lane }}

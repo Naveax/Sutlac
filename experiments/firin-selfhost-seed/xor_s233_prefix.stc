@@ -79,7 +79,12 @@ set scan=shr64(scan,1)
 set scale=scale+1
 end
 if scan==1
-set start=shr64(norm,scale)
+set start=norm
+set scan=scale
+while 0<scan
+set start=shr64(start,1)
+set scan=scan-1
+end
 set finish=start+n
 if mode==1
 set pref0=((start%2)*(start-1))^(shr64(start,1)%2)
@@ -112,7 +117,7 @@ end
 end
 end
 end
-set s=shl64(pair,scale)^((n%2)*(norm%mag))
+set s=(pair*mag)^((n%2)*(norm%mag))
 set done=1
 end
 end

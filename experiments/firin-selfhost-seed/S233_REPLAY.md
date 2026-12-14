@@ -9,3 +9,6 @@ S233 historical source blobs:
 - portable fallback xor_s220_floor_replay.stc 189b1377c9b8944c8b2b40c5c58c6938b7369f24
 
 Portable control and five opt-in prefix modes; separate five exact historical opcode blocks. Original 16000 bounded and 2048 full-u64 rows, independent floor oracle, cold randomized diagnostics. Source-level modes are semantic variants, not claims of identical instruction or ABI cost. Native replay requires fixed point and opcode pins. No default promotion, no 5x acceptance. Hosted execution pending. Production NO-GO.
+
+## S234 correction
+S233 exact b6b71257ffb0e841390a1d0189cf371f8196c4f5, tree 1cb5c993db722080e3eb890f38817984594bf700, run49356637716: native 2/2 SUCCESS, 180480 original oracle outputs, 5 pinned opcode/ELF identities per runner. Portable 2/2 FAILURE parser65 before execution. P107 parser state21 requires numeric immediate shift operand; S233 used dynamic scale in shr64/shl64. Replace right shift by bounded immediate shift loop and left shift by wrapping multiplication by power-of-two mag. No assertion relaxed. Only failed portable lane scheduled, no repeated native acceptance. Hosted correction pending. Production NO-GO.
