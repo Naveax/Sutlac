@@ -83,3 +83,5 @@ S248 2/2 CLI repair PASS, S247 all eight modulo lanes accepted. S249 exact V125/
 S249 10/10 PASS; V125/V126/V127 original corpus scoped native acceptance. S250 V123/V128 exact original inputs and SSA CLI composition pending; first normalization mask only, independent original flags/standalone ABI remain open.
 
 S250 10/10 native PASS V123/V128 scoped and SSA CLI composition. S251 new adaptive GF2, fused floor and cached PCLMUL candidates pending. Dynamic affinity/standalone ABI/default pipeline remain OPEN.
+
+S251 10/10 PASS; scoped PCLMUL cache, fused floor and adaptive GF2. S252 fast exponent selection, fused normalization and actual frozen PCLMUL comparisons pending.
