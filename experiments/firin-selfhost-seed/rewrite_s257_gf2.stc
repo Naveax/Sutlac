@@ -1,0 +1,95 @@
+array raw[2048]
+array words[256]
+array p0[128]
+array p1[128]
+array r0[128]
+array r1[128]
+let pn0=0
+let pn1=0
+let rn0=0
+let rn1=0
+let sz=0
+let byte=input8
+let i=0
+let j=0
+let v=0
+let scale=1
+let w=0
+let match=0
+set p0[0]=0
+set p1[0]=0
+set r0[0]=0
+set r1[0]=0
+while byte<256
+if sz==2048
+break
+end
+set raw[sz]=byte
+set sz=sz+1
+set byte=input8
+end
+if 255<byte
+if sz%8==0
+while i<sz
+set v=0
+set scale=1
+set j=0
+while j<8
+set v=v+raw[i]*scale
+set scale=scale*256
+set i=i+1
+set j=j+1
+end
+set words[w]=v
+set w=w+1
+end
+if w==pn0
+set match=1
+set i=0
+while i<w
+if words[i]!=p0[i]
+set match=0
+break
+end
+set i=i+1
+end
+end
+if match==0
+if w==pn1
+set match=2
+set i=0
+while i<w
+if words[i]!=p1[i]
+set match=0
+break
+end
+set i=i+1
+end
+end
+end
+end
+end
+set i=0
+if match==1
+while i<rn0
+write64 r0[i]
+set i=i+1
+end
+else
+if match==2
+while i<rn1
+write64 r1[i]
+set i=i+1
+end
+else
+while i<sz
+write8 raw[i]
+set i=i+1
+end
+while byte<256
+write8 byte
+set byte=input8
+end
+end
+end
+exit 0
