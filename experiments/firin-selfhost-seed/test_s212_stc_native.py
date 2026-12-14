@@ -167,9 +167,9 @@ def main():
         def program(ops):
             return pack(0,0,0,len(ops),*(v for pair in ops for v in pair))
         def make_ir(clock=False):
-            ops=[(11,0),(11,0),(11,0)]
+            ops=[p for k in range(3) for p in ((11,0),(7,k))]
             if clock:ops.append((41,0))
-            ops.append((52,0))
+            ops.extend(((6,0),(6,1),(6,2),(52,0)))
             if clock:ops.append((42,0))
             ops.append((9,0))
             if clock:ops.extend(((43,0),(9,0)))
@@ -203,7 +203,7 @@ def main():
         opcode=b"".join(int(v.split()[1]).to_bytes(8,"little") for v in matches[0].splitlines())
         assert len(opcode)==2864 and digest(opcode)=="2255b1e0a7d440645d66ae5c9139c057896860c0e899efa0cd461d8174e93bcc"
         assert opcode[400:]==execute(generator_path,pack(3))[1]
-        variants={"s135":"gf2_adaptive_kernel.stc","w4":"gf2_window4_kernel.stc","tablefree":"gf2_s212_tablefree_kernel.stc","op52":None}
+        variants={"s135":"gf2_adaptive_kernel.stc","w4":"gf2_window4_kernel.stc","tablefree":"gf2_s212_tablefree_kernel.stc","op52":None,"s209_seq3":"gf2_s213_seq3.stc","s209_fuse3":"gf2_s213_fuse3.stc","s209_fuse4":"gf2_s213_fuse4.stc","s209_fuse4u":"gf2_s213_fuse4u.stc"}
         paths={};ordinary={}
         def measured(path,data,want):
             result=subprocess.run([path],input=data,capture_output=True,timeout=12)
@@ -228,6 +228,27 @@ def main():
             print("STC_S212_ELF",json.dumps({"variant":label,"ordinary_sha256":digest(elf),"body_sha256":digest(marked),"bytes":len(elf),"body_bytes":len(marked)}),flush=True)
         pows=powers()
         for j in range(64):assert gf2_oracle(pows,MAX,1<<j)==1<<j
+        # Replay the exact S209 algorithm corpus, not a newly selected favorable sample.
+        s209_rng=random.Random(209)
+        pairs=[(s209_rng.getrandbits(64),s209_rng.getrandbits(64)) for _ in range(8192)]
+        mul_path=t/"s209-mul-stc";put(mul_path,compile_stc(plain,source("gf2_s213_multiply.stc")))
+        def independent_mul(a,b):
+            z=0
+            while b:
+                v=b&-b;z^=a<<(v.bit_length()-1);b^=v
+            while z.bit_length()>64:z^=((1<<64)|0x13ed4a358913201)<<(z.bit_length()-65)
+            return z
+        for a,b in pairs:
+            assert execute(mul_path,pack(a,b))==("EXECUTED",pack(independent_mul(a,b)))
+        s209_ns=(0,1,8,16,17,255,256,257,1024,32749,1<<20,1<<40,1<<63,MAX-33,MAX-2,MAX-1,MAX,0xaaaaaaaaaaaaaaaa,0x123456789abcdef)
+        s209_rows=[(n,x) for n in s209_ns for x in (0,1,MAX,*[1<<k for k in range(64)])]+[(s209_rng.getrandbits(64),s209_rng.getrandbits(64)) for _ in range(2048)]
+        assert len(s209_rows)==3321
+        s209_labels=[k for k in variants if k.startswith("s209_")]
+        for n,x in s209_rows:
+            want=pack(gf2_oracle(pows,n,x))
+            for label in s209_labels:
+                assert execute(ordinary[label],pack(n,0,x))==("EXECUTED",want),(label,n,x)
+        print("STC_S213_S209_REPLAY",json.dumps({"rows":len(s209_rows),"scalar_native_oracle":len(s209_rows)*len(s209_labels),"mul_native_oracle":len(pairs),"pclmul_native":"NOT_PORTED","fallback":"portable STC","source":os.environ["EXPECTED"]}),flush=True)
         frozen=json.loads(GF2.read_text());assert len(frozen["rows"])==15
         r=random.Random(191)
         rows=[(n,i,x) for n in (0,1,8,16,17,31,32,63,64,127,128,255,256,257,32749,1<<40,1<<63,MAX-2,MAX-1,MAX) for i in (0,1,n,MAX) for x in (0,1,MAX,r.getrandbits(64))]

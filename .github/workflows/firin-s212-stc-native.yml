@@ -6,6 +6,7 @@ on:
       - '.github/workflows/firin-s212-stc-native.yml'
       - 'experiments/firin-selfhost-seed/test_s212_stc_native.py'
       - 'experiments/firin-selfhost-seed/gf2_s212_*.stc'
+      - 'experiments/firin-selfhost-seed/gf2_s213_*.stc'
       - 'experiments/firin-selfhost-seed/emit_bootstrap_gf2_compact*.stc'
 permissions:
   contents: read
@@ -15,7 +16,7 @@ concurrency:
 jobs:
   frozen:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

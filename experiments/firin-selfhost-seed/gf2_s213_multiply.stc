@@ -1,0 +1,10 @@
+let a=input64
+let b=input64
+let z=0
+while 0<b
+set z=(z^(a*(b%2)))
+set a=(shl64(a,1)^(89742840624656897*shr64(a,63)))
+set b=shr64(b,1)
+end
+write64 z
+exit 0
