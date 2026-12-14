@@ -95,3 +95,5 @@ S254 10/10 PASS, AMD7763 frozen radix3/unroll4 geo0.940419 max2.5x, 0 fivefold. 
 S255 10/10 PASS, AMD9V74 all four variants 30/30 wins, best geo1.719024 max4.704782. S256 independent fast entry/selector/mul2 combinations pending. Full target and pure-STC generic lowering OPEN.
 
 S256 10/10 PASS; AMD9V74 best geo1.846408 all15 wins, AMD9V45 best geo1.317243 8/15 wins. S257 new exact native IR rule, reduction/application variants and same-run S256 control pending. No 5x/default promotion.
+
+S257 10/10 PASS native exact GF2 rule and same-run RED2/APPLY2 evaluation. S258 isolated CLI, ABI canaries, pure STC lazy matrix table generation in ten jobs pending; default pipeline and frozen 5x target open.
