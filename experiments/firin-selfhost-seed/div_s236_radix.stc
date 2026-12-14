@@ -1,0 +1,91 @@
+let mode=input64
+let count=input64
+let high=0
+let low=0
+let mm=0
+let q=0
+let cnt=0
+let err=0
+if mode<2
+set err=65
+end
+if 3<mode
+set err=65
+end
+if err==0
+while 0<count
+set high=input64
+set low=input64
+set mm=input64
+if mm==0
+set err=65
+break
+end
+if high<mm
+else
+set err=65
+break
+end
+set q=0
+set cnt=64
+if mode==2
+if mm<4611686018427387905
+while 1<cnt
+set high=high*4+shr64(low,62)
+set low=shl64(low,2)
+set q=q*4
+if high<mm*2
+else
+set high=high-mm*2
+set q=q+2
+end
+if high<mm*1
+else
+set high=high-mm*1
+set q=q+1
+end
+set cnt=cnt-2
+end
+end
+else
+if mm<2305843009213693953
+while 2<cnt
+set high=high*8+shr64(low,61)
+set low=shl64(low,3)
+set q=q*8
+if high<mm*4
+else
+set high=high-mm*4
+set q=q+4
+end
+if high<mm*2
+else
+set high=high-mm*2
+set q=q+2
+end
+if high<mm*1
+else
+set high=high-mm*1
+set q=q+1
+end
+set cnt=cnt-3
+end
+end
+end
+while 0<cnt
+set high=high+high+shr64(low,63)
+set low=shl64(low,1)
+set q=q+q
+if high<mm
+else
+set high=high-mm
+set q=q+1
+end
+set cnt=cnt-1
+end
+write64 q
+write64 high
+set count=count-1
+end
+end
+exit err
