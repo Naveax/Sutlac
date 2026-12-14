@@ -1,0 +1,165 @@
+array pmap[64]
+array work[64]
+array next[64]
+array row[256]
+let width=input64
+let bits=input64
+let compact=input64
+let groups=0
+let radix=1
+let size=1
+let d=0
+let k=0
+let digit=0
+let i=0
+let j=0
+let bit=0
+let pos=0
+let n=0
+let x=0
+let z=0
+let v=0
+let u=0
+let b=0
+let h=0
+let w=0
+let start=0
+let limit=16
+let err=0
+if width<1
+set err=65
+end
+if 4<width
+set err=65
+end
+if bits!=0
+if bits!=4
+if bits!=8
+set err=65
+end
+end
+end
+if 1<compact
+set err=65
+end
+if err==0
+set groups=32
+if width==1
+set groups=64
+end
+if width==3
+set groups=22
+end
+if width==4
+set groups=16
+end
+if bits==8
+set limit=8
+end
+while i<width
+set radix=radix*2
+set i=i+1
+end
+set i=0
+while i<bits
+set size=size*2
+set i=i+1
+end
+while d<2
+set x=1
+set j=0
+while j<64
+set v=x
+if d==0
+set v=(v^shl64(v,13))
+set v=(v^shr64(v,7))
+set v=(v^shl64(v,17))
+else
+set v=(v^shl64(v,17))
+set v=(v^shl64(v,34))
+set v=(v^shr64(v,7))
+set v=(v^shr64(v,14))
+set v=(v^shr64(v,28))
+set v=(v^shr64(v,56))
+set v=(v^shl64(v,13))
+set v=(v^shl64(v,26))
+set v=(v^shl64(v,52))
+end
+set pmap[j]=v
+set x=x+x
+set j=j+1
+end
+set k=0
+while k<groups
+set j=0
+set x=1
+while j<64
+set work[j]=x
+set x=x+x
+set j=j+1
+end
+set digit=0
+while digit<radix
+if digit<compact
+else
+if bits==0
+set j=0
+while j<64
+write64 work[j]
+set j=j+1
+end
+else
+set pos=0
+while pos<limit
+set row[0]=0
+set bit=0
+set h=1
+while bit<bits
+set j=0
+while j<h
+set row[j+h]=row[j]^work[pos*bits+bit]
+set j=j+1
+end
+set h=h+h
+set bit=bit+1
+end
+set j=0
+while j<size
+write64 row[j]
+set j=j+1
+end
+set pos=pos+1
+end
+end
+end
+set j=0
+while j<64
+set v=work[j]
+set z=0
+set bit=0
+while 0<v
+set z=z^(pmap[bit]*(v%2))
+set v=shr64(v,1)
+set bit=bit+1
+end
+set next[j]=z
+set j=j+1
+end
+set j=0
+while j<64
+set work[j]=next[j]
+set j=j+1
+end
+set digit=digit+1
+end
+set j=0
+while j<64
+set pmap[j]=work[j]
+set j=j+1
+end
+set k=k+1
+end
+set d=d+1
+end
+end
+exit err
