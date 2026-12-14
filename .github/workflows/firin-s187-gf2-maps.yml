@@ -1,0 +1,56 @@
+name: Firin STC S187 compact polynomial map geometry
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s187-gf2-maps.yml'
+      - 'experiments/firin-selfhost-seed/s187_*'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s187-gf2-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        check: [release, ubsan]
+    env:
+      CC: ${{ matrix.cc }}
+      CHECK: ${{ matrix.check }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact source, independent matrix oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/source.txt
+          lscpu > evidence/cpu.txt
+          "$CC" --version > evidence/compiler.txt
+          cat evidence/{source,cpu,compiler}.txt
+          D=experiments/firin-selfhost-seed
+          opts=(-O3 -Wall -Wextra -Werror -march=x86-64 -fPIC)
+          if [ "$CHECK" = ubsan ]; then
+            opts+=(-fsanitize=undefined -fsanitize-undefined-trap-on-error)
+          fi
+          "$CC" "${opts[@]}" -D_GNU_SOURCE -c "$D/s187_maps.c" -o /tmp/s187.o
+          "$CC" "${opts[@]}" -shared "$D/s183_gf2.c" /tmp/s187.o -o /tmp/gf2.so
+          cpu=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" python3 "$D/s187_maps_test.py" /tmp/gf2.so | tee evidence/probe.log
+          (cd evidence && sha256sum source.txt cpu.txt compiler.txt probe.log > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s187-${{ matrix.cc }}-${{ matrix.check }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
