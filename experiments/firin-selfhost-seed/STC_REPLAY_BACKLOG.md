@@ -8,7 +8,7 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 | 2 | S208 | Compact coefficient windows, sparse skip | S213 coefficient and op52 HOSTED PASS; S215 all four portable window sources plus op52, original corpus HOSTED PASS 2/2 (49318298198), 17280 native ordinary/clock oracles; exact assembly page geometry not claimed |
 | 3 | S207 | GFNI matrix | S216 corrected HOSTED PASS (49319111636): matrix and affine scalar original map/run inputs; hardware GFNI lowering OPEN |
 | 4 | S206/S205 | Scalar matrix and cold ELF layout | S216 table generation HOSTED PASS (49319111636); exact S206 cold ELF layout and original n/i corpus replay OPEN |
-| 5 | S204/S203/S202/S200 | Table maps, compact geometry, SWAR, sparse dispatch | S217 corrected HOSTED PASS (49319111636): four exact table hashes, Tab24/44/Compact34 runtime original corpora, S229 opt-in enlarged arena boundary tests reached OOB exit76; incorrect expected65 harness failed, S232 correction pending; SWAR/guard/layout remain open |
+| 5 | S204/S203/S202/S200 | Table maps, compact geometry, SWAR, sparse dispatch | S217 corrected HOSTED PASS (49319111636): four exact table hashes, Tab24/44/Compact34 runtime original corpora, S229 opt-in enlarged arena boundary tests reached OOB exit76; incorrect expected65 harness failed, S232 correction HOSTED PASS 2/2 run49350877480; SWAR/guard/layout remain open |
 | 6 | S201 | Near-power XOR | S218 corrected HOSTED PASS (49319111636): STC near-power + generic wide floor fallback, original rows/admission; S195 fallback performance not equivalent |
 | 7 | S199 | Register polynomial windows and unroll | S227 HOSTED PASS (49349963806) four source-level windows and coefficients; S230 exact native opcode replay with STC-generated table HOSTED PASS (49350493198); standalone ABI open |
 | 8 | S198/S197/S196/S195/S194 | Quick leaf, carry split, two-term XOR | S226 and S228 HOSTED PASS (49349963806), carry-split/quick STC and six exact native candidate paths; ABI separate |
@@ -17,7 +17,7 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 | 11 | S189/S188/S187 | Batch geometry, map compression | S224/S225 HOSTED PASS 49321673724 original map and batch corpora, array canaries and dispatch; portable scalar only, hardware/warm C ABI open |
 | 12 | S185/S184/S183 | Hybrid GF2 polynomial/matrix | S222 S183/S185 original corpus HOSTED PASS (49320063643); S223 S184 cyclic basis/Barrett quotient/map and scalar polynomial original corpus HOSTED PASS (49320556170); hardware lowering OPEN |
 | 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | S220 original 4096 S179 rows per mode HOSTED PASS; S221 pure STC S181 original 7680 rows HOSTED PASS (49320063643); S228 HOSTED PASS (49349963806) exact S178 SSE2 and S179 bounded + supplemental seed178 wide; S231 original seed179 wide replay HOSTED PASS (49350493198); S180/ABI open |
-| 14 | S176/S175/S174/S173/S172/S170 | Vector reduction, prefix, cache, ISA policy | OPEN; native hardware/ABI checks remain independent |
+| 14 | S176/S175/S174/S173/S172/S170 | Vector reduction, prefix, cache, ISA policy | S233/S234 S174 native/portable hosted PASS; S240 S170/S172/S173/S176 exact STC ELF lanes prepared; hardware trace, state/ABI and frozen scores remain separate |
 | 15 | Earlier V/S experiments | Full repository inventory | OPEN; enumerate exact sources before coverage claim |
 
 Acceptance: each original algorithm gets a pure STC implementation where expressible; hardware-specific semantics additionally require STC lowering and independently verified execution on capable hardware plus safe fallback. Native executable must be self-host compiled, and original input/oracle coverage and frozen rival score must remain distinguishable. Never weaken gates or silently drop unsuccessful variants.
@@ -58,3 +58,6 @@ Acceptance: each original algorithm gets a pure STC implementation where express
 - `s209_fuse.c` — blob `7d583bf6b2603a7d778593636276945fd07741d1`
 
 Inventory does not mean replay acceptance; reference and ABI/ISA-only files are distinguished from algorithm implementations when closing each row. Broader repository inventory remains open.
+
+## Parallel queue S240
+Five independent replay lanes x GCC/Clang (10 jobs), no duplication of active S239. S170 direct block replay guarded by independent historical native CPUID/XGETBV probe and pinned affinity; S172/S173 replay uses owned initialized frame and immutable affinity; S176 multi-affinity fallback tested if at least two CPUs. GFNI lane adds guarded legacy row-affine instruction and SWAR scalar alternative; original AVX512 eight-row geometry remains open. Hardware branch trace and standalone ABI are not inferred from oracle PASS. S239 remains independent. Production NO-GO.
