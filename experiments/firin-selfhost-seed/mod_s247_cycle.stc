@@ -1,0 +1,51 @@
+array seen[100]
+let n=input64
+let a=input64
+let m=input64
+let i=input64
+let t=input64
+let d=m
+let enabled=0
+let idx=0
+let period=0
+let rem=0
+let jump=0
+if i<n
+set t=((t^a)+i)%d
+set i=i+1
+if i<n
+if 2<d
+if d<11
+if a<18446744073709551615-d+2
+if n-1<18446744073709551615-a-d+2
+set enabled=1
+end
+end
+end
+end
+end
+end
+while i<n
+if enabled==1
+set idx=t*d+i%d
+if seen[idx]==0
+set seen[idx]=i+1
+else
+set period=i-(seen[idx]-1)
+set rem=n-i
+set jump=rem-rem%period
+set i=i+jump
+set enabled=0
+end
+end
+if i<n
+set t=((t^a)+i)%d
+set i=i+1
+end
+end
+write64 t
+write64 i
+write64 a
+write64 m
+write64 n
+exit 0

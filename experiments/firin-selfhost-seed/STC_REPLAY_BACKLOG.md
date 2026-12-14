@@ -73,3 +73,5 @@ S242 7/7 baseline census accepted, 121 classical families, 361 profiles, 0/361 f
 S244 7/7 native candidate PASS; 24 families, 72 profiles, 0/72 fivefold. S245 ten new lanes include recurrence, affine, identity, SSA and memory elimination; pending. Keep original sources unchanged.
 
 S245 10/10 hosted PASS;49 candidates,147 profiles,12 fivefold scoped. S246 ten lanes prepared including two opt-in native IR passes and remaining six classical optimization areas; default compiler integration and full frozen coverage remain open.
+
+S246 10/10 PASS, two native rewrite rules accepted scoped, 19 family candidates; default integration open. S247 opt-in native component CLI and exact V124 cycle historical replay in ten lanes pending.
