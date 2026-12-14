@@ -15,7 +15,7 @@ Scope: historical first-party algorithm experiments, including rejected candidat
 | 9 | S193/S191/S190 | Native GF2 windows/masks/fusion | Existing STC sources; audit original exact tests before giving replay credit |
 | 10 | S192 | Sparse SSE2 threshold variants | OPEN |
 | 11 | S189/S188/S187 | Batch geometry, map compression | OPEN |
-| 12 | S185/S184/S183 | Hybrid GF2 polynomial/matrix | S222 STC basis/state/exponent/combo and five hybrid thresholds prepared; original S183/S185 corpora pending; S184 cyclic polynomial and hardware still OPEN |
+| 12 | S185/S184/S183 | Hybrid GF2 polynomial/matrix | S222 STC basis/state/exponent/combo and five hybrid thresholds prepared; original S183/S185 corpora pending; S223 STC cyclic basis/Barrett quotient/map and scalar polynomial replay prepared; original S184 corpus pending; hardware lowering OPEN |
 | 13 | S181/S180/S179/S178 | Period, batch, floor-sum and SSE2 | S220 original 4096 S179 rows per mode HOSTED PASS; S221 pure STC S181 period/normal/complement/reverse original 7680 rows pending; remaining families OPEN |
 | 14 | S176/S175/S174/S173/S172/S170 | Vector reduction, prefix, cache, ISA policy | OPEN; native hardware/ABI checks remain independent |
 | 15 | Earlier V/S experiments | Full repository inventory | OPEN; enumerate exact sources before coverage claim |

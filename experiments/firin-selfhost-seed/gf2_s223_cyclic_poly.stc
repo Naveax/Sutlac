@@ -1,0 +1,319 @@
+array basis[64]
+array echelon[64]
+array reps[64]
+array invcol[64]
+array weights[64]
+array mapto[256]
+array mapfrom[256]
+array coeff[512]
+let mode=input64
+let count=input64
+let err=0
+let x=1
+let j=0
+let k=0
+let v=0
+let z=0
+let scan=0
+let poly=0
+let mu=0
+let high=0
+let shift=0
+let weight=0
+let bit=0
+let digit=0
+let pos=0
+let a=0
+let b=0
+let t=0
+let base=0
+let factor=0
+let d=0
+let n=0
+let back=0
+let fcnt=0
+let rcnt=0
+let rev=0
+let p=0
+let y=0
+if 2<mode
+set err=65
+end
+if err==0
+set weights[0]=1
+set j=1
+while j<64
+set weights[j]=weights[j-1]*2
+set j=j+1
+end
+set j=0
+while j<64
+set basis[j]=x
+set v=x
+set z=weights[j]
+while 0<v
+set scan=v
+set k=0
+while 1<scan
+set scan=shr64(scan,1)
+set k=k+1
+end
+if echelon[k]==0
+set echelon[k]=v
+set reps[k]=z
+break
+end
+set v=v^echelon[k]
+set z=z^reps[k]
+end
+if v==0
+set err=65
+break
+end
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set j=j+1
+end
+end
+if err==0
+set j=0
+while j<65
+if j==64
+set v=x
+else
+set v=weights[j]
+end
+set z=0
+while 0<v
+set scan=v
+set k=0
+while 1<scan
+set scan=shr64(scan,1)
+set k=k+1
+end
+if echelon[k]==0
+set err=65
+break
+end
+set v=v^echelon[k]
+set z=z^reps[k]
+end
+if err!=0
+break
+end
+if j==64
+set poly=z
+else
+set invcol[j]=z
+end
+set j=j+1
+end
+if poly%2==0
+set err=65
+end
+end
+if err==0
+set high=poly
+set j=64
+while 0<j
+set j=j-1
+set weight=weights[j]
+set v=high
+if j<63
+set v=v%(weight+weight)
+end
+if v<weight
+else
+set mu=mu^weight
+set shift=64-j
+set v=poly
+while 0<shift
+set v=shr64(v,1)
+set shift=shift-1
+end
+set high=high^weight^v
+end
+end
+if high!=0
+set err=65
+end
+end
+if err==0
+set pos=0
+while pos<16
+set digit=0
+while digit<16
+set bit=0
+set v=digit
+set z=0
+set y=0
+while 0<v
+set z=z^(invcol[pos*4+bit]*(v%2))
+set y=y^(basis[pos*4+bit]*(v%2))
+set v=shr64(v,1)
+set bit=bit+1
+end
+set mapto[pos*16+digit]=z
+set mapfrom[pos*16+digit]=y
+set digit=digit+1
+end
+set pos=pos+1
+end
+set d=0
+while d<2
+set base=2
+if d==1
+set base=shr64(poly,1)+9223372036854775808
+end
+set k=0
+while k<16
+set factor=1
+set coeff[d*256+k*16]=factor
+set j=1
+while j<17
+set a=factor
+set b=base
+set z=0
+while 0<b
+set z=z^(a*(b%2))
+set a=(shl64(a,1)^(poly*shr64(a,63)))
+set b=shr64(b,1)
+end
+set factor=z
+if j<16
+set coeff[d*256+k*16+j]=factor
+end
+set j=j+1
+end
+set base=factor
+set k=k+1
+end
+set d=d+1
+end
+if mode==0
+write64 poly
+write64 mu
+set j=0
+while j<64
+write64 basis[j]
+set j=j+1
+end
+set j=0
+while j<64
+write64 invcol[j]
+set j=j+1
+end
+set j=0
+while j<256
+write64 mapto[j]
+set j=j+1
+end
+set j=0
+while j<256
+write64 mapfrom[j]
+set j=j+1
+end
+set j=0
+while j<512
+write64 coeff[j]
+set j=j+1
+end
+else
+while 0<count
+if mode==2
+set x=input64
+set y=input64
+set a=x
+set b=y
+set z=0
+while 0<b
+set z=z^(a*(b%2))
+set a=(shl64(a,1)^(poly*shr64(a,63)))
+set b=shr64(b,1)
+end
+set x=z
+else
+set n=input64
+set x=input64
+if x==0
+set n=0
+end
+if n==18446744073709551615
+set n=0
+end
+if n<9
+while 0<n
+set x=(x^shl64(x,13))
+set x=(x^shr64(x,7))
+set x=(x^shl64(x,17))
+set n=n-1
+end
+end
+if 0<n
+set back=18446744073709551615-n
+set scan=n
+set fcnt=0
+set rcnt=0
+set rev=0
+while 0<scan
+if 0<(scan%16)
+set fcnt=fcnt+1
+end
+set scan=shr64(scan,4)
+end
+set scan=back
+while 0<scan
+if 0<(scan%16)
+set rcnt=rcnt+1
+end
+set scan=shr64(scan,4)
+end
+if rcnt<fcnt
+set rev=1
+set n=back
+end
+set v=x
+set z=0
+set pos=0
+while 0<v
+set z=z^mapto[pos*16+v%16]
+set v=shr64(v,4)
+set pos=pos+1
+end
+set x=z
+set pos=0
+while 0<n
+set digit=n%16
+if 0<digit
+set t=coeff[rev*256+pos*16+digit]
+set a=x
+set b=t
+set z=0
+while 0<b
+set z=z^(a*(b%2))
+set a=(shl64(a,1)^(poly*shr64(a,63)))
+set b=shr64(b,1)
+end
+set x=z
+end
+set n=shr64(n,4)
+set pos=pos+1
+end
+set v=x
+set z=0
+set pos=0
+while 0<v
+set z=z^mapfrom[pos*16+v%16]
+set v=shr64(v,4)
+set pos=pos+1
+end
+set x=z
+end
+end
+write64 x
+set count=count-1
+end
+end
+end
+exit err
