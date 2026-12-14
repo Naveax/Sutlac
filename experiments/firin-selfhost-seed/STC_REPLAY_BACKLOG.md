@@ -65,3 +65,5 @@ Five independent replay lanes x GCC/Clang (10 jobs), no duplication of active S2
 S240 hosted run49372944097: S170/S172/S173/S176 all8 jobs passed (native corpus/batch, S176 multi-affinity); GFNI GCC passed, Clang assembler option failed before candidate. S241 isolates failed Clang replay and two new cached GFNI jobs. Exact historical AVX512 GFNI geometry, state/ABI and full frozen scores remain OPEN.
 
 S241 3/3 PASS run49373528615, Clang GFNI repair accepted; new cached gate on GFNI-capable AMD9V74 and forced fallback on AMD7763, multi-affinity deny both. S242 seven shards target missing V110 classical body coverage121 families; not full V117, not production.
+
+S243: original S206 n/i corpus and nibble matrix generation/application (GCC/Clang), S180 original batch corpus through STC ELF (GCC). Pending; exact cold layout/shared ABI remain open.
