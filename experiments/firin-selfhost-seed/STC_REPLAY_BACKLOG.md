@@ -81,3 +81,5 @@ S248 repairs only two failed S247 CLI lanes; packed lexer framing. No replay of 
 S248 2/2 CLI repair PASS, S247 all eight modulo lanes accepted. S249 exact V125/V126/V127 original corpus and new native SSA rule in ten jobs pending; general default pipeline remains open.
 
 S249 10/10 PASS; V125/V126/V127 original corpus scoped native acceptance. S250 V123/V128 exact original inputs and SSA CLI composition pending; first normalization mask only, independent original flags/standalone ABI remain open.
+
+S250 10/10 native PASS V123/V128 scoped and SSA CLI composition. S251 new adaptive GF2, fused floor and cached PCLMUL candidates pending. Dynamic affinity/standalone ABI/default pipeline remain OPEN.
