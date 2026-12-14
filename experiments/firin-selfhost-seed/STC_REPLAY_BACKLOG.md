@@ -61,3 +61,5 @@ Inventory does not mean replay acceptance; reference and ABI/ISA-only files are 
 
 ## Parallel queue S240
 Five independent replay lanes x GCC/Clang (10 jobs), no duplication of active S239. S170 direct block replay guarded by independent historical native CPUID/XGETBV probe and pinned affinity; S172/S173 replay uses owned initialized frame and immutable affinity; S176 multi-affinity fallback tested if at least two CPUs. GFNI lane adds guarded legacy row-affine instruction and SWAR scalar alternative; original AVX512 eight-row geometry remains open. Hardware branch trace and standalone ABI are not inferred from oracle PASS. S239 remains independent. Production NO-GO.
+
+S240 hosted run49372944097: S170/S172/S173/S176 all8 jobs passed (native corpus/batch, S176 multi-affinity); GFNI GCC passed, Clang assembler option failed before candidate. S241 isolates failed Clang replay and two new cached GFNI jobs. Exact historical AVX512 GFNI geometry, state/ABI and full frozen scores remain OPEN.
