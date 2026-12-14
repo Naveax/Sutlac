@@ -6,10 +6,11 @@ let mm=0
 let q=0
 let cnt=0
 let err=0
+let carry=0
 if mode<2
 set err=65
 end
-if 3<mode
+if 4<mode
 set err=65
 end
 if err==0
@@ -48,6 +49,7 @@ set cnt=cnt-2
 end
 end
 else
+if mode==3
 if mm<2305843009213693953
 while 2<cnt
 set high=high*8+shr64(low,61)
@@ -71,15 +73,51 @@ end
 set cnt=cnt-3
 end
 end
+else
+if mm<1152921504606846977
+while 3<cnt
+set high=high*16+shr64(low,60)
+set low=shl64(low,4)
+set q=q*16
+if high<mm*8
+else
+set high=high-mm*8
+set q=q+8
+end
+if high<mm*4
+else
+set high=high-mm*4
+set q=q+4
+end
+if high<mm*2
+else
+set high=high-mm*2
+set q=q+2
+end
+if high<mm*1
+else
+set high=high-mm*1
+set q=q+1
+end
+set cnt=cnt-4
+end
+end
+end
 end
 while 0<cnt
+set carry=shr64(high,63)
 set high=high+high+shr64(low,63)
 set low=shl64(low,1)
 set q=q+q
+if carry==1
+set high=high-mm
+set q=q+1
+else
 if high<mm
 else
 set high=high-mm
 set q=q+1
+end
 end
 set cnt=cnt-1
 end
