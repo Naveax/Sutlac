@@ -103,3 +103,5 @@ S258 10/10 PASS; isolated GF2 CLI and scoped standalone ABI; lazy pure STC polic
 S259 10/10 PASS; pure STC runtime array initialization loses all frozen profiles. S260 native STC immutable data emitter extension, isolated test lowering, eight batch/two frozen lanes pending. General frontend admission OPEN.
 
 S260 10/10 PASS, native immutable data fixed point, AMD9V74 best frozen geo1.225724 vs Intel6975P-C 0.599088. S261 native conservative IR admission and CLI integration ten lanes pending. Full target/default OPEN.
+
+S261 2/10 CLI PASS, 8 failed on invalid parser fixture. S262 repairs only failed eight, adds two native multi-array rule jobs. Multi-array CLI routing and frozen 5x OPEN.
