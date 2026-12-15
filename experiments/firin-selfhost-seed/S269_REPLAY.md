@@ -1,0 +1,5 @@
+# S269 generic straight-line algebra
+
+S268 exact 9ee23be4084d09d5bb744db58a7bf8b32cfdc8f9 run49516396419 50/50 SUCCESS (20 repairs and 30 bank lanes); repair oracle 11760, wide oracle 152, runtime negative 204, rule fallback 2214; bank oracle 1920, fallback 7644, routes 64. 48480 raw / 480 series / 60 profiles independently recalculated, zero mismatches; guarded 19/60 wins, zero fivefold, max1.550980. No global promotion.
+
+S269 expands S246 restricted validated straight-line grammar with pure adjacent-local cancellation, multiplication by zero where the discarded operand is a local read, neutral-left simplification, constant reassociation and modulo-u64 wrapping. No source/IR full-shape template required. Do not remove input reads, writes, or potentially trapping operations. Unsupported grammar remains byte-identical. 20 distinct randomized algebra shards x two seed compilers plus five frozen classical family comparisons x two compilers; old S246 pass and unchanged independent rivals serve as controls. Hosted pending; no 5x claim. General allocator and native single executable driver remain OPEN. Production NO-GO.
