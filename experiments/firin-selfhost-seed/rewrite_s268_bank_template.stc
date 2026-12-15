@@ -1,0 +1,94 @@
+array raw[8192]
+array pat[1024]
+array repl[1024]
+let pn0=0
+let pn1=0
+let rn0=0
+let rn1=0
+let size=0
+let byte=input8
+let i=0
+let j=0
+let w=0
+let v=0
+let scale=1
+let a=1
+let b=1
+let start=0
+let count=0
+set pat[0]=0
+set repl[0]=0
+while byte<256
+if size==8192
+break
+end
+set raw[size]=byte
+set size=size+1
+if a+b!=0
+set v=v+byte*scale
+set j=j+1
+if j==8
+if a==1
+if w<pn0
+if v!=pat[w]
+set a=0
+end
+else
+set a=0
+end
+end
+if b==1
+if w<pn1
+if v!=pat[pn0+w]
+set b=0
+end
+else
+set b=0
+end
+end
+set w=w+1
+set j=0
+set v=0
+set scale=1
+else
+set scale=scale*256
+end
+end
+set byte=input8
+end
+if size!=pn0*8
+set a=0
+end
+if size!=pn1*8
+set b=0
+end
+if byte<256
+set a=0
+set b=0
+end
+if j!=0
+set a=0
+set b=0
+end
+if a+b==1
+if a==1
+set count=rn0
+else
+set start=rn0
+set count=rn1
+end
+while i<count
+write64 repl[start+i]
+set i=i+1
+end
+else
+while i<size
+write8 raw[i]
+set i=i+1
+end
+while byte<256
+write8 byte
+set byte=input8
+end
+end
+exit 0

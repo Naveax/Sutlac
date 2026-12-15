@@ -1,0 +1,22 @@
+array guard[1]
+let n=input64
+let x=input64
+let y=input64
+let t=7
+let u=11
+let sq=0
+let d=1
+let a=0
+if 2048<n
+set guard[n]=0
+end
+while 0<n
+set a=(sq^x)+y
+set t=t+a
+set u=u^a
+set sq=sq+d
+set d=d+2
+set n=n-1
+end
+write64 t^u
+exit 0

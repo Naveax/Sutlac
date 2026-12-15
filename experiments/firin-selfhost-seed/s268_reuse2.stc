@@ -1,0 +1,17 @@
+array guard[1]
+let n=input64
+let k=input64
+let v=input64
+let t=7
+if 4095<k
+set guard[k]=v
+end
+if v==0
+set n=0
+end
+while 0<n
+set t=((t+v)^v)
+set n=n-1
+end
+write64 t
+exit 0
