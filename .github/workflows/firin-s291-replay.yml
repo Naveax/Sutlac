@@ -1,0 +1,154 @@
+name: Firin STC S291 one thousand independent development and verification lanes
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s291-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s291_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s291.py'
+      - 'experiments/firin-selfhost-seed/generate_s291.py'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s291-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    name: preflight (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 250
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s291_replay.py /tmp/affine-bundle rivals
+  performance_a:
+    name: performance_a (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 250
+      matrix:
+        cc: [gcc, clang]
+        lane: [affine_multi-nested-g0, affine_multi-nested-g1, affine_multi-nested-g2, affine_multi-nested-g3, affine_multi-nested-g4, affine_multi-nested-g5, affine_multi-nested-g6, affine_multi-nested-g7, affine_multi-nested-g8, affine_multi-nested-g9, affine_multi-nested-g10, affine_multi-nested-g11, affine_multi-nested-g12, affine_multi-nested-g13, affine_multi-nested-g14, affine_multi-nested-g15, affine_multi-nested-g16, affine_multi-nested-g17, affine_multi-nested-g18, affine_multi-nested-g19, affine_multi-nested-g20, affine_multi-nested-g21, affine_multi-nested-g22, affine_multi-nested-g23, affine_multi-nested-g24, affine_multi-nested-g25, affine_multi-nested-g26, affine_multi-nested-g27, affine_multi-nested-g28, affine_multi-nested-g29, affine_multi-nested-g30, affine_multi-nested-g31, affine_multi-nested-g32, affine_multi-nested-g33, affine_multi-nested-g34, affine_multi-nested-g35, affine_multi-nested-g36, affine_multi-nested-g37, affine_multi-nested-g38, affine_multi-nested-g39, affine_multi-nested-g40, affine_multi-nested-g41, affine_multi-nested-g42, affine_multi-nested-g43, affine_multi-nested-g44, affine_multi-nested-g45, affine_multi-nested-g46, affine_multi-nested-g47, affine_multi-nested-g48, affine_multi-nested-g49, affine_multi-hybrid-g0, affine_multi-hybrid-g1, affine_multi-hybrid-g2, affine_multi-hybrid-g3, affine_multi-hybrid-g4, affine_multi-hybrid-g5, affine_multi-hybrid-g6, affine_multi-hybrid-g7, affine_multi-hybrid-g8, affine_multi-hybrid-g9, affine_multi-hybrid-g10, affine_multi-hybrid-g11, affine_multi-hybrid-g12, affine_multi-hybrid-g13, affine_multi-hybrid-g14, affine_multi-hybrid-g15, affine_multi-hybrid-g16, affine_multi-hybrid-g17, affine_multi-hybrid-g18, affine_multi-hybrid-g19, affine_multi-hybrid-g20, affine_multi-hybrid-g21, affine_multi-hybrid-g22, affine_multi-hybrid-g23, affine_multi-hybrid-g24, affine_multi-hybrid-g25, affine_multi-hybrid-g26, affine_multi-hybrid-g27, affine_multi-hybrid-g28, affine_multi-hybrid-g29, affine_multi-hybrid-g30, affine_multi-hybrid-g31, affine_multi-hybrid-g32, affine_multi-hybrid-g33, affine_multi-hybrid-g34, affine_multi-hybrid-g35, affine_multi-hybrid-g36, affine_multi-hybrid-g37, affine_multi-hybrid-g38, affine_multi-hybrid-g39, affine_multi-hybrid-g40, affine_multi-hybrid-g41, affine_multi-hybrid-g42, affine_multi-hybrid-g43, affine_multi-hybrid-g44, affine_multi-hybrid-g45, affine_multi-hybrid-g46, affine_multi-hybrid-g47, affine_multi-hybrid-g48, affine_multi-hybrid-g49, cfg_backedge-nested-g0, cfg_backedge-nested-g1, cfg_backedge-nested-g2, cfg_backedge-nested-g3, cfg_backedge-nested-g4, cfg_backedge-nested-g5, cfg_backedge-nested-g6, cfg_backedge-nested-g7, cfg_backedge-nested-g8, cfg_backedge-nested-g9, cfg_backedge-nested-g10, cfg_backedge-nested-g11, cfg_backedge-nested-g12, cfg_backedge-nested-g13, cfg_backedge-nested-g14, cfg_backedge-nested-g15, cfg_backedge-nested-g16, cfg_backedge-nested-g17, cfg_backedge-nested-g18, cfg_backedge-nested-g19, cfg_backedge-nested-g20, cfg_backedge-nested-g21, cfg_backedge-nested-g22, cfg_backedge-nested-g23, cfg_backedge-nested-g24]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s291_replay.py /tmp/affine-bundle rivals
+  performance_b:
+    name: performance_b (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 250
+      matrix:
+        cc: [gcc, clang]
+        lane: [cfg_backedge-nested-g25, cfg_backedge-nested-g26, cfg_backedge-nested-g27, cfg_backedge-nested-g28, cfg_backedge-nested-g29, cfg_backedge-nested-g30, cfg_backedge-nested-g31, cfg_backedge-nested-g32, cfg_backedge-nested-g33, cfg_backedge-nested-g34, cfg_backedge-nested-g35, cfg_backedge-nested-g36, cfg_backedge-nested-g37, cfg_backedge-nested-g38, cfg_backedge-nested-g39, cfg_backedge-nested-g40, cfg_backedge-nested-g41, cfg_backedge-nested-g42, cfg_backedge-nested-g43, cfg_backedge-nested-g44, cfg_backedge-nested-g45, cfg_backedge-nested-g46, cfg_backedge-nested-g47, cfg_backedge-nested-g48, cfg_backedge-nested-g49, hash1-nested-g0, hash1-nested-g1, hash1-nested-g2, hash1-nested-g3, hash1-nested-g4, hash1-nested-g5, hash1-nested-g6, hash1-nested-g7, hash1-nested-g8, hash1-nested-g9, hash1-nested-g10, hash1-nested-g11, hash1-nested-g12, hash1-nested-g13, hash1-nested-g14, hash1-nested-g15, hash1-nested-g16, hash1-nested-g17, hash1-nested-g18, hash1-nested-g19, hash1-nested-g20, hash1-nested-g21, hash1-nested-g22, hash1-nested-g23, hash1-nested-g24, hash1-nested-g25, hash1-nested-g26, hash1-nested-g27, hash1-nested-g28, hash1-nested-g29, hash1-nested-g30, hash1-nested-g31, hash1-nested-g32, hash1-nested-g33, hash1-nested-g34, hash1-nested-g35, hash1-nested-g36, hash1-nested-g37, hash1-nested-g38, hash1-nested-g39, hash1-nested-g40, hash1-nested-g41, hash1-nested-g42, hash1-nested-g43, hash1-nested-g44, hash1-nested-g45, hash1-nested-g46, hash1-nested-g47, hash1-nested-g48, hash1-nested-g49, hash1-hybrid-g0, hash1-hybrid-g1, hash1-hybrid-g2, hash1-hybrid-g3, hash1-hybrid-g4, hash1-hybrid-g5, hash1-hybrid-g6, hash1-hybrid-g7, hash1-hybrid-g8, hash1-hybrid-g9, hash1-hybrid-g10, hash1-hybrid-g11, hash1-hybrid-g12, hash1-hybrid-g13, hash1-hybrid-g14, hash1-hybrid-g15, hash1-hybrid-g16, hash1-hybrid-g17, hash1-hybrid-g18, hash1-hybrid-g19, hash1-hybrid-g20, hash1-hybrid-g21, hash1-hybrid-g22, hash1-hybrid-g23, hash1-hybrid-g24, hash1-hybrid-g25, hash1-hybrid-g26, hash1-hybrid-g27, hash1-hybrid-g28, hash1-hybrid-g29, hash1-hybrid-g30, hash1-hybrid-g31, hash1-hybrid-g32, hash1-hybrid-g33, hash1-hybrid-g34, hash1-hybrid-g35, hash1-hybrid-g36, hash1-hybrid-g37, hash1-hybrid-g38, hash1-hybrid-g39, hash1-hybrid-g40, hash1-hybrid-g41, hash1-hybrid-g42, hash1-hybrid-g43, hash1-hybrid-g44, hash1-hybrid-g45, hash1-hybrid-g46, hash1-hybrid-g47, hash1-hybrid-g48, hash1-hybrid-g49]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s291_replay.py /tmp/affine-bundle rivals
+  regression_a:
+    name: regression_a (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 250
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-affine_multi-nested-g0, reg-affine_multi-nested-g1, reg-affine_multi-nested-g2, reg-affine_multi-nested-g3, reg-affine_multi-nested-g4, reg-affine_multi-nested-g5, reg-affine_multi-nested-g6, reg-affine_multi-nested-g7, reg-affine_multi-nested-g8, reg-affine_multi-nested-g9, reg-affine_multi-nested-g10, reg-affine_multi-nested-g11, reg-affine_multi-nested-g12, reg-affine_multi-nested-g13, reg-affine_multi-nested-g14, reg-affine_multi-nested-g15, reg-affine_multi-nested-g16, reg-affine_multi-nested-g17, reg-affine_multi-nested-g18, reg-affine_multi-nested-g19, reg-affine_multi-nested-g20, reg-affine_multi-nested-g21, reg-affine_multi-nested-g22, reg-affine_multi-nested-g23, reg-affine_multi-nested-g24, reg-affine_multi-nested-g25, reg-affine_multi-nested-g26, reg-affine_multi-nested-g27, reg-affine_multi-nested-g28, reg-affine_multi-nested-g29, reg-affine_multi-nested-g30, reg-affine_multi-nested-g31, reg-affine_multi-nested-g32, reg-affine_multi-nested-g33, reg-affine_multi-nested-g34, reg-affine_multi-nested-g35, reg-affine_multi-nested-g36, reg-affine_multi-nested-g37, reg-affine_multi-nested-g38, reg-affine_multi-nested-g39, reg-affine_multi-nested-g40, reg-affine_multi-nested-g41, reg-affine_multi-nested-g42, reg-affine_multi-nested-g43, reg-affine_multi-nested-g44, reg-affine_multi-nested-g45, reg-affine_multi-nested-g46, reg-affine_multi-nested-g47, reg-affine_multi-nested-g48, reg-affine_multi-nested-g49, reg-affine_multi-hybrid-g0, reg-affine_multi-hybrid-g1, reg-affine_multi-hybrid-g2, reg-affine_multi-hybrid-g3, reg-affine_multi-hybrid-g4, reg-affine_multi-hybrid-g5, reg-affine_multi-hybrid-g6, reg-affine_multi-hybrid-g7, reg-affine_multi-hybrid-g8, reg-affine_multi-hybrid-g9, reg-affine_multi-hybrid-g10, reg-affine_multi-hybrid-g11, reg-affine_multi-hybrid-g12, reg-affine_multi-hybrid-g13, reg-affine_multi-hybrid-g14, reg-affine_multi-hybrid-g15, reg-affine_multi-hybrid-g16, reg-affine_multi-hybrid-g17, reg-affine_multi-hybrid-g18, reg-affine_multi-hybrid-g19, reg-affine_multi-hybrid-g20, reg-affine_multi-hybrid-g21, reg-affine_multi-hybrid-g22, reg-affine_multi-hybrid-g23, reg-affine_multi-hybrid-g24, reg-affine_multi-hybrid-g25, reg-affine_multi-hybrid-g26, reg-affine_multi-hybrid-g27, reg-affine_multi-hybrid-g28, reg-affine_multi-hybrid-g29, reg-affine_multi-hybrid-g30, reg-affine_multi-hybrid-g31, reg-affine_multi-hybrid-g32, reg-affine_multi-hybrid-g33, reg-affine_multi-hybrid-g34, reg-affine_multi-hybrid-g35, reg-affine_multi-hybrid-g36, reg-affine_multi-hybrid-g37, reg-affine_multi-hybrid-g38, reg-affine_multi-hybrid-g39, reg-affine_multi-hybrid-g40, reg-affine_multi-hybrid-g41, reg-affine_multi-hybrid-g42, reg-affine_multi-hybrid-g43, reg-affine_multi-hybrid-g44, reg-affine_multi-hybrid-g45, reg-affine_multi-hybrid-g46, reg-affine_multi-hybrid-g47, reg-affine_multi-hybrid-g48, reg-affine_multi-hybrid-g49, reg-cfg_backedge-nested-g0, reg-cfg_backedge-nested-g1, reg-cfg_backedge-nested-g2, reg-cfg_backedge-nested-g3, reg-cfg_backedge-nested-g4, reg-cfg_backedge-nested-g5, reg-cfg_backedge-nested-g6, reg-cfg_backedge-nested-g7, reg-cfg_backedge-nested-g8, reg-cfg_backedge-nested-g9, reg-cfg_backedge-nested-g10, reg-cfg_backedge-nested-g11, reg-cfg_backedge-nested-g12, reg-cfg_backedge-nested-g13, reg-cfg_backedge-nested-g14, reg-cfg_backedge-nested-g15, reg-cfg_backedge-nested-g16, reg-cfg_backedge-nested-g17, reg-cfg_backedge-nested-g18, reg-cfg_backedge-nested-g19, reg-cfg_backedge-nested-g20, reg-cfg_backedge-nested-g21, reg-cfg_backedge-nested-g22, reg-cfg_backedge-nested-g23, reg-cfg_backedge-nested-g24]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s291_replay.py /tmp/affine-bundle rivals
+  regression_b:
+    name: regression_b (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 250
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-cfg_backedge-nested-g25, reg-cfg_backedge-nested-g26, reg-cfg_backedge-nested-g27, reg-cfg_backedge-nested-g28, reg-cfg_backedge-nested-g29, reg-cfg_backedge-nested-g30, reg-cfg_backedge-nested-g31, reg-cfg_backedge-nested-g32, reg-cfg_backedge-nested-g33, reg-cfg_backedge-nested-g34, reg-cfg_backedge-nested-g35, reg-cfg_backedge-nested-g36, reg-cfg_backedge-nested-g37, reg-cfg_backedge-nested-g38, reg-cfg_backedge-nested-g39, reg-cfg_backedge-nested-g40, reg-cfg_backedge-nested-g41, reg-cfg_backedge-nested-g42, reg-cfg_backedge-nested-g43, reg-cfg_backedge-nested-g44, reg-cfg_backedge-nested-g45, reg-cfg_backedge-nested-g46, reg-cfg_backedge-nested-g47, reg-cfg_backedge-nested-g48, reg-cfg_backedge-nested-g49, reg-hash1-nested-g0, reg-hash1-nested-g1, reg-hash1-nested-g2, reg-hash1-nested-g3, reg-hash1-nested-g4, reg-hash1-nested-g5, reg-hash1-nested-g6, reg-hash1-nested-g7, reg-hash1-nested-g8, reg-hash1-nested-g9, reg-hash1-nested-g10, reg-hash1-nested-g11, reg-hash1-nested-g12, reg-hash1-nested-g13, reg-hash1-nested-g14, reg-hash1-nested-g15, reg-hash1-nested-g16, reg-hash1-nested-g17, reg-hash1-nested-g18, reg-hash1-nested-g19, reg-hash1-nested-g20, reg-hash1-nested-g21, reg-hash1-nested-g22, reg-hash1-nested-g23, reg-hash1-nested-g24, reg-hash1-nested-g25, reg-hash1-nested-g26, reg-hash1-nested-g27, reg-hash1-nested-g28, reg-hash1-nested-g29, reg-hash1-nested-g30, reg-hash1-nested-g31, reg-hash1-nested-g32, reg-hash1-nested-g33, reg-hash1-nested-g34, reg-hash1-nested-g35, reg-hash1-nested-g36, reg-hash1-nested-g37, reg-hash1-nested-g38, reg-hash1-nested-g39, reg-hash1-nested-g40, reg-hash1-nested-g41, reg-hash1-nested-g42, reg-hash1-nested-g43, reg-hash1-nested-g44, reg-hash1-nested-g45, reg-hash1-nested-g46, reg-hash1-nested-g47, reg-hash1-nested-g48, reg-hash1-nested-g49, reg-hash1-hybrid-g0, reg-hash1-hybrid-g1, reg-hash1-hybrid-g2, reg-hash1-hybrid-g3, reg-hash1-hybrid-g4, reg-hash1-hybrid-g5, reg-hash1-hybrid-g6, reg-hash1-hybrid-g7, reg-hash1-hybrid-g8, reg-hash1-hybrid-g9, reg-hash1-hybrid-g10, reg-hash1-hybrid-g11, reg-hash1-hybrid-g12, reg-hash1-hybrid-g13, reg-hash1-hybrid-g14, reg-hash1-hybrid-g15, reg-hash1-hybrid-g16, reg-hash1-hybrid-g17, reg-hash1-hybrid-g18, reg-hash1-hybrid-g19, reg-hash1-hybrid-g20, reg-hash1-hybrid-g21, reg-hash1-hybrid-g22, reg-hash1-hybrid-g23, reg-hash1-hybrid-g24, reg-hash1-hybrid-g25, reg-hash1-hybrid-g26, reg-hash1-hybrid-g27, reg-hash1-hybrid-g28, reg-hash1-hybrid-g29, reg-hash1-hybrid-g30, reg-hash1-hybrid-g31, reg-hash1-hybrid-g32, reg-hash1-hybrid-g33, reg-hash1-hybrid-g34, reg-hash1-hybrid-g35, reg-hash1-hybrid-g36, reg-hash1-hybrid-g37, reg-hash1-hybrid-g38, reg-hash1-hybrid-g39, reg-hash1-hybrid-g40, reg-hash1-hybrid-g41, reg-hash1-hybrid-g42, reg-hash1-hybrid-g43, reg-hash1-hybrid-g44, reg-hash1-hybrid-g45, reg-hash1-hybrid-g46, reg-hash1-hybrid-g47, reg-hash1-hybrid-g48]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s291_replay.py /tmp/affine-bundle rivals
