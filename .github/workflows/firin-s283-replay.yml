@@ -1,0 +1,90 @@
+name: Firin STC S283 fifty independent development and verification lanes
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s283-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s283_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s283.py'
+      - 'experiments/firin-selfhost-seed/s283_*.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s283-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 50
+      matrix:
+        include:
+          - {cc: gcc, lane: affine_multi-nested-w6}
+          - {cc: clang, lane: affine_multi-nested-w6}
+          - {cc: gcc, lane: affine_multi-nested-w7}
+          - {cc: clang, lane: affine_multi-nested-w7}
+          - {cc: gcc, lane: affine_multi-nested-w8}
+          - {cc: clang, lane: affine_multi-nested-w8}
+          - {cc: gcc, lane: affine_multi-nested-w9}
+          - {cc: clang, lane: affine_multi-nested-w9}
+          - {cc: gcc, lane: affine_multi-nested-w10}
+          - {cc: clang, lane: affine_multi-nested-w10}
+          - {cc: gcc, lane: affine_multi-hybrid-w6}
+          - {cc: clang, lane: affine_multi-hybrid-w6}
+          - {cc: gcc, lane: affine_multi-hybrid-w7}
+          - {cc: clang, lane: affine_multi-hybrid-w7}
+          - {cc: gcc, lane: affine_multi-hybrid-w8}
+          - {cc: clang, lane: affine_multi-hybrid-w8}
+          - {cc: gcc, lane: affine_multi-hybrid-w9}
+          - {cc: clang, lane: affine_multi-hybrid-w9}
+          - {cc: gcc, lane: affine_multi-hybrid-w10}
+          - {cc: clang, lane: affine_multi-hybrid-w10}
+          - {cc: gcc, lane: cfg_backedge-nested-w6}
+          - {cc: clang, lane: cfg_backedge-nested-w6}
+          - {cc: gcc, lane: cfg_backedge-nested-w7}
+          - {cc: clang, lane: cfg_backedge-nested-w7}
+          - {cc: gcc, lane: cfg_backedge-nested-w8}
+          - {cc: clang, lane: cfg_backedge-nested-w8}
+          - {cc: gcc, lane: cfg_backedge-nested-w9}
+          - {cc: clang, lane: cfg_backedge-nested-w9}
+          - {cc: gcc, lane: cfg_backedge-nested-w10}
+          - {cc: clang, lane: cfg_backedge-nested-w10}
+          - {cc: gcc, lane: hash1-nested-w6}
+          - {cc: clang, lane: hash1-nested-w6}
+          - {cc: gcc, lane: hash1-nested-w7}
+          - {cc: clang, lane: hash1-nested-w7}
+          - {cc: gcc, lane: hash1-nested-w8}
+          - {cc: clang, lane: hash1-nested-w8}
+          - {cc: gcc, lane: hash1-nested-w9}
+          - {cc: clang, lane: hash1-nested-w9}
+          - {cc: gcc, lane: hash1-nested-w10}
+          - {cc: clang, lane: hash1-nested-w10}
+          - {cc: gcc, lane: hash1-hybrid-w6}
+          - {cc: clang, lane: hash1-hybrid-w6}
+          - {cc: gcc, lane: hash1-hybrid-w7}
+          - {cc: clang, lane: hash1-hybrid-w7}
+          - {cc: gcc, lane: hash1-hybrid-w8}
+          - {cc: clang, lane: hash1-hybrid-w8}
+          - {cc: gcc, lane: hash1-hybrid-w9}
+          - {cc: clang, lane: hash1-hybrid-w9}
+          - {cc: gcc, lane: hash1-hybrid-w10}
+          - {cc: clang, lane: hash1-hybrid-w10}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s283_replay.py /tmp/affine-bundle rivals

@@ -1,0 +1,5 @@
+# S283 mixed-width windows
+
+Parent S282 `e142aec2000d1b52f1b571a29d97d5cd38d47e75`. 25 new pure-STC mixed-radix candidates across affine_multi, cfg_backedge and hash1. Leading width 6..10 bits, second width min(8,16-width), then four-bit tail (padded final row). No input/output answers embedded: all constants are powers modulo 2^64. Native S264 lowering must equal independently constructed table IR. Same-run fixed radix-64 S278 and S281 controls; frozen rivals and original fixture hashes unchanged. Native CI pending. Mathematical table decomposition preflight: 19200 cases, max 1280 entries, source 45043 bytes. Production NO-GO, MANTI FREEZE.
+
+New mandatory cross-CPU acceptance: for each exact workload/input/checksum and unchanged measurement scope, fastest rival median across verified CPUs and compiler choices / slowest median of the same candidate across required CPUs >= 5. Every declared CPU must have evidence; missing coverage is not PASS. No best-per-input candidate selection after timing, no mixing different inputs, no geometric-mean substitution. Experiments may pass correctness without meeting the strict gate. See STRICT_CROSS_CPU_GATE.md.
