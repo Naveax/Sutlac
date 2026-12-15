@@ -1,0 +1,5 @@
+# S276 loop-weighted register homes
+
+S275 exact 01067e0f76baaa7d66ed1cfbb85e39a7f21d384a run49521885958 50/50 SUCCESS. Actual 78000 oracle total (77360 generated +640 frozen); 3440 negative; 800 generated changes, IR519680->453120 bytes; frozen 0/10 changed. Native liveness ELF 83a31ed08a0f377974a6a40c96bca927a0854934432a6d7e6142162154b5ba48. No frozen speed claim.
+
+S276 modifies actual native ordinary/clock emitters, preserving existing register-home count, interference/eligibility and encoding rules. For admitted scalar main-only programs, compute bounded static backedge interval depth via unsigned difference array and weight reference counts (1+8d or 1+32d, d capped at8). No dynamic profiling or global graph-coloring claim; arrays, functions and nonadmitted intrinsic opcodes retain original scoring. Independent four fixed point builds per job, 20 generated scopes x two compilers with cold-heavy and nested/branch/break workloads, five frozen classical profiles x two compilers with original five rival reference compilers. Body timings remain separate. Hosted pending; no promotion or 5x claim. MANTI frozen; production NO-GO.
