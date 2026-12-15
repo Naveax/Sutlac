@@ -1,0 +1,3 @@
+# S298 general pure local cancellation in scalar CFG IR
+
+Extends the S294 opt-in verifier with a stack of proven direct-local identities (local index + 1). Exact same-local XOR/subtract and multiplication by proven zero may collapse only when the discarded operand is a direct local read, possibly exposed by neutral identity removal. Nonzero shifts, input, unknown arithmetic and modulo discard local provenance; no input consumption, trap or branch target may be discarded. Existing CFG validation and remap unchanged. 24 distinct seeded regression shards x GCC/Clang, 2 gated preflight jobs. S294 is an unaccepted same-run control, not a promoted dependency. No runtime gain claimed before native evidence; main and prior run IDs unchanged.
