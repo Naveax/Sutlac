@@ -1,0 +1,343 @@
+array coef[128]
+array guard[1]
+let n=input64
+let k=input64
+let v=input64
+let t=7
+set coef[0]=1
+set coef[1]=1099511628211
+set coef[2]=956575116354345
+set coef[3]=624165263380053675
+set coef[4]=1
+set coef[5]=11527715348014283921
+set coef[6]=2232315406967589409
+set coef[7]=17673114087473428657
+set coef[8]=1
+set coef[9]=5692010928100677697
+set coef[10]=385254471786446977
+set coef[11]=5258421624040290497
+set coef[12]=1
+set coef[13]=1052683768129437953
+set coef[14]=17457497010358354433
+set coef[15]=7171657384434680577
+set coef[16]=1
+set coef[17]=13743314361298519041
+set coef[18]=13656167857636116481
+set coef[19]=5162546663819774977
+set coef[20]=1
+set coef[21]=14446062011509116929
+set coef[22]=5663497195287486465
+set coef[23]=13381034033275482113
+set coef[24]=1
+set coef[25]=7071528295410450433
+set coef[26]=9468235000087347201
+set coef[27]=6564968588802834433
+set coef[28]=1
+set coef[29]=16255379204076535809
+set coef[30]=6393232434896437249
+set coef[31]=6496681381928828929
+set coef[32]=1
+set coef[33]=15755359587223732225
+set coef[34]=17454571389771579393
+set coef[35]=8574414319973564417
+set coef[36]=1
+set coef[37]=11038411363869261825
+set coef[38]=957334112184565761
+set coef[39]=7803177896971862017
+set coef[40]=1
+set coef[41]=14282120149128445953
+set coef[42]=4247071702455943169
+set coef[43]=6788342807401594881
+set coef[44]=1
+set coef[45]=3459189390255849473
+set coef[46]=5225306795597103105
+set coef[47]=5298352216023760897
+set coef[48]=1
+set coef[49]=3678325651535822849
+set coef[50]=17160987691857215489
+set coef[51]=3554497973545074689
+set coef[52]=1
+set coef[53]=18199088717728055297
+set coef[54]=8800118918929711105
+set coef[55]=8696578751024070657
+set coef[56]=1
+set coef[57]=17888468214011133953
+set coef[58]=36369785210011649
+set coef[59]=1783936934725287937
+set coef[60]=1
+set coef[61]=4684425588847411201
+set coef[62]=9368851177694822401
+set coef[63]=14053276766542233601
+set coef[64]=1
+set coef[65]=290958281680093185
+set coef[66]=581916563360186369
+set coef[67]=872874845040279553
+set coef[68]=1
+set coef[69]=1163833126720372737
+set coef[70]=2327666253440745473
+set coef[71]=3491499380161118209
+set coef[72]=1
+set coef[73]=4655332506881490945
+set coef[74]=9310665013762981889
+set coef[75]=13965997520644472833
+set coef[76]=1
+set coef[77]=174585953816412161
+set coef[78]=349171907632824321
+set coef[79]=523757861449236481
+set coef[80]=1
+set coef[81]=698343815265648641
+set coef[82]=1396687630531297281
+set coef[83]=2095031445796945921
+set coef[84]=1
+set coef[85]=2793375261062594561
+set coef[86]=5586750522125189121
+set coef[87]=8380125783187783681
+set coef[88]=1
+set coef[89]=11173501044250378241
+set coef[90]=3900258014791204865
+set coef[91]=15073759059041583105
+set coef[92]=1
+set coef[93]=7800516029582409729
+set coef[94]=15601032059164819457
+set coef[95]=4954804015037677569
+set coef[96]=1
+set coef[97]=12755320044620087297
+set coef[98]=7063896015530622977
+set coef[99]=1372471986441158657
+set coef[100]=1
+set coef[101]=14127792031061245953
+set coef[102]=9808839988412940289
+set coef[103]=5489887945764634625
+set coef[104]=1
+set coef[105]=1170935903116328961
+set coef[106]=2341871806232657921
+set coef[107]=3512807709348986881
+set coef[108]=1
+set coef[109]=4683743612465315841
+set coef[110]=9367487224930631681
+set coef[111]=14051230837395947521
+set coef[112]=1
+set coef[113]=288230376151711745
+set coef[114]=576460752303423489
+set coef[115]=864691128455135233
+set coef[116]=1
+set coef[117]=1152921504606846977
+set coef[118]=2305843009213693953
+set coef[119]=3458764513820540929
+set coef[120]=1
+set coef[121]=4611686018427387905
+set coef[122]=9223372036854775809
+set coef[123]=13835058055282163713
+set coef[124]=1
+set coef[125]=1
+set coef[126]=1
+set coef[127]=1
+if 15<k
+set guard[k]=v
+end
+if v==0
+set t=t*coef[0+n%4]
+if 3<n
+set t=t*coef[4+shr64(n,2)%4]
+end
+if 15<n
+set t=t*coef[8+shr64(n,4)%4]
+end
+if 63<n
+set t=t*coef[12+shr64(n,6)%4]
+end
+if 255<n
+set t=t*coef[16+shr64(n,8)%4]
+end
+if 1023<n
+set t=t*coef[20+shr64(n,10)%4]
+end
+if 4095<n
+set t=t*coef[24+shr64(n,12)%4]
+end
+if 16383<n
+set t=t*coef[28+shr64(n,14)%4]
+end
+if 65535<n
+set t=t*coef[32+shr64(n,16)%4]
+end
+if 262143<n
+set t=t*coef[36+shr64(n,18)%4]
+end
+if 1048575<n
+set t=t*coef[40+shr64(n,20)%4]
+end
+if 4194303<n
+set t=t*coef[44+shr64(n,22)%4]
+end
+if 16777215<n
+set t=t*coef[48+shr64(n,24)%4]
+end
+if 67108863<n
+set t=t*coef[52+shr64(n,26)%4]
+end
+if 268435455<n
+set t=t*coef[56+shr64(n,28)%4]
+end
+if 1073741823<n
+set t=t*coef[60+shr64(n,30)%4]
+end
+if 4294967295<n
+set t=t*coef[64+shr64(n,32)%4]
+end
+if 17179869183<n
+set t=t*coef[68+shr64(n,34)%4]
+end
+if 68719476735<n
+set t=t*coef[72+shr64(n,36)%4]
+end
+if 274877906943<n
+set t=t*coef[76+shr64(n,38)%4]
+end
+if 1099511627775<n
+set t=t*coef[80+shr64(n,40)%4]
+end
+if 4398046511103<n
+set t=t*coef[84+shr64(n,42)%4]
+end
+if 17592186044415<n
+set t=t*coef[88+shr64(n,44)%4]
+end
+if 70368744177663<n
+set t=t*coef[92+shr64(n,46)%4]
+end
+if 281474976710655<n
+set t=t*coef[96+shr64(n,48)%4]
+end
+if 1125899906842623<n
+set t=t*coef[100+shr64(n,50)%4]
+end
+if 4503599627370495<n
+set t=t*coef[104+shr64(n,52)%4]
+end
+if 18014398509481983<n
+set t=t*coef[108+shr64(n,54)%4]
+end
+if 72057594037927935<n
+set t=t*coef[112+shr64(n,56)%4]
+end
+if 288230376151711743<n
+set t=t*coef[116+shr64(n,58)%4]
+end
+if 1152921504606846975<n
+set t=t*coef[120+shr64(n,60)%4]
+end
+if 4611686018427387903<n
+set t=t*coef[124+shr64(n,62)]
+end
+else
+if v==9223372036854775808
+set t=t^((n%2)*v)
+set t=t*coef[0+n%4]
+if 3<n
+set t=t*coef[4+shr64(n,2)%4]
+end
+if 15<n
+set t=t*coef[8+shr64(n,4)%4]
+end
+if 63<n
+set t=t*coef[12+shr64(n,6)%4]
+end
+if 255<n
+set t=t*coef[16+shr64(n,8)%4]
+end
+if 1023<n
+set t=t*coef[20+shr64(n,10)%4]
+end
+if 4095<n
+set t=t*coef[24+shr64(n,12)%4]
+end
+if 16383<n
+set t=t*coef[28+shr64(n,14)%4]
+end
+if 65535<n
+set t=t*coef[32+shr64(n,16)%4]
+end
+if 262143<n
+set t=t*coef[36+shr64(n,18)%4]
+end
+if 1048575<n
+set t=t*coef[40+shr64(n,20)%4]
+end
+if 4194303<n
+set t=t*coef[44+shr64(n,22)%4]
+end
+if 16777215<n
+set t=t*coef[48+shr64(n,24)%4]
+end
+if 67108863<n
+set t=t*coef[52+shr64(n,26)%4]
+end
+if 268435455<n
+set t=t*coef[56+shr64(n,28)%4]
+end
+if 1073741823<n
+set t=t*coef[60+shr64(n,30)%4]
+end
+if 4294967295<n
+set t=t*coef[64+shr64(n,32)%4]
+end
+if 17179869183<n
+set t=t*coef[68+shr64(n,34)%4]
+end
+if 68719476735<n
+set t=t*coef[72+shr64(n,36)%4]
+end
+if 274877906943<n
+set t=t*coef[76+shr64(n,38)%4]
+end
+if 1099511627775<n
+set t=t*coef[80+shr64(n,40)%4]
+end
+if 4398046511103<n
+set t=t*coef[84+shr64(n,42)%4]
+end
+if 17592186044415<n
+set t=t*coef[88+shr64(n,44)%4]
+end
+if 70368744177663<n
+set t=t*coef[92+shr64(n,46)%4]
+end
+if 281474976710655<n
+set t=t*coef[96+shr64(n,48)%4]
+end
+if 1125899906842623<n
+set t=t*coef[100+shr64(n,50)%4]
+end
+if 4503599627370495<n
+set t=t*coef[104+shr64(n,52)%4]
+end
+if 18014398509481983<n
+set t=t*coef[108+shr64(n,54)%4]
+end
+if 72057594037927935<n
+set t=t*coef[112+shr64(n,56)%4]
+end
+if 288230376151711743<n
+set t=t*coef[116+shr64(n,58)%4]
+end
+if 1152921504606846975<n
+set t=t*coef[120+shr64(n,60)%4]
+end
+if 4611686018427387903<n
+set t=t*coef[124+shr64(n,62)]
+end
+else
+while 1<n
+set t=(t^v)*1099511628211
+set t=(t^v)*1099511628211
+set n=n-2
+end
+while 0<n
+set t=(t^v)*1099511628211
+set n=n-1
+end
+end
+end
+write64 t
+exit 0

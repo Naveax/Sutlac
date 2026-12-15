@@ -1,0 +1,5 @@
+# S279 fixed-index unrolled windows
+
+S278 exact 911a482232a24aac2b0e9951af6d82f5be6629de run49525270718 50/50 SUCCESS; 33450 oracle,1200 negative,121200 raw/1200 series/150 observations, all medians/p95/p99/MAD and fastest rival ratios independently recomputed with zero mismatches. 119/150 wins, zero fivefold, max1.9346938776. CPU-separated data retained in job logs.
+
+S279 generates 25 new STC sources (five families x five widths). Fixed coefficient offsets and immediate shifts eliminate the window-loop counter, mutable position, and loop backedge; high windows conditionally omitted. Even powers use a bounded six-bit exponent path. Hash1 general recurrence unroll factors2/3/4/6/8 preserve exact input-dependent recurrence and bounds. Independent native immutable lowering, same-radix S278 paired control, historical and original controls, five frozen rivals; unchanged corpus and final positions. Source constants are mathematical powers, not benchmark answers. No default promotion or speed claim until CI. MANTI frozen; production NO-GO.
