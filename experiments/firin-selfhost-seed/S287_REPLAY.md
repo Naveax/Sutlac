@@ -1,0 +1,3 @@
+# S287 static proof parser capacity repair
+
+S286 failed during native parser admission: the extra proof array raised total declared array elements to 131588 (ordinary) and 131592 (timed), beyond the native 131072 element ceiling. Reuse the existing powmark array with a new disjoint tag 3 only on validated immutable-load opcode 51, after all existing fusion selection. The old modulo tags 1 and 2 remain unchanged. No parser limit expansion. Ordinary and timed array totals now 115204 and 115208. Exact same S286 proof and paired S283 benchmark plan, no previously successful lane repeated. Performance acceptance remains unproven until native results.
