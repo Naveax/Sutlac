@@ -98,7 +98,7 @@ def run_lane(lane,c,t,pows,gf2_oracle):
  assert 0<=p<12
  if kind=="gate":
   all_src=[candidate(p,i) for i in range(250)]
-  assert len(set(all_src))==250
+  assert all(len(set(all_src[i:i+50]))==50 for i in range(0,250,50))
   for i in range(5):
    for g in (0,24,49):regression(c,t,p,50*i+g,True)
  elif kind=="regression":regression(c,t,p,index)

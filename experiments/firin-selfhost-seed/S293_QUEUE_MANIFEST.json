@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "previous": [
+    {
+      "run": 49538551913,
+      "jobs": 1000
+    },
+    {
+      "run": 49539264174,
+      "jobs": 1032
+    }
+  ],
+  "new": [
+    {
+      "package": 1,
+      "workflow": ".github/workflows/firin-s293-pack-01.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 2,
+      "workflow": ".github/workflows/firin-s293-pack-02.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 3,
+      "workflow": ".github/workflows/firin-s293-pack-03.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 4,
+      "workflow": ".github/workflows/firin-s293-pack-04.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 5,
+      "workflow": ".github/workflows/firin-s293-pack-05.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 6,
+      "workflow": ".github/workflows/firin-s293-pack-06.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 7,
+      "workflow": ".github/workflows/firin-s293-pack-07.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 8,
+      "workflow": ".github/workflows/firin-s293-pack-08.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 9,
+      "workflow": ".github/workflows/firin-s293-pack-09.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 10,
+      "workflow": ".github/workflows/firin-s293-pack-10.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 11,
+      "workflow": ".github/workflows/firin-s293-pack-11.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 12,
+      "workflow": ".github/workflows/firin-s293-pack-12.yml",
+      "performance": 500,
+      "regression": 498,
+      "preflight": 2,
+      "total": 1000
+    },
+    {
+      "package": 13,
+      "workflow": ".github/workflows/firin-s293-pack-13.yml",
+      "performance": 484,
+      "regression": 482,
+      "preflight": 2,
+      "total": 968
+    }
+  ],
+  "total": 15000,
+  "conditions": "Every package requires both exact native preflight jobs; failed packages do not launch their dependent matrices. No duplicated active SHA/workflow/input. Runner capacity and spend externally limited."
+}
