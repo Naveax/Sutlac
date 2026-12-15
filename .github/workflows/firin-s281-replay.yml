@@ -1,0 +1,90 @@
+name: Firin STC S281 fifty independent development and verification lanes
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s281-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s281_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s281.py'
+      - 'experiments/firin-selfhost-seed/s281_*.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s281-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 50
+      matrix:
+        include:
+          - {cc: gcc, lane: affine_multi-nested-w2}
+          - {cc: clang, lane: affine_multi-nested-w2}
+          - {cc: gcc, lane: affine_multi-nested-w3}
+          - {cc: clang, lane: affine_multi-nested-w3}
+          - {cc: gcc, lane: affine_multi-nested-w4}
+          - {cc: clang, lane: affine_multi-nested-w4}
+          - {cc: gcc, lane: affine_multi-nested-w5}
+          - {cc: clang, lane: affine_multi-nested-w5}
+          - {cc: gcc, lane: affine_multi-nested-w6}
+          - {cc: clang, lane: affine_multi-nested-w6}
+          - {cc: gcc, lane: affine_multi-hybrid-w2}
+          - {cc: clang, lane: affine_multi-hybrid-w2}
+          - {cc: gcc, lane: affine_multi-hybrid-w3}
+          - {cc: clang, lane: affine_multi-hybrid-w3}
+          - {cc: gcc, lane: affine_multi-hybrid-w4}
+          - {cc: clang, lane: affine_multi-hybrid-w4}
+          - {cc: gcc, lane: affine_multi-hybrid-w5}
+          - {cc: clang, lane: affine_multi-hybrid-w5}
+          - {cc: gcc, lane: affine_multi-hybrid-w6}
+          - {cc: clang, lane: affine_multi-hybrid-w6}
+          - {cc: gcc, lane: cfg_backedge-nested-w2}
+          - {cc: clang, lane: cfg_backedge-nested-w2}
+          - {cc: gcc, lane: cfg_backedge-nested-w3}
+          - {cc: clang, lane: cfg_backedge-nested-w3}
+          - {cc: gcc, lane: cfg_backedge-nested-w4}
+          - {cc: clang, lane: cfg_backedge-nested-w4}
+          - {cc: gcc, lane: cfg_backedge-nested-w5}
+          - {cc: clang, lane: cfg_backedge-nested-w5}
+          - {cc: gcc, lane: cfg_backedge-nested-w6}
+          - {cc: clang, lane: cfg_backedge-nested-w6}
+          - {cc: gcc, lane: hash1-nested-w2}
+          - {cc: clang, lane: hash1-nested-w2}
+          - {cc: gcc, lane: hash1-nested-w3}
+          - {cc: clang, lane: hash1-nested-w3}
+          - {cc: gcc, lane: hash1-nested-w4}
+          - {cc: clang, lane: hash1-nested-w4}
+          - {cc: gcc, lane: hash1-nested-w5}
+          - {cc: clang, lane: hash1-nested-w5}
+          - {cc: gcc, lane: hash1-nested-w6}
+          - {cc: clang, lane: hash1-nested-w6}
+          - {cc: gcc, lane: hash1-hybrid-w2}
+          - {cc: clang, lane: hash1-hybrid-w2}
+          - {cc: gcc, lane: hash1-hybrid-w3}
+          - {cc: clang, lane: hash1-hybrid-w3}
+          - {cc: gcc, lane: hash1-hybrid-w4}
+          - {cc: clang, lane: hash1-hybrid-w4}
+          - {cc: gcc, lane: hash1-hybrid-w5}
+          - {cc: clang, lane: hash1-hybrid-w5}
+          - {cc: gcc, lane: hash1-hybrid-w6}
+          - {cc: clang, lane: hash1-hybrid-w6}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s281_replay.py /tmp/affine-bundle rivals
