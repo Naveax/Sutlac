@@ -107,3 +107,6 @@ S260 10/10 PASS, native immutable data fixed point, AMD9V74 best frozen geo1.225
 S261 2/10 CLI PASS, 8 failed on invalid parser fixture. S262 repairs only failed eight, adds two native multi-array rule jobs. Multi-array CLI routing and frozen 5x OPEN.
 
 S262 10/10 PASS 87600 oracle. S263 new 50-job queue policy; permutation pass, CLI, edge, pure STC GF2 nibble multiply and frozen rival tasks. See PARALLEL_WORK_POLICY.md. Pending.
+
+
+S263 exact f3be27ac5a9d18e0994d198c26e281bb189167d3 run49501248560 50/50 SUCCESS. All ten frozen logs inspected, 30 measured profile observations across four CPU models; no fivefold for any candidate. Intel6975P-C r3-new geo0.617847 (18 observations,3 wins), AMD7763 r3-new geo0.822493 (6 observations,2 wins), AMD9V74 r4-new geo0.939628 (3 observations,1 win), Intel8573C r3-new geo0.732025 (3 observations,1 win). CPU coverage incomplete per model. S264 opt-in all-or-nothing interleaved literal initializer pass, CLI/negative and native pure-STC GF2 application unroll2/8 (both radices), same-run S263 controls. 25 distinct shards x GCC/Clang; hosted pending, no acceptance or default promotion. Production NO-GO.
