@@ -100,7 +100,14 @@ def frozen(c,t,lane,p,prior):
 def run_lane(lane,c,t,pows,gf2_oracle):
  assert gitblob((FROZEN/"fixtures.py").read_bytes())=="0e08283da79c942eaf6d52a76bfb2d496096916d"
  os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
- p=make(c,t,"algebra-pass",source("rewrite_s269_algebra.stc"))
+ src=source("rewrite_s269_algebra.stc")
+ stack=[]
+ for line in src.decode().splitlines():
+  if line.startswith(("if ","while ","fn ")):stack.append(line.split()[0])
+  elif line=="else":assert stack and stack[-1]=="if"
+  elif line=="end":assert stack;stack.pop()
+ assert not stack
+ p=make(c,t,"algebra-pass",src)
  prior=make(c,t,"s246-pass",source("rewrite_s246_straight.stc"))
  if lane.startswith("generic-"):generated(c,t,lane,p,prior)
  else:frozen(c,t,lane,p,prior)
