@@ -1,0 +1,1011 @@
+name: Firin STC S292 12 independent kernel development queues
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s292-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s292_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s292.py'
+      - 'experiments/firin-selfhost-seed/generate_s292.py'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s292-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  gate_chain3:
+    name: gate_chain3 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-chain3]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_chain3:
+    name: performance_chain3 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_chain3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [chain3-g0, chain3-g1, chain3-g2, chain3-g3, chain3-g4, chain3-g5, chain3-g6, chain3-g7, chain3-g8, chain3-g9, chain3-g10, chain3-g11, chain3-g12, chain3-g13, chain3-g14, chain3-g15, chain3-g16, chain3-g17, chain3-g18, chain3-g19, chain3-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_chain3:
+    name: regression_chain3 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_chain3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-chain3-g0, reg-chain3-g1, reg-chain3-g2, reg-chain3-g3, reg-chain3-g4, reg-chain3-g5, reg-chain3-g6, reg-chain3-g7, reg-chain3-g8, reg-chain3-g9, reg-chain3-g10, reg-chain3-g11, reg-chain3-g12, reg-chain3-g13, reg-chain3-g14, reg-chain3-g15, reg-chain3-g16, reg-chain3-g17, reg-chain3-g18, reg-chain3-g19, reg-chain3-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_chain6:
+    name: gate_chain6 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-chain6]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_chain6:
+    name: performance_chain6 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_chain6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [chain6-g0, chain6-g1, chain6-g2, chain6-g3, chain6-g4, chain6-g5, chain6-g6, chain6-g7, chain6-g8, chain6-g9, chain6-g10, chain6-g11, chain6-g12, chain6-g13, chain6-g14, chain6-g15, chain6-g16, chain6-g17, chain6-g18, chain6-g19, chain6-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_chain6:
+    name: regression_chain6 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_chain6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-chain6-g0, reg-chain6-g1, reg-chain6-g2, reg-chain6-g3, reg-chain6-g4, reg-chain6-g5, reg-chain6-g6, reg-chain6-g7, reg-chain6-g8, reg-chain6-g9, reg-chain6-g10, reg-chain6-g11, reg-chain6-g12, reg-chain6-g13, reg-chain6-g14, reg-chain6-g15, reg-chain6-g16, reg-chain6-g17, reg-chain6-g18, reg-chain6-g19, reg-chain6-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_chain12:
+    name: gate_chain12 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-chain12]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_chain12:
+    name: performance_chain12 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_chain12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [chain12-g0, chain12-g1, chain12-g2, chain12-g3, chain12-g4, chain12-g5, chain12-g6, chain12-g7, chain12-g8, chain12-g9, chain12-g10, chain12-g11, chain12-g12, chain12-g13, chain12-g14, chain12-g15, chain12-g16, chain12-g17, chain12-g18, chain12-g19, chain12-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_chain12:
+    name: regression_chain12 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_chain12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-chain12-g0, reg-chain12-g1, reg-chain12-g2, reg-chain12-g3, reg-chain12-g4, reg-chain12-g5, reg-chain12-g6, reg-chain12-g7, reg-chain12-g8, reg-chain12-g9, reg-chain12-g10, reg-chain12-g11, reg-chain12-g12, reg-chain12-g13, reg-chain12-g14, reg-chain12-g15, reg-chain12-g16, reg-chain12-g17, reg-chain12-g18, reg-chain12-g19, reg-chain12-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_register:
+    name: gate_register (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-register]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_register:
+    name: performance_register (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_register
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [register-g0, register-g1, register-g2, register-g3, register-g4, register-g5, register-g6, register-g7, register-g8, register-g9, register-g10, register-g11, register-g12, register-g13, register-g14, register-g15, register-g16, register-g17, register-g18, register-g19, register-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_register:
+    name: regression_register (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_register
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-register-g0, reg-register-g1, reg-register-g2, reg-register-g3, reg-register-g4, reg-register-g5, reg-register-g6, reg-register-g7, reg-register-g8, reg-register-g9, reg-register-g10, reg-register-g11, reg-register-g12, reg-register-g13, reg-register-g14, reg-register-g15, reg-register-g16, reg-register-g17, reg-register-g18, reg-register-g19, reg-register-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_parallel23:
+    name: gate_parallel23 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-parallel23]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_parallel23:
+    name: performance_parallel23 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel23
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [parallel23-g0, parallel23-g1, parallel23-g2, parallel23-g3, parallel23-g4, parallel23-g5, parallel23-g6, parallel23-g7, parallel23-g8, parallel23-g9, parallel23-g10, parallel23-g11, parallel23-g12, parallel23-g13, parallel23-g14, parallel23-g15, parallel23-g16, parallel23-g17, parallel23-g18, parallel23-g19, parallel23-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_parallel23:
+    name: regression_parallel23 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel23
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-parallel23-g0, reg-parallel23-g1, reg-parallel23-g2, reg-parallel23-g3, reg-parallel23-g4, reg-parallel23-g5, reg-parallel23-g6, reg-parallel23-g7, reg-parallel23-g8, reg-parallel23-g9, reg-parallel23-g10, reg-parallel23-g11, reg-parallel23-g12, reg-parallel23-g13, reg-parallel23-g14, reg-parallel23-g15, reg-parallel23-g16, reg-parallel23-g17, reg-parallel23-g18, reg-parallel23-g19, reg-parallel23-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_parallel29:
+    name: gate_parallel29 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-parallel29]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_parallel29:
+    name: performance_parallel29 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel29
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [parallel29-g0, parallel29-g1, parallel29-g2, parallel29-g3, parallel29-g4, parallel29-g5, parallel29-g6, parallel29-g7, parallel29-g8, parallel29-g9, parallel29-g10, parallel29-g11, parallel29-g12, parallel29-g13, parallel29-g14, parallel29-g15, parallel29-g16, parallel29-g17, parallel29-g18, parallel29-g19, parallel29-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_parallel29:
+    name: regression_parallel29 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel29
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-parallel29-g0, reg-parallel29-g1, reg-parallel29-g2, reg-parallel29-g3, reg-parallel29-g4, reg-parallel29-g5, reg-parallel29-g6, reg-parallel29-g7, reg-parallel29-g8, reg-parallel29-g9, reg-parallel29-g10, reg-parallel29-g11, reg-parallel29-g12, reg-parallel29-g13, reg-parallel29-g14, reg-parallel29-g15, reg-parallel29-g16, reg-parallel29-g17, reg-parallel29-g18, reg-parallel29-g19, reg-parallel29-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_parallel33:
+    name: gate_parallel33 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-parallel33]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_parallel33:
+    name: performance_parallel33 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel33
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [parallel33-g0, parallel33-g1, parallel33-g2, parallel33-g3, parallel33-g4, parallel33-g5, parallel33-g6, parallel33-g7, parallel33-g8, parallel33-g9, parallel33-g10, parallel33-g11, parallel33-g12, parallel33-g13, parallel33-g14, parallel33-g15, parallel33-g16, parallel33-g17, parallel33-g18, parallel33-g19, parallel33-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_parallel33:
+    name: regression_parallel33 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel33
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-parallel33-g0, reg-parallel33-g1, reg-parallel33-g2, reg-parallel33-g3, reg-parallel33-g4, reg-parallel33-g5, reg-parallel33-g6, reg-parallel33-g7, reg-parallel33-g8, reg-parallel33-g9, reg-parallel33-g10, reg-parallel33-g11, reg-parallel33-g12, reg-parallel33-g13, reg-parallel33-g14, reg-parallel33-g15, reg-parallel33-g16, reg-parallel33-g17, reg-parallel33-g18, reg-parallel33-g19, reg-parallel33-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_parallel39:
+    name: gate_parallel39 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-parallel39]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_parallel39:
+    name: performance_parallel39 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel39
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [parallel39-g0, parallel39-g1, parallel39-g2, parallel39-g3, parallel39-g4, parallel39-g5, parallel39-g6, parallel39-g7, parallel39-g8, parallel39-g9, parallel39-g10, parallel39-g11, parallel39-g12, parallel39-g13, parallel39-g14, parallel39-g15, parallel39-g16, parallel39-g17, parallel39-g18, parallel39-g19, parallel39-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_parallel39:
+    name: regression_parallel39 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_parallel39
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-parallel39-g0, reg-parallel39-g1, reg-parallel39-g2, reg-parallel39-g3, reg-parallel39-g4, reg-parallel39-g5, reg-parallel39-g6, reg-parallel39-g7, reg-parallel39-g8, reg-parallel39-g9, reg-parallel39-g10, reg-parallel39-g11, reg-parallel39-g12, reg-parallel39-g13, reg-parallel39-g14, reg-parallel39-g15, reg-parallel39-g16, reg-parallel39-g17, reg-parallel39-g18, reg-parallel39-g19, reg-parallel39-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_lea7:
+    name: gate_lea7 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-lea7]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_lea7:
+    name: performance_lea7 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_lea7
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [lea7-g0, lea7-g1, lea7-g2, lea7-g3, lea7-g4, lea7-g5, lea7-g6, lea7-g7, lea7-g8, lea7-g9, lea7-g10, lea7-g11, lea7-g12, lea7-g13, lea7-g14, lea7-g15, lea7-g16, lea7-g17, lea7-g18, lea7-g19, lea7-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_lea7:
+    name: regression_lea7 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_lea7
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-lea7-g0, reg-lea7-g1, reg-lea7-g2, reg-lea7-g3, reg-lea7-g4, reg-lea7-g5, reg-lea7-g6, reg-lea7-g7, reg-lea7-g8, reg-lea7-g9, reg-lea7-g10, reg-lea7-g11, reg-lea7-g12, reg-lea7-g13, reg-lea7-g14, reg-lea7-g15, reg-lea7-g16, reg-lea7-g17, reg-lea7-g18, reg-lea7-g19, reg-lea7-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_lea11:
+    name: gate_lea11 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-lea11]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_lea11:
+    name: performance_lea11 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_lea11
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [lea11-g0, lea11-g1, lea11-g2, lea11-g3, lea11-g4, lea11-g5, lea11-g6, lea11-g7, lea11-g8, lea11-g9, lea11-g10, lea11-g11, lea11-g12, lea11-g13, lea11-g14, lea11-g15, lea11-g16, lea11-g17, lea11-g18, lea11-g19, lea11-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_lea11:
+    name: regression_lea11 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_lea11
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-lea11-g0, reg-lea11-g1, reg-lea11-g2, reg-lea11-g3, reg-lea11-g4, reg-lea11-g5, reg-lea11-g6, reg-lea11-g7, reg-lea11-g8, reg-lea11-g9, reg-lea11-g10, reg-lea11-g11, reg-lea11-g12, reg-lea11-g13, reg-lea11-g14, reg-lea11-g15, reg-lea11-g16, reg-lea11-g17, reg-lea11-g18, reg-lea11-g19, reg-lea11-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_super45:
+    name: gate_super45 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-super45]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_super45:
+    name: performance_super45 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_super45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [super45-g0, super45-g1, super45-g2, super45-g3, super45-g4, super45-g5, super45-g6, super45-g7, super45-g8, super45-g9, super45-g10, super45-g11, super45-g12, super45-g13, super45-g14, super45-g15, super45-g16, super45-g17, super45-g18, super45-g19, super45-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_super45:
+    name: regression_super45 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_super45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-super45-g0, reg-super45-g1, reg-super45-g2, reg-super45-g3, reg-super45-g4, reg-super45-g5, reg-super45-g6, reg-super45-g7, reg-super45-g8, reg-super45-g9, reg-super45-g10, reg-super45-g11, reg-super45-g12, reg-super45-g13, reg-super45-g14, reg-super45-g15, reg-super45-g16, reg-super45-g17, reg-super45-g18, reg-super45-g19, reg-super45-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  gate_super81:
+    name: gate_super81 (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-super81]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  performance_super81:
+    name: performance_super81 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_super81
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [super81-g0, super81-g1, super81-g2, super81-g3, super81-g4, super81-g5, super81-g6, super81-g7, super81-g8, super81-g9, super81-g10, super81-g11, super81-g12, super81-g13, super81-g14, super81-g15, super81-g16, super81-g17, super81-g18, super81-g19, super81-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
+  regression_super81:
+    name: regression_super81 (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: gate_super81
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 42
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-super81-g0, reg-super81-g1, reg-super81-g2, reg-super81-g3, reg-super81-g4, reg-super81-g5, reg-super81-g6, reg-super81-g7, reg-super81-g8, reg-super81-g9, reg-super81-g10, reg-super81-g11, reg-super81-g12, reg-super81-g13, reg-super81-g14, reg-super81-g15, reg-super81-g16, reg-super81-g17, reg-super81-g18, reg-super81-g19, reg-super81-g20]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s292_replay.py /tmp/affine-bundle rivals
