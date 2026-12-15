@@ -1,0 +1,70 @@
+name: Firin STC S294 neutral arithmetic CFG verification
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s294-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s294_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s294.py'
+      - 'experiments/firin-selfhost-seed/rewrite_s294_cfg_identity.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s294-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    name: preflight (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 50
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s294_replay.py /tmp/affine-bundle rivals
+  regression:
+    name: regression (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 50
+      matrix:
+        cc: [gcc, clang]
+        lane: [prop-0, prop-1, prop-2, prop-3, prop-4, prop-5, prop-6, prop-7, prop-8, prop-9, prop-10, prop-11, prop-12, prop-13, prop-14, prop-15, prop-16, prop-17, prop-18, prop-19, prop-20, prop-21, prop-22, prop-23]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s294_replay.py /tmp/affine-bundle rivals

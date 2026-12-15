@@ -1,0 +1,3 @@
+# S294 neutral arithmetic CFG optimizer
+
+Separate from the active 15000-job campaign. General native scalar CFG pass extends validated S282 postfix constant folding with safe left/right neutral identities (+0, -0, *1, xor0, immediate shift0). Unknown operands, input consumption, division-by-zero and ordered output remain observable; no annihilation of unknown operands. Branch remapping uses validated statement boundaries; unsupported array/function IR remains byte-identical. 2 native gates plus 48 distinct generated regression lanes. No claimed performance increase before native evidence. No default promotion.
