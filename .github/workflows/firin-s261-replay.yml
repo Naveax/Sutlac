@@ -1,0 +1,51 @@
+name: Firin STC S261 native immutable array IR admission and CLI routing
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s261-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s261_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s261.py'
+      - 'experiments/firin-selfhost-seed/*s261*.stc'
+      - 'experiments/firin-selfhost-seed/sutlac-opt-s261.sh'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s261-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {cc: gcc, lane: pipeline}
+          - {cc: clang, lane: pipeline}
+          - {cc: gcc, lane: batch-3-0}
+          - {cc: clang, lane: batch-3-0}
+          - {cc: gcc, lane: batch-3-1}
+          - {cc: clang, lane: batch-3-1}
+          - {cc: gcc, lane: batch-4-0}
+          - {cc: clang, lane: batch-4-0}
+          - {cc: gcc, lane: batch-4-1}
+          - {cc: clang, lane: batch-4-1}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s261_replay.py /tmp/affine-bundle rivals

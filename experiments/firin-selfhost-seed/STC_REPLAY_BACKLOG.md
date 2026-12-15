@@ -101,3 +101,5 @@ S257 10/10 PASS native exact GF2 rule and same-run RED2/APPLY2 evaluation. S258 
 S258 10/10 PASS; isolated GF2 CLI and scoped standalone ABI; lazy pure STC policy1 geo1.464832 cold. S259 committed pure-STC coefficient array/bitwise or two-bit reduction with same-run original tree/matrix and frozen rivals; pending, no default promotion.
 
 S259 10/10 PASS; pure STC runtime array initialization loses all frozen profiles. S260 native STC immutable data emitter extension, isolated test lowering, eight batch/two frozen lanes pending. General frontend admission OPEN.
+
+S260 10/10 PASS, native immutable data fixed point, AMD9V74 best frozen geo1.225724 vs Intel6975P-C 0.599088. S261 native conservative IR admission and CLI integration ten lanes pending. Full target/default OPEN.

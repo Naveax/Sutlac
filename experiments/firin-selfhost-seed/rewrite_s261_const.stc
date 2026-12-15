@@ -1,0 +1,276 @@
+array raw[16384]
+let used=0
+let nb=0
+let word=0
+let scale=1
+let byte=input8
+let ok=1
+let na=0
+let head=0
+let count=0
+let i=0
+let j=0
+let nv=0
+let start=0
+let stop=0
+let id=0
+let size=0
+let pos=0
+let op=0
+let arg=0
+let removed=0
+while byte<256
+if used==16384
+break
+end
+set word=word+byte*scale
+set scale=scale*256
+set nb=nb+1
+if nb==8
+set raw[used]=word
+set used=used+1
+set nb=0
+set word=0
+set scale=1
+end
+set byte=input8
+end
+if byte<256
+set ok=0
+end
+if nb!=0
+set ok=0
+end
+if used<6
+set ok=0
+end
+if ok==1
+set na=raw[0]
+if na==0
+set ok=0
+end
+if 16<na
+set ok=0
+end
+if used<na+4
+set ok=0
+end
+end
+if ok==1
+set i=0
+while i<na
+set size=raw[i+1]
+if size==0
+set ok=0
+end
+if 16384<size
+set ok=0
+end
+set i=i+1
+end
+if raw[na+1]!=0
+set ok=0
+end
+if raw[na+2]!=0
+set ok=0
+end
+set count=raw[na+3]
+set head=na+4
+if count==0
+set ok=0
+end
+if 8190<count
+set ok=0
+end
+if used!=head+count*2
+set ok=0
+end
+end
+if ok==1
+set i=0
+set nv=0
+while i+1<count
+set pos=head+i*2
+set op=raw[pos]
+if op!=1
+if op!=11
+break
+end
+if raw[pos+1]!=0
+set ok=0
+break
+end
+end
+if raw[pos+2]!=7
+break
+end
+if raw[pos+3]!=nv
+set ok=0
+break
+end
+if nv==64
+set ok=0
+break
+end
+set nv=nv+1
+set i=i+2
+end
+set start=i
+if count<start+3
+set ok=0
+else
+set pos=head+start*2
+set id=raw[pos+5]
+if id<na
+else
+set ok=0
+end
+end
+end
+if ok==1
+set size=raw[id+1]
+set removed=size*3
+set stop=start+removed
+if count<stop+2
+set ok=0
+else
+set j=0
+while j<size
+set pos=head+(start+j*3)*2
+if raw[pos]!=1
+set ok=0
+end
+if raw[pos+1]!=j
+set ok=0
+end
+if raw[pos+2]!=1
+set ok=0
+end
+if raw[pos+4]!=23
+set ok=0
+end
+if raw[pos+5]!=id
+set ok=0
+end
+set j=j+1
+end
+end
+end
+if ok==1
+set i=stop
+while i<count
+set pos=head+i*2
+set op=raw[pos]
+set arg=raw[pos+1]
+if op==0
+set ok=0
+end
+if 40<op
+set ok=0
+end
+if op==7
+set ok=0
+end
+if op==17
+set ok=0
+end
+if op==18
+set ok=0
+end
+if op==22
+if arg<na
+else
+set ok=0
+end
+end
+if op==23
+if arg<na
+else
+set ok=0
+end
+if arg==id
+set ok=0
+end
+end
+if op==15
+if arg<stop
+set ok=0
+end
+if arg<count
+else
+set ok=0
+end
+end
+if op==16
+if arg<stop
+set ok=0
+end
+if arg<count
+else
+set ok=0
+end
+end
+set i=i+1
+end
+end
+if ok==1
+write64 na
+set i=0
+while i<na
+if i==id
+write64 size+16384
+set j=0
+while j<size
+set pos=head+(start+j*3)*2
+write64 raw[pos+3]
+set j=j+1
+end
+else
+write64 raw[i+1]
+end
+set i=i+1
+end
+write64 0
+write64 0
+write64 count-removed
+set i=0
+while i<count
+if i==start
+set i=stop
+end
+set pos=head+i*2
+set op=raw[pos]
+set arg=raw[pos+1]
+if op==22
+if arg==id
+set op=51
+end
+end
+if op==15
+set arg=arg-removed
+end
+if op==16
+set arg=arg-removed
+end
+write64 op
+write64 arg
+set i=i+1
+end
+else
+set i=0
+while i<used
+write64 raw[i]
+set i=i+1
+end
+set i=0
+while i<nb
+write8 word%256
+set word=shr64(word,8)
+set i=i+1
+end
+while byte<256
+write8 byte
+set byte=input8
+end
+end
+exit 0
