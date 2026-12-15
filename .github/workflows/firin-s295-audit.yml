@@ -1,0 +1,36 @@
+name: Firin S295 campaign inventory and S291 exact audit
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s295-audit.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: firin-s295-audit-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify campaign manifest and strict audit rules
+        run: python3 experiments/firin-selfhost-seed/audit_campaign_s295.py --self-test
+      - name: Read campaign job inventory (no rerun)
+        run: python3 experiments/firin-selfhost-seed/audit_campaign_s295.py --repo "$GITHUB_REPOSITORY" --mode snapshot --output evidence/campaign.json
+      - name: Verify S291 raw evidence against S290 historical fastest baseline
+        run: python3 experiments/firin-selfhost-seed/audit_campaign_s295.py --repo "$GITHUB_REPOSITORY" --mode s291 --output evidence/s291.json --max-logs 500
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s295-campaign-and-s291-audit
+          path: evidence/*.json
+          if-no-files-found: error
+      - name: Enforce scoped strict fivefold gate
+        run: python3 -c 'import json,sys; x=json.load(open("evidence/s291.json")); print("SCOPED_5X",x["status"],"GLOBAL",x["global_release"]); sys.exit(0 if x["status"]=="PASS" else 2)'
