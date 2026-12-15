@@ -1,0 +1,98 @@
+name: Firin STC S297 rotating register recurrence
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s297-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s297_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s297.py'
+      - 'experiments/firin-selfhost-seed/generate_s297.py'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s297-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    name: preflight (${{ matrix.cc }}, ${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 48
+      matrix:
+        cc: [gcc, clang]
+        lane: [gate-register]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s297_replay.py /tmp/affine-bundle rivals
+  performance:
+    name: performance (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 48
+      matrix:
+        cc: [gcc, clang]
+        lane: [register-g0, register-g1, register-g2, register-g3, register-g4, register-g5, register-g6, register-g7, register-g8, register-g9, register-g10, register-g11, register-g12, register-g13, register-g14, register-g15, register-g16, register-g17, register-g18, register-g19, register-g20, register-g21, register-g22, register-g23]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s297_replay.py /tmp/affine-bundle rivals
+  regression:
+    name: regression (${{ matrix.cc }}, ${{ matrix.lane }})
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 48
+      matrix:
+        cc: [gcc, clang]
+        lane: [reg-register-g0, reg-register-g1, reg-register-g2, reg-register-g3, reg-register-g4, reg-register-g5, reg-register-g6, reg-register-g7, reg-register-g8, reg-register-g9, reg-register-g10, reg-register-g11, reg-register-g12, reg-register-g13, reg-register-g14, reg-register-g15, reg-register-g16, reg-register-g17, reg-register-g18, reg-register-g19, reg-register-g20, reg-register-g21, reg-register-g22, reg-register-g23]
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s297_replay.py /tmp/affine-bundle rivals
