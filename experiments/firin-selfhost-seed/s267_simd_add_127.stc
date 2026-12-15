@@ -1,0 +1,13 @@
+array guard[1]
+let n=input64
+let x=input64
+let y=input64
+if 127<n
+set guard[n]=0
+end
+let tri=0
+if 0<n
+set tri=shr64(n*(n-1),1)
+end
+write64 7+n*y+x*tri
+exit 0

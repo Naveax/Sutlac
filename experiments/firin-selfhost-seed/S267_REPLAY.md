@@ -1,0 +1,5 @@
+# S267 experimental replay
+
+S266 run 49514973997, HEAD 0663cf305f5a9f9cb0abd05da95e510b27e80999: 50/50 successful jobs, 27,708 executable/oracle checks plus 24,952 rule-oracle checks, 72 runtime negative checks and 3,496 rule fallbacks, 107,262 retained raw measurements, 150 profiles, 1,062 series, zero independently recalculated statistics/ratio mismatches. 30/150 profiles above 1x, zero >=5x using guarded variant or best of two Reuse4 candidates. CPU/profile mix is not a universal speed estimate. No default promotion.
+
+S267: 25 distinct families x GCC/Clang; 22 new source candidates, three prior candidates newly admitted by a native STC streaming exact IR matcher. Full byte fallback on malformed/nonmatching IR; independent original fixture oracles; prior source controls where distinct; unchanged five rivals; frozen final positions 4,3,5. Separate bounded original and wide optimized-only correctness, trap preservation. No timing claim before hosted CI. Default integration and general register allocation remain open.

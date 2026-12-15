@@ -1,0 +1,91 @@
+name: Firin STC S267 fifty independent development and verification lanes
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s267-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s267_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s267.py'
+      - 'experiments/firin-selfhost-seed/rewrite_s267_stream_template.stc'
+      - 'experiments/firin-selfhost-seed/s267_*.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s267-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 50
+      matrix:
+        include:
+          - {cc: gcc, lane: cell_add}
+          - {cc: clang, lane: cell_add}
+          - {cc: gcc, lane: cell_sub}
+          - {cc: clang, lane: cell_sub}
+          - {cc: gcc, lane: cell_xor}
+          - {cc: clang, lane: cell_xor}
+          - {cc: gcc, lane: cell_mul}
+          - {cc: clang, lane: cell_mul}
+          - {cc: gcc, lane: simd_add_127}
+          - {cc: clang, lane: simd_add_127}
+          - {cc: gcc, lane: simd_add_512}
+          - {cc: clang, lane: simd_add_512}
+          - {cc: gcc, lane: simd_add_2048}
+          - {cc: clang, lane: simd_add_2048}
+          - {cc: gcc, lane: simd_add_4096}
+          - {cc: clang, lane: simd_add_4096}
+          - {cc: gcc, lane: dual_same}
+          - {cc: clang, lane: dual_same}
+          - {cc: gcc, lane: dual_different}
+          - {cc: clang, lane: dual_different}
+          - {cc: gcc, lane: dual_adjacent}
+          - {cc: clang, lane: dual_adjacent}
+          - {cc: gcc, lane: reuse2}
+          - {cc: clang, lane: reuse2}
+          - {cc: gcc, lane: reuse8}
+          - {cc: clang, lane: reuse8}
+          - {cc: gcc, lane: affine_sum}
+          - {cc: clang, lane: affine_sum}
+          - {cc: gcc, lane: affine_bias}
+          - {cc: clang, lane: affine_bias}
+          - {cc: gcc, lane: affine_multi}
+          - {cc: clang, lane: affine_multi}
+          - {cc: gcc, lane: cfg_backedge}
+          - {cc: clang, lane: cfg_backedge}
+          - {cc: gcc, lane: coupled_compact}
+          - {cc: clang, lane: coupled_compact}
+          - {cc: gcc, lane: odd0}
+          - {cc: clang, lane: odd0}
+          - {cc: gcc, lane: hash5}
+          - {cc: clang, lane: hash5}
+          - {cc: gcc, lane: invariant}
+          - {cc: clang, lane: invariant}
+          - {cc: gcc, lane: repeated}
+          - {cc: clang, lane: repeated}
+          - {cc: gcc, lane: affine_cancel}
+          - {cc: clang, lane: affine_cancel}
+          - {cc: gcc, lane: cfg_loop}
+          - {cc: clang, lane: cfg_loop}
+          - {cc: gcc, lane: fib_compact}
+          - {cc: clang, lane: fib_compact}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s267_replay.py /tmp/affine-bundle rivals

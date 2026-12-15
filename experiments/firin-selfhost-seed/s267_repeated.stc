@@ -1,0 +1,15 @@
+let n=input64
+let a=input64
+let b=input64
+let k=a*b
+let t=0
+if b==0
+set n=0
+end
+while 0<n
+set t=k+(k^t)
+set k=k+b
+set n=n-1
+end
+write64 t
+exit 0

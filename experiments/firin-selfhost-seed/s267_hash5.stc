@@ -1,0 +1,9 @@
+array guard[1]
+let n=input64
+let k=input64
+let v=input64
+if 15<k
+set guard[k]=v
+end
+write64 7^((n%2)*v)
+exit 0

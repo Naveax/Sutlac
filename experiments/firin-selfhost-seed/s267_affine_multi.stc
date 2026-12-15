@@ -1,0 +1,14 @@
+let n=input64
+let t=input64
+let m=5
+while 0<n
+if n%2==1
+set t=t*m
+end
+set n=shr64(n,1)
+if 0<n
+set m=m*m
+end
+end
+write64 t
+exit 0

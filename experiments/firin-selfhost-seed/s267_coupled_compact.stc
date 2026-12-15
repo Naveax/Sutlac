@@ -1,0 +1,26 @@
+let n=input64
+let a=input64
+let b=input64
+let p=1
+let q=0
+let x=0
+let pp=0
+let qq=0
+set a=a+4
+set b=b-1
+while 0<n
+if n%2==1
+set x=p*(3*a+b)+q*a
+set b=p*(3*a+6*b)+q*b
+set a=x
+end
+set n=shr64(n,1)
+if 0<n
+set pp=p*(9*p+2*q)
+set qq=q*q-15*p*p
+set p=pp
+set q=qq
+end
+end
+write64 a-4
+exit 0
