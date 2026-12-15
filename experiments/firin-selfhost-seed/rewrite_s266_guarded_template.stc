@@ -1,0 +1,80 @@
+array raw[8192]
+array words[1024]
+array pat[1024]
+array repl[1024]
+let pn=0
+let rn=0
+let pm=1024
+let marker=0
+let sz=0
+let byte=input8
+let i=0
+let j=0
+let v=0
+let scale=1
+let w=0
+let ok=0
+let mult=0
+set pat[0]=0
+set repl[0]=0
+while byte<256
+if sz==8192
+break
+end
+set raw[sz]=byte
+set sz=sz+1
+set byte=input8
+end
+if 255<byte
+if sz==pn*8
+while i<sz
+set v=0
+set scale=1
+set j=0
+while j<8
+set v=v+raw[i]*scale
+set scale=scale*256
+set i=i+1
+set j=j+1
+end
+set words[w]=v
+set w=w+1
+end
+set ok=1
+set i=0
+while i<pn
+if i==pm
+set mult=words[i]
+else
+if words[i]!=pat[i]
+set ok=0
+break
+end
+end
+set i=i+1
+end
+end
+end
+set i=0
+if ok==1
+while i<rn
+set v=repl[i]
+if pm<pn
+if v==marker
+set v=mult
+end
+end
+write64 v
+set i=i+1
+end
+else
+while i<sz
+write8 raw[i]
+set i=i+1
+end
+while byte<256
+write8 byte
+set byte=input8
+end
+end
+exit 0

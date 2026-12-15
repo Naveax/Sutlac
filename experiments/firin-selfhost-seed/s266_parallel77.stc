@@ -1,0 +1,40 @@
+let n=input64
+let a=input64
+let i=0
+let t=7
+let m=77
+let b=1
+let c=0
+let span=1
+let special=0
+if 64<n
+if a==0
+set special=1
+end
+if a==9223372036854775808
+set special=1
+end
+end
+if special==1
+set c=m*a
+while 0<n
+if n%2==1
+set t=m*t+b*i+c
+set i=i+span
+end
+set n=shr64(n,1)
+if 0<n
+set c=m*c+b*span+c
+set b=m*b+b
+set m=m*m
+set span=span+span
+end
+end
+else
+while i<n
+set t=(t^a)*77+i
+set i=i+1
+end
+end
+write64 t
+exit 0

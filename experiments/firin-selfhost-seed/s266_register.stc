@@ -1,0 +1,17 @@
+let n=input64
+let a=input64
+let b=input64
+let t=0
+if a==0
+if b==0
+set n=0
+end
+end
+while 0<n
+set t=(t+a)^b
+set a=a+b
+set b=a-b
+set n=n-1
+end
+write64 t
+exit 0
