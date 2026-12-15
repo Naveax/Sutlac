@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "original_campaign": 15000,
+  "stage_target": 15000,
+  "extension_target": 105000,
+  "overall_target": 120000,
+  "existing_extension_jobs": 829,
+  "new_configured": 3500,
+  "remaining_unmaterialized": 100671,
+  "policy": "No duplicate active SHA/workflow/input; reserve pending capacity only, activate disjoint meaningful packages after native preflight and evidence; no fake job credit; each matrix <=256; no main mutation; strict 5x unchanged.",
+  "stages": [
+    {
+      "stage": 294,
+      "existing": 50,
+      "new_configured": 500,
+      "remaining": 14450,
+      "workflow": ".github/workflows/firin-s294-expansion-001.yml",
+      "target": 15000,
+      "scope": "CFG neutral identity, distinct generated structures and edge corpus; performance only changed executable",
+      "reserved_job_ids": {
+        "start": 550,
+        "end": 14999
+      }
+    },
+    {
+      "stage": 295,
+      "existing": 1,
+      "new_configured": 500,
+      "remaining": 14499,
+      "workflow": ".github/workflows/firin-s295-expansion-001.yml",
+      "target": 15000,
+      "scope": "immutable source-job audits, disjoint evidence IDs, historical and cross-CPU aggregation",
+      "reserved_job_ids": {
+        "start": 501,
+        "end": 14999
+      }
+    },
+    {
+      "stage": 296,
+      "existing": 50,
+      "new_configured": 500,
+      "remaining": 14450,
+      "workflow": ".github/workflows/firin-s296-expansion-001.yml",
+      "target": 15000,
+      "scope": "static array literal addressing, dynamic bounds, traps, layout and opcode checks",
+      "reserved_job_ids": {
+        "start": 550,
+        "end": 14999
+      }
+    },
+    {
+      "stage": 297,
+      "existing": 98,
+      "new_configured": 500,
+      "remaining": 14402,
+      "workflow": ".github/workflows/firin-s297-expansion-001.yml",
+      "target": 15000,
+      "scope": "register rotation, changed-input oracle and new lowering geometries",
+      "reserved_job_ids": {
+        "start": 598,
+        "end": 14999
+      }
+    },
+    {
+      "stage": 298,
+      "existing": 50,
+      "new_configured": 500,
+      "remaining": 14450,
+      "workflow": ".github/workflows/firin-s298-expansion-001.yml",
+      "target": 15000,
+      "scope": "pure local cancellation, CFG relocation and side effects, changed binary body benchmarks",
+      "reserved_job_ids": {
+        "start": 550,
+        "end": 14999
+      }
+    },
+    {
+      "stage": 299,
+      "existing": 580,
+      "new_configured": 500,
+      "remaining": 13920,
+      "workflow": ".github/workflows/firin-s299-expansion-001.yml",
+      "target": 15000,
+      "scope": "even recurrence, bounded full-u64 and new counter/tail geometries",
+      "reserved_job_ids": {
+        "start": 1080,
+        "end": 14999
+      }
+    },
+    {
+      "stage": 300,
+      "existing": 0,
+      "new_configured": 500,
+      "remaining": 14500,
+      "workflow": ".github/workflows/firin-s300-expansion-001.yml",
+      "target": 15000,
+      "scope": "power-of-two strength reduction, operand effects, CFG and native timings",
+      "reserved_job_ids": {
+        "start": 500,
+        "end": 14999
+      }
+    }
+  ]
+}
