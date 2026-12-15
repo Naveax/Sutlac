@@ -1,0 +1,5 @@
+# S271 bounded native hash-consing and wide IR
+
+S270 exact ff20863ead3a4ad0d7b4ee35346270eb76159e78 run49518069520 50/50 SUCCESS, 73720 generated +6336 frozen oracle=80056; 2660 negative, 760 generated program observations, IR 392960 ->261120 bytes. Frozen 12/12 incremental IR changes, 29088 raw/288 series/36 profiles, independent statistics mismatches 0; 11/36 wins, 0 fivefold, max1.615836. SSA DAG32 ELF5264->656, DAG8 1808->656. Rule ELF 489996e95ab136a1b271cc2f2ef272dd4719a5fb15e46f3b496cbaabf7f25d73.
+
+S271 replaces repeated linear value lookup with exact-key open-addressed hashing (8192 slots, <=4094 value IDs), extends admitted raw IR 16384->65536 bytes, uses packed-word streaming and exact malformed/oversized passthrough, preserves partial tails. 20 changed-input generated shards x2 seed compilers, five frozen families x2 including previously oversized SSA DAG128 and seq128. Original and S270 controls; no default promotion or compile-time speed claim prior to measurement. Native general CFG SSA, register allocation and full historical closure remain OPEN. Production NO-GO.
