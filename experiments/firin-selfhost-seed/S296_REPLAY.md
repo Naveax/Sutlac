@@ -1,0 +1,3 @@
+# S296 native fixed-address immutable literal read fusion
+
+Independent from active S293/S294/S295. Proven in-bounds literal index and immutable opcode51, unfused predecessor, no branch into the load, accepted S289 register IMUL or direct read. Replace push immediate + pop index with absolute memory push or direct register IMUL, saving exactly 8 bytes per admitted literal. Fixed-address ET_EXEC only, no PIE claim. Dynamic reads, invalid index and zero modulo unchanged. 2 gated native jobs and 48 distinct generated regression jobs, ordinary/timed parity and independent u64 oracle. No default promotion or performance claim before evidence. Main unchanged.
