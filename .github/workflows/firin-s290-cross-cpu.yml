@@ -1,0 +1,35 @@
+name: Firin S290 strict cross-CPU evidence audit
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s290-cross-cpu.yml'
+      - 'experiments/firin-selfhost-seed/audit_cross_cpu_s290.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: firin-s290-cross-cpu-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify strict acceptance rules
+        run: python3 experiments/firin-selfhost-seed/audit_cross_cpu_s290.py --self-test
+      - name: Audit exact historical evidence without rerunning CI
+        run: |
+          python3 experiments/firin-selfhost-seed/audit_cross_cpu_s290.py --repo "$GITHUB_REPOSITORY" --candidate S288 --run S279:49526681378:3a8306d9c6dc4ae82537905c2575ec457825d042 --run S281:49529804903:e9c5c2ff294a5f5ca468b43609c86b52f0754e2d --run S283:49531327906:91b69decc2108f0ae39bf06fc138af31b8268397 --run S287:49534658523:3976546762e1ebfae197ab95946ce3982ea95120 --run S288:49535343775:ada97cf2f26f4e189cdd9141e88643ecaababba8 --output evidence/cross-cpu.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strict-cross-cpu-evidence
+          path: evidence/cross-cpu.json
+          if-no-files-found: error
+      - name: Enforce scoped cross-CPU fivefold acceptance
+        run: python3 -c 'import json,sys; x=json.load(open("evidence/cross-cpu.json")); print("SCOPED_5X",x["status"],"GLOBAL",x["global_release"]); sys.exit(0 if x["status"]=="PASS" else 2)'
