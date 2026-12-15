@@ -1,0 +1,31 @@
+array coef[16]
+let n=input64
+let t=input64
+let pos=0
+set coef[0]=1
+set coef[1]=10
+set coef[2]=100
+set coef[3]=1000
+set coef[4]=10000
+set coef[5]=100000
+set coef[6]=1000000
+set coef[7]=10000000
+set coef[8]=1
+set coef[9]=100000000
+set coef[10]=10000000000000000
+set coef[11]=2003764205206896640
+set coef[12]=9632337040368467968
+set coef[13]=13399722918938673152
+set coef[14]=9169610316303040512
+set coef[15]=2377900603251621888
+if 63<n
+set t=0
+set n=0
+end
+while 0<n
+set t=t*coef[pos+n%8]
+set n=shr64(n,3)
+set pos=pos+8
+end
+write64 t
+exit 0
