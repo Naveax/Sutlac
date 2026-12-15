@@ -1,0 +1,18 @@
+let n=input64
+let a=input64
+let i=0
+let t=7
+let left=n
+while 1<left
+set t=((t^a)*23)+i
+set t=((t^a)*23)+(i+1)
+set i=i+2
+set left=left-2
+end
+while 0<left
+set t=((t^a)*23)+i
+set i=i+1
+set left=left-1
+end
+write64 t
+exit 0

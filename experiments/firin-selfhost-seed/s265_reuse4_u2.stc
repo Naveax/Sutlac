@@ -1,0 +1,19 @@
+let n=input64
+let k=input64
+let v=input64
+let t=7
+let left=n
+if 4095<k
+exit 76
+end
+while 1<left
+set t=((((t+v)^v)*v)-v)
+set t=((((t+v)^v)*v)-v)
+set left=left-2
+end
+while 0<left
+set t=((((t+v)^v)*v)-v)
+set left=left-1
+end
+write64 t
+exit 0

@@ -1,0 +1,20 @@
+let n=input64
+let t=input64
+let a=input64
+let b=input64
+let c=input64
+let d=input64
+let e=input64
+let f=input64
+let left=n
+while 1<left
+set t=((((((t+a)^b)*c)-d)+e)^f)
+set t=((((((t+a)^b)*c)-d)+e)^f)
+set left=left-2
+end
+while 0<left
+set t=((((((t+a)^b)*c)-d)+e)^f)
+set left=left-1
+end
+write64 t
+exit 0

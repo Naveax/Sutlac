@@ -1,0 +1,20 @@
+let n=input64
+let a=input64
+let i=0
+let t=7
+let left=n
+while 3<left
+set t=((t^a)*17)+i
+set t=((t^a)*17)+(i+1)
+set t=((t^a)*17)+(i+2)
+set t=((t^a)*17)+(i+3)
+set i=i+4
+set left=left-4
+end
+while 0<left
+set t=((t^a)*17)+i
+set i=i+1
+set left=left-1
+end
+write64 t
+exit 0
