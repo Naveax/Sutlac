@@ -1,0 +1,5 @@
+# S275 scalar CFG backward liveness
+
+S274 exact b7765b9b75709452b73478addba2b0cc3c3909a0 run49521137490 50/50 SUCCESS. 51760 generated +640 frozen oracle=52400; 3080 negative; 800 changed generated program observations; IR499200->343040 bytes; frozen 0/10 changed,16864 bytes unchanged. Native pass ELF d6df61559db0f19fd56e000d38109fadedc9d7dbe09404b85b6d4eb513fa042d. No frozen speedup attribution.
+
+S275 separately validates scalar CFG grammar and reconstructs incoming jump adjacency. Per-local backwards worklist traverses fallthrough and explicit predecessor edges, stopping at local definitions. Removes only dead pure assignments, preserves declarations and input/remaining modulo side effects. Rewrites branch addresses after removal. A single pass is conservative rather than claiming complete DSE. Twenty independent generated scopes x two compilers and five frozen scopes x two compilers. Native CI pending; no general SSA, allocator, default promotion or speed claim. Production NO-GO. MANTI frozen.
