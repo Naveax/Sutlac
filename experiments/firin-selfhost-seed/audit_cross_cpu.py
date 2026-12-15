@@ -26,6 +26,7 @@ def median(x):
 def extract(log,s,lane,cc,jid,rid,head):
  marks={k:[] for k in ("FAMILY","SCORE","ACCEPT")}
  for line in log.splitlines():
+  line=re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]","",line)
   m=re.search(r"STC_"+s+r"_(FAMILY|SCORE|ACCEPT) (\{.*\})\s*$",line)
   if m:marks[m[1]].append(json.loads(m[2]))
  require([len(marks[k]) for k in ("FAMILY","SCORE","ACCEPT")]==[1,3,1],"missing evidence")
@@ -88,7 +89,10 @@ def aggregate(rows,s,required):
   status=all_status({r["status"] for r in families}),required_cpus=sorted(required),
   family_results=families,lane_results=lane_results,profile_results=results)
 def api(path):
- return subprocess.check_output(["gh","api",path],timeout=90)
+ # Capture raw log bytes, never forward terminal escapes to the console.
+ cmd=["gh","api"]
+ if path.endswith("/logs"):cmd.append("--allow-escape-sequences")
+ return subprocess.check_output(cmd+[path],timeout=90)
 def get_run(repo,s,rid,head,cache):
  obj=json.loads(api(f"repos/{repo}/actions/runs/{rid}"))
  require(obj["head_sha"]==head and obj["status"]=="completed" and obj["conclusion"]=="success"
@@ -126,7 +130,10 @@ def selftest():
  try:aggregate(rows+[bad],"S283",[])
  except ValueError:pass
  else:raise ValueError("accepted mixed input")
- print("STRICT_CROSS_CPU_SELFTEST 6/6 PASS")
+ # Verify captured terminal color escapes cannot alter the parsed JSON.
+ sample="\x1b[36;1mSTC_S283_SCORE {\"ok\":1}\x1b[0m"
+ require(re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]","",sample)=='STC_S283_SCORE {"ok":1}',"ansi stripping")
+ print("STRICT_CROSS_CPU_SELFTEST 7/7 PASS")
 def main():
  p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true");p.add_argument("--repo")
  p.add_argument("--run",action="append",default=[]);p.add_argument("--candidate",default="S283")
