@@ -1,0 +1,91 @@
+name: Firin STC S263 fifty independent development and verification lanes
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s263-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s263_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s263.py'
+      - 'experiments/firin-selfhost-seed/*s263*.stc'
+      - 'experiments/firin-selfhost-seed/sutlac-opt-s263.sh'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s263-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 50
+      matrix:
+        include:
+          - {cc: gcc, lane: permutation-0}
+          - {cc: clang, lane: permutation-0}
+          - {cc: gcc, lane: permutation-1}
+          - {cc: clang, lane: permutation-1}
+          - {cc: gcc, lane: permutation-2}
+          - {cc: clang, lane: permutation-2}
+          - {cc: gcc, lane: permutation-3}
+          - {cc: clang, lane: permutation-3}
+          - {cc: gcc, lane: permutation-4}
+          - {cc: clang, lane: permutation-4}
+          - {cc: gcc, lane: cli-0}
+          - {cc: clang, lane: cli-0}
+          - {cc: gcc, lane: cli-1}
+          - {cc: clang, lane: cli-1}
+          - {cc: gcc, lane: cli-2}
+          - {cc: clang, lane: cli-2}
+          - {cc: gcc, lane: cli-3}
+          - {cc: clang, lane: cli-3}
+          - {cc: gcc, lane: cli-4}
+          - {cc: clang, lane: cli-4}
+          - {cc: gcc, lane: edge-0}
+          - {cc: clang, lane: edge-0}
+          - {cc: gcc, lane: edge-1}
+          - {cc: clang, lane: edge-1}
+          - {cc: gcc, lane: edge-2}
+          - {cc: clang, lane: edge-2}
+          - {cc: gcc, lane: edge-3}
+          - {cc: clang, lane: edge-3}
+          - {cc: gcc, lane: edge-4}
+          - {cc: clang, lane: edge-4}
+          - {cc: gcc, lane: kernel-0}
+          - {cc: clang, lane: kernel-0}
+          - {cc: gcc, lane: kernel-1}
+          - {cc: clang, lane: kernel-1}
+          - {cc: gcc, lane: kernel-2}
+          - {cc: clang, lane: kernel-2}
+          - {cc: gcc, lane: kernel-3}
+          - {cc: clang, lane: kernel-3}
+          - {cc: gcc, lane: kernel-4}
+          - {cc: clang, lane: kernel-4}
+          - {cc: gcc, lane: frozen-0}
+          - {cc: clang, lane: frozen-0}
+          - {cc: gcc, lane: frozen-1}
+          - {cc: clang, lane: frozen-1}
+          - {cc: gcc, lane: frozen-2}
+          - {cc: clang, lane: frozen-2}
+          - {cc: gcc, lane: frozen-3}
+          - {cc: clang, lane: frozen-3}
+          - {cc: gcc, lane: frozen-4}
+          - {cc: clang, lane: frozen-4}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s263_replay.py /tmp/affine-bundle rivals
