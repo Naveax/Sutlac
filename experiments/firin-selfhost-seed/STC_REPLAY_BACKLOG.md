@@ -99,3 +99,5 @@ S256 10/10 PASS; AMD9V74 best geo1.846408 all15 wins, AMD9V45 best geo1.317243 8
 S257 10/10 PASS native exact GF2 rule and same-run RED2/APPLY2 evaluation. S258 isolated CLI, ABI canaries, pure STC lazy matrix table generation in ten jobs pending; default pipeline and frozen 5x target open.
 
 S258 10/10 PASS; isolated GF2 CLI and scoped standalone ABI; lazy pure STC policy1 geo1.464832 cold. S259 committed pure-STC coefficient array/bitwise or two-bit reduction with same-run original tree/matrix and frozen rivals; pending, no default promotion.
+
+S259 10/10 PASS; pure STC runtime array initialization loses all frozen profiles. S260 native STC immutable data emitter extension, isolated test lowering, eight batch/two frozen lanes pending. General frontend admission OPEN.
