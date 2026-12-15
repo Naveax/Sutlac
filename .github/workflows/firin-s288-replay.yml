@@ -1,0 +1,240 @@
+name: Firin STC S288 two hundred independent development and verification lanes
+on:
+  push:
+    branches: [experiment/bootstrap-s52-regchain-3c3187e]
+    paths:
+      - '.github/workflows/firin-s288-replay.yml'
+      - 'experiments/firin-selfhost-seed/test_s288_replay.py'
+      - 'experiments/firin-selfhost-seed/replay_s288.py'
+      - 'experiments/firin-selfhost-seed/emit_s288_*.stc'
+permissions:
+  contents: read
+concurrency:
+  group: firin-s288-replay-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 200
+      matrix:
+        include:
+          - {cc: gcc, lane: affine_multi-nested-w6}
+          - {cc: clang, lane: affine_multi-nested-w6}
+          - {cc: gcc, lane: affine_multi-nested-w7}
+          - {cc: clang, lane: affine_multi-nested-w7}
+          - {cc: gcc, lane: affine_multi-nested-w8}
+          - {cc: clang, lane: affine_multi-nested-w8}
+          - {cc: gcc, lane: affine_multi-nested-w9}
+          - {cc: clang, lane: affine_multi-nested-w9}
+          - {cc: gcc, lane: affine_multi-nested-w10}
+          - {cc: clang, lane: affine_multi-nested-w10}
+          - {cc: gcc, lane: affine_multi-hybrid-w6}
+          - {cc: clang, lane: affine_multi-hybrid-w6}
+          - {cc: gcc, lane: affine_multi-hybrid-w7}
+          - {cc: clang, lane: affine_multi-hybrid-w7}
+          - {cc: gcc, lane: affine_multi-hybrid-w8}
+          - {cc: clang, lane: affine_multi-hybrid-w8}
+          - {cc: gcc, lane: affine_multi-hybrid-w9}
+          - {cc: clang, lane: affine_multi-hybrid-w9}
+          - {cc: gcc, lane: affine_multi-hybrid-w10}
+          - {cc: clang, lane: affine_multi-hybrid-w10}
+          - {cc: gcc, lane: cfg_backedge-nested-w6}
+          - {cc: clang, lane: cfg_backedge-nested-w6}
+          - {cc: gcc, lane: cfg_backedge-nested-w7}
+          - {cc: clang, lane: cfg_backedge-nested-w7}
+          - {cc: gcc, lane: cfg_backedge-nested-w8}
+          - {cc: clang, lane: cfg_backedge-nested-w8}
+          - {cc: gcc, lane: cfg_backedge-nested-w9}
+          - {cc: clang, lane: cfg_backedge-nested-w9}
+          - {cc: gcc, lane: cfg_backedge-nested-w10}
+          - {cc: clang, lane: cfg_backedge-nested-w10}
+          - {cc: gcc, lane: hash1-nested-w6}
+          - {cc: clang, lane: hash1-nested-w6}
+          - {cc: gcc, lane: hash1-nested-w7}
+          - {cc: clang, lane: hash1-nested-w7}
+          - {cc: gcc, lane: hash1-nested-w8}
+          - {cc: clang, lane: hash1-nested-w8}
+          - {cc: gcc, lane: hash1-nested-w9}
+          - {cc: clang, lane: hash1-nested-w9}
+          - {cc: gcc, lane: hash1-nested-w10}
+          - {cc: clang, lane: hash1-nested-w10}
+          - {cc: gcc, lane: hash1-hybrid-w6}
+          - {cc: clang, lane: hash1-hybrid-w6}
+          - {cc: gcc, lane: hash1-hybrid-w7}
+          - {cc: clang, lane: hash1-hybrid-w7}
+          - {cc: gcc, lane: hash1-hybrid-w8}
+          - {cc: clang, lane: hash1-hybrid-w8}
+          - {cc: gcc, lane: hash1-hybrid-w9}
+          - {cc: clang, lane: hash1-hybrid-w9}
+          - {cc: gcc, lane: hash1-hybrid-w10}
+          - {cc: clang, lane: hash1-hybrid-w10}
+          - {cc: gcc, lane: probe-0}
+          - {cc: clang, lane: probe-0}
+          - {cc: gcc, lane: probe-1}
+          - {cc: clang, lane: probe-1}
+          - {cc: gcc, lane: probe-2}
+          - {cc: clang, lane: probe-2}
+          - {cc: gcc, lane: probe-3}
+          - {cc: clang, lane: probe-3}
+          - {cc: gcc, lane: probe-4}
+          - {cc: clang, lane: probe-4}
+          - {cc: gcc, lane: probe-5}
+          - {cc: clang, lane: probe-5}
+          - {cc: gcc, lane: probe-6}
+          - {cc: clang, lane: probe-6}
+          - {cc: gcc, lane: probe-7}
+          - {cc: clang, lane: probe-7}
+          - {cc: gcc, lane: probe-8}
+          - {cc: clang, lane: probe-8}
+          - {cc: gcc, lane: probe-9}
+          - {cc: clang, lane: probe-9}
+          - {cc: gcc, lane: probe-10}
+          - {cc: clang, lane: probe-10}
+          - {cc: gcc, lane: probe-11}
+          - {cc: clang, lane: probe-11}
+          - {cc: gcc, lane: probe-12}
+          - {cc: clang, lane: probe-12}
+          - {cc: gcc, lane: probe-13}
+          - {cc: clang, lane: probe-13}
+          - {cc: gcc, lane: probe-14}
+          - {cc: clang, lane: probe-14}
+          - {cc: gcc, lane: probe-15}
+          - {cc: clang, lane: probe-15}
+          - {cc: gcc, lane: probe-16}
+          - {cc: clang, lane: probe-16}
+          - {cc: gcc, lane: probe-17}
+          - {cc: clang, lane: probe-17}
+          - {cc: gcc, lane: probe-18}
+          - {cc: clang, lane: probe-18}
+          - {cc: gcc, lane: probe-19}
+          - {cc: clang, lane: probe-19}
+          - {cc: gcc, lane: probe-20}
+          - {cc: clang, lane: probe-20}
+          - {cc: gcc, lane: probe-21}
+          - {cc: clang, lane: probe-21}
+          - {cc: gcc, lane: probe-22}
+          - {cc: clang, lane: probe-22}
+          - {cc: gcc, lane: probe-23}
+          - {cc: clang, lane: probe-23}
+          - {cc: gcc, lane: probe-24}
+          - {cc: clang, lane: probe-24}
+          - {cc: gcc, lane: probe-25}
+          - {cc: clang, lane: probe-25}
+          - {cc: gcc, lane: probe-26}
+          - {cc: clang, lane: probe-26}
+          - {cc: gcc, lane: probe-27}
+          - {cc: clang, lane: probe-27}
+          - {cc: gcc, lane: probe-28}
+          - {cc: clang, lane: probe-28}
+          - {cc: gcc, lane: probe-29}
+          - {cc: clang, lane: probe-29}
+          - {cc: gcc, lane: probe-30}
+          - {cc: clang, lane: probe-30}
+          - {cc: gcc, lane: probe-31}
+          - {cc: clang, lane: probe-31}
+          - {cc: gcc, lane: probe-32}
+          - {cc: clang, lane: probe-32}
+          - {cc: gcc, lane: probe-33}
+          - {cc: clang, lane: probe-33}
+          - {cc: gcc, lane: probe-34}
+          - {cc: clang, lane: probe-34}
+          - {cc: gcc, lane: probe-35}
+          - {cc: clang, lane: probe-35}
+          - {cc: gcc, lane: probe-36}
+          - {cc: clang, lane: probe-36}
+          - {cc: gcc, lane: probe-37}
+          - {cc: clang, lane: probe-37}
+          - {cc: gcc, lane: probe-38}
+          - {cc: clang, lane: probe-38}
+          - {cc: gcc, lane: probe-39}
+          - {cc: clang, lane: probe-39}
+          - {cc: gcc, lane: probe-40}
+          - {cc: clang, lane: probe-40}
+          - {cc: gcc, lane: probe-41}
+          - {cc: clang, lane: probe-41}
+          - {cc: gcc, lane: probe-42}
+          - {cc: clang, lane: probe-42}
+          - {cc: gcc, lane: probe-43}
+          - {cc: clang, lane: probe-43}
+          - {cc: gcc, lane: probe-44}
+          - {cc: clang, lane: probe-44}
+          - {cc: gcc, lane: probe-45}
+          - {cc: clang, lane: probe-45}
+          - {cc: gcc, lane: probe-46}
+          - {cc: clang, lane: probe-46}
+          - {cc: gcc, lane: probe-47}
+          - {cc: clang, lane: probe-47}
+          - {cc: gcc, lane: probe-48}
+          - {cc: clang, lane: probe-48}
+          - {cc: gcc, lane: probe-49}
+          - {cc: clang, lane: probe-49}
+          - {cc: gcc, lane: probe-50}
+          - {cc: clang, lane: probe-50}
+          - {cc: gcc, lane: probe-51}
+          - {cc: clang, lane: probe-51}
+          - {cc: gcc, lane: probe-52}
+          - {cc: clang, lane: probe-52}
+          - {cc: gcc, lane: probe-53}
+          - {cc: clang, lane: probe-53}
+          - {cc: gcc, lane: probe-54}
+          - {cc: clang, lane: probe-54}
+          - {cc: gcc, lane: probe-55}
+          - {cc: clang, lane: probe-55}
+          - {cc: gcc, lane: probe-56}
+          - {cc: clang, lane: probe-56}
+          - {cc: gcc, lane: probe-57}
+          - {cc: clang, lane: probe-57}
+          - {cc: gcc, lane: probe-58}
+          - {cc: clang, lane: probe-58}
+          - {cc: gcc, lane: probe-59}
+          - {cc: clang, lane: probe-59}
+          - {cc: gcc, lane: probe-60}
+          - {cc: clang, lane: probe-60}
+          - {cc: gcc, lane: probe-61}
+          - {cc: clang, lane: probe-61}
+          - {cc: gcc, lane: probe-62}
+          - {cc: clang, lane: probe-62}
+          - {cc: gcc, lane: probe-63}
+          - {cc: clang, lane: probe-63}
+          - {cc: gcc, lane: probe-64}
+          - {cc: clang, lane: probe-64}
+          - {cc: gcc, lane: probe-65}
+          - {cc: clang, lane: probe-65}
+          - {cc: gcc, lane: probe-66}
+          - {cc: clang, lane: probe-66}
+          - {cc: gcc, lane: probe-67}
+          - {cc: clang, lane: probe-67}
+          - {cc: gcc, lane: probe-68}
+          - {cc: clang, lane: probe-68}
+          - {cc: gcc, lane: probe-69}
+          - {cc: clang, lane: probe-69}
+          - {cc: gcc, lane: probe-70}
+          - {cc: clang, lane: probe-70}
+          - {cc: gcc, lane: probe-71}
+          - {cc: clang, lane: probe-71}
+          - {cc: gcc, lane: probe-72}
+          - {cc: clang, lane: probe-72}
+          - {cc: gcc, lane: probe-73}
+          - {cc: clang, lane: probe-73}
+          - {cc: gcc, lane: probe-74}
+          - {cc: clang, lane: probe-74}
+    env:
+      CC: ${{ matrix.cc }}
+      LANE: ${{ matrix.lane }}
+      EXPECTED: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - name: Self-hosted STC historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(uname -m)" = x86_64
+          "$CC" -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -O2 -DFIRIN_LOCAL_LIMIT=31 -DFIRIN_ARRAY_LIMIT=16 -DFIRIN_ELEMENT_LIMIT=8192 -DFIRIN_IR_LIMIT=32768 experiments/firin-native-v116/firin_v116.c -o /tmp/firin-affine
+          python3 experiments/firin-selfhost-seed/test_bootstrap_driver.py /tmp/firin-affine /tmp/affine-bundle
+          python3 experiments/firin-selfhost-seed/test_s288_replay.py /tmp/affine-bundle rivals
