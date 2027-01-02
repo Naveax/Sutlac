@@ -12,7 +12,14 @@ Updated 2027-01-02. **Target architecture and acceptance plan, NOT implemented f
 
 ## 2. Milestones and dependency graph
 
-M0 evidence reconciliation → M1 semantic core → M2 native ownership/backend + M3 effects/verification + M4 build/DX (independent slices after suitable interfaces) → M5 standard library/concurrency + M6 platform/interop → M7 Alpha real applications → M8 ecosystem/domain expansion → M9 stable production. Independent research may proceed without blocking unrelated work; no promotion without its own evidence.
+M0 evidence reconciliation → M1 semantic core → M2 native ownership/backend + M3 effects/verification + M4 build/DX (independent slices after suitable interfaces) → M5 standard library/concurrency + M6 platform/interop → M7 Alpha real applications → M9 stable production. M8 is a separate, optional expansion track **not on the Alpha/1.0 critical path**. GPU/Ocak is explicitly BLOCKED by MANTI/Fırın readiness and maintainer approval. Independent research may proceed without blocking unrelated work; no promotion without its own evidence.
+
+### Release scope and scope-control policy (maintainer clarification)
+- **P0 CPU-first:** deliver a usable, independently native, safe general-purpose language before building specialized ecosystems. The 0.1 Alpha scope is the smallest demonstrable native vertical slice: typed core, sound supported ownership subset, functions/modules/basic collections, CLI/build/test, minimal IO, declared native target(s), documented limits and reproducible examples. Advanced effects, tooling, concurrency, additional OS targets and package functionality can enter incrementally only with validated interfaces; Alpha does not require all M1–M6 stretch features.
+- **1.0 core:** complete the agreed supported language semantics, compiler, safety, usable standard library, package/build/test workflow and declared CPU platform tiers with evidence. Freeze the precise release feature matrix in an RFC; do not require broad optional domains or self-hosting for 1.0. The 10/10 scorecard applies to this declared scope, not number of domains. A blocked out-of-scope GPU feature is neither a PASS nor a failed core release criterion.
+- **Optional/post-core:** native GPU compute, GPU-backed UI, ML training, game engine, mobile, bare-metal, distributed runtime, broad automatic migration, advanced IDE/studio and multi-syntax beyond the core can ship as independent profiles/tools after their own gates. Basic FFI and platform boundaries should remain extensible, not pre-implement those systems.
+- Scope guard: for each new feature state the user problem, dependency, ownership of maintenance, cost class and smallest acceptance test. No new isolated optimizer variant when it displaces a core release blocker; stop experiments with no repeatable benefit or worsening complexity. Keep research branches separate, preserve failed evidence and avoid speculative abstractions. Optimize proven hot paths only; favor simple implementations with an independent oracle.
+- Add explicit typed-IR, ABI and module-format versioning/compatibility; ensure deterministic clean builds, atomic artifacts, stable diagnostics and malformed-input robustness. Fuzz semantic boundaries and link/load failure paths. Keep bootstrap reproducible; self-hosting is a later optional milestone, not a prerequisite.
 
 ### M0 — Reconcile and freeze the research baseline (P0)
 - [ ] Inventory stable main, active/obsolete experiment PRs and exact CI; reconcile README/PROJECT_STATE/NEXT_ACTION against V128 and subsequent evidence, not stale V46 pointers.
@@ -71,19 +78,19 @@ M0 evidence reconciliation → M1 semantic core → M2 native ownership/backend 
 - [ ] Port at least one bounded real component from an existing project (e.g. Cleaner read-only analysis or Nexowire non-sensitive utility), never replace production critical paths before gates; record migration effort and unsupported cases.
 - Exit: published alpha artifacts, examples reproducible on clean machines, no critical known safety issues for supported scope, feature matrix and honest limitations. Alpha does not imply stable ABI or production readiness.
 
-### M8 — Broad platform profiles (P2/P3, independently gated)
-- [ ] Native GUI library: GPU renderer, layouts/widgets, text/IME, accessibility, high-DPI, animation, state management, platform dialogs; desktop + WASM UI where proven. Windows/macOS/Linux parity and accessibility test.
+### M8 — Optional expansion profiles (POST-CORE / non-blocking)
+- [ ] DEFERRED: native GUI library with layouts/widgets, text/IME, accessibility, high-DPI, animation, state management, platform dialogs; desktop + WASM where proven. Use established renderer/library integration if justified; a bespoke GPU renderer is not a core prerequisite and must not bypass the GPU block.
 - [ ] Web/enterprise: HTTP/DB migrations, auth via audited libraries, observability, distributed tracing, schema/code generation, server deployment; web UI and mobile Android/iOS bindings via platform SDKs.
-- [ ] Ocak: GPU compute (SPIR-V/WGSL first RFC, CUDA/PTX/Metal/DXIL as justified), explicit transfers/synchronization, kernel verification, deterministic numeric tolerances, device capability checks; CPU fallback explicit and benchmarked.
-- [ ] Data/ML/scientific: tensor/layout/linear algebra, inference, autograd, notebooks, interoperable datasets, distributed training only after foundational support.
+- [ ] **BLOCKED — Ocak / GPU compute (MANTI × Fırın).** Owner project: [MANTI](https://github.com/Naveax/MANTI); keep numerical/GPU research there, compiler/IR/target integration in Fırın, and any Sütlaç-facing API in a separate optional profile/library. Do not start GPU backend implementation in the Sütlaç core or make GPU a 0.1/1.0 gate. MANTI currently documents experimental CUDA sources without validated GPU execution; no speed claim. Unblock only after: (1) maintainer approves resumption after a usable CPU-native Sütlaç baseline; (2) MANTI validates numerical contracts, exact/approximate semantics, CPU oracle/fallback and CUDA on actual hardware independently; (3) Fırın has verified native core, versioned typed IR and explicit memory/cost contracts; (4) a focused integration RFC defines ABI/IR, data layouts, ownership, host/device transfer, synchronization, device errors, licensing and supported targets; (5) end-to-end correctness, transfer-inclusive latency, throughput, VRAM, fallback and reproducibility gates are frozen. Backend choices (CUDA/PTX, SPIR-V, etc.) are research decisions after these gates, not commitments. No mandatory GPU runtime or silent CPU↔GPU transfers.
+- [ ] DEFERRED: data/ML/scientific tensor/layout/linear algebra, inference, autograd, notebooks, interoperable datasets, distributed training only after foundational support; GPU-dependent work inherits the MANTI × Fırın BLOCKED status. Independent CPU libraries remain optional.
 - [ ] Games/graphics: ECS, rendering, asset pipeline, physics and profiling via libraries; embedded/no_std: deterministic resource budgets, HAL/RTOS, hardware safety, bare-metal targets. Optional actor/distributed runtime with explicit costs and failure model.
 - [ ] Each domain is a profile/library/backend project, not a separate incompatible language. Real-app conformance/benchmarks and platform support matrix required; failures stay declared unsupported.
-- Exit: reference projects per advertised profile with maintained tests and security/compatibility/cost evidence; experimental domains do not masquerade as stable.
+- Exit per optional profile: reference projects with maintained tests and security/compatibility/cost evidence; experimental domains do not masquerade as stable. M8 completion is not required for M9. GPU remains BLOCKED until its explicit gates pass.
 
 ### M9 — Stable 1.0 and maintenance (P0 release gates)
 - [ ] Publish spec/ABI/versioning and compatibility/migration rules, deprecation policy, reproducible signed installers and packages, security response/SLA, LTS cadence, governance, contributor documentation, telemetry opt-in and license review.
 - [ ] External compiler/unsafe/concurrency/package security review; fix all known critical/high release-blocking issues; long-running soak tests and cross-platform CI; deterministic releases and independent reproductions.
-- [ ] Verify all ten scorecard categories and required platform/profile scopes. Release decision is GO only with evidence, never inferred from a feature list or a 10/10 aspiration. Unmet or inconclusive gate is NO-GO, documented with exact revisions.
+- [ ] Verify all ten scorecard categories within the frozen core release scope and declared CPU platform tiers; M8 optional profiles and GPU/Ocak are excluded from the core release gate. Release decision is GO only with evidence, never inferred from a feature list or a 10/10 aspiration. Unmet or inconclusive in-scope gate is NO-GO, documented with exact revisions. Do not award points or claim support for deferred/blocked work.
 - [ ] Keep 5x stretch research separately tracked; do not re-label it achieved or remove original research gate. Stable scope and research ambition are distinct decisions.
 
 ## 3. Evidence-backed 10/10 scorecard
@@ -114,8 +121,8 @@ Reference snapshot 2027-01-02: [Blood website](https://blood-lang.org/), [reposi
 | Incremental developer loop | Incremental check/test | Semantic dependency graph, deterministic build and test caching, semantic merge, explicit cost and AI diagnostic protocols |
 | Compile-time metaprogramming | Derive/code generation | Hygienic, bounded typed derive/metaprogramming and reproducible source mapping |
 | Optimizer | Native performance, published specific benchmarks | Verified target-aware native transformations, SIMD, independent peer and holdout benchmarking, unchanged parity/5x research contracts |
-| Platforms | Native/WASM, Windows experimental | Tiered Linux/Windows/macOS/arm64/WASM, embedded/GPU via gated backends |
-| UI and libraries | Native UI, SQL/HTTP and other libraries | Standard library, native UI, CLI/web/mobile/domain profiles, optional runtime costs explicit |
+| Platforms | Native/WASM, Windows experimental | Tiered CPU-native Linux/Windows/macOS/arm64; WASM when its gate passes; embedded optional, GPU BLOCKED pending MANTI × Fırın |
+| UI and libraries | Native UI, SQL/HTTP and other libraries | CPU standard library and CLI/HTTP/SQL foundations; UI/mobile/advanced domain profiles optional post-core, optional runtime costs explicit |
 | Migration and syntax | General-purpose language syntax | Hamur multi-source surface, Kazan measured migration, Köprü ABI interoperability |
 | AI workflow | Agent setup and language/tooling focus | Usta neutral protocol, structured diagnostics, semantic changes, controlled multi-model tests |
 | Stability | Early pre-alpha | Audited, versioned, reproducible stable 1.0 after all gates |
@@ -128,7 +135,7 @@ Do not award a numerical advantage to an unbuilt feature. For each rival compari
 2. Split M1/M2/M3/M4 into narrowly scoped RFC/implementation issues; start a smallest general-purpose native vertical slice with observable real app acceptance.
 3. Progress semantics, ownership, toolchain, verification and real applications in independent work queues with dependencies; maintain one bounded optimizer research lane, freeze new isolated optimizations if they displace Alpha blockers.
 4. Adopt only verified changes through focused PRs; no default promotion of experimental optimizations. Keep main stable and legacy semantic spec implementation-backed. Update PROJECT_STATE/NEXT_ACTION/DECISIONS once actual evidence/approved architectural decisions change; this roadmap alone does not change implementation status.
-5. Revisit competitive scorecard at each milestone. No dates or performance guarantees without measured capacity and evidence.
+5. Revisit competitive scorecard at each milestone. No dates or performance guarantees without measured capacity and evidence. GPU/Ocak remains BLOCKED; cross-project status is reviewed only after its prerequisites are met, never as a reason to hold CPU-native release. Record the previous docs-only PR CI 53210502621 (Ubuntu/Windows success, macOS cancelled, overall failure); do not claim all green or retry the old SHA merely to repaint history.
 
 ---
 
